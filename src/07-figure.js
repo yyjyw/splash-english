@@ -54,6 +54,8 @@ function toyMat(o = {}) {
 }
 
 /* ---- 모양 만들기 ---- */
+// 모서리가 둥근 네모(오래된 태블릿에는 roundRect 가 없다)
+const pill = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
 // 색·윤기를 꼭짓점에 굽는다
 function paint(g, color, gloss = 0.15) { const n = g.attributes.position.count, c = new THREE.Color(color), a = new Float32Array(n * 3), b = new Float32Array(n).fill(gloss); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.setAttribute('aG', new THREE.BufferAttribute(b, 1)); return g; }
 function put(g, x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) { const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(sx, sy, sz)); g.applyMatrix4(m); return g; }
