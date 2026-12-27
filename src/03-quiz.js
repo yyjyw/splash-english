@@ -64,14 +64,19 @@ const Quiz = {
     const ks = Object.keys(W); if (ks.length > 400) { ks.sort((a, b) => W[a].t - W[b].t); for (const x of ks.slice(0, ks.length - 400)) delete W[x]; }
   },
 
+  /* 낱말장과 「오늘 만난 영어」에 보일 뜻. 수수께끼 풀이(시곗바늘도 영어로 hand예요!)가 아니라 낱말의 뜻을 보여 준다. 뜻이 둘인 말은 둘 다 */
+  TWO: { orange: '오렌지, 주황색', butterfly: '나비, 접영' },
+  mean(en, ko) { const b = WordBook.by[en]; return this.TWO[en] || (b ? b.ko : ko); },
+
   /* ---- 보기 섞기 ---- */
   put(q, right, wrong) { const o = shuffle([right].concat(wrong)); q.opts = o; q.a = o.indexOf(right); return q; },
   words(t) { return WordBook.all.filter(w => w.lv <= Math.min(3, t)); },
   aWord(t) { const L = this.words(t), hard = L.filter(w => w.lv === Math.min(3, t)); return pick(hard.length && chance(0.7) ? hard : L); },
+  HUMAN: ['people', 'act', 'feel', 'body'],      // 사람이 그려진 묶음. 웃는 아이 그림에는 boy 도 happy 도 맞으니 서로 섞지 않는다
   others(w, t, n) {      // 같은 묶음에서 헷갈리지 않는 보기 n 개. 모자라면 다른 묶음에서
     const out = [], ok = x => x.en !== w.en && x.e !== w.e && !WordBook.alike(x.en, w.en) && !out.some(y => y.en === x.en || y.e === x.e || WordBook.alike(x.en, y.en));
     for (const x of shuffle(this.words(Math.max(t, w.lv)).filter(x => x.cat === w.cat))) if (out.length < n && ok(x)) out.push(x);
-    for (const x of shuffle(this.words(Math.max(t, 1)))) if (out.length < n && ok(x)) out.push(x);
+    const H = this.HUMAN; for (const x of shuffle(this.words(Math.max(t, 1)).filter(x => x.cat !== w.cat && !(H.includes(x.cat) && H.includes(w.cat))))) if (out.length < n && ok(x)) out.push(x);
     return out;
   },
   nOpt(t) { return t >= 2 ? 3 : 2; },
@@ -85,11 +90,21 @@ const Quiz = {
     return this.put(q, pics ? { e: w.e } : { t: w.en }, this.others(w, t, this.nOpt(t)).map(x => pics ? { e: x.e } : { t: x.en }));
   },
   LETTERS: { b: 'dp', d: 'bt', p: 'bf', m: 'nw', n: 'mh', f: 'pv', v: 'fb', l: 'rt', r: 'ln', s: 'zc', z: 'sj', c: 'ks', k: 'cg', g: 'kj', t: 'dk', j: 'gz', h: 'nw', w: 'vm', q: 'kg', x: 'sk', y: 'jw', a: 'eou', e: 'aiu', i: 'eoa', o: 'aue', u: 'oae' },
+  // 이 낱말에서는 보기로 내지 않는 글자: 넣으면 나쁜 말이 되거나, 그림에 맞는 다른 말(run 의 ran 처럼)이 된다
+  SKIP: {
+    kite: 'k', crab: 'p', clap: 'r', socks: 'cue', bee: 'p', shirt: 'a', grapes: 'o', saxophone: 'e', think: 'w', bear: 'e', bike: 'd', turtle: 'd', fox: 'u', foot: 'k', beach: 'i', dance: 'u', camel: 'u', camera: 'u',
+    run: 'am', swim: 'a', write: 'o', snowman: 'e'
+  },
+  wrongLetters(w, c, first) {      // 첫 글자 문제에서 c 와 k 는 소리가 같으니 서로 보기로 내지 않는다. 모자라면 아무 자음으로 채운다
+    const no = c + (this.SKIP[w.en] || ''), near = first && 'ck'.includes(c) ? 'dt' : this.LETTERS[c];
+    return [...new Set(shuffle([...near]).concat(shuffle([...'mnlrdt'])))].filter(x => !no.includes(x)).slice(0, 2);
+  },
   _letter(w, i, t, type, head) {
     const c = w.en[i], q = { type, key: type + ':' + w.en, tier: t, head, emo: w.e, txt: w.en.slice(0, i) + '_' + w.en.slice(i + 1), say: w.en, ex: this.exOf(w), letters: true };
-    return this.put(q, { t: c }, shuffle(this.LETTERS[c].split('')).slice(0, 2).map(x => ({ t: x })));
+    return this.put(q, { t: c }, this.wrongLetters(w, c, type === 'first').map(x => ({ t: x })));
   },
-  _first(t) { let w; do w = this.aWord(1); while (w.en.includes(' ') || w.en.length > 6); return this._letter(w, 0, t, 'first', '첫 글자를 골라요'); },
+  NOT_FIRST: ['phone', 'eye', 'ear', 'grapes'],      // 첫 소리와 첫 글자가 다르거나, 첫 글자를 가리면 나쁜 말이 되는 낱말
+  _first(t) { let w; do w = this.aWord(1); while (w.en.includes(' ') || w.en.length > 6 || this.NOT_FIRST.includes(w.en)); return this._letter(w, 0, t, 'first', '첫 글자를 골라요'); },
   _spell(t) {
     let w; do w = this.aWord(t); while (w.en.includes(' ') || w.en.length < 3 || w.en.length > 9);
     const at = []; for (let i = 1; i < w.en.length; i++) at.push([i, 'aeiou'.includes(w.en[i]) ? 3 : 1]);
@@ -104,7 +119,7 @@ const Quiz = {
     const L = COLORS.filter(c => c[3] <= t), c = pick(L), bad = (a, b) => COLOR_ALIKE.some(g => g.includes(a) && g.includes(b)), q = { type: 'color', key: 'color:' + c[0], tier: t, head: '수영 모자는 무슨 색일까요?', color: c[2], txt: 'What color is it?', say: 'What color is it?', sayAfter: c[0], ex: { en: c[0], ko: c[1], e: '' } };
     return this.put(q, { t: c[0] }, shuffle(L.filter(x => x !== c && !bad(x[0], c[0]))).slice(0, 2).map(x => ({ t: x[0] })));
   },
-  OPP_ALIKE: [['small', 'short', 'low', 'thin', 'weak', 'shallow', 'light'], ['big', 'tall', 'long', 'high', 'thick', 'strong', 'deep', 'heavy'], ['down', 'low', 'below', 'sink'], ['up', 'high', 'above', 'float'], ['last', 'finish', 'late'], ['first', 'start', 'early', 'new'], ['day', 'light'], ['night', 'late'], ['push', 'start'], ['fast', 'early'], ['slow', 'late', 'quiet'], ['off', 'closed'], ['on', 'open']],
+  OPP_ALIKE: [['small', 'short', 'low', 'thin', 'weak', 'shallow', 'light'], ['big', 'tall', 'long', 'high', 'thick', 'strong', 'deep', 'heavy'], ['down', 'low', 'below', 'sink'], ['up', 'high', 'above', 'float'], ['last', 'finish', 'late'], ['first', 'start', 'early', 'new'], ['day', 'light'], ['night', 'late'], ['push', 'start'], ['fast', 'early'], ['slow', 'late', 'quiet'], ['off', 'closed'], ['on', 'open'], ['quiet', 'low'], ['loud', 'high']],
   _opp(t) {
     const L = OPPOSITES.filter(o => o[4] <= Math.max(2, t)), hard = L.filter(o => o[4] === t), o = pick(hard.length && chance(0.6) ? hard : L), rev = !o[5] && chance(0.5), [a, b, ka, kb] = rev ? [o[1], o[0], o[3], o[2]] : o;
     const q = { type: 'opp', key: 'opp:' + a, tier: t, head: '반대말을 골라요', txt: a + ' ↔ ?', sub: ka, say: a, sayAfter: b, ex: { en: a + ' ↔ ' + b, ko: ka + ' ↔ ' + kb, e: '' } }, near = (x, y) => this.OPP_ALIKE.some(g => g.includes(x) && g.includes(y));

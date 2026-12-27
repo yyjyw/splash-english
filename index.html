@@ -691,7 +691,7 @@ const WORDS = {
     ['angry', '화난', '😡', 1],
     ['hot', '더운', '🥵', 2],
     ['cold', '추운', '🥶', 2],
-    ['sleepy', '졸린', '😴', 2],
+    ['sleepy', '졸린', '🥱', 2],
     ['sick', '아픈', '🤒', 2],
     ['scared', '무서워하는', '😱', 3],
     ['surprised', '놀란', '😲', 3]
@@ -703,7 +703,7 @@ const WORDS = {
     ['dance', '춤추다', '💃', 2],
     ['sleep', '자다', '🛌', 2],
     ['cry', '울다', '😭', 2],
-    ['laugh', '웃다', '😂', 2],
+    ['laugh', '웃다', '😆', 2],
     ['write', '쓰다', '✍️', 2],
     ['clap', '손뼉 치다', '👏', 2],
     ['climb', '기어오르다', '🧗', 3],
@@ -745,7 +745,8 @@ const ALIKE = [
   ['snow', 'snowman'], ['beach', 'island', 'wave'], ['rain', 'cloud', 'water', 'lightning'], ['candy', 'lollipop'], ['cake', 'pancakes'], ['bread', 'sandwich'],
   ['noodles', 'spaghetti'], ['hat', 'crown'], ['shoes', 'boots'], ['coat', 'shirt', 'dress'], ['glasses', 'goggles'], ['baby', 'boy', 'girl'], ['house', 'school', 'castle', 'hospital', 'bank'],
   ['sick', 'hot', 'cold'], ['scared', 'surprised'], ['sad', 'sleepy'], ['run', 'walk'], ['hand', 'arm'], ['crocodile', 'lizard', 'dinosaur'], ['horse', 'unicorn', 'zebra'], ['ambulance', 'police car', 'fire truck', 'car', 'taxi', 'truck'],
-  ['monkey', 'gorilla'], ['bat', 'bird', 'mouse'], ['bike', 'motorcycle'], ['train', 'subway'], ['clock', 'watch'], ['bus', 'subway'], ['squirrel', 'raccoon', 'otter', 'hedgehog', 'hamster'], ['tree', 'leaf', 'flower', 'cactus'], ['mountain', 'volcano'], ['earth', 'moon'], ['bear', 'koala', 'panda'], ['mouth', 'tongue', 'tooth'], ['foot', 'leg']
+  ['monkey', 'gorilla'], ['bat', 'bird', 'mouse'], ['bike', 'motorcycle'], ['train', 'subway'], ['clock', 'watch'], ['bus', 'subway'], ['squirrel', 'raccoon', 'otter', 'hedgehog', 'hamster'], ['tree', 'leaf', 'flower', 'cactus'], ['mountain', 'volcano'], ['earth', 'moon'], ['bear', 'koala', 'panda'], ['mouth', 'tongue', 'tooth'], ['foot', 'leg'],
+  ['desert', 'cactus'], ['desert', 'sun'], ['desert', 'mountain'], ['volcano', 'fire'], ['candy', 'chocolate'], ['sandwich', 'hamburger'], ['sandwich', 'hot dog']
 ];
 
 /* 색깔: [영어, 뜻, 색, 난이도] */
@@ -829,7 +830,7 @@ const RHYMES = [
   ['rain', 'train', ['snow', 'ran'], 3],
   ['swim', 'gym', ['swan', 'dive'], 3],
   ['whale', 'snail', ['wheel', 'shark'], 4],
-  ['bear', 'chair', ['beer', 'tiger'], 4],
+  ['bear', 'chair', ['bell', 'tiger'], 4],
   ['kite', 'night', ['kit', 'sky'], 4]
 ];
 
@@ -882,7 +883,7 @@ const COACH_WORDS = [
   ['Slow down!', '천천히 해!', 3],
   ['Watch out!', '조심해!', 3],
   ['Keep going!', '계속 가!', 3],
-  ['Hurry up!', '서둘러!', 3],
+  ['Try again!', '다시 해 봐!', 3],
   ['Relax!', '힘을 빼!', 3],
   ['Hold your breath!', '숨을 참아!', 3],
   ['Blow bubbles!', '보글보글 숨을 내쉬어!', 3],
@@ -972,7 +973,7 @@ const ORDERS = [
   ['I can swim fast.', ['I swim can fast.', 'Fast I swim can.'], '나는 빨리 수영할 수 있어요.', 3],
   ['She is my coach.', ['She my is coach.', 'My coach she is my.'], '그분은 내 코치예요.', 3],
   ["Let's go swimming!", ["Let's swimming go!", "Go let's swimming!"], '수영하러 가자!', 3],
-  ['I like red apples.', ['I like apples red.', 'I red like apples.'], '나는 빨간 사과를 좋아해요.', 3],
+  ['I like red apples.', ['I red apples like.', 'I red like apples.'], '나는 빨간 사과를 좋아해요.', 3],
   ['What is your name?', ['What your is name?', 'Your what name is?'], '이름이 뭐예요?', 3],
   ['The water is very cold.', ['The water very is cold.', 'Very the water cold is.'], '물이 아주 차가워요.', 4],
   ['Do you have a towel?', ['You do have towel a?', 'Have do you a towel?'], '수건 있어요?', 4],
@@ -998,11 +999,11 @@ const RIDDLES = [
   ['I have long ears. Hop, hop, hop!', 'rabbit', ['cow', 'bee'], '귀가 길고 깡충깡충, 토끼!', 1],
   ['I am hot. I shine in the day.', 'sun', ['moon', 'star'], '낮에 빛나는 뜨거운 해!', 1],
   ['I say, “Buzz!” I make honey.', 'bee', ['ant', 'dog'], '윙윙! 꿀을 만드는 벌!', 1],
-  ["I can swim, but I can't fly.", 'penguin', ['duck', 'bee'], '헤엄은 치지만 못 나는 펭귄!', 1],
+  ["I can swim, but I can't fly.", 'penguin', ['duck', 'bee'], '헤엄은 치지만 못 나는 펭귄!', 2],
   ['I am a red fruit. I start with A.', 'apple', ['banana', 'lemon'], 'A로 시작하는 빨간 과일, 사과!', 1],
-  ['I have eight arms. I live in the sea.', 'octopus', ['crab', 'whale'], '팔이 여덟 개, 문어!', 1],
-  ['I have a very long neck.', 'giraffe', ['pig', 'bear'], '목이 아주 긴 기린!', 1],
-  ['I am slow. I have a hard shell.', 'turtle', ['rabbit', 'dog'], '느리고 딱딱한 등딱지, 거북!', 1],
+  ['I have eight arms. I live in the sea.', 'octopus', ['crab', 'whale'], '팔이 여덟 개, 문어!', 2],
+  ['I have a very long neck.', 'giraffe', ['pig', 'bear'], '목이 아주 긴 기린!', 2],
+  ['I am slow. I have a hard shell.', 'turtle', ['rabbit', 'dog'], '느리고 딱딱한 등딱지, 거북!', 2],
   ['I am cold and sweet. I melt in the sun.', 'ice cream', ['pizza', 'candy'], '차갑고 달콤해요. 해가 뜨면 녹는 아이스크림!', 2],
   ["I have two hands, but I can't clap.", 'clock', ['monkey', 'baby'], '시곗바늘도 영어로 hand예요!', 2],
   ["I have four legs, but I can't walk.", 'chair', ['dog', 'horse'], '다리는 네 개인데 못 걷는 의자!', 2],
@@ -1024,14 +1025,14 @@ const RIDDLES = [
   ['Which room has no doors?', 'mushroom', ['bedroom', 'bathroom'], '버섯(mushroom)에는 문이 없죠!', 3],
   ['Which bow is in the sky?', 'rainbow', ['elbow', 'bow tie'], '하늘에 있는 bow는 rainbow!', 3],
   ['Which nut has a hole in it?', 'donut', ['peanut', 'walnut'], '구멍 난 nut, donut!', 3],
-  ['Which fish is in the night sky?', 'starfish', ['goldfish', 'catfish'], '별(star)이 들어간 불가사리!', 3],
+  ['Which fish looks like a star?', 'starfish', ['goldfish', 'catfish'], '별(star) 모양 불가사리!', 3],
   ['Which letter is an insect?', 'B', ['K', 'M'], 'B는 bee(벌)와 소리가 같아요!', 3],
   ['Which letter can you drink?', 'T', ['F', 'S'], 'T는 tea(차)와 소리가 같아요!', 3],
-  ['Which letter is in your face?', 'I', ['L', 'N'], 'I는 eye(눈)와 소리가 같아요!', 3],
+  ['Which letter is on your face?', 'I', ['L', 'N'], 'I는 eye(눈)와 소리가 같아요!', 3],
   ['Which letter is full of water?', 'C', ['D', 'F'], 'C는 sea(바다)와 소리가 같아요!', 3],
   ['Which letter asks a question?', 'Y', ['H', 'R'], 'Y는 why(왜?)와 소리가 같아요!', 3],
   ['I fly at night. I sleep upside down.', 'bat', ['eagle', 'butterfly'], '거꾸로 매달려 자는 박쥐!', 3],
-  ['It gets wet when it dries you.', 'a towel', ['the sun', 'a fan'], '나를 말려 주면서 자기는 젖는 수건!', 4],
+  ['I get wet when I dry you.', 'a towel', ['the sun', 'a fan'], '나를 말려 주면서 자기는 젖는 수건!', 4],
   ["What has teeth but can't bite?", 'a comb', ['a shark', 'a dog'], '빗살도 영어로 teeth!', 4],
   ["What has a neck but no head?", 'a bottle', ['a giraffe', 'a duck'], '병에도 목(neck)이 있어요!', 4],
   ["What can you catch but not throw?", 'a cold', ['a ball', 'a fish'], 'catch a cold = 감기에 걸리다!', 4],
@@ -1129,14 +1130,19 @@ const Quiz = {
     const ks = Object.keys(W); if (ks.length > 400) { ks.sort((a, b) => W[a].t - W[b].t); for (const x of ks.slice(0, ks.length - 400)) delete W[x]; }
   },
 
+  /* 낱말장과 「오늘 만난 영어」에 보일 뜻. 수수께끼 풀이(시곗바늘도 영어로 hand예요!)가 아니라 낱말의 뜻을 보여 준다. 뜻이 둘인 말은 둘 다 */
+  TWO: { orange: '오렌지, 주황색', butterfly: '나비, 접영' },
+  mean(en, ko) { const b = WordBook.by[en]; return this.TWO[en] || (b ? b.ko : ko); },
+
   /* ---- 보기 섞기 ---- */
   put(q, right, wrong) { const o = shuffle([right].concat(wrong)); q.opts = o; q.a = o.indexOf(right); return q; },
   words(t) { return WordBook.all.filter(w => w.lv <= Math.min(3, t)); },
   aWord(t) { const L = this.words(t), hard = L.filter(w => w.lv === Math.min(3, t)); return pick(hard.length && chance(0.7) ? hard : L); },
+  HUMAN: ['people', 'act', 'feel', 'body'],      // 사람이 그려진 묶음. 웃는 아이 그림에는 boy 도 happy 도 맞으니 서로 섞지 않는다
   others(w, t, n) {      // 같은 묶음에서 헷갈리지 않는 보기 n 개. 모자라면 다른 묶음에서
     const out = [], ok = x => x.en !== w.en && x.e !== w.e && !WordBook.alike(x.en, w.en) && !out.some(y => y.en === x.en || y.e === x.e || WordBook.alike(x.en, y.en));
     for (const x of shuffle(this.words(Math.max(t, w.lv)).filter(x => x.cat === w.cat))) if (out.length < n && ok(x)) out.push(x);
-    for (const x of shuffle(this.words(Math.max(t, 1)))) if (out.length < n && ok(x)) out.push(x);
+    const H = this.HUMAN; for (const x of shuffle(this.words(Math.max(t, 1)).filter(x => x.cat !== w.cat && !(H.includes(x.cat) && H.includes(w.cat))))) if (out.length < n && ok(x)) out.push(x);
     return out;
   },
   nOpt(t) { return t >= 2 ? 3 : 2; },
@@ -1150,11 +1156,21 @@ const Quiz = {
     return this.put(q, pics ? { e: w.e } : { t: w.en }, this.others(w, t, this.nOpt(t)).map(x => pics ? { e: x.e } : { t: x.en }));
   },
   LETTERS: { b: 'dp', d: 'bt', p: 'bf', m: 'nw', n: 'mh', f: 'pv', v: 'fb', l: 'rt', r: 'ln', s: 'zc', z: 'sj', c: 'ks', k: 'cg', g: 'kj', t: 'dk', j: 'gz', h: 'nw', w: 'vm', q: 'kg', x: 'sk', y: 'jw', a: 'eou', e: 'aiu', i: 'eoa', o: 'aue', u: 'oae' },
+  // 이 낱말에서는 보기로 내지 않는 글자: 넣으면 나쁜 말이 되거나, 그림에 맞는 다른 말(run 의 ran 처럼)이 된다
+  SKIP: {
+    kite: 'k', crab: 'p', clap: 'r', socks: 'cue', bee: 'p', shirt: 'a', grapes: 'o', saxophone: 'e', think: 'w', bear: 'e', bike: 'd', turtle: 'd', fox: 'u', foot: 'k', beach: 'i', dance: 'u', camel: 'u', camera: 'u',
+    run: 'am', swim: 'a', write: 'o', snowman: 'e'
+  },
+  wrongLetters(w, c, first) {      // 첫 글자 문제에서 c 와 k 는 소리가 같으니 서로 보기로 내지 않는다. 모자라면 아무 자음으로 채운다
+    const no = c + (this.SKIP[w.en] || ''), near = first && 'ck'.includes(c) ? 'dt' : this.LETTERS[c];
+    return [...new Set(shuffle([...near]).concat(shuffle([...'mnlrdt'])))].filter(x => !no.includes(x)).slice(0, 2);
+  },
   _letter(w, i, t, type, head) {
     const c = w.en[i], q = { type, key: type + ':' + w.en, tier: t, head, emo: w.e, txt: w.en.slice(0, i) + '_' + w.en.slice(i + 1), say: w.en, ex: this.exOf(w), letters: true };
-    return this.put(q, { t: c }, shuffle(this.LETTERS[c].split('')).slice(0, 2).map(x => ({ t: x })));
+    return this.put(q, { t: c }, this.wrongLetters(w, c, type === 'first').map(x => ({ t: x })));
   },
-  _first(t) { let w; do w = this.aWord(1); while (w.en.includes(' ') || w.en.length > 6); return this._letter(w, 0, t, 'first', '첫 글자를 골라요'); },
+  NOT_FIRST: ['phone', 'eye', 'ear', 'grapes'],      // 첫 소리와 첫 글자가 다르거나, 첫 글자를 가리면 나쁜 말이 되는 낱말
+  _first(t) { let w; do w = this.aWord(1); while (w.en.includes(' ') || w.en.length > 6 || this.NOT_FIRST.includes(w.en)); return this._letter(w, 0, t, 'first', '첫 글자를 골라요'); },
   _spell(t) {
     let w; do w = this.aWord(t); while (w.en.includes(' ') || w.en.length < 3 || w.en.length > 9);
     const at = []; for (let i = 1; i < w.en.length; i++) at.push([i, 'aeiou'.includes(w.en[i]) ? 3 : 1]);
@@ -1169,7 +1185,7 @@ const Quiz = {
     const L = COLORS.filter(c => c[3] <= t), c = pick(L), bad = (a, b) => COLOR_ALIKE.some(g => g.includes(a) && g.includes(b)), q = { type: 'color', key: 'color:' + c[0], tier: t, head: '수영 모자는 무슨 색일까요?', color: c[2], txt: 'What color is it?', say: 'What color is it?', sayAfter: c[0], ex: { en: c[0], ko: c[1], e: '' } };
     return this.put(q, { t: c[0] }, shuffle(L.filter(x => x !== c && !bad(x[0], c[0]))).slice(0, 2).map(x => ({ t: x[0] })));
   },
-  OPP_ALIKE: [['small', 'short', 'low', 'thin', 'weak', 'shallow', 'light'], ['big', 'tall', 'long', 'high', 'thick', 'strong', 'deep', 'heavy'], ['down', 'low', 'below', 'sink'], ['up', 'high', 'above', 'float'], ['last', 'finish', 'late'], ['first', 'start', 'early', 'new'], ['day', 'light'], ['night', 'late'], ['push', 'start'], ['fast', 'early'], ['slow', 'late', 'quiet'], ['off', 'closed'], ['on', 'open']],
+  OPP_ALIKE: [['small', 'short', 'low', 'thin', 'weak', 'shallow', 'light'], ['big', 'tall', 'long', 'high', 'thick', 'strong', 'deep', 'heavy'], ['down', 'low', 'below', 'sink'], ['up', 'high', 'above', 'float'], ['last', 'finish', 'late'], ['first', 'start', 'early', 'new'], ['day', 'light'], ['night', 'late'], ['push', 'start'], ['fast', 'early'], ['slow', 'late', 'quiet'], ['off', 'closed'], ['on', 'open'], ['quiet', 'low'], ['loud', 'high']],
   _opp(t) {
     const L = OPPOSITES.filter(o => o[4] <= Math.max(2, t)), hard = L.filter(o => o[4] === t), o = pick(hard.length && chance(0.6) ? hard : L), rev = !o[5] && chance(0.5), [a, b, ka, kb] = rev ? [o[1], o[0], o[3], o[2]] : o;
     const q = { type: 'opp', key: 'opp:' + a, tier: t, head: '반대말을 골라요', txt: a + ' ↔ ?', sub: ka, say: a, sayAfter: b, ex: { en: a + ' ↔ ' + b, ko: ka + ' ↔ ' + kb, e: '' } }, near = (x, y) => this.OPP_ALIKE.some(g => g.includes(x) && g.includes(y));
@@ -1400,12 +1416,12 @@ const STORY = [
     before: [
       ['bean', 'Lesson one! Freestyle!', '첫 번째 수업! 자유형!', 5],
       ['bean', 'Kick, kick, kick! Big arms!', '발은 찰싹찰싹! 팔은 크게 크게!', 5],
-      ['me', 'Can I wear my ducky?', '오리 튜브 해도 돼?', 0],
+      ['me', 'Can I use my ducky float?', '오리 튜브 해도 돼?', 0],
       ['bean', 'Okay. But no crying!', '좋아. 대신 울기 없기!', 5]
     ],
     after: [
       ['me', 'I did it! That was freestyle!', '해냈다! 방금 그거 자유형이었어!', 1, 'win'],
-      ['bean', 'Hmm… You pass! Just a little.', '흠… 통과! 아슬아슬하게.', 5],
+      ['bean', 'Hmm… You pass! Just barely.', '흠… 통과! 아슬아슬하게.', 5],
       ['dad', 'My arms go the wrong way!', '아빠 팔은 왜 거꾸로 돌지?', 2],
       ['bean', 'Dad, you fail. Again.', '아빠, 또 탈락.', 5]
     ]
@@ -1450,7 +1466,7 @@ const STORY = [
     ],
     after: [
       ['me', 'Ribbit! I swim like a frog!', '개굴! 나 개구리처럼 헤엄친다!', 1, 'win'],
-      ['dad', "Help! My legs don't open!", '도와줘! 다리가 안 펴져!', 2],
+      ['dad', 'Help! My legs are stuck!', '도와줘! 다리가 안 펴져!', 2],
       ['mom', 'Every time…', '또 시작이네…', 0]
     ]
   },
@@ -1460,9 +1476,10 @@ const STORY = [
       ['me', 'Wow! So many puppies!', '우아! 강아지가 이렇게 많다니!', 3],
       ['max', "Hey, doggy paddle! I'm Max. Catch!", '안녕, 개헤엄! 난 맥스야. 받아라, 물풍선!', 1, 'win'],
       ['ref', 'Stop! Look at my sign.', '그만! 내 팻말을 보세요.', 5],
-      ['ref', 'Green is GO. Red is STOP.', '초록은 GO, 빨강은 STOP! 빨강일 때 던지면 카드예요.', 5],
+      ['ref', 'Green is GO. Red is STOP.', '초록은 GO, 빨강은 STOP!', 5],
+      ['ref', 'If you throw on red, you get a card.', '빨강일 때 던지면 카드예요.', 5],
       ['ref', 'Two yellow cards, and you are out!', '옐로카드 두 장이면 퇴장입니다!', 5],
-      ['bean', 'Eyes open! Mouth closed!', '눈은 뜨고! 입은 다물고! 안 그러면 물 먹어!', 5]
+      ['bean', "Eyes open! Mouth closed! Or you'll swallow water!", '눈은 뜨고! 입은 다물고! 안 그러면 물 먹어!', 5]
     ],
     after: [
       ['me', 'A medal! A real medal!', '메달이다! 진짜 메달!', 1, 'win'],
@@ -1532,7 +1549,8 @@ const STORY = [
     id: 'final', where: 'final', ko: '월드 그랜드 파이널', en: 'World Grand Final', lv: 10, go: ['meet', 'final'], goal: '월드 그랜드 파이널에서 1등 하기', first: true, xp: 150,
     before: [
       ['ref', 'Four strokes. One champion.', '네 가지 영법. 단 한 명의 챔피언!', 5],
-      ['mom', 'Fly, back, breast, free. You know them all.', '접영, 배영, 평영, 자유형. 넌 다 할 줄 알아.', 0],
+      ['mom', 'Butterfly, backstroke, breaststroke, freestyle!', '접영, 배영, 평영, 자유형!', 0],
+      ['mom', 'You know them all.', '넌 다 할 줄 알아.', 0],
       ['dad', 'You are always my number one.', '무슨 일이 있어도 {me:은/는} 아빠의 1등이야.', 0],
       ['me', "Let's go!", '가자!', 5, 'win']
     ],
@@ -1562,9 +1580,9 @@ const WHO = {
 const BEAN_SAYS = {
   3: [['Wow! Super pass!', '우아! 슈퍼 통과!'], ['Perfect! Who taught you? Me!', '완벽해! 누가 가르쳤게? 나야 나!']],
   2: [['You pass! Good job!', '통과! 잘했어!'], ['Nice! But no snacks yet!', '좋아! 간식은 아직 안 돼!']],
-  1: [['You pass… just a little.', '통과… 아슬아슬하게.'], ['Again! Again!', '다시! 다시!']],
+  1: [['You pass… just barely.', '통과… 아슬아슬하게.'], ['Again! Again!', '다시! 다시!']],
   win: [['That is MY student!', '내 제자라고요!'], ['Tweet! Champion!', '삑! 챔피언!']],
-  lose: [['Not today. Again tomorrow!', '오늘은 아니네. 내일 또 하자!'], ["You didn't win… YET!", '못 이긴 게 아니야. 「아직」이야!']],
+  lose: [['Not today. Try again tomorrow!', '오늘은 아니네. 내일 또 하자!'], ["You haven't won… YET!", '못 이긴 게 아니야. 「아직」이야!']],
   stop: [['Red means STOP. Say it!', '빨강은 STOP! 따라 해!'], ['Wait for GO, okay?', 'GO 가 나올 때까지 기다리기, 알았지?']],
   early: [['Listen for the beep!', '삐 소리를 잘 듣고 출발!'], ['Too early! Wait for it…', '너무 빨라! 기다렸다가… 지금!']],
   guess: [['Slow down. Think first!', '천천히! 먼저 생각하고 누르기!'], ['No guessing! Read it first!', '찍기 없기! 먼저 읽어 보기!']]
@@ -2959,7 +2977,7 @@ const UI = {
     this.picks($('dPup'), $('dCap'), true); $('dName').addEventListener('input', e => { Store.d.name = e.target.value.trim().slice(0, 8); Store.save(); });
   },
   wordSheet() {
-    const W = Store.d.words, L = Object.keys(W).sort((a, b) => W[b].t - W[a].t), bad = L.filter(k => W[k].bad > W[k].ok || (W[k].bad && W[k].ok < 2)), good = L.filter(k => !bad.includes(k)), row = (k, c) => speakBtn(k, W[k].ko, W[k].e, c);
+    const W = Store.d.words, L = Object.keys(W).sort((a, b) => W[b].t - W[a].t), bad = L.filter(k => W[k].bad > W[k].ok || (W[k].bad && W[k].ok < 2)), good = L.filter(k => !bad.includes(k)), row = (k, c) => speakBtn(k, Quiz.mean(k, W[k].ko), (WordBook.by[k] || W[k]).e, c);
     this.sheet('낱말장', 'My Words', L.length ? `<h3>한 번 더 볼 말 ${bad.length}개 — 누르면 읽어 줘요</h3>${bad.length ? `<div class="words">${bad.slice(0, 60).map(k => row(k, 'bad')).join('')}</div>` : '<p class="none">틀린 말이 하나도 없어요. 대단해요!</p>'}${good.length ? `<h3>맞힌 말 ${good.length}개</h3><div class="words">${good.slice(0, 120).map(k => row(k)).join('')}</div>` : ''}` : '<p class="none">아직 비어 있어요. 수업에서 푼 낱말이 여기에 모여요.</p>');
   },
   mapSheet() {
@@ -3064,7 +3082,7 @@ const UI = {
   gains(g) { const bar = (n, a, b, add, cls) => `<div><span>${n}</span><div class="rope ${cls}" style="--k:${b.n > a.n ? 0 : a.k}" data-k="${b.k}"><i></i></div><em>+${add}</em></div>`; return `<div class="gain">${bar(`선수 Lv.${g.b.n}`, g.a, g.b, g.xp, '')}${g.sk.slice(0, 1).map(s => bar(`${(STROKES[s.id] || DIVE).ko} Lv.${s.b.n}`, s.a, s.b, s.add, 'aqua')).join('')}</div>`; },
   grow() { setTimeout(() => { for (const r of $('stageBox').querySelectorAll('[data-k]')) r.style.setProperty('--k', r.dataset.k); }, 350); },
   bean(kind) { const b = pick(BEAN_SAYS[kind]); return { html: `<div class="cheer">${pupFace(PUPS.bean, { cap: '#ff5a4e', happy: kind === 'win' || kind > 1 })}<p><b>${esc(b[0])}</b>${esc(b[1])}</p></div>`, en: b[0] }; },
-  wordChips(L) { if (!L.length) return ''; const seen = new Set(), U = L.filter(x => !seen.has(x.ex.en) && seen.add(x.ex.en)); return `<h3>오늘 만난 영어 — 누르면 읽어 줘요</h3><div class="words">${U.sort((a, b) => a.ok - b.ok).slice(0, 12).map(x => speakBtn(x.ex.en.replace(' ↔ ', ', ').replace(' — ', ' '), x.ex.ko, x.ex.e, x.ok ? '' : 'bad')).join('')}</div>`; },
+  wordChips(L) { if (!L.length) return ''; const seen = new Set(), U = L.filter(x => !seen.has(x.ex.en) && seen.add(x.ex.en)); return `<h3>오늘 만난 영어 — 누르면 읽어 줘요</h3><div class="words">${U.sort((a, b) => a.ok - b.ok).slice(0, 12).map(x => speakBtn(x.ex.en.replace(' ↔ ', ', ').replace(' — ', ' '), Quiz.mean(x.ex.en, x.ex.ko), x.ex.e, x.ok ? '' : 'bad')).join('')}</div>`; },
   resLesson(o) { const B = this.bean(o.stars); this.stage(`<div class="res-h"><div>${this.stars(o.stars)}<h2>${o.title}</h2></div><div class="stamp">PASS<small>통과</small></div></div>${B.html}<div class="stats">${o.stats.map(s => `<div><b>${s[1]}</b>${s[0]}</div>`).join('')}</div>${this.gains(o.gain)}<div class="rowb"><button class="btn" data-v="again">${ic('again')}한 번 더</button><button class="btn main" data-v="next">계속</button></div>${this.wordChips(o.words)}`); this.grow(); return B.en; },
   resMeet(o) {
     const B = this.bean(o.rank === 1 ? 'win' : o.out || (o.rank <= 3 ? 2 : 'lose')), head = o.out ? '<div><h2><span class="en">Red Card!</span>퇴장당했어요</h2></div>' : `${o.rank <= 3 ? medalSvg(o.rank) : ''}<div><h2><span class="en">${ORD[o.rank]} place!</span>${o.rank === 1 ? '금메달!' : o.rank === 2 ? '은메달!' : o.rank === 3 ? '동메달!' : `${o.rank}등으로 들어왔어요`}</h2>${o.newBest ? '<span class="lvb" style="background:var(--ok)">내 최고 기록!</span>' : ''}</div>`;

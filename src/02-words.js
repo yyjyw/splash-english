@@ -260,7 +260,7 @@ const WORDS = {
     ['angry', '화난', '😡', 1],
     ['hot', '더운', '🥵', 2],
     ['cold', '추운', '🥶', 2],
-    ['sleepy', '졸린', '😴', 2],
+    ['sleepy', '졸린', '🥱', 2],
     ['sick', '아픈', '🤒', 2],
     ['scared', '무서워하는', '😱', 3],
     ['surprised', '놀란', '😲', 3]
@@ -272,7 +272,7 @@ const WORDS = {
     ['dance', '춤추다', '💃', 2],
     ['sleep', '자다', '🛌', 2],
     ['cry', '울다', '😭', 2],
-    ['laugh', '웃다', '😂', 2],
+    ['laugh', '웃다', '😆', 2],
     ['write', '쓰다', '✍️', 2],
     ['clap', '손뼉 치다', '👏', 2],
     ['climb', '기어오르다', '🧗', 3],
@@ -314,7 +314,8 @@ const ALIKE = [
   ['snow', 'snowman'], ['beach', 'island', 'wave'], ['rain', 'cloud', 'water', 'lightning'], ['candy', 'lollipop'], ['cake', 'pancakes'], ['bread', 'sandwich'],
   ['noodles', 'spaghetti'], ['hat', 'crown'], ['shoes', 'boots'], ['coat', 'shirt', 'dress'], ['glasses', 'goggles'], ['baby', 'boy', 'girl'], ['house', 'school', 'castle', 'hospital', 'bank'],
   ['sick', 'hot', 'cold'], ['scared', 'surprised'], ['sad', 'sleepy'], ['run', 'walk'], ['hand', 'arm'], ['crocodile', 'lizard', 'dinosaur'], ['horse', 'unicorn', 'zebra'], ['ambulance', 'police car', 'fire truck', 'car', 'taxi', 'truck'],
-  ['monkey', 'gorilla'], ['bat', 'bird', 'mouse'], ['bike', 'motorcycle'], ['train', 'subway'], ['clock', 'watch'], ['bus', 'subway'], ['squirrel', 'raccoon', 'otter', 'hedgehog', 'hamster'], ['tree', 'leaf', 'flower', 'cactus'], ['mountain', 'volcano'], ['earth', 'moon'], ['bear', 'koala', 'panda'], ['mouth', 'tongue', 'tooth'], ['foot', 'leg']
+  ['monkey', 'gorilla'], ['bat', 'bird', 'mouse'], ['bike', 'motorcycle'], ['train', 'subway'], ['clock', 'watch'], ['bus', 'subway'], ['squirrel', 'raccoon', 'otter', 'hedgehog', 'hamster'], ['tree', 'leaf', 'flower', 'cactus'], ['mountain', 'volcano'], ['earth', 'moon'], ['bear', 'koala', 'panda'], ['mouth', 'tongue', 'tooth'], ['foot', 'leg'],
+  ['desert', 'cactus'], ['desert', 'sun'], ['desert', 'mountain'], ['volcano', 'fire'], ['candy', 'chocolate'], ['sandwich', 'hamburger'], ['sandwich', 'hot dog']
 ];
 
 /* 색깔: [영어, 뜻, 색, 난이도] */
@@ -398,7 +399,7 @@ const RHYMES = [
   ['rain', 'train', ['snow', 'ran'], 3],
   ['swim', 'gym', ['swan', 'dive'], 3],
   ['whale', 'snail', ['wheel', 'shark'], 4],
-  ['bear', 'chair', ['beer', 'tiger'], 4],
+  ['bear', 'chair', ['bell', 'tiger'], 4],
   ['kite', 'night', ['kit', 'sky'], 4]
 ];
 
@@ -451,7 +452,7 @@ const COACH_WORDS = [
   ['Slow down!', '천천히 해!', 3],
   ['Watch out!', '조심해!', 3],
   ['Keep going!', '계속 가!', 3],
-  ['Hurry up!', '서둘러!', 3],
+  ['Try again!', '다시 해 봐!', 3],
   ['Relax!', '힘을 빼!', 3],
   ['Hold your breath!', '숨을 참아!', 3],
   ['Blow bubbles!', '보글보글 숨을 내쉬어!', 3],
@@ -541,7 +542,7 @@ const ORDERS = [
   ['I can swim fast.', ['I swim can fast.', 'Fast I swim can.'], '나는 빨리 수영할 수 있어요.', 3],
   ['She is my coach.', ['She my is coach.', 'My coach she is my.'], '그분은 내 코치예요.', 3],
   ["Let's go swimming!", ["Let's swimming go!", "Go let's swimming!"], '수영하러 가자!', 3],
-  ['I like red apples.', ['I like apples red.', 'I red like apples.'], '나는 빨간 사과를 좋아해요.', 3],
+  ['I like red apples.', ['I red apples like.', 'I red like apples.'], '나는 빨간 사과를 좋아해요.', 3],
   ['What is your name?', ['What your is name?', 'Your what name is?'], '이름이 뭐예요?', 3],
   ['The water is very cold.', ['The water very is cold.', 'Very the water cold is.'], '물이 아주 차가워요.', 4],
   ['Do you have a towel?', ['You do have towel a?', 'Have do you a towel?'], '수건 있어요?', 4],
@@ -567,11 +568,11 @@ const RIDDLES = [
   ['I have long ears. Hop, hop, hop!', 'rabbit', ['cow', 'bee'], '귀가 길고 깡충깡충, 토끼!', 1],
   ['I am hot. I shine in the day.', 'sun', ['moon', 'star'], '낮에 빛나는 뜨거운 해!', 1],
   ['I say, “Buzz!” I make honey.', 'bee', ['ant', 'dog'], '윙윙! 꿀을 만드는 벌!', 1],
-  ["I can swim, but I can't fly.", 'penguin', ['duck', 'bee'], '헤엄은 치지만 못 나는 펭귄!', 1],
+  ["I can swim, but I can't fly.", 'penguin', ['duck', 'bee'], '헤엄은 치지만 못 나는 펭귄!', 2],
   ['I am a red fruit. I start with A.', 'apple', ['banana', 'lemon'], 'A로 시작하는 빨간 과일, 사과!', 1],
-  ['I have eight arms. I live in the sea.', 'octopus', ['crab', 'whale'], '팔이 여덟 개, 문어!', 1],
-  ['I have a very long neck.', 'giraffe', ['pig', 'bear'], '목이 아주 긴 기린!', 1],
-  ['I am slow. I have a hard shell.', 'turtle', ['rabbit', 'dog'], '느리고 딱딱한 등딱지, 거북!', 1],
+  ['I have eight arms. I live in the sea.', 'octopus', ['crab', 'whale'], '팔이 여덟 개, 문어!', 2],
+  ['I have a very long neck.', 'giraffe', ['pig', 'bear'], '목이 아주 긴 기린!', 2],
+  ['I am slow. I have a hard shell.', 'turtle', ['rabbit', 'dog'], '느리고 딱딱한 등딱지, 거북!', 2],
   ['I am cold and sweet. I melt in the sun.', 'ice cream', ['pizza', 'candy'], '차갑고 달콤해요. 해가 뜨면 녹는 아이스크림!', 2],
   ["I have two hands, but I can't clap.", 'clock', ['monkey', 'baby'], '시곗바늘도 영어로 hand예요!', 2],
   ["I have four legs, but I can't walk.", 'chair', ['dog', 'horse'], '다리는 네 개인데 못 걷는 의자!', 2],
@@ -593,14 +594,14 @@ const RIDDLES = [
   ['Which room has no doors?', 'mushroom', ['bedroom', 'bathroom'], '버섯(mushroom)에는 문이 없죠!', 3],
   ['Which bow is in the sky?', 'rainbow', ['elbow', 'bow tie'], '하늘에 있는 bow는 rainbow!', 3],
   ['Which nut has a hole in it?', 'donut', ['peanut', 'walnut'], '구멍 난 nut, donut!', 3],
-  ['Which fish is in the night sky?', 'starfish', ['goldfish', 'catfish'], '별(star)이 들어간 불가사리!', 3],
+  ['Which fish looks like a star?', 'starfish', ['goldfish', 'catfish'], '별(star) 모양 불가사리!', 3],
   ['Which letter is an insect?', 'B', ['K', 'M'], 'B는 bee(벌)와 소리가 같아요!', 3],
   ['Which letter can you drink?', 'T', ['F', 'S'], 'T는 tea(차)와 소리가 같아요!', 3],
-  ['Which letter is in your face?', 'I', ['L', 'N'], 'I는 eye(눈)와 소리가 같아요!', 3],
+  ['Which letter is on your face?', 'I', ['L', 'N'], 'I는 eye(눈)와 소리가 같아요!', 3],
   ['Which letter is full of water?', 'C', ['D', 'F'], 'C는 sea(바다)와 소리가 같아요!', 3],
   ['Which letter asks a question?', 'Y', ['H', 'R'], 'Y는 why(왜?)와 소리가 같아요!', 3],
   ['I fly at night. I sleep upside down.', 'bat', ['eagle', 'butterfly'], '거꾸로 매달려 자는 박쥐!', 3],
-  ['It gets wet when it dries you.', 'a towel', ['the sun', 'a fan'], '나를 말려 주면서 자기는 젖는 수건!', 4],
+  ['I get wet when I dry you.', 'a towel', ['the sun', 'a fan'], '나를 말려 주면서 자기는 젖는 수건!', 4],
   ["What has teeth but can't bite?", 'a comb', ['a shark', 'a dog'], '빗살도 영어로 teeth!', 4],
   ["What has a neck but no head?", 'a bottle', ['a giraffe', 'a duck'], '병에도 목(neck)이 있어요!', 4],
   ["What can you catch but not throw?", 'a cold', ['a ball', 'a fish'], 'catch a cold = 감기에 걸리다!', 4],

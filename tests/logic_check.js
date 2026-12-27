@@ -1,5 +1,5 @@
 // 화면 없이 확인할 수 있는 것들: 영어 문제, 이야기, 경기 규칙, 잠수, 저장.   사용: node tests/logic_check.js   (몇 초)
-const X = require('./load.js')(), run = require('./sim.js')(X), { Rand, Store, Quiz, WordBook, STORY, WHO, STROKES, STROKE_IDS, MEETS, MEET, MEDLEY, RIVALS, PUPS, MY_PUPS, CAPS, COUNTRIES, ITEMS, FOULS, TUNE, BEAN_SAYS, Race, DiveRun, diveWords } = X;
+const X = require('./load.js')(), run = require('./sim.js')(X), { Rand, Store, Quiz, WordBook, STORY, WHO, STROKES, STROKE_IDS, MEETS, MEET, MEDLEY, RIVALS, PUPS, MY_PUPS, CAPS, COUNTRIES, ITEMS, FOULS, TUNE, BEAN_SAYS, COLORS, SWIM_WORDS, SEQS, Race, DiveRun, diveWords } = X;
 let bad = 0, n = 0; const ok = (c, msg) => { n++; if (!c) { bad++; if (bad < 40) console.log('  ✗ ' + msg); } }, part = (name, f) => { const b = bad, m = n; f(); console.log((bad === b ? 'PASS ' : 'FAIL ') + name + ' (' + (n - m) + '가지)'); };
 Rand.seed(20); Store.load();
 
@@ -14,6 +14,21 @@ part('영어 문제: 보기·정답·풀이가 온전한지', () => {
   for (const t of ['pic', 'word', 'hear', 'first', 'spell', 'count', 'color', 'opp', 'fill', 'rhyme', 'odd', 'reply', 'order', 'seq', 'swim', 'coach', 'flag', 'riddle', 'silly']) ok(types[t] > 5, '문제 종류 ' + t + ' 가 안 나옴');
   Quiz.hearing = false; for (let i = 0; i < 1500; i++) ok(!Quiz.make({ tier: 1 + i % 5 }).ear, '소리가 없는데 듣기 문제가 나옴'); Quiz.hearing = true;
   for (const c of 'abcdefghijklmnopqrstuvwxyz') ok((Quiz.LETTERS[c] || '').length >= 2 && !Quiz.LETTERS[c].includes(c), '헷갈리는 글자 ' + c);
+});
+
+part('빈칸 글자: 나쁜 말이나 두 답이 되는 글자가 안 나오는지', () => {
+  const soft = 'eiy', same = (w, x) => { const a = w[0], s = soft.includes(w[1]); return (a === 'c' && x === (s ? 's' : 'k')) || (a === 'k' && x === 'c' && !s) || (a === 's' && x === 'c' && s) || (a === 'j' && x === 'g' && s) || (/^ph/.test(w) && x === 'f') || (/^kn/.test(w) && x === 'n') || (/^wr/.test(w) && x === 'r'); };
+  for (const k in Quiz.SKIP) ok(WordBook.by[k], 'SKIP 의 ' + k + ' 가 낱말 은행에 없음'); for (const k of Quiz.NOT_FIRST) ok(WordBook.by[k], 'NOT_FIRST 의 ' + k + ' 가 낱말 은행에 없음');
+  for (const w of WordBook.all) if (/^[a-z]{3,9}$/.test(w.en)) for (let i = 0; i < w.en.length; i++) for (let k = 0; k < 12; k++) {      // 모든 낱말, 모든 자리
+    const L = Quiz.wrongLetters(w, w.en[i], i === 0); ok(L.length === 2 && L[0] !== L[1] && !L.includes(w.en[i]), w.en + ' 의 보기 글자 ' + L); ok(!L.some(x => (Quiz.SKIP[w.en] || '').includes(x)), w.en + ' 에 빼야 할 글자가 나옴'); if (!i && w.lv === 1 && w.en.length <= 6 && !Quiz.NOT_FIRST.includes(w.en)) ok(!L.some(x => same(w.en, x)), w.en + ' 의 첫소리와 같은 글자가 나옴 ' + L);
+  }
+  for (let i = 0; i < 1500; i++) { const q = Quiz._first(1 + i % 2); ok(!Quiz.NOT_FIRST.includes(q.ex.en), q.ex.en + ' 는 첫 글자 문제로 내지 않는다'); }
+});
+
+part('보기와 뜻: 그림 하나에 답이 둘이거나, 낱말장에 엉뚱한 뜻이 나오지 않는지', () => {
+  for (const w of WordBook.all) for (let i = 0; i < 25; i++) { const t = 1 + i % 3, L = Quiz.others(w, t, Quiz.nOpt(t)); ok(L.length === Quiz.nOpt(t), w.en + ' 보기 수'); for (const x of L) { ok(x.cat === w.cat || !(Quiz.HUMAN.includes(x.cat) && Quiz.HUMAN.includes(w.cat)), w.en + ' 와 ' + x.en + ' 가 섞임'); ok(!WordBook.alike(x.en, w.en), w.en + ' 와 ' + x.en + ' 는 헷갈림'); } }
+  for (const w of WordBook.all) ok(Quiz.mean(w.en, '풀이').includes(w.ko), w.en + ' 의 뜻');
+  for (const [en, ko] of [].concat(COLORS, SWIM_WORDS, ...SEQS.map(s => s[2]))) ok(Quiz.mean(en, ko).replace(/ /g, '').includes(ko.replace(/ /g, '')) || !WordBook.by[en] || WordBook.by[en].ko === ko, `${en} 의 뜻이 둘(${ko}, ${(WordBook.by[en] || {}).ko}): Quiz.TWO 에 넣기`);
 });
 
 part('이야기: 등장인물·표정·갈 곳', () => {

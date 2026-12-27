@@ -28,12 +28,12 @@ const STORY = [
     before: [
       ['bean', 'Lesson one! Freestyle!', '첫 번째 수업! 자유형!', 5],
       ['bean', 'Kick, kick, kick! Big arms!', '발은 찰싹찰싹! 팔은 크게 크게!', 5],
-      ['me', 'Can I wear my ducky?', '오리 튜브 해도 돼?', 0],
+      ['me', 'Can I use my ducky float?', '오리 튜브 해도 돼?', 0],
       ['bean', 'Okay. But no crying!', '좋아. 대신 울기 없기!', 5]
     ],
     after: [
       ['me', 'I did it! That was freestyle!', '해냈다! 방금 그거 자유형이었어!', 1, 'win'],
-      ['bean', 'Hmm… You pass! Just a little.', '흠… 통과! 아슬아슬하게.', 5],
+      ['bean', 'Hmm… You pass! Just barely.', '흠… 통과! 아슬아슬하게.', 5],
       ['dad', 'My arms go the wrong way!', '아빠 팔은 왜 거꾸로 돌지?', 2],
       ['bean', 'Dad, you fail. Again.', '아빠, 또 탈락.', 5]
     ]
@@ -78,7 +78,7 @@ const STORY = [
     ],
     after: [
       ['me', 'Ribbit! I swim like a frog!', '개굴! 나 개구리처럼 헤엄친다!', 1, 'win'],
-      ['dad', "Help! My legs don't open!", '도와줘! 다리가 안 펴져!', 2],
+      ['dad', 'Help! My legs are stuck!', '도와줘! 다리가 안 펴져!', 2],
       ['mom', 'Every time…', '또 시작이네…', 0]
     ]
   },
@@ -88,9 +88,10 @@ const STORY = [
       ['me', 'Wow! So many puppies!', '우아! 강아지가 이렇게 많다니!', 3],
       ['max', "Hey, doggy paddle! I'm Max. Catch!", '안녕, 개헤엄! 난 맥스야. 받아라, 물풍선!', 1, 'win'],
       ['ref', 'Stop! Look at my sign.', '그만! 내 팻말을 보세요.', 5],
-      ['ref', 'Green is GO. Red is STOP.', '초록은 GO, 빨강은 STOP! 빨강일 때 던지면 카드예요.', 5],
+      ['ref', 'Green is GO. Red is STOP.', '초록은 GO, 빨강은 STOP!', 5],
+      ['ref', 'If you throw on red, you get a card.', '빨강일 때 던지면 카드예요.', 5],
       ['ref', 'Two yellow cards, and you are out!', '옐로카드 두 장이면 퇴장입니다!', 5],
-      ['bean', 'Eyes open! Mouth closed!', '눈은 뜨고! 입은 다물고! 안 그러면 물 먹어!', 5]
+      ['bean', "Eyes open! Mouth closed! Or you'll swallow water!", '눈은 뜨고! 입은 다물고! 안 그러면 물 먹어!', 5]
     ],
     after: [
       ['me', 'A medal! A real medal!', '메달이다! 진짜 메달!', 1, 'win'],
@@ -160,7 +161,8 @@ const STORY = [
     id: 'final', where: 'final', ko: '월드 그랜드 파이널', en: 'World Grand Final', lv: 10, go: ['meet', 'final'], goal: '월드 그랜드 파이널에서 1등 하기', first: true, xp: 150,
     before: [
       ['ref', 'Four strokes. One champion.', '네 가지 영법. 단 한 명의 챔피언!', 5],
-      ['mom', 'Fly, back, breast, free. You know them all.', '접영, 배영, 평영, 자유형. 넌 다 할 줄 알아.', 0],
+      ['mom', 'Butterfly, backstroke, breaststroke, freestyle!', '접영, 배영, 평영, 자유형!', 0],
+      ['mom', 'You know them all.', '넌 다 할 줄 알아.', 0],
       ['dad', 'You are always my number one.', '무슨 일이 있어도 {me:은/는} 아빠의 1등이야.', 0],
       ['me', "Let's go!", '가자!', 5, 'win']
     ],
@@ -190,9 +192,9 @@ const WHO = {
 const BEAN_SAYS = {
   3: [['Wow! Super pass!', '우아! 슈퍼 통과!'], ['Perfect! Who taught you? Me!', '완벽해! 누가 가르쳤게? 나야 나!']],
   2: [['You pass! Good job!', '통과! 잘했어!'], ['Nice! But no snacks yet!', '좋아! 간식은 아직 안 돼!']],
-  1: [['You pass… just a little.', '통과… 아슬아슬하게.'], ['Again! Again!', '다시! 다시!']],
+  1: [['You pass… just barely.', '통과… 아슬아슬하게.'], ['Again! Again!', '다시! 다시!']],
   win: [['That is MY student!', '내 제자라고요!'], ['Tweet! Champion!', '삑! 챔피언!']],
-  lose: [['Not today. Again tomorrow!', '오늘은 아니네. 내일 또 하자!'], ["You didn't win… YET!", '못 이긴 게 아니야. 「아직」이야!']],
+  lose: [['Not today. Try again tomorrow!', '오늘은 아니네. 내일 또 하자!'], ["You haven't won… YET!", '못 이긴 게 아니야. 「아직」이야!']],
   stop: [['Red means STOP. Say it!', '빨강은 STOP! 따라 해!'], ['Wait for GO, okay?', 'GO 가 나올 때까지 기다리기, 알았지?']],
   early: [['Listen for the beep!', '삐 소리를 잘 듣고 출발!'], ['Too early! Wait for it…', '너무 빨라! 기다렸다가… 지금!']],
   guess: [['Slow down. Think first!', '천천히! 먼저 생각하고 누르기!'], ['No guessing! Read it first!', '찍기 없기! 먼저 읽어 보기!']]
