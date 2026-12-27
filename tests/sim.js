@@ -2,7 +2,7 @@
 module.exports = X => {
   const { Race, MEET, TUNE, rnd, chance, pickRivals, clamp } = X;
   function run(meetId, legs, p, log) {
-    const M = MEET[meetId] || null, r = new Race({ kind: M ? 'meet' : 'lesson', legs, dist: M ? M.dist : 50, meet: M, me: { name: '나', lv: typeof p.sk === 'function' ? p.sk : () => p.sk, dive: p.dive || 0 }, rivals: M ? pickRivals(M) : [], easy: p.easy || 0 });
+    const M = MEET[meetId] || null, r = new Race({ kind: M ? 'meet' : 'lesson', legs, dist: M ? M.dist : 50, meet: M, me: { name: 'Me', lv: typeof p.sk === 'function' ? p.sk : () => p.sk, dive: p.dive || 0 }, rivals: M ? pickRivals(M) : [], easy: p.easy || 0 });
     const think = () => clamp(p.sec * rnd(0.6, 1.5), 0.7, TUNE.limit), next = () => { n++; wait = think(); asked = 0; };
     let n = 0, wait = 0, asked = 0, hold = 1.5, useAt = 2; const cnt = {};
     r.start(); r.react(rnd(0.2, 0.8)); next();

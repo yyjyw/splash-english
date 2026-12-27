@@ -23,10 +23,9 @@ function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { co
 // 무게를 준 제비뽑기: [[값, 무게], …]
 function weighted(list) { let s = 0; for (const x of list) s += x[1]; let r = rand() * s; for (const x of list) { r -= x[1]; if (r <= 0) return x[0]; } return list[list.length - 1][0]; }
 function fmtSec(s) { const m = Math.floor(s / 60), r = s - m * 60; return (m ? m + ':' + (r < 10 ? '0' : '') : '') + r.toFixed(2); }
-// 받침이 있으면 앞 말, 없으면 뒤 말: josa('선수', '은', '는') → '선수는'
-function josa(w, a, b) { const c = w.charCodeAt(w.length - 1), k = c >= 0xAC00 && c <= 0xD7A3 ? (c - 0xAC00) % 28 > 0 : /[lmnr1378036]$/i.test(w); return w + (k ? a : b); }
 
 /* ===== 저장소 (이 기기의 브라우저에만 저장, 서버·계정 없음) ===== */
+const NO_NAME = 'Buddy', NAME_MAX = 10;                       // 이름을 비우면 쓰는 이름, 이름의 길이
 const Store = {
   key: 'swimEnglish.v1', d: null,
   defaults() {
@@ -44,10 +43,10 @@ const Store = {
     for (const k in def) { const a = def[k], b = d[k]; out[k] = typeof a === 'object' ? (obj(b) ? Object.assign({}, a, b) : a) : typeof a === 'number' ? (Number.isFinite(b) && b >= 0 ? b : a) : typeof b === typeof a ? b : a; }
     for (const k in def.set) if (typeof out.set[k] !== 'boolean') out.set[k] = def.set[k];
     for (const k in def.n) if (!Number.isFinite(out.n[k])) out.n[k] = 0;
-    for (const k in out.words) { const w = out.words[k]; if (!obj(w) || !Number.isFinite(w.ok) || !Number.isFinite(w.bad)) delete out.words[k]; }
+    for (const k in out.words) { const w = out.words[k]; if (!obj(w) || !Number.isFinite(w.ok) || !Number.isFinite(w.bad)) delete out.words[k]; else out.words[k] = { ok: w.ok, bad: w.bad, t: w.t || 0 }; }
     for (const k in out.medals) if (![1, 2, 3].includes(out.medals[k])) delete out.medals[k];
     for (const o of [out.best, out.lose]) for (const k in o) if (!Number.isFinite(o[k])) delete o[k];
-    out.stage = clamp(Math.floor(out.stage), 0, 2); out.ch = Math.floor(out.ch); out.name = out.name.slice(0, 8);
+    out.stage = clamp(Math.floor(out.stage), 0, 2); out.ch = Math.floor(out.ch); out.name = out.name === '\uBABD\uC774' ? NO_NAME : out.name.slice(0, NAME_MAX);      // 예전 판에서 이름을 비웠을 때 넣어 주던 우리말 이름은 영어 이름으로 바꾼다
     return out;
   },
   load() { let d = null; try { d = JSON.parse(localStorage.getItem(this.key)); } catch (e) { } this.d = this.fix(d && typeof d === 'object' ? d : {}); },

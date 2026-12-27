@@ -1,8 +1,8 @@
 {
-  "name": "어푸어푸 잉글리시",
-  "short_name": "어푸어푸",
-  "description": "영어를 맞히면 수영이 느는 강아지 수영학교 게임",
-  "lang": "ko",
+  "name": "Splash English",
+  "short_name": "Splash",
+  "description": "Answer in English, swim faster, and race puppies from all over the world!",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

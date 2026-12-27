@@ -124,13 +124,15 @@ const World = {
     this.boardC = document.createElement('canvas'); this.boardC.width = 1024; this.boardC.height = 384; this.boardT = new THREE.CanvasTexture(this.boardC); this.boardT.anisotropy = 4;
     const bd = new THREE.Group(), bw = 15, bh = bw * 384 / 1024; bd.add(mesh(merge([paint(put(new THREE.BoxGeometry(bw + .8, bh + .8, .5), 0, 0, 0), '#22304d', .3), paint(put(new THREE.BoxGeometry(.5, 5, .4), -5, -bh / 2 - 2.4, 0), '#8fa0bd', .3), paint(put(new THREE.BoxGeometry(.5, 5, .4), 5, -bh / 2 - 2.4, 0), '#8fa0bd', .3)]), toyMat()));
     for (const s of [1, -1]) { const p = mesh(paint(new THREE.PlaneGeometry(bw, bh), '#ffffff'), toyMat({ map: this.boardT, glow: .92 })); p.position.z = s * .27; if (s < 0) p.rotation.y = Math.PI; bd.add(p); }
-    bd.position.set(0, 7.4, POOL + 13.5); G.add(bd); const b2 = bd.clone(); b2.position.set(0, 7.4, -13.5); G.add(b2); this.signs = [bd, b2]; this.board({ title: meet ? meet.en : 'Splash English', sub: meet ? meet.ko : '어푸어푸 잉글리시' });
+    bd.position.set(0, 7.4, POOL + 13.5); G.add(bd); const b2 = bd.clone(); b2.position.set(0, 7.4, -13.5); G.add(b2); this.signs = [bd, b2]; this.hello(meet);
   },
-  num(n) { return this['n' + n] || (this['n' + n] = canvasTex(128, 128, g => { g.fillStyle = '#fff'; g.font = '700 108px Fredoka, Jua, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, 64, 70); })); },
+  // 전광판의 첫 화면: 대회 이름과 거리, 대회가 아니면 수영학교 이름
+  hello(meet) { this.board(meet ? { title: meet.en, sub: `${meet.dist} m${meet.medley ? ' Medley' : ''}` } : { title: 'Splash English', sub: "Coach Bean's Swim School" }); },
+  num(n) { return this['n' + n] || (this['n' + n] = canvasTex(128, 128, g => { g.fillStyle = '#fff'; g.font = '700 108px Fredoka, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, 64, 70); })); },
   board({ title, sub, rows }) {
     const c = this.boardC, g = c.getContext('2d'), W = c.width, H = c.height, V = this.V; g.fillStyle = '#0b1c46'; g.fillRect(0, 0, W, H); g.fillStyle = V.banner[0]; g.fillRect(0, 0, W, 18); g.fillRect(0, H - 18, W, 18); g.textAlign = 'center'; g.textBaseline = 'middle';
-    if (!rows) { let s = 118; do { g.font = `700 ${s}px Fredoka, Jua, sans-serif`; s -= 6; } while (g.measureText(title).width > W - 80 && s > 40); g.fillStyle = '#ffe14d'; g.fillText(title, W / 2, H * .42); g.font = '64px Jua, sans-serif'; g.fillStyle = '#fff'; g.fillText(sub, W / 2, H * .74); }
-    else { g.font = '50px Jua, sans-serif'; g.fillStyle = '#ffe14d'; g.fillText(title, W / 2, 56); rows.slice(0, 6).forEach((r, i) => { const x = i % 2 ? W * .54 : W * .05, y = 136 + Math.floor(i / 2) * 84; g.textAlign = 'left'; g.fillStyle = i === 0 ? '#ffe14d' : '#fff'; g.font = '700 54px Fredoka, Jua, sans-serif'; g.fillText(i + 1, x, y); g.font = '50px Jua, sans-serif'; g.fillText(r, x + 56, y); }); }
+    if (!rows) { let s = 118; do { g.font = `700 ${s}px Fredoka, sans-serif`; s -= 6; } while (g.measureText(title).width > W - 80 && s > 40); g.fillStyle = '#ffe14d'; g.fillText(title, W / 2, H * .42); g.font = '600 64px Fredoka, sans-serif'; g.fillStyle = '#fff'; g.fillText(sub, W / 2, H * .74); }
+    else { g.font = '600 54px Fredoka, sans-serif'; g.fillStyle = '#ffe14d'; g.fillText(title, W / 2, 56); rows.slice(0, 6).forEach((r, i) => { const x = i % 2 ? W * .54 : W * .05, y = 136 + Math.floor(i / 2) * 84; g.textAlign = 'left'; g.fillStyle = i === 0 ? '#ffe14d' : '#fff'; g.font = '700 54px Fredoka, sans-serif'; g.fillText(i + 1, x, y); g.font = '600 50px Fredoka, sans-serif'; g.fillText(r, x + 56, y); }); }
     this.boardT.needsUpdate = true;
   },
 

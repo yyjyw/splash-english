@@ -13,7 +13,7 @@ class Race {
     const mine = 2, L = o.rivals || [];
     this.me = this.add({ me: true, name: o.me.name, c: 'kr', lane: mine, lvOf: o.me.lv, diveLv: o.me.dive || 0 });
     const lanes = [0, 1, 3, 4, 5];
-    L.forEach((r, i) => this.add({ me: false, name: r.ko, en: r.en, c: r.c, lane: lanes[i], who: r, s: r.s * rnd(0.985, 1.015), wit: clamp(o.meet.wit * r.w - this.easy, 0.2, 0.97), beat: o.meet.beat * rnd(0.92, 1.1), temper: r.t }));
+    L.forEach((r, i) => this.add({ me: false, name: r.en, c: r.c, lane: lanes[i], who: r, s: r.s * rnd(0.985, 1.015), wit: clamp(o.meet.wit * r.w - this.easy, 0.2, 0.97), beat: o.meet.beat * rnd(0.92, 1.1), temper: r.t }));
   }
   add(x) {
     const s = Object.assign({ i: this.sw.length, d: 0, v: 0, ph: rand(), st: 'block', t0: 0, gulp: 0, combo: 0, boost: 0, slowT: 0, slowK: 1, stun: 0, shield: false, fins: 0, ride: 0, dive: 0, air: 1, ink: 0, turn: 0, rise: 0, sinkT: 0, yellow: 0, red: false, items: [], time: 0, rank: 0, zap: 0, incoming: 0, guard: false, lastHit: -99 }, x);

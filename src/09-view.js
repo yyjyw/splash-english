@@ -73,7 +73,7 @@ const View = {
   clear() { for (const a of this.act) a.dispose(); for (const e of this.extra) free(e.m); for (const m of this.fly.values()) free(m); this.act = []; this.extra = []; this.fly.clear(); this.me = this.ref = this.coach = this.ring = this.dolphins = this.podiumOn = null; this.race = null; if (this.rig) this.rig.v = 0; for (const v of World.sw || []) v.set(0, -99, 1, 0); },
   drop(m) { free(m, false); },      // 경기 중에 물건 하나를 치운다(모양은 다음에 또 쓴다)
   world(venue, meet) {
-    if (!this.scene || World.venue !== venue || World.scene !== this.scene) { if (World.scene) World.dispose(); this.scene = World.build(venue, meet); this.scene.add(this.fx.o); } else World.board({ title: meet ? meet.en : 'Splash English', sub: meet ? meet.ko : '어푸어푸 잉글리시' });
+    if (!this.scene || World.venue !== venue || World.scene !== this.scene) { if (World.scene) World.dispose(); this.scene = World.build(venue, meet); this.scene.add(this.fx.o); } else World.hello(meet);
     if (World.crowd) for (const m of World.crowd) m.count = Math.ceil(m.full * (this.low ? .45 : 1)); World.joy.value = .22; World.flags.visible = true; for (const b of World.signs) b.visible = true;
   },
   myLook(ring, gog = true) { const c = CAPS[Store.d.cap] || CAPS[0]; return { cap: c[1], suit: c[2], pup: PUPS[Store.d.pup] || PUPS.cream, flag: 'kr', ring, gog }; },
@@ -96,7 +96,7 @@ const View = {
     else { this.coach = new Coach3(); this.scene.add(this.coach.g); this.extra.push({ m: this.coach.g }); World.signs[1].visible = false; }
     this.dolphins = new Map(); Object.assign(this.rig, RIGS.front, { yaw: Math.PI - .3, x: laneX(2), z: BLOCK.z }); this.snap = true;
   },
-  nameTag(s) { const t = canvasTex(256, 84, g => { g.font = '40px Jua, sans-serif'; const w = Math.min(248, g.measureText(s.name).width + 92), x = 128 - w / 2; g.fillStyle = 'rgba(12,32,74,.82)'; pill(g, x, 10, w, 60, 30); g.fill(); g.save(); pill(g, x + 14, 24, 48, 32, 6); g.clip(); g.translate(x + 14, 24); Flags.draw(s.c, g, 48, 32); g.restore(); g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.fillText(s.name, x + 74, 42); }), m = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthWrite: false })); m.scale.set(1.5, .49, 1); m.renderOrder = 9; return m; },
+  nameTag(s) { const t = canvasTex(256, 84, g => { g.font = '600 40px Fredoka, sans-serif'; const w = Math.min(248, g.measureText(s.name).width + 92), x = 128 - w / 2; g.fillStyle = 'rgba(12,32,74,.82)'; pill(g, x, 10, w, 60, 30); g.fill(); g.save(); pill(g, x + 14, 24, 48, 32, 6); g.clip(); g.translate(x + 14, 24); Flags.draw(s.c, g, 48, 32); g.restore(); g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.fillText(s.name, x + 74, 42); }), m = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthWrite: false })); m.scale.set(1.5, .49, 1); m.renderOrder = 9; return m; },
   // 시상대: top = [{ look, me }] 1·2·3 등, 나머지면 나는 옆에 서서 손을 흔든다
   podium(top, mine, meet) {
     if (!this.ok) return; const V = World.venue; this.clear(); this.world(V, meet); this.mode = 'podium'; this.podiumOn = { t: 0, me: mine }; const Z = -6.2, b = prop('box3'); b.position.set(0, .22, Z); this.scene.add(b); this.extra.push({ m: b }); World.joy.value = 1;

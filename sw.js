@@ -1,6 +1,6 @@
-// 어푸어푸 잉글리시: 오프라인에서도 열리게 하는 서비스 워커. 같은 주소(…github.io)에 다른 게임이 있어도 그 저장 칸은 건드리지 않는다.
+// Splash English: 오프라인에서도 열리게 하는 서비스 워커. 같은 주소(…github.io)에 다른 게임이 있어도 그 저장 칸은 건드리지 않는다.
 // 온라인이면 항상 새 파일을 받아 오고(받은 것은 저장), 오프라인이면 저장해 둔 것을 쓴다.
-const CACHE = 'swim-english-v1', MINE = /^swim-english-/;
+const CACHE = 'swim-english-v2', MINE = /^swim-english-/;
 const FILES = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'three.min.js'];
 const FONTS = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'];      // 글꼴은 바뀌지 않으니 한 번 받은 것을 계속 쓴다
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
