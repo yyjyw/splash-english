@@ -38,7 +38,7 @@ class Race {
     this.clock += dt;
     if (this.state === 'ready') { for (const s of this.sw) s.ph = (s.ph + dt * 0.35) % 1; return; }
     if (this.state === 'end') { this.endT += dt; }
-    if (this.state === 'swim') this.t += dt;
+    this.t += dt;
     if (this.kind === 'meet' && this.state === 'swim') this.stepRef(dt);
     for (const s of this.sw) this.stepOne(s, dt);
     this.stepFly(dt); this.ranks();

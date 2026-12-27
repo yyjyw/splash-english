@@ -104,7 +104,7 @@ const Voice = {
   },
   // 아이폰은 첫 손짓 안에서 한 번 말해 두어야 그다음부터 소리가 난다
   unlock() { if (!this.has || this.un) return; this.un = true; try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) { } },
-  stop() { if (this.has) try { speechSynthesis.cancel(); } catch (e) { } Snd.duck = false; Snd.vol(); },
+  stop() { this.n++; if (this.has) try { speechSynthesis.cancel(); } catch (e) { } Snd.duck = false; Snd.vol(); },
   // 읽기. 1.8초 안에 소리가 시작되지 않으면 fail 을 부른다(음성이 없는 기기)
   say(text, { rate = 0.86, pitch = 1.08, fail, end } = {}) {
     if (!this.has || !Store.d.set.voice || !text) { if (fail) setTimeout(fail, 0); return; }

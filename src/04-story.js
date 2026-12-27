@@ -13,7 +13,7 @@ const STORY = [
       ['bean', 'Dad! You go first!', '아빠! 아빠부터!', 5],
       ['dad', 'Easy! Watch me!', '식은 죽 먹기지! 잘 봐!', 1, 'win'],
       ['dad', 'Blub, blub, blub…', '꼬르륵… 꼬르륵…', 2, 'sink'],
-      ['bean', 'Dad, you fail!', '아빠, 탈락!', 5],
+      ['bean', 'Dad, that is not swimming. That is sinking!', '아빠, 그건 수영이 아니라 가라앉기잖아!', 5],
       ['me', 'My turn! Paddle, paddle, paddle!', '내 차례! 첨벙 첨벙 첨벙!', 1, 'win'],
       ['bean', 'That is doggy paddle!', '그건 개헤엄이잖아!', 3],
       ['mom', 'A letter for you! It is from World Splash!', '편지 왔다! 「월드 스플래시」 대회에서 왔네?', 3, 'wave'],

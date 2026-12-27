@@ -6,7 +6,7 @@
   --qh: clamp(316px, 45vh, 380px);
 }
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
-html, body { height: 100%; }
+html, body { height: 100%; overscroll-behavior: none; }
 body { position: fixed; inset: 0; overflow: hidden; background: linear-gradient(#8fe0fb, #1fa8dc 55%, #0d63b4); color: var(--ink); font-family: var(--ko); font-size: 17px; line-height: 1.35; word-break: keep-all; overflow-wrap: break-word; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 input { font: inherit; color: inherit; user-select: text; -webkit-user-select: text; }

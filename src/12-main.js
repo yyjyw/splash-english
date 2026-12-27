@@ -10,11 +10,16 @@ const SAYS = {                                 // 수업 중에 콩이가 외치
 const THREE_HASH = 'sha384-Lwojr+0fOVR25P8bdL6E0T2dv0q0ZT4Yy2Ia1dGOz6b5jLSzWZkdqlw0cKTQYKzT', THREE_NET = ['https://cdnjs.cloudflare.com/ajax/libs/three.js/0.159.0/three.min.js', 'https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js'];
 const addScript = src => new Promise(ok => { const s = document.createElement('script'); if (THREE_NET.includes(src)) { s.crossOrigin = 'anonymous'; s.integrity = THREE_HASH; } s.src = src; s.onload = () => ok(hasThree()); s.onerror = () => { s.remove(); ok(false); }; document.head.appendChild(s); });
 async function loadThree() { for (const s of [...(/\/swim\//.test(location.pathname) ? ['../three.min.js'] : ['three.min.js']), ...THREE_NET]) if (await addScript(s)) return true; return false; }
-// 전광판·이름표 글씨에 쓸 글꼴을 미리 받아 둔다(늦으면 기본 글꼴로)
-function loadFonts() { if (!document.fonts) return null; const t = '어푸어푸잉글리시' + MEETS.map(m => m.ko).join('') + Object.values(RIVALS).flat().map(r => r.ko).join('') + myName(); return Promise.race([Promise.all([document.fonts.load('700 40px Fredoka', 'GO STOP 123'), document.fonts.load('40px Jua', t)]).catch(() => { }), sleep(2500)]); }
+// 글꼴: 전광판·이름표에도 쓰니 먼저 받되, 글꼴 서버가 대답하지 않으면 2.5초만 기다리고 기본 글꼴로 시작한다
+const FONTS = 'https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Jua&display=swap';
+function loadFonts() {
+  const css = new Promise(ok => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.crossOrigin = 'anonymous'; l.href = FONTS; l.onload = l.onerror = ok; document.head.appendChild(l); }); if (!document.fonts) return null;
+  const t = '어푸어푸잉글리시' + MEETS.map(m => m.ko).join('') + Object.values(RIVALS).flat().map(r => r.ko).join('') + myName();
+  return Promise.race([css.then(() => Promise.all([document.fonts.load('700 40px Fredoka', 'GO STOP 123'), document.fonts.load('40px Jua', t)])).catch(() => { }), sleep(2500)]);
+}
 
 const Main = {
-  t: 0, last: 0, speed: 1, hold: false, busy: false, race: null, run: null, dived: false, waits: [], tapV: null, crouch: false, keys: new Set(), log: [],
+  t: 0, last: 0, speed: 1, hold: false, busy: false, race: null, run: null, dived: false, waits: [], tapV: null, itemAt: 0, diveAt: 0, crouch: false, keys: new Set(), log: [],
 
   async boot() {
     Store.load(); UI.init(); this.size(); addEventListener('resize', () => this.size()); addEventListener('orientationchange', () => setTimeout(() => this.size(), 250));
@@ -24,6 +29,8 @@ const Main = {
     // 바다에서는 손가락·마우스가 가리키는 쪽으로 헤엄친다(손가락에 가리지 않게 조금 위로)
     const go = e => { if (this.run && this.dived && !this.hold) Sea.pointer(e.clientX, e.clientY - (e.pointerType === 'touch' ? 52 : 0)); }; for (const c of [$('cv'), $('flat')]) { c.addEventListener('pointerdown', go); c.addEventListener('pointermove', go); }
     addEventListener('keydown', e => this.keys.add(e.key.toLowerCase())); addEventListener('keyup', e => this.keys.delete(e.key.toLowerCase())); addEventListener('blur', () => this.keys.clear());
+    addEventListener('storage', e => { if (e.key === Store.key && !this.busy) { Store.load(); if (UI.cur === 'lobby') UI.lobby(); } });      // 다른 창에서 한 만큼 따라간다
+    addEventListener('popstate', () => this.back());
     // 클로드 페이지로 열었을 때: 새 판이 올라와 다시 열려도 쓰던 이름과 진행이 남게 한다
     const hot = window.claude && window.claude.hot; if (hot && hot.snapshot && hot.ready) { hot.snapshot(() => ({ d: Store.d, name: $('inName').value })); hot.ready(h => { if (!h) return; if (h.name) $('inName').value = String(h.name).slice(0, 8); if (h.d && UI.cur === 'title' && !Store.d.ch && !Store.d.xp) { Store.d = Store.fix(h.d); UI.ready(); } }); }
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && /\/swim\//.test(location.pathname)) navigator.serviceWorker.register('sw.js').catch(() => { });
@@ -31,7 +38,7 @@ const Main = {
   size() { const w = innerWidth, h = innerHeight; View.resize(w, h); Flat.resize(w, h); UI.measure(); if (UI.cur === 'hud' && $('track').firstChild) { UI.trackW = $('track').clientWidth - 34; for (const d of UI.dots) d._x = -1; } if (this.hold) View.frame(0); },
   begin() { Snd.init(); Voice.unlock(); if (Store.d.name || Store.d.ch) this.home(); else { UI.join(); Snd.music('lobby'); } },
   join(name) { Store.d.name = name.trim().slice(0, 8) || '몽이'; Store.save(); if (document.activeElement) document.activeElement.blur(); this.play(() => this.chapter()); },
-  reset() { Store.d = Store.defaults(); Store.save(); Quiz.recent = []; View.lobby(); UI.ready(); UI.show('title'); },
+  reset() { Store.d = Store.defaults(); Store.save(); Quiz.recent = []; UI.stk = null; Voice.init(); Snd.vol(); View.lobby(); UI.ready(); UI.show('title'); },
 
   /* ---- 시계와 기다리기 ---- */
   loop(ts) {
@@ -41,14 +48,18 @@ const Main = {
   },
   until(f) { return new Promise((ok, no) => this.waits.push({ f, ok, no })); },
   after(s) { const T = this.t + s; return this.until(() => this.t >= T); },
-  tap(max) { this.tapV = null; const T = this.t + (max || 1e9); return this.until(() => this.tapV || (this.t >= T && 'time')); },
+  // 누를 때까지 기다린다. max 초가 지나면 저절로 넘어가고, early 초 안에 누른 것은 앞 화면에서 이어 누른 것으로 보고 세지 않는다
+  tap(max, early = 0) { this.tapV = null; const t0 = this.t, T = t0 + (max || 1e9); return this.until(() => { if (this.t < t0 + early && this.tapV !== 'skip') this.tapV = null; return this.tapV || (this.t >= T && 'time'); }); },
   check() { const W = this.waits; for (let i = 0; i < W.length; i++) { const w = W[i], v = w.f(); if (v) { W.splice(i--, 1); w.ok(v); } } },
   // 한 가지 활동을 시작부터 끝까지. 끝나거나 그만두면 첫 화면으로
-  async play(fn) { if (this.busy) return; this.busy = true; UI.onShut = null; UI.shut(true); try { await fn(); } catch (e) { if (e !== QUIT) console.error(e); } this.busy = false; this.home(); },
+  async play(fn) { if (this.busy) return; this.busy = true; this.guard(); UI.onShut = null; UI.shut(true); try { await fn(); } catch (e) { if (e !== QUIT) console.error(e); } this.busy = false; this.home(); },
   quit() { this.hold = false; this.race = this.run = null; const W = this.waits; this.waits = []; for (const w of W) w.no(QUIT); UI.closeQ(); Voice.stop(); },
   pause() { if (!this.busy || this.hold || !(UI.cur === 'hud' || UI.cur === 'sea')) return; this.hold = true; Voice.stop(); Snd.duck = true; Snd.vol(); UI.pauseSheet(); },
   resume() { this.hold = false; Snd.duck = false; Snd.vol(); this.last = performance.now(); if (UI.q && !UI.q.done) UI.sayQ(); },
-  home() { this.race = this.run = null; this.dived = this.hold = this.crouch = false; this.waits = []; UI.closeQ(); UI.bubOff(); UI.goOn = false; for (const id of ['fx', 'cut', 'blots']) $(id).innerHTML = ''; Voice.stop(); Sea.stop(); View.lobby(); UI.lobby(); Snd.music('lobby'); Snd.ambient(.6, .12, 0); },
+  // 안드로이드의 「뒤로」: 게임에서 나가 버리지 않고, 겹쳐 뜬 판을 닫거나 카드를 닫거나 잠깐 멈춘다. 첫 화면에서는 두 번 누르면 나간다
+  guard() { if (self !== top) return; try { if (!history.state || !history.state.swim) history.pushState({ swim: 1 }, ''); } catch (e) { } },
+  back() { const open = () => !$('sheet').classList.contains('hide'), x = UI.cur === 'stage' && $('stageBox').querySelector('[data-v=quit]'); if (open()) UI.shut(); else if (x) x.click(); else this.pause(); if (this.busy || open()) this.guard(); },
+  home() { Store.save(); this.race = this.run = null; this.dived = this.hold = this.crouch = false; this.waits = []; UI.closeQ(); UI.bubOff(); UI.goOn = false; for (const id of ['fx', 'cut', 'blots']) $(id).innerHTML = ''; Voice.stop(); Sea.stop(); View.lobby(); UI.lobby(); Snd.music('lobby'); Snd.ambient(.6, .12, 0); },
 
   /* ---- 이야기 ---- */
   async tale(i, part) {
@@ -56,14 +67,16 @@ const Main = {
     for (const l of L) {
       const w = WHO[l[0]]; if (l[0] === 'say' && VENUES[l[4]]) View.story(cast, l[4]); View.line(l[0], l[3], l[4]); UI.line(l);
       if (l[4] === 'sink') { Snd.splash(1); Snd.bubbles(10); } else if (/twee/i.test(l[1])) Snd.whistle(/tweee/i.test(l[1])); else if (l[4] === 'win') Snd.tone(660, .25, { vol: .1, f2: 990 }); if (l[1] && !/^(blub|twee)/i.test(l[1])) Voice.say(l[1], { rate: w.rate, pitch: w.pitch });
-      if (await this.tap() === 'skip') break;
+      if (await this.tap(0, .3) === 'skip') break;
     }
     Voice.stop();
   },
+  // 이야기 한 장: 앞 이야기 → 할 일 → 뒷이야기. 통과한 순간 표시해 두어서, 「한 번 더」를 하다가 나가거나 앱을 꺼도 다시 하지 않는다
+  passed(S) { if (S) Store.d.seen['p' + S.id] = 1; },
   async chapter() {
     for (;;) {
       const i = Store.d.ch, S = STORY[i]; if (!S || (S.lv && !isOpen(S.lv))) return; if (!Store.d.seen['b' + S.id]) { await this.tale(i, 'before'); Store.d.seen['b' + S.id] = 1; Store.save(); }
-      if (S.go) { const [what, id] = S.go, ok = what === 'meet' ? await this.meet(id, null, S) : what === 'dive' ? await this.diving(S) : await this.lesson(id, S); if (!ok) return; await this.tale(i, 'after'); }
+      if (S.go) { const [what, id] = S.go, ok = () => Store.d.seen['p' + S.id]; if (!ok()) await (what === 'meet' ? this.meet(id, null, S) : what === 'dive' ? this.diving(S) : this.lesson(id, S)); if (!ok()) return; await this.tale(i, 'after'); }
       Store.d.ch = i + 1; const g = this.award(S.xp || 0); if (!S.go) continue;
       this.race = this.run = null; UI.chapterEnd(S, i, g); Snd.fanfare(); const v = await this.tap(); await this.ups(g); if (v !== 'next' || !STORY[i + 1] || !isOpen(STORY[i + 1].lv)) return;
     }
@@ -74,13 +87,13 @@ const Main = {
   async ups(g) { for (const s of g.sk) if (s.b.n > s.a.n) { UI.skillUp(s.id, s.b.n); Snd.levelup(); Voice.say('Great! You are getting better!'); await this.tap(); break; } if (g.b.n > g.a.n) { UI.levelUp(g.a.n, g.b.n); Snd.levelup(); Voice.say('Level up!'); await this.tap(); } },
 
   /* ---- 영법 교실 ---- */
-  async lesson(id) {
+  async lesson(id, S) {
     for (;;) {
       const r = this.race = new Race({ kind: 'lesson', legs: [id], dist: POOL, me: { name: myName(), lv: s => skillLv(s).n, dive: 0 } }); this.log = []; this.ct = 5; View.setup(r, id === 'free' && skillLv(id).n <= 2); UI.lessonCard(id); Snd.music('lobby'); Voice.say(STROKES[id].en); await this.tap();
       UI.race(r); Snd.music('race'); View.mark = 0; this.crouch = true; UI.big('Ready?', '준비!'); Voice.say('Ready?'); await this.after(1.1); UI.big('Set…'); Snd.beep(520, .16); await this.after(.8); UI.big('GO!', '출발!'); Snd.whistle(); this.crouch = false; r.start(); r.react(.4); this.asking(r); await this.after(.7); UI.bigOff();
       await this.until(() => r.state === 'end'); UI.closeQ(); UI.bubOff(); Snd.cheer(.8); UI.big('Goal!', '도착!'); await this.after(1.7); UI.bigOff(); Store.d.n.plays++;
-      const n = r.stars(), g = this.award(REWARD.lesson.xp[n - 1], { [id]: REWARD.lesson.sk[n - 1] }); Snd.fanfare(); Snd.music('lobby');
-      Voice.say(UI.resLesson({ stars: n, title: `${STROKES[id].ko} 교실`, stats: [['맞힌 문제', `${r.nOk}/${r.nQ}`], ['최고 연속', r.best], ['기록', fmtSec(r.me.time)]], gain: g, words: this.log }), WHO.bean); const v = await this.tap(); await this.ups(g); if (v !== 'again') return true;
+      this.passed(S); const n = r.stars(), g = this.award(REWARD.lesson.xp[n - 1], { [id]: REWARD.lesson.sk[n - 1] }); Snd.fanfare(); Snd.music('lobby');
+      Voice.say(UI.resLesson({ stars: n, title: `${STROKES[id].ko} 교실`, stats: [['맞힌 문제', `${r.nOk}/${r.nQ}`], ['최고 연속', r.best], ['기록', fmtSec(r.me.time)]], gain: g, words: this.log }), WHO.bean); const v = await this.tap(); await this.ups(g); if (v !== 'again') return;
     }
   },
   // 문제를 내고 답을 받는 일. 경기가 끝날 때까지 되풀이한다
@@ -102,19 +115,19 @@ const Main = {
     for (;;) {
       const legs = M.medley ? MEDLEY : [stroke || 'free'], r = this.race = new Race({ kind: 'meet', legs, dist: M.dist, meet: M, me: { name: myName(), lv: s => skillLv(s).n, dive: Store.d.dive > 0 ? skillLv('dive').n : 0 }, rivals: pickRivals(M), easy: Store.d.lose[id] }); this.log = [];
       View.setup(r); UI.meetCard(M, legs); Snd.music(null); Snd.fanfare(); Snd.ambient(.5, .6, 0); Voice.say(`${M.en}! ${M.dist} meters, ${legs.length > 1 ? 'medley' : STROKES[legs[0]].en}.`); if (await this.tap() !== 'skip') await this.lineup(r, id); View.focus = null; Voice.stop();
-      Snd.music(id === 'final' ? 'final' : 'race'); await this.gun(r); this.asking(r); await this.after(.8); UI.bigOff(); await this.until(() => r.state === 'end'); UI.closeQ(); const m = r.me, out = m.st === 'out'; $('blots').innerHTML = '';
+      Snd.music(id === 'final' ? 'final' : 'race'); await this.gun(r); this.asking(r); await this.after(.8); UI.bigOff(); await this.until(() => r.state === 'end'); UI.closeQ(); const m = r.me, out = m.red; $('blots').innerHTML = '';
       if (out) Snd.aww(); else { Snd.beep(1250, .3); Snd.cheer(1.2); if (m.rank === 1) Snd.fanfare(); UI.big(`${ORD[m.rank]}!`, m.rank === 1 ? '1등!' : `${m.rank}등으로 들어왔어요`); } await this.after(out ? 2.4 : 2.6); UI.bigOff();
       const R = r.result(), rank = out ? 0 : m.rank, look = View.act.map(a => a.look), top = R.filter(x => !x.out).slice(0, 3), key = `${id}.${legs.length > 1 ? 'medley' : legs[0]}`, D = Store.d; D.n.plays++; D.n.hit += r.nHit; if (rank >= 1 && rank <= 3) D.medals[key] = Math.min(D.medals[key] || 9, rank); const best = !out && (!D.best[key] || m.time < D.best[key]), had = !!D.best[key]; if (best) D.best[key] = +m.time.toFixed(2);
-      this.race = null; if (View.ok) View.podium(top.map(x => ({ look: look[x.s.i] })), !top.some(x => x.s.me), M); const pass = rank >= 1 && rank <= (S && S.first ? 1 : 3); if (pass) D.lose[id] = 0; else if (!out) D.lose[id] = (D.lose[id] || 0) + 1; const P = meetPay(M, rank, legs), g = this.award(P.xp, P.sk);
-      Snd.music('lobby'); if (pass) Snd.fanfare(); Voice.say(UI.resMeet({ rank, out: out && m.why, pass, newBest: best && had, rows: R, stats: [['맞힌 문제', `${r.nOk}/${r.nQ}`], ['아이템 명중', r.nHit], ['가라앉음', r.nSink]], gain: g, words: this.log }), WHO.bean); const v = await this.tap(); await this.ups(g); if (v !== 'again') return pass;
+      this.race = null; if (View.ok) View.podium(top.map(x => ({ look: look[x.s.i] })), !top.some(x => x.s.me), M); const pass = rank >= 1 && rank <= (S && S.first ? 1 : 3); if (pass) { D.lose[id] = 0; this.passed(S); } else if (!out) D.lose[id] = (D.lose[id] || 0) + 1; const P = meetPay(M, rank, legs), g = this.award(P.xp, P.sk);
+      Snd.music('lobby'); if (pass) Snd.fanfare(); Voice.say(UI.resMeet({ rank, out: out && m.why, pass, on: pass || !!(S && D.seen['p' + S.id]), newBest: best && had, rows: R, stats: [['맞힌 문제', `${r.nOk}/${r.nQ}`], ['아이템 명중', r.nHit], ['가라앉음', r.nSink]], gain: g, words: this.log }), WHO.bean); const v = await this.tap(); await this.ups(g); if (v !== 'again') return;
     }
   },
   // 선수 소개: 처음 나가는 대회는 모두, 그다음부터는 두 명만
   async lineup(r, id) { const all = r.sw.filter(s => !s.me), first = !Store.d.seen['m' + id], L = first ? all : shuffle(all).slice(0, 2); Store.d.seen['m' + id] = 1; let k = 0; for (const s of L) { View.focus = s.i; const a = View.act[s.i]; if (a) a.hello = true; UI.rival(s, ++k, L.length); Voice.say(s.who.hi, { rate: .9, pitch: .8 + (s.i * 7 % 5) * .18 }); const v = await this.tap(8); if (a) a.hello = false; if (v === 'skip') break; } },
-  // 출발: 삐 소리가 난 다음에 눌러야 한다. 먼저 누르면 부정 출발
+  // 출발: 삐 소리가 난 다음에 눌러야 한다. 먼저 누르면 부정 출발(막 넘어온 0.8초 동안은 앞 화면에서 이어 누른 것으로 보고 봐준다)
   async gun(r) {
     for (;;) {
-      UI.goBtn(false); View.mark = 0; this.crouch = true; UI.big('Take your marks…', '준비 자세!'); Voice.say('Take your marks.'); this.tapV = null; const T = this.t + rnd(2.1, 3.7), v = await this.until(() => this.tapV ? 'early' : this.t >= T && 'beep');
+      UI.goBtn(false); View.mark = 0; this.crouch = true; UI.big('Take your marks…', '준비 자세!'); Voice.say('Take your marks.'); const t1 = this.t + .8, T = this.t + rnd(2.1, 3.7), v = await this.until(() => { if (this.t < t1) this.tapV = null; return this.tapV ? 'early' : this.t >= T && 'beep'; });
       if (v === 'early') { UI.goOn = this.crouch = false; UI.bigOff(); r.card(r.me, 'early'); if (r.me.red) { UI.race(r); r.start(); return; } await this.after(2.3); View.mark = -1; continue; }
       Snd.beep(); UI.big('GO!'); UI.goBtn(true); r.start(); r.hold(); const t0 = this.t; await this.until(() => this.tapV || this.t - t0 > 1.8); const sec = this.t - t0; UI.goOn = this.crouch = false; r.react(sec); UI.race(r); UI.pop(sec < .3 ? 'Super start!' : sec < .6 ? 'Great start!' : 'Go!', sec < .6 ? 'perfect' : 'great', sec.toFixed(2) + '초'); return;
     }
@@ -142,16 +155,17 @@ const Main = {
     if (T === 'card') { Snd.whistle(e.red); if (me) { UI.foul(e.red, e.why); Store.d.n[e.red ? 'red' : 'yellow']++; Voice.say(e.red ? 'Red card! You are out!' : 'Yellow card! ' + FOULS[e.why][1], { pitch: .8 }); if (e.red) { UI.closeQ(); Snd.claw(); } } else UI.news(`${nm(e.s)} ${e.red ? '레드카드!' : '옐로카드!'}`, 'bad'); }
     if (T === 'out') { if (!me) UI.news(`${nm(e.s)} 퇴장!`, 'bad'); } if (T === 'ref' && UI.cur === 'hud') { if (e.go) Snd.tone(880, .12, { vol: .08 }); else Snd.whistle(); } if (T === 'finish' && !me && r.state === 'swim') UI.news(`${nm(e.s)} 골인! ${ORD[e.s.rank] || ''}`);
   },
+  // 두 번 톡톡 눌러 아이템을 둘 다 쓰거나 잠수했다가 바로 나오지 않게, 같은 단추는 0.4초 뒤에야 다시 듣는다
   meetOn() { return !!(this.race && this.race.kind === 'meet'); },
-  item(i) { const r = this.race; if (!this.meetOn() || this.hold || r.state !== 'swim' || !r.me.items[i]) return; if (!r.useItem(r.me, i) && r.me.items[i] && r.me.st !== 'swim') UI.news('지금은 쓸 수 없어요'); },
-  dive() { const r = this.race; if (!this.meetOn() || this.hold || r.state !== 'swim') return; if (!r.me.diveLv) return UI.news('잠수는 잠수 교실에서 배워요'); const was = r.me.dive > 0; if (!r.toggleDive() && !was) UI.news('아직 숨이 차요. 조금 뒤에!'); },
+  item(i) { const r = this.race; if (!this.meetOn() || this.hold || r.state !== 'swim' || !r.me.items[i] || this.t < this.itemAt) return; this.itemAt = this.t + .4; if (!r.useItem(r.me, i) && r.me.items[i] && r.me.st !== 'swim') UI.news('지금은 쓸 수 없어요'); },
+  dive() { const r = this.race; if (!this.meetOn() || this.hold || r.state !== 'swim' || this.t < this.diveAt) return; this.diveAt = this.t + .4; if (!r.me.diveLv) return UI.news('잠수는 잠수 교실에서 배워요'); const was = r.me.dive > 0; if (!r.toggleDive() && !was) UI.news('아직 숨이 차요. 조금 뒤에!'); },
 
   /* ---- 잠수 교실 ---- */
   async diving(S) {
     for (;;) {
       const tier = Quiz.tierFor(Store.d.stage, heroLv().n), run = this.run = new DiveRun({ lv: skillLv('dive').n, tier, words: diveWords(tier), span: innerHeight > innerWidth ? 9.2 : 5.2 }), words = run.words.slice(); this.dived = false; Sea.start(run, S ? 'whistle' : 'star'); UI.diveCard(run, S); Snd.music('deep'); Snd.ambient(.1, 0, 1); await this.tap();
-      UI.sea(run); this.dived = true; Snd.splash(.8); Snd.bubbles(12); Voice.say(run.word.en); await this.until(() => run.state === 'end' && run.endT > 3.6); this.dived = false; Store.d.n.plays++; const n = run.stars(), g = this.award(REWARD.lesson.xp[n - 1], { dive: REWARD.lesson.sk[n - 1] });
-      Snd.fanfare(); Voice.say(UI.resLesson({ stars: n, title: S ? '호루라기를 찾았다!' : '잠수 교실', stats: [['완성한 낱말', words.length], ['틀린 글자', run.wrong], ['숨 찬 횟수', run.gasps]], gain: g, words: words.map(w => ({ ex: { en: w.en, ko: w.ko, e: w.e }, ok: true })) }), WHO.bean); const v = await this.tap(); await this.ups(g); if (v !== 'again') return true;
+      UI.sea(run); this.dived = true; Snd.splash(.8); Snd.bubbles(12); Voice.say(run.word.en); await this.until(() => run.state === 'end' && run.endT > 3.6); this.dived = false; Store.d.n.plays++; this.passed(S); const n = run.stars(), g = this.award(REWARD.lesson.xp[n - 1], { dive: REWARD.lesson.sk[n - 1] });
+      Snd.fanfare(); Voice.say(UI.resLesson({ stars: n, title: S ? '호루라기를 찾았다!' : '잠수 교실', stats: [['완성한 낱말', words.length], ['틀린 글자', run.wrong], ['숨 찬 횟수', run.gasps]], gain: g, words: words.map(w => ({ ex: { en: w.en, ko: w.ko, e: w.e }, ok: true })) }), WHO.bean); const v = await this.tap(); await this.ups(g); if (v !== 'again') { Sea.stop(); return; }
     }
   },
   diveStep(d, dt) {

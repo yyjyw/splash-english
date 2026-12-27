@@ -17,7 +17,6 @@ html = f'''<!DOCTYPE html>
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Jua&display=swap">
 <title>어푸어푸 잉글리시</title>
 <meta name="claude:search" content="어푸어푸 잉글리시는 영어 문제를 맞히면 수영이 느는 어린이 영어 게임이다. 개헤엄밖에 못 하는 강아지가 꼬마 코치 콩이의 수영학교에서 자유형·배영·평영·접영과 잠수를 배우고 세계 강아지 선수들과 시합한다. 그림·듣기·철자·문장·수수께끼 문제, 물풍선·해파리 같은 아이템 공격, 심판 펭귄의 GO/STOP 팻말과 옐로카드·레드카드 퇴장, 물먹기와 가라앉기, 열 장짜리 이야기가 있는 3D 수영 게임. kids English swimming game.">
 <style>

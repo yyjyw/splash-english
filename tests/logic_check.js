@@ -61,11 +61,21 @@ part('경기 규칙: 끝까지 가고, 순위와 카드가 맞는지', () => {
   for (const k in ITEMS) { const q = mk(); q.ref.go = true; q.ref.t = 9; q.me.items = [k]; const v = q.useItem(q.me, 0); ok(v === (ITEMS[k].atk ? 'throw' : 'use') && !q.me.items.length, k + ' 쓰기 ' + v); }
 });
 
-part('잠수: 낱말을 끝까지 모을 수 있는지', () => {
-  for (const span of [5.2, 9.2]) for (let tier = 1; tier <= 5; tier++) for (let i = 0; i < 8; i++) {
-    const words = diveWords(tier), r = new DiveRun({ lv: 1 + i, tier, words, span }); let t = 0; ok(new Set(words).size === 3 && words.every(w => /^[a-z]+$/.test(w.en)), '잠수 낱말');
-    while (r.state !== 'end' && t < 200) { const g = r.things.filter(o => o.kind === (r.air < .3 ? 'air' : 'letter') && (o.kind === 'air' || o.ch === r.need) && o.x > r.x + r.ox).sort((a, b) => a.x - b.x)[0]; if (g) r.aim(0, g.y); r.step(1 / 60); t += 1 / 60; } ok(r.state === 'end' && r.done === 3, `잠수를 못 끝냄 tier ${tier} ${words.map(w => w.en)}`); ok(t < 110, '잠수가 너무 김 ' + t.toFixed(0));
+part('경기: 들어온 등수가 결승선 뒤에도 그대로인지', () => {
+  let late = 0; for (let i = 0; i < 60; i++) {
+    const M = MEETS[i % MEETS.length], lv = 3 + i % 7, r = new Race({ kind: 'meet', legs: M.medley ? MEDLEY : ['free'], dist: M.dist, meet: M, me: { name: 'a', lv: () => lv, dive: 3 }, rivals: X.pickRivals(M) }); r.start(); r.react(.5); let ask = 2, k = 0;
+    while (r.state !== 'end' && k++ < 60 * 300) { r.step(1 / 60); if ((ask -= 1 / 60) < 0) { ask = 3; r.answer(true, 3, {}); } r.ev.length = 0; } if (r.me.st !== 'done') continue;
+    const rank = r.me.rank, t = r.me.time; for (let j = 0; j < 60 * 12; j++) { r.step(1 / 60); ok(r.me.rank === rank, `${M.id} 들어온 뒤 등수가 ${rank} → ${r.me.rank}`); } const R = r.result(); ok(R.find(x => x.s.me).rank === rank, '순위표의 내 등수'); ok(R.every((x, q) => !q || x.out || x.time >= R[q - 1].time), '순위표가 기록 차례대로'); late += R.filter(x => !x.s.me && x.s.st === 'done' && x.time > t).length;
   }
+  ok(late > 40, '나보다 늦게 들어온 선수가 있어야 제대로 본 것 ' + late);
+});
+
+part('잠수: 낱말을 끝까지 모을 수 있는지', () => {
+  let sum = 0, runs = 0; for (const span of [5.2, 9.2]) for (let tier = 1; tier <= 5; tier++) for (let i = 0; i < 8; i++) {
+    const words = diveWords(tier), r = new DiveRun({ lv: 1 + i, tier, words, span }); let t = 0; ok(new Set(words).size === 3 && words.every(w => /^[a-z]+$/.test(w.en)), '잠수 낱말');
+    while (r.state !== 'end' && t < 200) { const g = r.things.filter(o => o.kind === (r.air < .3 ? 'air' : 'letter') && (o.kind === 'air' || o.ch === r.need) && o.x > r.x + r.ox).sort((a, b) => a.x - b.x)[0]; if (g) r.aim(0, g.y); r.step(1 / 60); t += 1 / 60; } ok(r.state === 'end' && r.done === 3, `잠수를 못 끝냄 tier ${tier} ${words.map(w => w.en)}`); ok(t < 160, '잠수 한 판이 너무 김 ' + t.toFixed(0)); sum += t; runs++;
+  }
+  ok(sum / runs < 65, '잠수가 평균으로 너무 김 ' + (sum / runs).toFixed(0));
 });
 
 part('저장: 망가진 값이 들어와도 버티는지', () => {

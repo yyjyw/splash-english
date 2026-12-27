@@ -3,7 +3,6 @@
   "short_name": "어푸어푸",
   "description": "영어를 맞히면 수영이 느는 강아지 수영학교 게임",
   "lang": "ko",
-  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

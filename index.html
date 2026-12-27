@@ -10,7 +10,6 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Jua&display=swap">
 <title>어푸어푸 잉글리시</title>
 <meta name="claude:search" content="어푸어푸 잉글리시는 영어 문제를 맞히면 수영이 느는 어린이 영어 게임이다. 개헤엄밖에 못 하는 강아지가 꼬마 코치 콩이의 수영학교에서 자유형·배영·평영·접영과 잠수를 배우고 세계 강아지 선수들과 시합한다. 그림·듣기·철자·문장·수수께끼 문제, 물풍선·해파리 같은 아이템 공격, 심판 펭귄의 GO/STOP 팻말과 옐로카드·레드카드 퇴장, 물먹기와 가라앉기, 열 장짜리 이야기가 있는 3D 수영 게임. kids English swimming game.">
 <style>
@@ -22,7 +21,7 @@
   --qh: clamp(316px, 45vh, 380px);
 }
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
-html, body { height: 100%; }
+html, body { height: 100%; overscroll-behavior: none; }
 body { position: fixed; inset: 0; overflow: hidden; background: linear-gradient(#8fe0fb, #1fa8dc 55%, #0d63b4); color: var(--ink); font-family: var(--ko); font-size: 17px; line-height: 1.35; word-break: keep-all; overflow-wrap: break-word; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 input { font: inherit; color: inherit; user-select: text; -webkit-user-select: text; }
@@ -314,7 +313,7 @@ h3 { font-weight: 400; font-size: 16px; color: var(--ink2); }
       <div><h3>어떤 강아지로 할까요?</h3><div class="pick" id="joinPup"></div></div>
       <div><h3>수영 모자</h3><div class="pick" id="joinCap"></div></div>
       <div><h3>영어는 얼마나 해 봤어요?</h3><div class="stages" id="joinStage"></div></div>
-      <button class="btn main big wide">입학하기</button>
+      <button type="button" class="btn main big wide" id="btnJoin">입학하기</button>
     </form>
   </section>
 
@@ -1401,7 +1400,7 @@ const STORY = [
       ['bean', 'Dad! You go first!', '아빠! 아빠부터!', 5],
       ['dad', 'Easy! Watch me!', '식은 죽 먹기지! 잘 봐!', 1, 'win'],
       ['dad', 'Blub, blub, blub…', '꼬르륵… 꼬르륵…', 2, 'sink'],
-      ['bean', 'Dad, you fail!', '아빠, 탈락!', 5],
+      ['bean', 'Dad, that is not swimming. That is sinking!', '아빠, 그건 수영이 아니라 가라앉기잖아!', 5],
       ['me', 'My turn! Paddle, paddle, paddle!', '내 차례! 첨벙 첨벙 첨벙!', 1, 'win'],
       ['bean', 'That is doggy paddle!', '그건 개헤엄이잖아!', 3],
       ['mom', 'A letter for you! It is from World Splash!', '편지 왔다! 「월드 스플래시」 대회에서 왔네?', 3, 'wave'],
@@ -1694,7 +1693,7 @@ const Voice = {
   },
   // 아이폰은 첫 손짓 안에서 한 번 말해 두어야 그다음부터 소리가 난다
   unlock() { if (!this.has || this.un) return; this.un = true; try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) { } },
-  stop() { if (this.has) try { speechSynthesis.cancel(); } catch (e) { } Snd.duck = false; Snd.vol(); },
+  stop() { this.n++; if (this.has) try { speechSynthesis.cancel(); } catch (e) { } Snd.duck = false; Snd.vol(); },
   // 읽기. 1.8초 안에 소리가 시작되지 않으면 fail 을 부른다(음성이 없는 기기)
   say(text, { rate = 0.86, pitch = 1.08, fail, end } = {}) {
     if (!this.has || !Store.d.set.voice || !text) { if (fail) setTimeout(fail, 0); return; }
@@ -1746,7 +1745,7 @@ class Race {
     this.clock += dt;
     if (this.state === 'ready') { for (const s of this.sw) s.ph = (s.ph + dt * 0.35) % 1; return; }
     if (this.state === 'end') { this.endT += dt; }
-    if (this.state === 'swim') this.t += dt;
+    this.t += dt;
     if (this.kind === 'meet' && this.state === 'swim') this.stepRef(dt);
     for (const s of this.sw) this.stepOne(s, dt);
     this.stepFly(dt); this.ranks();
@@ -2900,29 +2899,35 @@ const medalSvg = r => `<svg class="medal" viewBox="0 0 80 90" aria-hidden="true"
 const ORD = ['', '1st', '2nd', '3rd', '4th', '5th', '6th'];
 const myName = () => Store.d.name || '몽이';
 const fillName = s => s.replace(/\{me(?::([^/}]+)\/([^}]+))?\}/g, (m, a, b) => a ? josa(myName(), a, b) : myName());
-const speakBtn = (en, ko, e, cls = '') => `<button data-say="${esc(en)}" class="${cls}">${e ? `<span class="e">${e}</span>` : ''}<span><b>${esc(en)}</b>${ko ? `<br>${esc(ko)}` : ''}</span></button>`;
+const speakBtn = (en, ko, e, cls = '') => `<button data-say="${esc(en.replace(/ [↔–] /g, ', ').replace(/ — /g, ' '))}" class="${cls}">${e ? `<span class="e">${e}</span>` : ''}<span><b>${esc(en)}</b>${ko ? `<br>${esc(ko)}` : ''}</span></button>`;
 
 const UI = {
-  cur: 'title', q: null, dots: [], last: {}, bub: null,
+  cur: 'title', turn: 0 /* 화면이나 판이 바뀐 횟수 */, q: null, dots: [], last: {}, bub: null,
   init() {
     const on = (id, f) => $(id).addEventListener('click', f); $('btnWords').innerHTML = ic('list'); $('btnSet').innerHTML = ic('set'); $('btnPause').innerHTML = $('btnPause2').innerHTML = ic('pause'); $('btnClose').innerHTML = ic('close');
     on('btnStart', () => Main.begin()); on('btnMe', () => this.dressSheet()); on('btnWords', () => this.wordSheet()); on('btnSet', () => this.setSheet()); on('btnPause', () => Main.pause()); on('btnPause2', () => Main.pause()); on('btnClose', () => this.shut());
     on('say', () => { Main.tapV = 'next'; }); on('btnSkip', () => { Main.tapV = 'skip'; });
-    $('joinForm').addEventListener('submit', e => { e.preventDefault(); Main.join($('inName').value); });
+    on('btnJoin', () => Main.join($('inName').value)); $('joinForm').addEventListener('submit', e => { e.preventDefault(); $('inName').blur(); });      // 자판의 「완료」는 자판만 닫는다
     $('sheet').addEventListener('click', e => { if (e.target === $('sheet')) this.shut(); });
     // 누르면 소리: 낱말 단추(data-say)는 영어를 읽어 준다
     document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.say) return Voice.say(b.dataset.say, { fail: () => Snd.tap() }); if (!b.closest('.opts') && !b.closest('.gobtn')) Snd.tap(); });
     document.addEventListener('keydown', e => this.key(e));
+    // 두 번 톡톡 눌렀을 때: 첫 번째로 화면이 바뀌었으면, 같은 자리를 이어 누른 두 번째는 새 화면의 단추로 치지 않는다
+    let t0 = -1e9, x0 = 0, y0 = 0, turn = 0;
+    document.addEventListener('click', e => {
+      if (!e.isTrusted) return; const again = e.timeStamp - t0 < 450 && Math.hypot(e.clientX - x0, e.clientY - y0) < 40; t0 = e.timeStamp; x0 = e.clientX; y0 = e.clientY;
+      if (again && turn !== this.turn) { e.stopPropagation(); e.preventDefault(); } else turn = this.turn;
+    }, true);
   },
   key(e) {
-    if (e.target.tagName === 'INPUT' || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase();
+    if (e.target.tagName === 'INPUT' || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return; const k = e.key.toLowerCase();
     if (k === 'escape') { if (!$('sheet').classList.contains('hide')) this.shut(); else Main.pause(); return; } if (!$('sheet').classList.contains('hide')) return;
     if (this.cur === 'hud') { if (/^[1-4]$/.test(k)) { this.answer(+k - 1); e.preventDefault(); } else if (k === 'e') Main.item(0); else if (k === 'r') Main.item(1); else if (k === 'd') Main.dive(); else if (k === 's' && this.q) this.sayQ(); }
     if ((k === ' ' || k === 'enter') && (e.target.tagName !== 'BUTTON' || k === ' ' && this.goOn)) { if (this.goOn) { Main.tapV = 'go'; e.preventDefault(); } else if (this.cur === 'tale') { Main.tapV = 'next'; e.preventDefault(); } else if (this.cur === 'stage') { const b = $('stageBox').querySelector('.btn.main'); if (b) { b.click(); e.preventDefault(); } } }
   },
 
   /* ---- 화면 바꾸기 ---- */
-  show(n) { this.cur = n; for (const s of ['title', 'join', 'lobby', 'hud', 'sea', 'tale', 'stage']) $(s).classList.toggle('hide', s !== n); this.measure(); },
+  show(n) { this.cur = n; this.turn++; for (const s of ['title', 'join', 'lobby', 'hud', 'sea', 'tale', 'stage']) $(s).classList.toggle('hide', s !== n); this.measure(); },
   // 위쪽 띠와 아래쪽 판 사이의 빈 곳을 재어 3D 카메라에 알려 준다
   measure() {
     const W = innerWidth, H = innerHeight, s = $(this.cur), t = s && s.querySelector('[data-top]'), d = s && s.querySelector('[data-dock]'); let x1 = W, y0 = 0, y1 = H;
@@ -2957,8 +2962,8 @@ const UI = {
   },
 
   /* ---- 겹쳐 뜨는 판 ---- */
-  sheet(title, en, html, { shut = true, onShut } = {}) { $('sheetT').innerHTML = `${esc(title)}${en ? `<span class="en">${esc(en)}</span>` : ''}`; const b = $('sheetB'); b.innerHTML = html; b.onclick = null; b.scrollTop = 0; $('btnClose').classList.toggle('hide', !shut); this.canShut = shut; this.onShut = onShut; this.focus0 = document.activeElement; $('sheet').classList.remove('hide'); return b; },
-  shut(force) { if ($('sheet').classList.contains('hide') || (!this.canShut && !force)) return; $('sheet').classList.add('hide'); const f = this.onShut; this.onShut = null; if (this.focus0 && this.focus0.isConnected) this.focus0.focus({ preventScroll: true }); if (f) f(); },
+  sheet(title, en, html, { shut = true, onShut } = {}) { this.turn++; Main.guard(); $('sheetT').innerHTML = `${esc(title)}${en ? `<span class="en">${esc(en)}</span>` : ''}`; const b = $('sheetB'); b.innerHTML = html; b.onclick = null; b.scrollTop = 0; $('btnClose').classList.toggle('hide', !shut); this.canShut = shut; this.onShut = onShut; this.focus0 = document.activeElement; $('sheet').classList.remove('hide'); return b; },
+  shut(force) { if ($('sheet').classList.contains('hide') || (!this.canShut && !force)) return; this.turn++; $('sheet').classList.add('hide'); const f = this.onShut; this.onShut = null; if (this.focus0 && this.focus0.isConnected) this.focus0.focus({ preventScroll: true }); if (f) f(); },
   note(text) { this.sheet('알려 드려요', '', `<p class="none">${esc(text)}</p><button class="btn main wide" data-x>알겠어요</button>`).onclick = e => { if (e.target.closest('[data-x]')) this.shut(); }; },
   classSheet() {
     const b = this.sheet('영법 교실', 'Swimming Lessons', STROKE_IDS.map(id => { const s = STROKES[id], ok = isOpen(s.lv), L = skillLv(id); return `<button class="it" data-k="${id}" ${ok ? '' : 'disabled'}><span class="badge ${ok ? '' : 'lk'}">${ok ? `<b>Lv.${L.n}</b>` : ic('lock')}</span><div>${s.ko} <span class="en">${s.en}</span><small>${ok ? s.fun : `선수 레벨 ${s.lv} 부터 배워요`}</small>${ok ? `<div class="rope aqua" style="--k:${L.k}"><i></i></div>` : ''}</div>${ok ? ic('next') : ''}</button>`; }).join(''));
@@ -2984,10 +2989,10 @@ const UI = {
     const i = Store.d.ch; this.sheet('이야기', 'The Story', STORY.map((s, k) => { const ok = k < i, now = k === i, seen = ok || Store.d.seen['b' + s.id]; return `<div class="it" style="box-shadow:none;${ok ? '' : 'opacity:.75'}"><span class="badge ${ok ? 'm1' : seen ? '' : 'lk'}">${k ? `<b style="font-size:24px">${k}</b>` : ic('book')}</span><div>${ok || seen || now ? esc(s.ko) : '???'}<small class="en">${ok || seen || now ? esc(s.en) : `Lv.${s.lv}`}</small></div>${seen ? `<button class="sq" data-r="${k}.before" aria-label="앞 이야기 보기">${ic('play')}</button>` : ''}${ok && s.after.length ? `<button class="sq" data-r="${k}.after" aria-label="뒷이야기 보기" style="background:var(--sun)">${ic('play')}</button>` : ''}</div>`; }).join('') + '<p class="none" style="padding:4px">흰 단추는 앞 이야기, 노란 단추는 뒷이야기예요.</p>').onclick = e => { const b = e.target.closest('[data-r]'); if (b) { const [k, p] = b.dataset.r.split('.'); Main.play(() => Main.tale(+k, p)); } };
   },
   switches() { return [['sfx', '효과음', ''], ['bgm', '배경 음악', ''], ['voice', '영어 읽어 주기', '끄면 듣기 문제가 나오지 않아요']].map(([k, t, s]) => `<button class="sw" role="switch" data-sw="${k}" aria-checked="${Store.d.set[k]}"><span>${t}${s ? `<small>${s}</small>` : ''}</span><i></i></button>`).join(''); },
-  flip(e) { const b = e.target.closest('[data-sw]'); if (!b) return false; const k = b.dataset.sw, v = Store.d.set[k] = !Store.d.set[k]; b.setAttribute('aria-checked', v); Store.save(); if (k === 'voice') { Voice.init(); if (!v) { Quiz.hearing = false; Voice.stop(); } else Quiz.hearing = Voice.has; } Snd.vol(); return true; },
+  flip(e) { const b = e.target.closest('[data-sw]'); if (!b) return false; const k = b.dataset.sw, v = Store.d.set[k] = !Store.d.set[k]; b.setAttribute('aria-checked', v); Store.save(); if (k === 'open') this.stk = null; if (k === 'voice') { Voice.init(); if (!v) { Quiz.hearing = false; Voice.stop(); } } Snd.vol(); return true; },
   setSheet() {
     const b = this.sheet('설정', 'Settings', this.switches() + `<h3>영어 단계</h3><div class="stages" id="sStage"></div><button class="sw" role="switch" data-sw="open" aria-checked="${Store.d.set.open}"><span>모두 열기<small>레벨과 상관없이 모든 교실과 대회에 들어가요(어른용)</small></span><i></i></button><button class="btn warn wide" data-x>처음부터 다시 하기</button>`, { onShut: () => { if (this.cur === 'lobby') this.lobby(); } });
-    this.stages($('sStage')); b.onclick = e => { if (this.flip(e)) return; if (e.target.closest('[data-x]')) this.sheet('정말 지울까요?', '', '<p class="none">이야기, 레벨, 메달, 낱말장이 모두 사라져요. 되돌릴 수 없어요.</p><div class="rowb"><button class="btn" data-n>아니요</button><button class="btn warn" data-y>모두 지우기</button></div>').onclick = e2 => { if (e2.target.closest('[data-n]')) this.setSheet(); if (e2.target.closest('[data-y]')) { this.onShut = null; this.shut(true); Main.reset(); } }; };
+    this.stages($('sStage')); b.onclick = e => { if (this.flip(e)) return; if (e.target.closest('[data-x]')) this.sheet('정말 지울까요?', '', '<p class="none">이야기, 레벨, 메달, 낱말장이 모두 사라져요. 되돌릴 수 없어요.</p><div class="rowb"><button class="btn" data-n>아니요</button><button class="btn warn" data-y>모두 지우기</button></div>', { onShut: () => { if (this.cur === 'lobby') this.lobby(); } }).onclick = e2 => { if (e2.target.closest('[data-n]')) this.setSheet(); if (e2.target.closest('[data-y]')) { this.onShut = null; this.shut(true); Main.reset(); } }; };
   },
   pauseSheet() { this.sheet('잠깐 멈춤', 'Paused', `<button class="btn main big wide" data-r>${ic('play')}계속하기</button>${this.switches()}<button class="btn warn wide" data-q>${ic('home')}그만하고 나가기</button>`, { onShut: () => Main.resume() }).onclick = e => { if (this.flip(e)) return; if (e.target.closest('[data-r]')) this.shut(); if (e.target.closest('[data-q]')) { this.onShut = null; this.shut(true); Main.quit(); } }; },
 
@@ -3005,7 +3010,7 @@ const UI = {
   diveCard(run, story) { this.stage(`<div class="res-h"><div><h2><span class="en">${story ? 'Find the Whistle!' : 'Diving Class'}</span>${story ? '호루라기를 찾아라' : '잠수 교실'}</h2></div><span class="lvb">Lv.${skillLv('dive').n}</span><button class="sq" data-v="quit" aria-label="그만두기">${ic('close')}</button></div><div class="tips"><div>${ic('dive')}<span><b>Move</b>손가락으로 끌면 그쪽으로 헤엄쳐요 (자판은 화살표)</span></div><div>${ic('star')}<span><b>Spell</b>그림을 보고 글자 방울을 차례대로 모아요</span></div><div>${ic('drop')}<span><b>Breathe</b>숨이 모자라면 AIR 방울을 잡아요</span></div></div><button class="btn main big wide" data-v="go">잠수!</button>`); },
   meetCard(M, legs) { this.stage(`<div style="text-align:center;display:grid;gap:4px;position:relative"><span style="position:absolute;right:0;top:0"><button class="sq" data-v="quit" aria-label="그만두기">${ic('close')}</button></span><h2 style="padding:0 48px"><span class="en">${M.en}</span>${M.ko}</h2><p class="en" style="font-size:21px;color:var(--deep)">${M.dist} m ${legs.length > 1 ? 'Medley' : STROKES[legs[0]].en}</p><p style="color:var(--ink2)">${legs.length > 1 ? legs.map(s => STROKES[s].ko).join(' → ') : STROKES[legs[0]].ko} ${M.dist} 미터</p></div><button class="btn main big wide" data-v="go">선수 소개 보기</button><button class="btn wide" data-v="skip">바로 출발대로</button>`); },
   pickStroke(M) { const b = this.stage(`<div class="res-h"><div><h2>어떤 영법으로 나갈까요?</h2></div><button class="sq" data-v="quit" aria-label="그만두기">${ic('close')}</button></div><p style="color:var(--ink2)">${M.ko} ${M.dist} m</p>${this.strokeChips(M.id, this.stk || this.topStroke())}<button class="btn main big wide" data-v="go">이걸로 할래요</button>`), f = b.onclick; b.onclick = e => { const s = e.target.closest('[data-s]'); if (s) { this.stk = s.dataset.s; this.pickStroke(M); } else f(e); }; },
-  rival(s, k, n) { const c = COUNTRY[s.c], p = PUPS[s.who.pup]; this.stage(`<div class="riv">${pupFace(p, { happy: true })}<div><b>${esc(s.en)}</b> <span style="font-size:19px">${esc(s.name)}</span><small><img src="${Flags.url(s.c)}" alt="">${c ? c.en.replace(/^the /, 'the ') : ''} · ${p.ko}</small><p>“${esc(s.who.hi)}”</p><small>${esc(s.who.hiKo)}</small></div></div><div class="rowb"><button class="btn" data-v="skip">그만 볼래요</button><button class="btn main" data-v="next">다음 ${k}/${n}</button></div>`); },
+  rival(s, k, n) { const c = COUNTRY[s.c], p = PUPS[s.who.pup]; this.stage(`<div class="riv">${pupFace(p, { happy: true })}<div><b>${esc(s.en)}</b> <span style="font-size:19px">${esc(s.name)}</span><small><img src="${Flags.url(s.c)}" alt="">${c ? c.en.replace(/^the /, 'the ') : ''} · ${p.ko}</small><p>“${esc(s.who.hi)}”</p><small>${esc(s.who.hiKo)}</small></div></div><div class="rowb"><button class="btn" data-v="skip">그만 볼래요</button><button class="btn main" data-v="next">다음 ${k}/${n}</button></div>`); if (k > 1) this.turn--; /* 「다음」은 빨리 눌러 넘길 수 있게 */ },
   goBtn(on) { this.goOn = true; if (!on) { this.stage('<button class="gobtn" data-v="go"><span>Wait…<small style="display:block">삐 소리가 나면 눌러요!</small></span></button>', ''); } else { const b = $('stageBox').querySelector('.gobtn'); if (b) { b.classList.add('on'); b.innerHTML = 'GO!'; } } },
 
   /* ---- 경기 계기판 ---- */
@@ -3042,7 +3047,7 @@ const UI = {
   ask(q, prog) {
     return new Promise(ok => {
       const n = q.opts.length, lab = q.item ? '아이템 문제' : q.rescue ? '구조 문제' : prog || ''; const long = !!q.longOpt, cls = `opts n${n}${q.pics ? ' pics' : ''}${long ? ' long' : ''}`;
-      $('qbox').innerHTML = `<div class="panel q${q.item ? ' item' : ''}${q.rescue ? ' rescue' : ''}" id="qc"><div class="q-head">${lab ? `<span class="lab">${lab}</span>` : ''}<b>${esc(q.rescue ? '맞히면 물 위로 올라가요! ' + q.head : q.head)}</b>${q.say && !q.ear ? `<button class="sq" id="qSay" aria-label="영어로 듣기" style="width:40px;height:34px;border-width:2.5px;box-shadow:none">${ic('ear')}</button>` : ''}</div><div class="q-time" id="qTime"><i></i></div><div class="q-body">${this.body(q)}</div><div class="${cls}">${q.opts.map((o, i) => `<button class="opt${q.korOpt ? ' ko' : ''}" data-i="${i}"><kbd>${i + 1}</kbd>${o.e ? `<span class="e">${o.e}</span>` : ''}${o.t ? `<span>${esc(o.t)}</span>` : ''}</button>`).join('')}</div></div>`;
+      $('qbox').innerHTML = `<div class="panel q${q.item ? ' item' : ''}${q.rescue ? ' rescue' : ''}" id="qc"><div class="q-head">${lab ? `<span class="lab">${lab}</span>` : ''}<b>${esc(q.rescue ? '맞히면 물 위로 올라가요! ' + q.head : q.head)}</b>${q.say && !q.ear && Quiz.hearing ? `<button class="sq" id="qSay" aria-label="영어로 듣기" style="width:40px;height:34px;border-width:2.5px;box-shadow:none">${ic('ear')}</button>` : ''}</div><div class="q-time" id="qTime"><i></i></div><div class="q-body">${this.body(q)}</div><div class="${cls}">${q.opts.map((o, i) => `<button class="opt${q.korOpt ? ' ko' : ''}" data-i="${i}"><kbd>${i + 1}</kbd>${o.e ? `<span class="e">${o.e}</span>` : ''}${o.t ? `<span>${esc(o.t)}</span>` : ''}</button>`).join('')}</div></div>`;
       const len = (q.long || q.ear || q.bubble || q.count ? (q.say || q.txt || '').length + (long ? q.opts.reduce((a, o) => a + (o.t || '').length, 0) * .5 : 0) : 4); this.q = { q, t: 0, ok, done: false, grace: clamp(len * .07, .4, 5.5) + (q.count ? q.count * .25 : 0) }; $('qc').querySelector('.opts').onclick = e => { const b = e.target.closest('.opt'); if (b) this.answer(+b.dataset.i); };
       for (const id of ['qEar', 'qSay']) if ($(id)) $(id).onclick = () => this.sayQ(); this.last.inc = undefined; this.tell(q.head + ' ' + (q.ear ? '' : q.txt || '')); this.sayQ(true);
     });
@@ -3085,8 +3090,8 @@ const UI = {
   wordChips(L) { if (!L.length) return ''; const seen = new Set(), U = L.filter(x => !seen.has(x.ex.en) && seen.add(x.ex.en)); return `<h3>오늘 만난 영어 — 누르면 읽어 줘요</h3><div class="words">${U.sort((a, b) => a.ok - b.ok).slice(0, 12).map(x => speakBtn(x.ex.en.replace(' ↔ ', ', ').replace(' — ', ' '), Quiz.mean(x.ex.en, x.ex.ko), x.ex.e, x.ok ? '' : 'bad')).join('')}</div>`; },
   resLesson(o) { const B = this.bean(o.stars); this.stage(`<div class="res-h"><div>${this.stars(o.stars)}<h2>${o.title}</h2></div><div class="stamp">PASS<small>통과</small></div></div>${B.html}<div class="stats">${o.stats.map(s => `<div><b>${s[1]}</b>${s[0]}</div>`).join('')}</div>${this.gains(o.gain)}<div class="rowb"><button class="btn" data-v="again">${ic('again')}한 번 더</button><button class="btn main" data-v="next">계속</button></div>${this.wordChips(o.words)}`); this.grow(); return B.en; },
   resMeet(o) {
-    const B = this.bean(o.rank === 1 ? 'win' : o.out || (o.rank <= 3 ? 2 : 'lose')), head = o.out ? '<div><h2><span class="en">Red Card!</span>퇴장당했어요</h2></div>' : `${o.rank <= 3 ? medalSvg(o.rank) : ''}<div><h2><span class="en">${ORD[o.rank]} place!</span>${o.rank === 1 ? '금메달!' : o.rank === 2 ? '은메달!' : o.rank === 3 ? '동메달!' : `${o.rank}등으로 들어왔어요`}</h2>${o.newBest ? '<span class="lvb" style="background:var(--ok)">내 최고 기록!</span>' : ''}</div>`;
-    this.stage(`<div class="res-h">${head}</div>${B.html}<div class="table">${o.rows.map(r => `<div class="${r.s.me ? 'me' : ''}"><b>${r.rank || '-'}</b><img src="${Flags.url(r.s.c)}" alt=""><span style="font-family:var(--ko);font-weight:400">${esc(r.s.me ? myName() : r.s.name)}</span><span>${r.out ? '퇴장' : fmtSec(r.time)}</span></div>`).join('')}</div><div class="stats">${o.stats.map(s => `<div><b>${s[1]}</b>${s[0]}</div>`).join('')}</div>${this.gains(o.gain)}<div class="rowb"><button class="btn${o.pass ? '' : ' main'}" data-v="again">${ic('again')}다시 도전</button><button class="btn${o.pass ? ' main' : ''}" data-v="next">${o.pass ? '계속' : '나가기'}</button></div>${this.wordChips(o.words)}`); this.grow(); return B.en;
+    const B = this.bean(o.rank === 1 ? 'win' : o.out || (o.pass ? 2 : 'lose')), head = o.out ? '<div><h2><span class="en">Red Card!</span>퇴장당했어요</h2></div>' : `${o.rank <= 3 ? medalSvg(o.rank) : ''}<div><h2><span class="en">${ORD[o.rank]} place!</span>${o.rank === 1 ? '금메달!' : o.rank === 2 ? '은메달!' : o.rank === 3 ? '동메달!' : `${o.rank}등으로 들어왔어요`}</h2>${o.newBest ? '<span class="lvb" style="background:var(--ok)">내 최고 기록!</span>' : ''}</div>`;
+    this.stage(`<div class="res-h">${head}</div>${B.html}<div class="table">${o.rows.map(r => `<div class="${r.s.me ? 'me' : ''}"><b>${r.rank || '-'}</b><img src="${Flags.url(r.s.c)}" alt=""><span style="font-family:var(--ko);font-weight:400">${esc(r.s.me ? myName() : r.s.name)}</span><span>${r.out ? '퇴장' : fmtSec(r.time)}</span></div>`).join('')}</div><div class="stats">${o.stats.map(s => `<div><b>${s[1]}</b>${s[0]}</div>`).join('')}</div>${this.gains(o.gain)}<div class="rowb"><button class="btn${o.on ? '' : ' main'}" data-v="again">${ic('again')}다시 도전</button><button class="btn${o.on ? ' main' : ''}" data-v="next">${o.on ? '계속' : '나가기'}</button></div>${this.wordChips(o.words)}`); this.grow(); return B.en;
   },
   levelUp(a, b) {
     const L = []; for (let n = a + 1; n <= b; n++) { for (const id of STROKE_IDS) if (STROKES[id].lv === n) L.push(`${STROKES[id].ko} 교실이 열렸어요`); if (DIVE.lv === n) L.push('잠수 교실이 열렸어요'); for (const m of MEETS) if (m.lv === n) L.push(`${m.ko}에 나갈 수 있어요`); for (const c of CAPS) if (c[3] === n) L.push(`새 수영 모자 ${c[0]}`); for (const t of TITLES) if (t[0] === n) L.push(`새 별명 「${t[1]}」`); }
@@ -3108,11 +3113,16 @@ const SAYS = {                                 // 수업 중에 콩이가 외치
 const THREE_HASH = 'sha384-Lwojr+0fOVR25P8bdL6E0T2dv0q0ZT4Yy2Ia1dGOz6b5jLSzWZkdqlw0cKTQYKzT', THREE_NET = ['https://cdnjs.cloudflare.com/ajax/libs/three.js/0.159.0/three.min.js', 'https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js'];
 const addScript = src => new Promise(ok => { const s = document.createElement('script'); if (THREE_NET.includes(src)) { s.crossOrigin = 'anonymous'; s.integrity = THREE_HASH; } s.src = src; s.onload = () => ok(hasThree()); s.onerror = () => { s.remove(); ok(false); }; document.head.appendChild(s); });
 async function loadThree() { for (const s of [...(/\/swim\//.test(location.pathname) ? ['../three.min.js'] : ['three.min.js']), ...THREE_NET]) if (await addScript(s)) return true; return false; }
-// 전광판·이름표 글씨에 쓸 글꼴을 미리 받아 둔다(늦으면 기본 글꼴로)
-function loadFonts() { if (!document.fonts) return null; const t = '어푸어푸잉글리시' + MEETS.map(m => m.ko).join('') + Object.values(RIVALS).flat().map(r => r.ko).join('') + myName(); return Promise.race([Promise.all([document.fonts.load('700 40px Fredoka', 'GO STOP 123'), document.fonts.load('40px Jua', t)]).catch(() => { }), sleep(2500)]); }
+// 글꼴: 전광판·이름표에도 쓰니 먼저 받되, 글꼴 서버가 대답하지 않으면 2.5초만 기다리고 기본 글꼴로 시작한다
+const FONTS = 'https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Jua&display=swap';
+function loadFonts() {
+  const css = new Promise(ok => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.crossOrigin = 'anonymous'; l.href = FONTS; l.onload = l.onerror = ok; document.head.appendChild(l); }); if (!document.fonts) return null;
+  const t = '어푸어푸잉글리시' + MEETS.map(m => m.ko).join('') + Object.values(RIVALS).flat().map(r => r.ko).join('') + myName();
+  return Promise.race([css.then(() => Promise.all([document.fonts.load('700 40px Fredoka', 'GO STOP 123'), document.fonts.load('40px Jua', t)])).catch(() => { }), sleep(2500)]);
+}
 
 const Main = {
-  t: 0, last: 0, speed: 1, hold: false, busy: false, race: null, run: null, dived: false, waits: [], tapV: null, crouch: false, keys: new Set(), log: [],
+  t: 0, last: 0, speed: 1, hold: false, busy: false, race: null, run: null, dived: false, waits: [], tapV: null, itemAt: 0, diveAt: 0, crouch: false, keys: new Set(), log: [],
 
   async boot() {
     Store.load(); UI.init(); this.size(); addEventListener('resize', () => this.size()); addEventListener('orientationchange', () => setTimeout(() => this.size(), 250));
@@ -3122,6 +3132,8 @@ const Main = {
     // 바다에서는 손가락·마우스가 가리키는 쪽으로 헤엄친다(손가락에 가리지 않게 조금 위로)
     const go = e => { if (this.run && this.dived && !this.hold) Sea.pointer(e.clientX, e.clientY - (e.pointerType === 'touch' ? 52 : 0)); }; for (const c of [$('cv'), $('flat')]) { c.addEventListener('pointerdown', go); c.addEventListener('pointermove', go); }
     addEventListener('keydown', e => this.keys.add(e.key.toLowerCase())); addEventListener('keyup', e => this.keys.delete(e.key.toLowerCase())); addEventListener('blur', () => this.keys.clear());
+    addEventListener('storage', e => { if (e.key === Store.key && !this.busy) { Store.load(); if (UI.cur === 'lobby') UI.lobby(); } });      // 다른 창에서 한 만큼 따라간다
+    addEventListener('popstate', () => this.back());
     // 클로드 페이지로 열었을 때: 새 판이 올라와 다시 열려도 쓰던 이름과 진행이 남게 한다
     const hot = window.claude && window.claude.hot; if (hot && hot.snapshot && hot.ready) { hot.snapshot(() => ({ d: Store.d, name: $('inName').value })); hot.ready(h => { if (!h) return; if (h.name) $('inName').value = String(h.name).slice(0, 8); if (h.d && UI.cur === 'title' && !Store.d.ch && !Store.d.xp) { Store.d = Store.fix(h.d); UI.ready(); } }); }
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && /\/swim\//.test(location.pathname)) navigator.serviceWorker.register('sw.js').catch(() => { });
@@ -3129,7 +3141,7 @@ const Main = {
   size() { const w = innerWidth, h = innerHeight; View.resize(w, h); Flat.resize(w, h); UI.measure(); if (UI.cur === 'hud' && $('track').firstChild) { UI.trackW = $('track').clientWidth - 34; for (const d of UI.dots) d._x = -1; } if (this.hold) View.frame(0); },
   begin() { Snd.init(); Voice.unlock(); if (Store.d.name || Store.d.ch) this.home(); else { UI.join(); Snd.music('lobby'); } },
   join(name) { Store.d.name = name.trim().slice(0, 8) || '몽이'; Store.save(); if (document.activeElement) document.activeElement.blur(); this.play(() => this.chapter()); },
-  reset() { Store.d = Store.defaults(); Store.save(); Quiz.recent = []; View.lobby(); UI.ready(); UI.show('title'); },
+  reset() { Store.d = Store.defaults(); Store.save(); Quiz.recent = []; UI.stk = null; Voice.init(); Snd.vol(); View.lobby(); UI.ready(); UI.show('title'); },
 
   /* ---- 시계와 기다리기 ---- */
   loop(ts) {
@@ -3139,14 +3151,18 @@ const Main = {
   },
   until(f) { return new Promise((ok, no) => this.waits.push({ f, ok, no })); },
   after(s) { const T = this.t + s; return this.until(() => this.t >= T); },
-  tap(max) { this.tapV = null; const T = this.t + (max || 1e9); return this.until(() => this.tapV || (this.t >= T && 'time')); },
+  // 누를 때까지 기다린다. max 초가 지나면 저절로 넘어가고, early 초 안에 누른 것은 앞 화면에서 이어 누른 것으로 보고 세지 않는다
+  tap(max, early = 0) { this.tapV = null; const t0 = this.t, T = t0 + (max || 1e9); return this.until(() => { if (this.t < t0 + early && this.tapV !== 'skip') this.tapV = null; return this.tapV || (this.t >= T && 'time'); }); },
   check() { const W = this.waits; for (let i = 0; i < W.length; i++) { const w = W[i], v = w.f(); if (v) { W.splice(i--, 1); w.ok(v); } } },
   // 한 가지 활동을 시작부터 끝까지. 끝나거나 그만두면 첫 화면으로
-  async play(fn) { if (this.busy) return; this.busy = true; UI.onShut = null; UI.shut(true); try { await fn(); } catch (e) { if (e !== QUIT) console.error(e); } this.busy = false; this.home(); },
+  async play(fn) { if (this.busy) return; this.busy = true; this.guard(); UI.onShut = null; UI.shut(true); try { await fn(); } catch (e) { if (e !== QUIT) console.error(e); } this.busy = false; this.home(); },
   quit() { this.hold = false; this.race = this.run = null; const W = this.waits; this.waits = []; for (const w of W) w.no(QUIT); UI.closeQ(); Voice.stop(); },
   pause() { if (!this.busy || this.hold || !(UI.cur === 'hud' || UI.cur === 'sea')) return; this.hold = true; Voice.stop(); Snd.duck = true; Snd.vol(); UI.pauseSheet(); },
   resume() { this.hold = false; Snd.duck = false; Snd.vol(); this.last = performance.now(); if (UI.q && !UI.q.done) UI.sayQ(); },
-  home() { this.race = this.run = null; this.dived = this.hold = this.crouch = false; this.waits = []; UI.closeQ(); UI.bubOff(); UI.goOn = false; for (const id of ['fx', 'cut', 'blots']) $(id).innerHTML = ''; Voice.stop(); Sea.stop(); View.lobby(); UI.lobby(); Snd.music('lobby'); Snd.ambient(.6, .12, 0); },
+  // 안드로이드의 「뒤로」: 게임에서 나가 버리지 않고, 겹쳐 뜬 판을 닫거나 카드를 닫거나 잠깐 멈춘다. 첫 화면에서는 두 번 누르면 나간다
+  guard() { if (self !== top) return; try { if (!history.state || !history.state.swim) history.pushState({ swim: 1 }, ''); } catch (e) { } },
+  back() { const open = () => !$('sheet').classList.contains('hide'), x = UI.cur === 'stage' && $('stageBox').querySelector('[data-v=quit]'); if (open()) UI.shut(); else if (x) x.click(); else this.pause(); if (this.busy || open()) this.guard(); },
+  home() { Store.save(); this.race = this.run = null; this.dived = this.hold = this.crouch = false; this.waits = []; UI.closeQ(); UI.bubOff(); UI.goOn = false; for (const id of ['fx', 'cut', 'blots']) $(id).innerHTML = ''; Voice.stop(); Sea.stop(); View.lobby(); UI.lobby(); Snd.music('lobby'); Snd.ambient(.6, .12, 0); },
 
   /* ---- 이야기 ---- */
   async tale(i, part) {
@@ -3154,14 +3170,16 @@ const Main = {
     for (const l of L) {
       const w = WHO[l[0]]; if (l[0] === 'say' && VENUES[l[4]]) View.story(cast, l[4]); View.line(l[0], l[3], l[4]); UI.line(l);
       if (l[4] === 'sink') { Snd.splash(1); Snd.bubbles(10); } else if (/twee/i.test(l[1])) Snd.whistle(/tweee/i.test(l[1])); else if (l[4] === 'win') Snd.tone(660, .25, { vol: .1, f2: 990 }); if (l[1] && !/^(blub|twee)/i.test(l[1])) Voice.say(l[1], { rate: w.rate, pitch: w.pitch });
-      if (await this.tap() === 'skip') break;
+      if (await this.tap(0, .3) === 'skip') break;
     }
     Voice.stop();
   },
+  // 이야기 한 장: 앞 이야기 → 할 일 → 뒷이야기. 통과한 순간 표시해 두어서, 「한 번 더」를 하다가 나가거나 앱을 꺼도 다시 하지 않는다
+  passed(S) { if (S) Store.d.seen['p' + S.id] = 1; },
   async chapter() {
     for (;;) {
       const i = Store.d.ch, S = STORY[i]; if (!S || (S.lv && !isOpen(S.lv))) return; if (!Store.d.seen['b' + S.id]) { await this.tale(i, 'before'); Store.d.seen['b' + S.id] = 1; Store.save(); }
-      if (S.go) { const [what, id] = S.go, ok = what === 'meet' ? await this.meet(id, null, S) : what === 'dive' ? await this.diving(S) : await this.lesson(id, S); if (!ok) return; await this.tale(i, 'after'); }
+      if (S.go) { const [what, id] = S.go, ok = () => Store.d.seen['p' + S.id]; if (!ok()) await (what === 'meet' ? this.meet(id, null, S) : what === 'dive' ? this.diving(S) : this.lesson(id, S)); if (!ok()) return; await this.tale(i, 'after'); }
       Store.d.ch = i + 1; const g = this.award(S.xp || 0); if (!S.go) continue;
       this.race = this.run = null; UI.chapterEnd(S, i, g); Snd.fanfare(); const v = await this.tap(); await this.ups(g); if (v !== 'next' || !STORY[i + 1] || !isOpen(STORY[i + 1].lv)) return;
     }
@@ -3172,13 +3190,13 @@ const Main = {
   async ups(g) { for (const s of g.sk) if (s.b.n > s.a.n) { UI.skillUp(s.id, s.b.n); Snd.levelup(); Voice.say('Great! You are getting better!'); await this.tap(); break; } if (g.b.n > g.a.n) { UI.levelUp(g.a.n, g.b.n); Snd.levelup(); Voice.say('Level up!'); await this.tap(); } },
 
   /* ---- 영법 교실 ---- */
-  async lesson(id) {
+  async lesson(id, S) {
     for (;;) {
       const r = this.race = new Race({ kind: 'lesson', legs: [id], dist: POOL, me: { name: myName(), lv: s => skillLv(s).n, dive: 0 } }); this.log = []; this.ct = 5; View.setup(r, id === 'free' && skillLv(id).n <= 2); UI.lessonCard(id); Snd.music('lobby'); Voice.say(STROKES[id].en); await this.tap();
       UI.race(r); Snd.music('race'); View.mark = 0; this.crouch = true; UI.big('Ready?', '준비!'); Voice.say('Ready?'); await this.after(1.1); UI.big('Set…'); Snd.beep(520, .16); await this.after(.8); UI.big('GO!', '출발!'); Snd.whistle(); this.crouch = false; r.start(); r.react(.4); this.asking(r); await this.after(.7); UI.bigOff();
       await this.until(() => r.state === 'end'); UI.closeQ(); UI.bubOff(); Snd.cheer(.8); UI.big('Goal!', '도착!'); await this.after(1.7); UI.bigOff(); Store.d.n.plays++;
-      const n = r.stars(), g = this.award(REWARD.lesson.xp[n - 1], { [id]: REWARD.lesson.sk[n - 1] }); Snd.fanfare(); Snd.music('lobby');
-      Voice.say(UI.resLesson({ stars: n, title: `${STROKES[id].ko} 교실`, stats: [['맞힌 문제', `${r.nOk}/${r.nQ}`], ['최고 연속', r.best], ['기록', fmtSec(r.me.time)]], gain: g, words: this.log }), WHO.bean); const v = await this.tap(); await this.ups(g); if (v !== 'again') return true;
+      this.passed(S); const n = r.stars(), g = this.award(REWARD.lesson.xp[n - 1], { [id]: REWARD.lesson.sk[n - 1] }); Snd.fanfare(); Snd.music('lobby');
+      Voice.say(UI.resLesson({ stars: n, title: `${STROKES[id].ko} 교실`, stats: [['맞힌 문제', `${r.nOk}/${r.nQ}`], ['최고 연속', r.best], ['기록', fmtSec(r.me.time)]], gain: g, words: this.log }), WHO.bean); const v = await this.tap(); await this.ups(g); if (v !== 'again') return;
     }
   },
   // 문제를 내고 답을 받는 일. 경기가 끝날 때까지 되풀이한다
@@ -3200,19 +3218,19 @@ const Main = {
     for (;;) {
       const legs = M.medley ? MEDLEY : [stroke || 'free'], r = this.race = new Race({ kind: 'meet', legs, dist: M.dist, meet: M, me: { name: myName(), lv: s => skillLv(s).n, dive: Store.d.dive > 0 ? skillLv('dive').n : 0 }, rivals: pickRivals(M), easy: Store.d.lose[id] }); this.log = [];
       View.setup(r); UI.meetCard(M, legs); Snd.music(null); Snd.fanfare(); Snd.ambient(.5, .6, 0); Voice.say(`${M.en}! ${M.dist} meters, ${legs.length > 1 ? 'medley' : STROKES[legs[0]].en}.`); if (await this.tap() !== 'skip') await this.lineup(r, id); View.focus = null; Voice.stop();
-      Snd.music(id === 'final' ? 'final' : 'race'); await this.gun(r); this.asking(r); await this.after(.8); UI.bigOff(); await this.until(() => r.state === 'end'); UI.closeQ(); const m = r.me, out = m.st === 'out'; $('blots').innerHTML = '';
+      Snd.music(id === 'final' ? 'final' : 'race'); await this.gun(r); this.asking(r); await this.after(.8); UI.bigOff(); await this.until(() => r.state === 'end'); UI.closeQ(); const m = r.me, out = m.red; $('blots').innerHTML = '';
       if (out) Snd.aww(); else { Snd.beep(1250, .3); Snd.cheer(1.2); if (m.rank === 1) Snd.fanfare(); UI.big(`${ORD[m.rank]}!`, m.rank === 1 ? '1등!' : `${m.rank}등으로 들어왔어요`); } await this.after(out ? 2.4 : 2.6); UI.bigOff();
       const R = r.result(), rank = out ? 0 : m.rank, look = View.act.map(a => a.look), top = R.filter(x => !x.out).slice(0, 3), key = `${id}.${legs.length > 1 ? 'medley' : legs[0]}`, D = Store.d; D.n.plays++; D.n.hit += r.nHit; if (rank >= 1 && rank <= 3) D.medals[key] = Math.min(D.medals[key] || 9, rank); const best = !out && (!D.best[key] || m.time < D.best[key]), had = !!D.best[key]; if (best) D.best[key] = +m.time.toFixed(2);
-      this.race = null; if (View.ok) View.podium(top.map(x => ({ look: look[x.s.i] })), !top.some(x => x.s.me), M); const pass = rank >= 1 && rank <= (S && S.first ? 1 : 3); if (pass) D.lose[id] = 0; else if (!out) D.lose[id] = (D.lose[id] || 0) + 1; const P = meetPay(M, rank, legs), g = this.award(P.xp, P.sk);
-      Snd.music('lobby'); if (pass) Snd.fanfare(); Voice.say(UI.resMeet({ rank, out: out && m.why, pass, newBest: best && had, rows: R, stats: [['맞힌 문제', `${r.nOk}/${r.nQ}`], ['아이템 명중', r.nHit], ['가라앉음', r.nSink]], gain: g, words: this.log }), WHO.bean); const v = await this.tap(); await this.ups(g); if (v !== 'again') return pass;
+      this.race = null; if (View.ok) View.podium(top.map(x => ({ look: look[x.s.i] })), !top.some(x => x.s.me), M); const pass = rank >= 1 && rank <= (S && S.first ? 1 : 3); if (pass) { D.lose[id] = 0; this.passed(S); } else if (!out) D.lose[id] = (D.lose[id] || 0) + 1; const P = meetPay(M, rank, legs), g = this.award(P.xp, P.sk);
+      Snd.music('lobby'); if (pass) Snd.fanfare(); Voice.say(UI.resMeet({ rank, out: out && m.why, pass, on: pass || !!(S && D.seen['p' + S.id]), newBest: best && had, rows: R, stats: [['맞힌 문제', `${r.nOk}/${r.nQ}`], ['아이템 명중', r.nHit], ['가라앉음', r.nSink]], gain: g, words: this.log }), WHO.bean); const v = await this.tap(); await this.ups(g); if (v !== 'again') return;
     }
   },
   // 선수 소개: 처음 나가는 대회는 모두, 그다음부터는 두 명만
   async lineup(r, id) { const all = r.sw.filter(s => !s.me), first = !Store.d.seen['m' + id], L = first ? all : shuffle(all).slice(0, 2); Store.d.seen['m' + id] = 1; let k = 0; for (const s of L) { View.focus = s.i; const a = View.act[s.i]; if (a) a.hello = true; UI.rival(s, ++k, L.length); Voice.say(s.who.hi, { rate: .9, pitch: .8 + (s.i * 7 % 5) * .18 }); const v = await this.tap(8); if (a) a.hello = false; if (v === 'skip') break; } },
-  // 출발: 삐 소리가 난 다음에 눌러야 한다. 먼저 누르면 부정 출발
+  // 출발: 삐 소리가 난 다음에 눌러야 한다. 먼저 누르면 부정 출발(막 넘어온 0.8초 동안은 앞 화면에서 이어 누른 것으로 보고 봐준다)
   async gun(r) {
     for (;;) {
-      UI.goBtn(false); View.mark = 0; this.crouch = true; UI.big('Take your marks…', '준비 자세!'); Voice.say('Take your marks.'); this.tapV = null; const T = this.t + rnd(2.1, 3.7), v = await this.until(() => this.tapV ? 'early' : this.t >= T && 'beep');
+      UI.goBtn(false); View.mark = 0; this.crouch = true; UI.big('Take your marks…', '준비 자세!'); Voice.say('Take your marks.'); const t1 = this.t + .8, T = this.t + rnd(2.1, 3.7), v = await this.until(() => { if (this.t < t1) this.tapV = null; return this.tapV ? 'early' : this.t >= T && 'beep'; });
       if (v === 'early') { UI.goOn = this.crouch = false; UI.bigOff(); r.card(r.me, 'early'); if (r.me.red) { UI.race(r); r.start(); return; } await this.after(2.3); View.mark = -1; continue; }
       Snd.beep(); UI.big('GO!'); UI.goBtn(true); r.start(); r.hold(); const t0 = this.t; await this.until(() => this.tapV || this.t - t0 > 1.8); const sec = this.t - t0; UI.goOn = this.crouch = false; r.react(sec); UI.race(r); UI.pop(sec < .3 ? 'Super start!' : sec < .6 ? 'Great start!' : 'Go!', sec < .6 ? 'perfect' : 'great', sec.toFixed(2) + '초'); return;
     }
@@ -3240,16 +3258,17 @@ const Main = {
     if (T === 'card') { Snd.whistle(e.red); if (me) { UI.foul(e.red, e.why); Store.d.n[e.red ? 'red' : 'yellow']++; Voice.say(e.red ? 'Red card! You are out!' : 'Yellow card! ' + FOULS[e.why][1], { pitch: .8 }); if (e.red) { UI.closeQ(); Snd.claw(); } } else UI.news(`${nm(e.s)} ${e.red ? '레드카드!' : '옐로카드!'}`, 'bad'); }
     if (T === 'out') { if (!me) UI.news(`${nm(e.s)} 퇴장!`, 'bad'); } if (T === 'ref' && UI.cur === 'hud') { if (e.go) Snd.tone(880, .12, { vol: .08 }); else Snd.whistle(); } if (T === 'finish' && !me && r.state === 'swim') UI.news(`${nm(e.s)} 골인! ${ORD[e.s.rank] || ''}`);
   },
+  // 두 번 톡톡 눌러 아이템을 둘 다 쓰거나 잠수했다가 바로 나오지 않게, 같은 단추는 0.4초 뒤에야 다시 듣는다
   meetOn() { return !!(this.race && this.race.kind === 'meet'); },
-  item(i) { const r = this.race; if (!this.meetOn() || this.hold || r.state !== 'swim' || !r.me.items[i]) return; if (!r.useItem(r.me, i) && r.me.items[i] && r.me.st !== 'swim') UI.news('지금은 쓸 수 없어요'); },
-  dive() { const r = this.race; if (!this.meetOn() || this.hold || r.state !== 'swim') return; if (!r.me.diveLv) return UI.news('잠수는 잠수 교실에서 배워요'); const was = r.me.dive > 0; if (!r.toggleDive() && !was) UI.news('아직 숨이 차요. 조금 뒤에!'); },
+  item(i) { const r = this.race; if (!this.meetOn() || this.hold || r.state !== 'swim' || !r.me.items[i] || this.t < this.itemAt) return; this.itemAt = this.t + .4; if (!r.useItem(r.me, i) && r.me.items[i] && r.me.st !== 'swim') UI.news('지금은 쓸 수 없어요'); },
+  dive() { const r = this.race; if (!this.meetOn() || this.hold || r.state !== 'swim' || this.t < this.diveAt) return; this.diveAt = this.t + .4; if (!r.me.diveLv) return UI.news('잠수는 잠수 교실에서 배워요'); const was = r.me.dive > 0; if (!r.toggleDive() && !was) UI.news('아직 숨이 차요. 조금 뒤에!'); },
 
   /* ---- 잠수 교실 ---- */
   async diving(S) {
     for (;;) {
       const tier = Quiz.tierFor(Store.d.stage, heroLv().n), run = this.run = new DiveRun({ lv: skillLv('dive').n, tier, words: diveWords(tier), span: innerHeight > innerWidth ? 9.2 : 5.2 }), words = run.words.slice(); this.dived = false; Sea.start(run, S ? 'whistle' : 'star'); UI.diveCard(run, S); Snd.music('deep'); Snd.ambient(.1, 0, 1); await this.tap();
-      UI.sea(run); this.dived = true; Snd.splash(.8); Snd.bubbles(12); Voice.say(run.word.en); await this.until(() => run.state === 'end' && run.endT > 3.6); this.dived = false; Store.d.n.plays++; const n = run.stars(), g = this.award(REWARD.lesson.xp[n - 1], { dive: REWARD.lesson.sk[n - 1] });
-      Snd.fanfare(); Voice.say(UI.resLesson({ stars: n, title: S ? '호루라기를 찾았다!' : '잠수 교실', stats: [['완성한 낱말', words.length], ['틀린 글자', run.wrong], ['숨 찬 횟수', run.gasps]], gain: g, words: words.map(w => ({ ex: { en: w.en, ko: w.ko, e: w.e }, ok: true })) }), WHO.bean); const v = await this.tap(); await this.ups(g); if (v !== 'again') return true;
+      UI.sea(run); this.dived = true; Snd.splash(.8); Snd.bubbles(12); Voice.say(run.word.en); await this.until(() => run.state === 'end' && run.endT > 3.6); this.dived = false; Store.d.n.plays++; this.passed(S); const n = run.stars(), g = this.award(REWARD.lesson.xp[n - 1], { dive: REWARD.lesson.sk[n - 1] });
+      Snd.fanfare(); Voice.say(UI.resLesson({ stars: n, title: S ? '호루라기를 찾았다!' : '잠수 교실', stats: [['완성한 낱말', words.length], ['틀린 글자', run.wrong], ['숨 찬 횟수', run.gasps]], gain: g, words: words.map(w => ({ ex: { en: w.en, ko: w.ko, e: w.e }, ok: true })) }), WHO.bean); const v = await this.tap(); await this.ups(g); if (v !== 'again') { Sea.stop(); return; }
     }
   },
   diveStep(d, dt) {
