@@ -1,8 +1,8 @@
 // 가짜 선수로 경기를 끝까지 돌려 본다. p = { acc 정답률, sec 평균 답하는 시간, sk 영법 레벨, dive 잠수 레벨, rude 심판을 무시할 확률 }
 module.exports = X => {
-  const { Race, MEET, RIVALS, TUNE, rnd, chance, shuffle, clamp } = X;
+  const { Race, MEET, TUNE, rnd, chance, pickRivals, clamp } = X;
   function run(meetId, legs, p, log) {
-    const M = MEET[meetId] || null, r = new Race({ kind: M ? 'meet' : 'lesson', legs, dist: M ? M.dist : 50, meet: M, me: { name: '나', lv: () => p.sk, dive: p.dive || 0 }, rivals: M ? shuffle(RIVALS[M.who]).slice(0, 5) : [] });
+    const M = MEET[meetId] || null, r = new Race({ kind: M ? 'meet' : 'lesson', legs, dist: M ? M.dist : 50, meet: M, me: { name: '나', lv: typeof p.sk === 'function' ? p.sk : () => p.sk, dive: p.dive || 0 }, rivals: M ? pickRivals(M) : [], easy: p.easy || 0 });
     const think = () => clamp(p.sec * rnd(0.6, 1.5), 0.7, TUNE.limit), next = () => { n++; wait = think(); asked = 0; };
     let n = 0, wait = 0, asked = 0, hold = 1.5, useAt = 2; const cnt = {};
     r.start(); r.react(rnd(0.2, 0.8)); next();

@@ -1,0 +1,66 @@
+// 화면 없이 확인할 수 있는 것들: 영어 문제, 이야기, 경기 규칙, 잠수, 저장.   사용: node tests/logic_check.js   (몇 초)
+const X = require('./load.js')(), run = require('./sim.js')(X), { Rand, Store, Quiz, WordBook, STORY, WHO, STROKES, STROKE_IDS, MEETS, MEET, MEDLEY, RIVALS, PUPS, MY_PUPS, CAPS, COUNTRIES, ITEMS, FOULS, TUNE, BEAN_SAYS, Race, DiveRun, diveWords } = X;
+let bad = 0, n = 0; const ok = (c, msg) => { n++; if (!c) { bad++; if (bad < 40) console.log('  ✗ ' + msg); } }, part = (name, f) => { const b = bad, m = n; f(); console.log((bad === b ? 'PASS ' : 'FAIL ') + name + ' (' + (n - m) + '가지)'); };
+Rand.seed(20); Store.load();
+
+part('영어 문제: 보기·정답·풀이가 온전한지', () => {
+  const types = {}, codes = COUNTRIES.map(c => c[0]);
+  for (let stage = 0; stage < 3; stage++) for (const lv of [1, 5, 9, 14]) for (const [kind, world, lesson, N] of [['normal', false, true, 500], ['normal', true, false, 500], ['item', true, false, 250], ['rescue', false, false, 80]]) for (let i = 0; i < N; i++) {
+    const q = Quiz.make({ tier: Quiz.tierFor(stage, lv), kind, world, lesson }), id = q.key; types[q.type] = (types[q.type] || 0) + 1;
+    ok(q.opts.length >= (/^(Is|Can) /.test(q.txt || '') && q.type === 'silly' ? 2 : 3) && q.opts.length <= 4, id + ' 보기 수 ' + q.opts.length); ok(q.a >= 0 && q.a < q.opts.length, id + ' 정답 번호'); ok(new Set(q.opts.map(o => (o.t || '') + (o.e || ''))).size === q.opts.length, id + ' 보기가 겹침 ' + JSON.stringify(q.opts));
+    ok(q.opts.every(o => o.t || o.e), id + ' 빈 보기'); ok(q.head && q.ex && q.ex.en && q.ex.ko, id + ' 풀이 없음'); ok(!/undefined|NaN|null/.test(JSON.stringify(q)), id + ' 깨진 글자 ' + JSON.stringify(q)); ok(q.say || q.sayAfter, id + ' 읽어 줄 말 없음'); ok(q.emo || q.txt || q.ear || q.flag || q.color || q.count, id + ' 보여 줄 것 없음');
+    ok(q.opts.every(o => (o.t || '').length <= 44) && (q.txt || '').length <= 100, id + ' 너무 긴 글'); if (q.flag) ok(codes.includes(q.flag), id + ' 국기'); if (q.letters) ok((q.txt.match(/_/g) || []).length === 1 && q.txt.replace('_', q.opts[q.a].t) === q.ex.en, id + ' 글자 채우기'); if (q.pics) ok(q.opts.every(o => o.e), id + ' 그림 보기');
+  }
+  for (const t of ['pic', 'word', 'hear', 'first', 'spell', 'count', 'color', 'opp', 'fill', 'rhyme', 'odd', 'reply', 'order', 'seq', 'swim', 'coach', 'flag', 'riddle', 'silly']) ok(types[t] > 5, '문제 종류 ' + t + ' 가 안 나옴');
+  Quiz.hearing = false; for (let i = 0; i < 1500; i++) ok(!Quiz.make({ tier: 1 + i % 5 }).ear, '소리가 없는데 듣기 문제가 나옴'); Quiz.hearing = true;
+  for (const c of 'abcdefghijklmnopqrstuvwxyz') ok((Quiz.LETTERS[c] || '').length >= 2 && !Quiz.LETTERS[c].includes(c), '헷갈리는 글자 ' + c);
+});
+
+part('이야기: 등장인물·표정·갈 곳', () => {
+  const acts = ['', 'wave', 'win', 'sad', 'sink', 'town', 'arena', 'sunset', 'night', 'final']; let lv = 0, xp = 0;
+  STORY.forEach((S, i) => {
+    ok(S.ko && S.en, S.id + ' 제목'); ok((S.lv || 0) >= lv, S.id + ' 레벨이 앞 장보다 낮음'); lv = S.lv || 0; xp += S.xp || 0; ok(!!S.go === i > 0, S.id + ' 할 일');
+    if (S.go && S.go[0] === 'lesson') ok(STROKES[S.go[1]] && STROKES[S.go[1]].lv <= S.lv, S.id + ' 영법'); if (S.go && S.go[0] === 'meet') ok(MEET[S.go[1]] && MEET[S.go[1]].lv <= S.lv, S.id + ' 대회');
+    for (const l of S.before.concat(S.after)) { ok(WHO[l[0]], S.id + ' 모르는 인물 ' + l[0]); ok(l[2] && (l[0] === 'say') === !l[1], S.id + ' 대사 ' + l); ok(l[3] === undefined || (l[3] >= 0 && l[3] <= 5), S.id + ' 표정 ' + l); ok(acts.includes(l[4] || ''), S.id + ' 몸짓 ' + l); ok(l[1].length <= 60 && l[2].length <= 44, S.id + ' 대사가 너무 김 ' + l[2]); }
+  });
+  for (const k of [1, 2, 3, 'win', 'lose', ...Object.keys(FOULS)]) ok(BEAN_SAYS[k] && BEAN_SAYS[k].every(x => x[0] && x[1]), '콩이의 한마디 ' + k);
+});
+
+part('선수 명단: 생김새·국기·자기소개', () => {
+  for (const w in RIVALS) for (const r of RIVALS[w]) { ok(PUPS[r.pup], r.en + ' 생김새'); ok(COUNTRIES.some(c => c[0] === r.c), r.en + ' 나라'); ok(r.hi && r.hiKo && r.ko, r.en + ' 소개'); }
+  for (const p of MY_PUPS) ok(PUPS[p], p); for (const M of MEETS) for (let i = 0; i < 60; i++) { const L = X.pickRivals(M); ok(L.length === 5 && new Set(L.map(r => r.en)).size === 5, M.id + ' 다섯 명'); if (M.guest) ok(L.some(r => r.en === M.guest), M.id + ' 에 ' + M.guest + ' 없음'); }
+});
+
+part('경기 규칙: 끝까지 가고, 순위와 카드가 맞는지', () => {
+  for (const M of MEETS) for (const p of [{ acc: .85, sec: 3, sk: 5, dive: 3, rude: .5 }, { acc: .3, sec: 6, sk: 1 }, { acc: .33, sec: .6, sk: 3 }]) for (let i = 0; i < 12; i++) {
+    let d = [], early = false; const o = run(M.id, M.medley ? MEDLEY : [STROKE_IDS[i % 4]], p, (r, e) => { if (e.type === 'card' && e.red && e.s.yellow < 2) early = true; }), R = o.res, inn = R.filter(x => !x.out);
+    ok(o.r.state === 'end', M.id + ' 경기가 끝나지 않음'); ok(!early, '경고 없이 바로 퇴장'); ok(R.length === 6 && inn.every((x, k) => x.rank === k + 1) && R.filter(x => x.out).every(x => x.rank === 0), M.id + ' 순위'); ok(inn.every((x, k) => !k || x.time >= inn[k - 1].time), M.id + ' 기록 차례'); ok(R.every(x => Number.isFinite(x.time) && x.time > 10), M.id + ' 기록');
+  }
+  for (let i = 0; i < 60; i++) { const o = run('', [STROKE_IDS[i % 4]], { acc: i % 3 ? .8 : .1, sec: i % 5 ? 3 : .5, sk: 1 + i % 10 }); ok(o.r.state === 'end' && o.r.me.st === 'done', '수업에서는 퇴장이 없어야 함'); ok([1, 2, 3].includes(o.r.stars()), '별'); }
+  // 세 번 틀리면 가라앉고, 구조 문제를 맞히면 올라온다
+  const r = new Race({ kind: 'lesson', legs: ['free'], dist: 50, me: { name: 'a', lv: () => 1, dive: 0 } }); r.start(); r.react(.5); for (let i = 0; i < 200; i++) r.step(1 / 60); for (let i = 0; i < TUNE.gulps; i++) { ok(r.me.st === 'swim', '너무 일찍 가라앉음'); r.answer(false, 3, {}); } ok(r.me.st === 'sink' && r.nSink === 1, '물을 세 번 먹으면 가라앉아야 함'); r.answer(false, 3, {}); ok(r.me.st === 'sink', '틀리면 계속 물속'); r.answer(true, 3, {}); ok(r.me.st === 'swim' && r.me.gulp === 0, '맞히면 올라와야 함');
+  // STOP 일 때 공격하면 카드, 두 장이면 퇴장. 방패·정답·잠수는 공격을 막는다
+  const mk = () => { const q = new Race({ kind: 'meet', legs: ['free'], dist: 100, meet: MEET.town, me: { name: 'a', lv: () => 5, dive: 5 }, rivals: X.pickRivals(MEET.town) }); q.start(); q.react(.5); for (let i = 0; i < 240; i++) q.step(1 / 60); return q; };
+  const s = mk(); s.ref.go = false; s.me.items = ['balloon', 'duck']; ok(s.useItem(s.me, 0) === 'foul' && s.me.yellow === 1 && !s.me.red, 'STOP 공격은 옐로카드'); ok(s.useItem(s.me, 0) === 'foul' && s.me.red, '두 번째는 레드카드'); for (let i = 0; i < 300; i++) s.step(1 / 60); ok(s.me.st === 'out' && s.state === 'end', '퇴장하면 경기가 끝나야 함'); ok(s.result().find(x => x.s.me).rank === 0, '퇴장은 등수 없음');
+  for (const how of ['shield', 'answer', 'dive']) { const q = mk(); q.useItem = q.useItem.bind(q); const f = q.sw[1]; q.fly = [{ k: 'balloon', from: f, to: q.me, t: 0, T: 1 }]; q.me.incoming = 1; if (how === 'shield') q.me.shield = true; if (how === 'answer') q.answer(true, 2, {}); if (how === 'dive') { ok(q.toggleDive(), '잠수가 안 됨'); } q.ev.length = 0; const E = []; for (let i = 0; i < 80; i++) { q.step(1 / 60); E.push(...q.ev.splice(0)); } ok(E.some(e => e.type === 'dodge' && e.s.me && e.how === how), how + ' 로 막기'); }
+  for (const k in ITEMS) { const q = mk(); q.ref.go = true; q.ref.t = 9; q.me.items = [k]; const v = q.useItem(q.me, 0); ok(v === (ITEMS[k].atk ? 'throw' : 'use') && !q.me.items.length, k + ' 쓰기 ' + v); }
+});
+
+part('잠수: 낱말을 끝까지 모을 수 있는지', () => {
+  for (const span of [5.2, 9.2]) for (let tier = 1; tier <= 5; tier++) for (let i = 0; i < 8; i++) {
+    const words = diveWords(tier), r = new DiveRun({ lv: 1 + i, tier, words, span }); let t = 0; ok(new Set(words).size === 3 && words.every(w => /^[a-z]+$/.test(w.en)), '잠수 낱말');
+    while (r.state !== 'end' && t < 200) { const g = r.things.filter(o => o.kind === (r.air < .3 ? 'air' : 'letter') && (o.kind === 'air' || o.ch === r.need) && o.x > r.x + r.ox).sort((a, b) => a.x - b.x)[0]; if (g) r.aim(0, g.y); r.step(1 / 60); t += 1 / 60; } ok(r.state === 'end' && r.done === 3, `잠수를 못 끝냄 tier ${tier} ${words.map(w => w.en)}`); ok(t < 110, '잠수가 너무 김 ' + t.toFixed(0));
+  }
+});
+
+part('저장: 망가진 값이 들어와도 버티는지', () => {
+  const d0 = JSON.stringify(Store.defaults()); for (const v of [null, 5, 'x', [], { name: 7, xp: 'a', cap: -1, set: 3, words: { a: 1, b: { ok: 1, bad: 0 } }, medals: { 'town.free': 9, 'asia.fly': 1 }, best: { q: 'x' }, ch: 2.7, stage: 9, n: { ok: 'z' }, seen: null }]) { const o = Store.fix(v && typeof v === 'object' ? v : {}); ok(typeof o.name === 'string' && Number.isFinite(o.xp) && o.set.sfx === true && Number.isFinite(o.n.ok) && o.stage <= 2 && Number.isInteger(o.ch) && !o.words.a, '저장값 고치기 ' + JSON.stringify(v)); }
+  ok(JSON.stringify(Store.defaults()) === d0, '기본값이 바뀜'); ok(X.josa('콩', '이', '가') === '콩이' && X.josa('보리', '은', '는') === '보리는', '조사');
+});
+
+part('레벨: 여는 차례와 보상', () => {
+  ok(X.levelOf(0, X.needLv, 30).n === 1 && X.levelOf(1e9, X.needSk, 10).n === 10, '레벨 범위'); let p = 0; for (const M of MEETS) { ok(M.lv > p, M.id); p = M.lv; const a = X.meetPay(M, 1, ['free']), b = X.meetPay(M, 6, ['free']), c = X.meetPay(M, 0, ['free']); ok(a.xp > b.xp && b.xp > c.xp && c.xp > 0 && !c.sk.free, M.id + ' 점수'); }
+  for (const c of CAPS) ok(/^#[0-9a-f]{6}$/i.test(c[1]) && c[3] >= 1, c[0]);
+});
+
+console.log(bad ? `\n${bad}가지 문제` : `\n모두 통과 (${n}가지)`); process.exit(bad ? 1 : 0);
