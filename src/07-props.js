@@ -85,7 +85,6 @@ class Coach3 {
     const m = this.mega = mesh(merge([paint(put(new THREE.CylinderGeometry(.17, .05, .30, 18, 1, true), 0, .16, 0), '#ffd21f', .6), paint(put(new THREE.CylinderGeometry(.055, .055, .07, 12), 0, -.01, 0), '#ffffff', .5), paint(put(new THREE.TorusGeometry(.17, .014, 6, 20), 0, .31, 0, Math.PI / 2), '#ffffff', .5)]), toyMat({ side: THREE.DoubleSide })); m.scale.setScalar(.80); g.add(m);
   }
   update(t, talk) { this.f.pose(this.s, { t, mode: 'sit', talk }); this.mega.position.set(.02, .90, .10); this.mega.rotation.set(1.25 + (talk ? Math.sin(t * 22) * .05 : .05), 0, 0); this.mega.visible = talk; }
-  dispose() { this.f.dispose(); }
 }
 
 /* ---- 물보라·물방울·꽃가루: 처음 값만 보내면 셰이더가 알아서 날린다 ---- */

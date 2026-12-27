@@ -34,11 +34,14 @@ const World = {
 
   build(venue, meet) {
     const V = this.V = VENUES[venue], S = new THREE.Scene(), dry = this.dry = new THREE.Group(), C = h => new THREE.Color(h); this.scene = S; this.venue = venue; S.add(dry);
-    U.uSun.value.set(...V.sun).normalize(); for (const [u, k] of [['uShade', 'shade'], ['uLight', 'light'], ['uSky', 'glow'], ['uWater', 'water'], ['uDeep', 'deep'], ['uFog', 'fog']]) U[u].value.set(V[k]); U.uFogK.value.set(venue === 'arena' ? 70 : 60, 190);
+    this.light();
     this.under = new THREE.Group(); S.add(this.under); this.under.visible = false;
     this.sky(V, dry); this.basin(V, S); this.water(V, S); this.ropes(S); this.deck(V, dry, meet); this.stands(V, dry); this.rays();
     return S;
   },
+
+  // 장소의 빛과 물빛(바다에 다녀온 뒤에도 되돌린다)
+  light() { const V = this.V; if (!V) return; U.uSun.value.set(...V.sun).normalize(); for (const [u, k] of [['uShade', 'shade'], ['uLight', 'light'], ['uSky', 'glow'], ['uWater', 'water'], ['uDeep', 'deep'], ['uFog', 'fog']]) U[u].value.set(V[k]); U.uFogK.value.set(this.venue === 'arena' ? 70 : 60, 190); U.uMurk.value = .085; },
 
   /* 하늘: 세로 물감 + 해무리 + 구름·별·조명 */
   sky(V, G) {
@@ -121,7 +124,7 @@ const World = {
     this.boardC = document.createElement('canvas'); this.boardC.width = 1024; this.boardC.height = 384; this.boardT = new THREE.CanvasTexture(this.boardC); this.boardT.anisotropy = 4;
     const bd = new THREE.Group(), bw = 15, bh = bw * 384 / 1024; bd.add(mesh(merge([paint(put(new THREE.BoxGeometry(bw + .8, bh + .8, .5), 0, 0, 0), '#22304d', .3), paint(put(new THREE.BoxGeometry(.5, 5, .4), -5, -bh / 2 - 2.4, 0), '#8fa0bd', .3), paint(put(new THREE.BoxGeometry(.5, 5, .4), 5, -bh / 2 - 2.4, 0), '#8fa0bd', .3)]), toyMat()));
     for (const s of [1, -1]) { const p = mesh(paint(new THREE.PlaneGeometry(bw, bh), '#ffffff'), toyMat({ map: this.boardT, glow: .92 })); p.position.z = s * .27; if (s < 0) p.rotation.y = Math.PI; bd.add(p); }
-    bd.position.set(0, 7.4, POOL + 13.5); G.add(bd); const b2 = bd.clone(); b2.position.set(0, 7.4, -13.5); G.add(b2); this.board({ title: meet ? meet.en : 'Splash English', sub: meet ? meet.ko : '어푸어푸 잉글리시' });
+    bd.position.set(0, 7.4, POOL + 13.5); G.add(bd); const b2 = bd.clone(); b2.position.set(0, 7.4, -13.5); G.add(b2); this.signs = [bd, b2]; this.board({ title: meet ? meet.en : 'Splash English', sub: meet ? meet.ko : '어푸어푸 잉글리시' });
   },
   num(n) { return this['n' + n] || (this['n' + n] = canvasTex(128, 128, g => { g.fillStyle = '#fff'; g.font = '700 108px Fredoka, Jua, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, 64, 70); })); },
   board({ title, sub, rows }) {
@@ -161,6 +164,6 @@ const World = {
   /* 물속에서 보이는 빛기둥 */
   rays() { const L = []; for (let i = 0; i < 26; i++) { const g = new THREE.PlaneGeometry(.5 + (i % 4) * .35, 3.4); put(g, 0, 0, 0, 0, 0, .28); put(g, -HALF_X + (i * 3.7) % (HALF_X * 2), -.9, (i * 7.9) % POOL, 0, (i % 5) * .5); L.push(paint(g, '#ffffff')); } const m = mesh(merge(L), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uT: U.uT }, vertexShader: 'varying vec2 u; varying vec3 p; void main() { u = uv; p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'varying vec2 u; varying vec3 p; uniform float uT; void main() { float e = sin(u.x * 3.1416), k = .5 + .5 * sin(uT * .8 + p.z * 2. + p.x); gl_FragColor = vec4(.75, .95, 1., e * u.y * k * .16); }' })); m.renderOrder = 5; this.under.add(m); },
 
-  tick(dt) { U.uT.value += dt; for (const r of this.rip) r.z += dt; if (this.clouds) this.clouds.rotation.y += dt * .002; },
-  dispose() { if (!this.scene) return; this.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); if (this.boardT) this.boardT.dispose(); this.scene = null; }
+  tick(dt) { U.uT.value += dt; for (const r of this.rip || []) r.z += dt; if (this.clouds) this.clouds.rotation.y += dt * .002; },
+  dispose() { if (!this.scene) return; free(this.scene); if (this.boardT) this.boardT.dispose(); this.scene = null; }
 };

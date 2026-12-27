@@ -16,12 +16,21 @@ const TITLES = [[1, '개헤엄 새내기'], [3, '첨벙 꿈나무'], [5, '물살
 
 /* 레벨: 다음 레벨까지 필요한 점수 */
 const needLv = n => 100 + 40 * (n - 1);             // 선수 레벨 n → n+1
-const needSk = n => 60 + 30 * (n - 1);              // 영법·잠수 레벨 n → n+1 (10 이 끝)
+const needSk = n => 50 + 20 * (n - 1);              // 영법·잠수 레벨 n → n+1 (10 이 끝)
 function levelOf(xp, need, max) { let n = 1; while (n < max && xp >= need(n)) { xp -= need(n); n++; } const m = need(n); return { n, now: n >= max ? m : xp, need: m, k: n >= max ? 1 : xp / m }; }
 const heroLv = () => levelOf(Store.d.xp, needLv, 30);
 const skillLv = id => levelOf(Store.d[id], needSk, 10);
 const titleOf = n => TITLES.filter(t => t[0] <= n).pop()[1];
 const isOpen = lv => Store.d.set.open || heroLv().n >= lv;
+
+/* 받는 점수 */
+const REWARD = {
+  lesson: { xp: [40, 50, 60], sk: [50, 60, 70] },                       // 수업·잠수: 별 1·2·3개일 때 선수 점수, 영법 점수
+  meet: { xp: [1, 0.75, 0.6, 0.4, 0.4, 0.4], out: 0.15, sk: [70, 60, 55, 45, 45, 45] },      // 대회 1~6등: 대회 점수(MEETS 의 xp)에 곱하는 값, 영법 점수
+  medley: 0.6                                                           // 혼영은 영법 점수를 네 영법에 이만큼씩 나눠 준다
+};
+// 대회에서 받는 점수. rank 0 = 퇴장
+function meetPay(M, rank, legs) { const R = REWARD.meet, k = legs.length > 1 ? REWARD.medley : 1; return { xp: Math.round(M.xp * (rank ? R.xp[rank - 1] : R.out)), sk: rank ? Object.fromEntries(legs.map(l => [l, Math.round(R.sk[rank - 1] * k)])) : {} }; }
 
 /* 빠르기 */
 const TUNE = {
@@ -32,6 +41,7 @@ const TUNE = {
   wrong: [1.3, 0.42],                       // 틀리면 이 시간(초) 동안 이 비율로 느려진다
   gulps: 3,                                 // 물을 이만큼 먹으면 가라앉는다
   itemEvery: 3,                             // 몇 문제마다 아이템 문제가 나오나
+  mercy: [6, 0.02],                         // 같은 대회에서 질 때마다(6번까지) 상대가 이만큼 느려지고 덜 맞힌다
   hasty: [0.9, 4],                          // 이 시간(초) 안에 찍어서 틀린 것이 이만큼 쌓이면 옐로카드
   limit: 16                                 // 한 문제를 기다려 주는 시간(초)
 };
@@ -61,7 +71,6 @@ const CAPS = [
   ['Sunny', '#ffd21f', '#ff5a4e', 1], ['Coral', '#ff5a4e', '#ffd21f', 1], ['Ocean', '#1d6bff', '#ffffff', 1], ['Mint', '#19c9a3', '#143a6b', 1],
   ['Grape', '#8a45d6', '#ffd21f', 3], ['Bubblegum', '#ff7fc0', '#6fe0ff', 5], ['Shark', '#5d6b7a', '#ff5a4e', 7], ['Gold', '#f5b400', '#1b1f2a', 9]
 ];
-const SKINS = ['#f6dcae', '#9a6240', '#f0964a', '#ffffff', '#6f5a55'];      // 관중 강아지들의 털색
 
 /* 강아지 생김새. fur 털, lite 주둥이·배, dark 귀·무늬, sock 발
    ear 귀: point 쫑긋 / bat 큰 귀 / semi 반쯤 접힘 / flop 늘어짐 / puff 방울털 / cord 땋은 털     tail 꼬리: curl 말림 / long 긴 / stub 짧은 / puff 방울 / plume 풍성
@@ -144,11 +153,11 @@ const RIVALS = {
 
 /* 대회: lv = 출전할 수 있는 레벨, guest = 늘 나오는 선수(이야기의 맞수), dist = 거리(m), spd·wit·beat = 상대의 속도(m/s)·정답률·한 문제에 걸리는 초, atk = 아이템을 쓰는 간격(초), aim = 나를 노릴 확률, band = 거리가 벌어졌을 때 맞춰 주는 정도 */
 const MEETS = [
-  { id: 'town', ko: '동네 수영 대회', en: 'Splash Cup', lv: 3, dist: 50, venue: 'town', who: 'town', guest: 'Max', spd: 1.15, wit: 0.56, beat: 5.8, atk: 17, aim: 0.25, band: 0.016, xp: 90 },
-  { id: 'korea', ko: '전국 어린이 대회', en: 'Korea Kids Cup', lv: 5, dist: 100, venue: 'arena', who: 'town', spd: 1.26, wit: 0.64, beat: 5.3, atk: 16, aim: 0.32, band: 0.014, xp: 130 },
-  { id: 'asia', ko: '아시아 대회', en: 'Asia Cup', lv: 6, dist: 100, venue: 'sunset', who: 'asia', guest: 'Haru', spd: 1.36, wit: 0.7, beat: 5, atk: 15, aim: 0.36, band: 0.012, xp: 170 },
-  { id: 'world', ko: '세계 선수권', en: 'World Splash Championship', lv: 8, dist: 100, venue: 'night', who: 'world', guest: 'Max', spd: 1.46, wit: 0.76, beat: 4.7, atk: 14, aim: 0.4, band: 0.01, xp: 220 },
-  { id: 'final', ko: '월드 그랜드 파이널', en: 'World Grand Final', lv: 10, dist: 200, venue: 'final', who: 'world', guest: 'Max', medley: true, spd: 1.52, wit: 0.8, beat: 4.5, atk: 14, aim: 0.42, band: 0.009, xp: 360 }
+  { id: 'town', ko: '동네 수영 대회', en: 'Splash Cup', lv: 3, dist: 50, venue: 'town', who: 'town', guest: 'Max', spd: 1.12, wit: 0.52, beat: 5.8, atk: 17, aim: 0.25, band: 0.016, xp: 90 },
+  { id: 'korea', ko: '전국 어린이 대회', en: 'Korea Kids Cup', lv: 5, dist: 100, venue: 'arena', who: 'town', spd: 1.18, wit: 0.58, beat: 5.4, atk: 16, aim: 0.32, band: 0.014, xp: 130 },
+  { id: 'asia', ko: '아시아 대회', en: 'Asia Cup', lv: 6, dist: 100, venue: 'sunset', who: 'asia', guest: 'Haru', spd: 1.24, wit: 0.63, beat: 5.2, atk: 15, aim: 0.36, band: 0.012, xp: 170 },
+  { id: 'world', ko: '세계 선수권', en: 'World Splash Championship', lv: 8, dist: 100, venue: 'night', who: 'world', guest: 'Max', spd: 1.30, wit: 0.68, beat: 5, atk: 14, aim: 0.4, band: 0.01, xp: 220 },
+  { id: 'final', ko: '월드 그랜드 파이널', en: 'World Grand Final', lv: 10, dist: 200, venue: 'final', who: 'world', guest: 'Max', medley: true, spd: 1.29, wit: 0.7, beat: 4.9, atk: 14, aim: 0.42, band: 0.009, xp: 360 }
 ];
 const MEET = Object.fromEntries(MEETS.map(m => [m.id, m]));
 // 다섯 명을 뽑되 이야기의 맞수는 꼭 넣는다

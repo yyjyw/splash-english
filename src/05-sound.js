@@ -98,7 +98,7 @@ const Voice = {
   v: null, dead: 0, n: 0,
   has: typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined',
   init() {
-    if (!this.has) { Quiz.hearing = false; return; }
+    Quiz.hearing = this.has && Store.d.set.voice; if (!this.has) return;
     const load = () => { let L = []; try { L = speechSynthesis.getVoices() || []; } catch (e) { } if (!L.length) return; const en = L.filter(v => /^en/i.test(v.lang)); if (!en.length) { Quiz.hearing = false; return; } Quiz.hearing = Store.d.set.voice; this.v = en.find(v => /Google US English|Samantha|Jenny|Aria|Ava|Allison|Zira/.test(v.name)) || en.find(v => /en[-_]US/i.test(v.lang)) || en[0]; };
     load(); try { speechSynthesis.onvoiceschanged = load; } catch (e) { }
   },

@@ -1,0 +1,76 @@
+<canvas id="cv" aria-hidden="true"></canvas>
+<canvas id="flat" class="hide" aria-hidden="true"></canvas>
+
+<main id="ui">
+  <section id="title" class="scr">
+    <div style="text-align:center">
+      <h1 class="logo" aria-label="어푸어푸 잉글리시" style="font-weight:400"><span class="a" style="--r:-5deg">어</span><span class="b" style="--r:3deg;animation-delay:-.5s">푸</span><span class="c" style="--r:-3deg;animation-delay:-1s">어</span><span class="d" style="--r:5deg;animation-delay:-1.5s">푸</span><small><span class="b" style="animation-delay:-.3s">잉</span><span class="b" style="animation-delay:-.8s">글</span><span class="b" style="animation-delay:-1.3s">리</span><span class="b" style="animation-delay:-1.8s">시</span></small></h1>
+      <p class="tag">콩이 코치의 수영학교</p>
+    </div>
+    <button id="btnStart" class="btn main big" disabled>수영장에 물 채우는 중…</button>
+  </section>
+
+  <section id="join" class="scr hide">
+    <form class="dock panel join" data-dock id="joinForm" autocomplete="off">
+      <h2>수영학교 입학 신청서</h2>
+      <label>선수 이름<input id="inName" maxlength="8" placeholder="몽이" enterkeyhint="done"></label>
+      <div><h3>어떤 강아지로 할까요?</h3><div class="pick" id="joinPup"></div></div>
+      <div><h3>수영 모자</h3><div class="pick" id="joinCap"></div></div>
+      <div><h3>영어는 얼마나 해 봤어요?</h3><div class="stages" id="joinStage"></div></div>
+      <button class="btn main big wide">입학하기</button>
+    </form>
+  </section>
+
+  <section id="lobby" class="scr hide">
+    <div class="top" data-top>
+      <button class="panel who" id="btnMe" aria-label="내 선수 꾸미기"></button>
+      <button class="sq" id="btnWords" aria-label="낱말장"></button>
+      <button class="sq" id="btnSet" aria-label="설정"></button>
+    </div>
+    <div class="dock home" data-dock>
+      <div class="panel chap" id="chap"></div>
+      <nav class="menu" id="menu"></nav>
+    </div>
+  </section>
+
+  <section id="hud" class="scr hide">
+    <div class="top hud" data-top>
+      <div class="rank" id="rank" aria-label="등수"></div>
+      <div class="track" id="track"></div>
+      <button class="sq" id="btnPause" aria-label="잠깐 멈추기"></button>
+      <div style="flex-basis:100%;height:0"></div>
+      <div class="gulps" id="gulps" role="img"></div>
+      <div class="chipd" id="left"></div>
+      <span class="spacer"></span>
+      <div class="chipd hide" id="combo"></div>
+      <div class="sign hide" id="sign">GO</div>
+    </div>
+    <div id="news"></div>
+    <div class="dock qdock" data-dock>
+      <div class="acts hide" id="acts"></div>
+      <div id="qbox"></div>
+    </div>
+  </section>
+
+  <section id="sea" class="scr hide">
+    <div class="top dv" data-top>
+      <div class="panel" id="dvWord"></div>
+      <button class="sq" id="btnPause2" aria-label="잠깐 멈추기"></button>
+      <div class="air" id="dvAir"><span>AIR</span><div class="rope aqua"><i></i></div></div>
+    </div>
+  </section>
+
+  <section id="tale" class="scr hide">
+    <div class="top" data-top><span class="tale-n" id="taleN"></span><span class="spacer"></span><button class="btn" id="btnSkip">건너뛰기</button></div>
+    <div class="ava hide" id="ava" style="position:absolute;left:0;right:0;top:22%"></div>
+    <div class="dock" data-dock><button class="panel say" id="say"></button></div>
+  </section>
+
+  <section id="stage" class="scr hide"><div class="dock" data-dock id="stageBox"></div></section>
+
+  <div id="fx" class="scr" aria-hidden="true"></div>
+  <div id="blots"></div>
+</main>
+<div id="sheet" class="hide" role="dialog" aria-modal="true" aria-labelledby="sheetT"><div class="panel sheet"><header><h2 id="sheetT"></h2><button class="sq" id="btnClose" aria-label="닫기"></button></header><div id="sheetB"></div></div></div>
+<div id="cut" aria-live="assertive"></div>
+<div id="live" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>

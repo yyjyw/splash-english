@@ -25,7 +25,7 @@ vec3 toyLight(vec3 base, vec3 N, vec3 P, float gloss, float glow) {
 vec3 wetFog(vec3 c, vec3 P) {
   float dep = clamp((uWaterY - P.y) * .55, 0., 1.);
   if (uUnder < .5) { if (P.y < uWaterY) c = mix(c * mix(vec3(1.), vec3(.66, .93, 1.06), min(1., dep * 4.)) + vec3(.0, .05, .08) * min(1., dep * 4.), uWater, dep * .75); float f = length(cameraPosition - P); return mix(c, uFog, smoothstep(uFogK.x, uFogK.y, f)); }
-  float f = 1. - exp(-length(cameraPosition - P) * uMurk); c *= mix(vec3(1.), vec3(.62, .92, 1.05), .55); return mix(c, uDeep, clamp(f, 0., .96));
+  float f = 1. - exp(-length(cameraPosition - P) * uMurk); c *= mix(vec3(1.), vec3(.62, .92, 1.05), uUnder > 1.5 ? .16 : .55); return mix(c, uDeep, clamp(f, 0., .96));
 }`;
 const TOY_VS = `
 attribute vec3 color; attribute float aG; varying vec3 vN, vP, vC; varying float vG; varying vec2 vUv; uniform float uWob, uT;
@@ -128,7 +128,7 @@ function faceTex() {
         const x = 128 + s * X; if (gog) { oval(x, Y, 45, 41, '#26313f'); const gr = g.createLinearGradient(0, Y - 34, 0, Y + 34); gr.addColorStop(0, '#fbffff'); gr.addColorStop(1, '#bdeefc'); oval(x, Y, 37, 33, gr); }
         g.strokeStyle = ink; g.lineWidth = 9;
         if (f === 1) { g.beginPath(); g.arc(x, Y + 12, 19, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); }                                                                      // ^ ^
-        else if (f === 2) { g.lineWidth = 7; g.beginPath(); for (let i = 0; i <= 40; i++) { const a = i * .42, r = 2 + i * .52; g[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * r, Y + Math.sin(a) * r); } g.stroke(); }      // 빙글빙글
+        else if (f === 2) { if (!gog) oval(x, Y, 32, 34, '#ffffff'); g.lineWidth = 6.5; g.beginPath(); for (let i = 0; i <= 48; i++) { const a = i * .26, r = 1 + i * .57; g[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * r * s, Y + Math.sin(a) * r); } g.stroke(); }      // 빙글빙글
         else {
           if (!gog) { oval(x, Y, 27, 34, '#ffffff'); g.lineWidth = 3; g.strokeStyle = 'rgba(29,34,51,.28)'; g.beginPath(); g.ellipse(x, Y, 27, 34, 0, 0, TAU); g.stroke(); }
           const k = f === 3 ? .62 : 1, ey = Y + (f === 4 ? 8 : 2), ex = x - s * 5; oval(ex, ey, 16 * k, 22 * k, ink); oval(ex + 5, ey - 9 * k, 6.5 * k, 7.5 * k, '#fff'); if (f !== 3) oval(ex - 5, ey + 9, 3, 3.5, '#fff');
@@ -154,6 +154,15 @@ function faceTex() {
     }
   }));
 }
+
+/* ---- 치우기 ----
+   다 쓴 모델의 그래픽 메모리를 돌려준다. 다만 재질은 종류마다 하나씩 남겨 두어, 장면이 바뀔 때마다 셰이더를 다시 만드느라 멈칫하지 않게 한다 */
+const Warm = new Map();
+function freeMat(o) {
+  const m = o.material; if (m === Ink.m) return; const k = [m.type, o.isInstancedMesh ? (o.instanceColor ? 2 : 1) : 0, m.side, m.transparent, m.blending, m.vertexShader, m.fragmentShader].join('|'), w = Warm.get(k); if (w === m) return;
+  if (!w && View.R.properties.get(m).currentProgram) Warm.set(k, m); else m.dispose();
+}
+function free(root, geo = true) { if (root.parent) root.parent.remove(root); root.traverse(o => { if (geo && o.geometry && !o.isSprite) o.geometry.dispose(); if (geo && o.isInstancedMesh) o.dispose(); if (o.material) freeMat(o); }); }
 
 /* ---- 만화 테두리: 같은 모양을 조금 부풀려 뒷면만 진하게 그린다 ---- */
 const Ink = {
@@ -306,7 +315,7 @@ class Swimmer3 {
     this.bub.visible = !!s.shield; if (s.shield) { const w = 1.08 + Math.sin(U.uT.value * 5) * .03; this.bub.scale.set(w * .8, w * .8, w * 1.15); }
     this.mat.uniforms.uFlash.value = s.zap > 0 ? (Math.sin(U.uT.value * 60) > 0 ? .85 : .1) : 0; const ink = s.ink > 0 ? .35 : 1; this.mat.uniforms.uTint.value.setRGB(ink, ink, ink + (1 - ink) * .2);
   }
-  dispose() { this.g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); if (this.g.parent) this.g.parent.remove(this.g); }
+  dispose() { free(this.g); }
 }
 let _v1, _v2, _v3, _v4, _v5, _v6, _s1, _s2, _s3, _d1, _d2, _d3, _q1, _q2, _X, _Y, _Z, _mA, _a1, _a2, _a3;
 function initFigure() {

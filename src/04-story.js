@@ -3,7 +3,8 @@
    대사를 바꾸고 싶으면 이 파일만 고치면 된다. 한 줄에 한 마디: [누가, 영어, 우리말, 표정, 몸짓]
      누가: me 주인공 / bean 콩이(동생, 꼬마 코치) / dad 아빠 / mom 엄마 / max 맥스 / haru 하루 / ref 심판 펭귄 / otter 수달 아저씨 / say 해설(우리말만)
      표정: 0 웃음 1 신남 2 어질어질 3 깜짝 4 시무룩 5 씩씩     몸짓: wave 손 흔들기, win 만세, sad 축 처짐, sink 물에 빠짐
-     우리말의 {me} 는 주인공 이름으로 바뀐다. */
+     우리말의 {me} 는 주인공 이름으로 바뀐다({me:은/는} 처럼 쓰면 받침에 맞는 조사까지). 해설(say)의 몸짓 자리에 수영장 이름을 쓰면 장소가 바뀐다.
+   where = 이야기가 펼쳐지는 곳(08-world.js 의 VENUES), lv = 시작할 수 있는 레벨, go = 이어서 할 일 */
 const STORY = [
   {
     id: 'start', ko: '수영학교 놀이', en: 'Swim School', goal: '', after: [], before: [
@@ -23,7 +24,7 @@ const STORY = [
     ]
   },
   {
-    id: 'free', ko: '개헤엄은 이제 그만!', en: 'No More Doggy Paddle', lv: 1, go: ['lesson', 'free'], goal: '자유형 수업 통과하기', xp: 40,
+    id: 'free', ko: '개헤엄은 이제 그만!', en: 'No More Doggy Paddle', lv: 1, go: ['lesson', 'free'], goal: '자유형 수업 통과하기', xp: 60,
     before: [
       ['bean', 'Lesson one! Freestyle!', '첫 번째 수업! 자유형!', 5],
       ['bean', 'Kick, kick, kick! Big arms!', '발은 찰싹찰싹! 팔은 크게 크게!', 5],
@@ -113,7 +114,7 @@ const STORY = [
     ]
   },
   {
-    id: 'korea', ko: '아빠의 응원 팻말', en: "Dad's Big Sign", lv: 5, go: ['meet', 'korea'], goal: '전국 어린이 대회에서 3등 안에 들기', xp: 60,
+    id: 'korea', where: 'arena', ko: '아빠의 응원 팻말', en: "Dad's Big Sign", lv: 5, go: ['meet', 'korea'], goal: '전국 어린이 대회에서 3등 안에 들기', xp: 60,
     before: [
       ['dad', 'I made a big sign for you!', '아빠가 응원 팻말을 만들었어!', 1, 'win'],
       ['bean', 'Dad… It says, “GO PUPY!”', '아빠… 「PUPY」라고 썼잖아.', 3],
@@ -127,7 +128,7 @@ const STORY = [
     ]
   },
   {
-    id: 'asia', ko: '새 친구', en: 'New Friends', lv: 6, go: ['meet', 'asia'], goal: '아시아 대회에서 3등 안에 들기', xp: 60,
+    id: 'asia', where: 'sunset', ko: '새 친구', en: 'New Friends', lv: 6, go: ['meet', 'asia'], goal: '아시아 대회에서 3등 안에 들기', xp: 60,
     before: [
       ['me', 'Everybody looks so strong…', '다들 정말 세 보여…', 4, 'sad'],
       ['haru', "Hi! I'm Haru from Japan. I like your cap!", '안녕! 난 일본에서 온 하루야. 모자 멋지다!', 1, 'wave'],
@@ -141,7 +142,7 @@ const STORY = [
     ]
   },
   {
-    id: 'world', ko: '그냥 수영학교 놀이야', en: 'It Is Only Swim School', lv: 8, go: ['meet', 'world'], goal: '세계 선수권에서 3등 안에 들기', xp: 80,
+    id: 'world', where: 'night', ko: '그냥 수영학교 놀이야', en: 'It Is Only Swim School', lv: 8, go: ['meet', 'world'], goal: '세계 선수권에서 3등 안에 들기', xp: 80,
     before: [
       ['say', '', '세계에서 가장 큰 수영장. 관중석이 꽉 찼다.'],
       ['me', 'My legs are shaking…', '다리가 덜덜 떨려…', 4, 'sad'],
@@ -156,11 +157,11 @@ const STORY = [
     ]
   },
   {
-    id: 'final', ko: '월드 그랜드 파이널', en: 'World Grand Final', lv: 10, go: ['meet', 'final'], goal: '월드 그랜드 파이널에서 1등 하기', first: true, xp: 150,
+    id: 'final', where: 'final', ko: '월드 그랜드 파이널', en: 'World Grand Final', lv: 10, go: ['meet', 'final'], goal: '월드 그랜드 파이널에서 1등 하기', first: true, xp: 150,
     before: [
       ['ref', 'Four strokes. One champion.', '네 가지 영법. 단 한 명의 챔피언!', 5],
       ['mom', 'Fly, back, breast, free. You know them all.', '접영, 배영, 평영, 자유형. 넌 다 할 줄 알아.', 0],
-      ['dad', 'You are always my number one.', '무슨 일이 있어도 {me} 는 아빠의 1등이야.', 0],
+      ['dad', 'You are always my number one.', '무슨 일이 있어도 {me:은/는} 아빠의 1등이야.', 0],
       ['me', "Let's go!", '가자!', 5, 'win']
     ],
     after: [
@@ -168,7 +169,7 @@ const STORY = [
       ['ref', 'Who is your coach?', '코치가 누구인가요?', 0],
       ['me', 'My little sister, Bean!', '제 동생, 콩이예요!', 1, 'win'],
       ['bean', 'Tweeeeet!!', '삐이이익!!', 1],
-      ['say', '', '그리고 일요일 아침, 다시 동네 수영장.'],
+      ['say', '', '그리고 일요일 아침, 다시 동네 수영장.', 0, 'town'],
       ['bean', 'Dad! Level one! Blow bubbles!', '아빠! 1단계! 물속에서 방울 불기!', 5],
       ['dad', 'Blub… blub… blub!', '보글… 보글… 보글!', 1, 'sink'],
       ['bean', 'Dad… you PASS!', '아빠… 통과!', 1],
@@ -185,12 +186,14 @@ const WHO = {
   max: { ko: '맥스', en: 'Max', col: '#1d6bff', rate: 0.98, pitch: 1.15 }, haru: { ko: '하루', en: 'Haru', col: '#e07a2c', rate: 0.92, pitch: 1.35 }, ref: { ko: '심판 펭귄', en: 'Referee', col: '#2b3a63', rate: 0.9, pitch: 0.8 }, otter: { ko: '수달 아저씨', en: 'Mr. Otter', col: '#8a5a3c', rate: 0.86, pitch: 0.75 }, say: { ko: '', en: '', col: '#2b3a63' }
 };
 
-/* 수업이 끝났을 때 콩이의 한마디: 별 3·2·1 개, 대회에서 이겼을 때·졌을 때 */
+/* 콩이의 한마디: 수업의 별 3·2·1 개, 대회에서 이겼을 때·졌을 때, 퇴장당한 까닭(FOULS)마다 */
 const BEAN_SAYS = {
   3: [['Wow! Super pass!', '우아! 슈퍼 통과!'], ['Perfect! Who taught you? Me!', '완벽해! 누가 가르쳤게? 나야 나!']],
   2: [['You pass! Good job!', '통과! 잘했어!'], ['Nice! But no snacks yet!', '좋아! 간식은 아직 안 돼!']],
   1: [['You pass… just a little.', '통과… 아슬아슬하게.'], ['Again! Again!', '다시! 다시!']],
   win: [['That is MY student!', '내 제자라고요!'], ['Tweet! Champion!', '삑! 챔피언!']],
   lose: [['Not today. Again tomorrow!', '오늘은 아니네. 내일 또 하자!'], ["You didn't win… YET!", '못 이긴 게 아니야. 「아직」이야!']],
-  out: [['Red means STOP. Say it!', '빨강은 STOP! 따라 해!'], ['Wait for GO, okay?', 'GO 가 나올 때까지 기다리기, 알았지?']]
+  stop: [['Red means STOP. Say it!', '빨강은 STOP! 따라 해!'], ['Wait for GO, okay?', 'GO 가 나올 때까지 기다리기, 알았지?']],
+  early: [['Listen for the beep!', '삐 소리를 잘 듣고 출발!'], ['Too early! Wait for it…', '너무 빨라! 기다렸다가… 지금!']],
+  guess: [['Slow down. Think first!', '천천히! 먼저 생각하고 누르기!'], ['No guessing! Read it first!', '찍기 없기! 먼저 읽어 보기!']]
 };

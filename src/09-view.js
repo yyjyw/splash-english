@@ -10,7 +10,9 @@ const RIGS = {
   under: { back: 3.0, up: -0.62, side: 1.55, ahead: 0.7, ly: -0.85, wide: 66 },
   sink: { back: 2.7, up: -1.05, side: 1.25, ahead: 0.1, ly: -0.95, wide: 60 },
   front: { back: 3.5, up: 1.75, side: 0.9, ahead: -0.5, ly: 1.45, wide: 52 },
-  face: { back: 2.3, up: 1.75, side: 0.5, ahead: -0.5, ly: 1.62, wide: 44 },
+  face: { back: 2.9, up: 1.85, side: 0.55, ahead: -0.5, ly: 1.66, wide: 46 },
+  class: { back: 5.0, up: 1.75, side: 0.2, ahead: 0, ly: 1.12, wide: 58 },
+  tall: { back: 6.2, up: 1.9, side: 0.2, ahead: 0, ly: 1.05, wide: 58 },
   finish: { back: 2.9, up: 1.15, side: 0.75, ahead: 0.4, ly: 0.35, wide: 58 },
   claw: { back: 5.4, up: 2.0, side: 1.9, ahead: 0.6, ly: 1.4, wide: 66 }
 };
@@ -53,7 +55,7 @@ class Actor {
 }
 
 const View = {
-  ok: false, scene: null, mode: '', race: null, act: [], me: null, extra: [], fly: new Map(), t: 0, W: 1, H: 1, free: null, mark: -1, kick: 0, shake: 0, focus: null, calm: false,
+  ok: false, scene: null, mode: '', race: null, act: [], me: null, extra: [], fly: new Map(), t: 0, W: 1, H: 1, low: 0, free: null, mark: -1, kick: 0, shake: 0, focus: null, calm: false,
   init(cv) {
     this.calm = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches; if (!hasThree()) return false;
     try {
@@ -68,17 +70,17 @@ const View = {
   setFree(x, y, w, h) { const f = { x, y, w: Math.max(60, w), h: Math.max(60, h) }; if (!this.free) this.free = Object.assign({}, f); this.to = f; },
 
   /* ---- 장면 만들기 ---- */
-  clear() { for (const a of this.act) a.dispose(); for (const e of this.extra) this.drop(e.m); for (const m of this.fly.values()) this.drop(m); this.act = []; this.extra = []; this.fly.clear(); this.me = this.ref = this.coach = this.ring = this.dolphins = this.podiumOn = null; this.race = null; if (this.rig) this.rig.v = 0; for (const v of World.sw || []) v.set(0, -99, 1, 0); },
-  drop(m) { if (m.parent) m.parent.remove(m); m.traverse(o => { if (o.material && !o.isSprite) o.material.dispose(); }); },
+  clear() { for (const a of this.act) a.dispose(); for (const e of this.extra) free(e.m); for (const m of this.fly.values()) free(m); this.act = []; this.extra = []; this.fly.clear(); this.me = this.ref = this.coach = this.ring = this.dolphins = this.podiumOn = null; this.race = null; if (this.rig) this.rig.v = 0; for (const v of World.sw || []) v.set(0, -99, 1, 0); },
+  drop(m) { free(m, false); },      // 경기 중에 물건 하나를 치운다(모양은 다음에 또 쓴다)
   world(venue, meet) {
     if (!this.scene || World.venue !== venue || World.scene !== this.scene) { if (World.scene) World.dispose(); this.scene = World.build(venue, meet); this.scene.add(this.fx.o); } else World.board({ title: meet ? meet.en : 'Splash English', sub: meet ? meet.ko : '어푸어푸 잉글리시' });
-    if (World.crowd) for (const m of World.crowd) m.count = Math.ceil(m.full * (this.low ? .45 : 1)); World.joy.value = .22; World.flags.visible = true;
+    if (World.crowd) for (const m of World.crowd) m.count = Math.ceil(m.full * (this.low ? .45 : 1)); World.joy.value = .22; World.flags.visible = true; for (const b of World.signs) b.visible = true;
   },
   myLook(ring, gog = true) { const c = CAPS[Store.d.cap] || CAPS[0]; return { cap: c[1], suit: c[2], pup: PUPS[Store.d.pup] || PUPS.cream, flag: 'kr', ring, gog }; },
   idle(i) { return { i, me: i === 0, q: 1, ph: 0, gulp: 0, st: 'block', stroke: 'free', combo: 0, slowT: 0, stun: 0, ink: 0, zap: 0, fins: 0, turn: 0, lane: 2 }; },
   // 첫 화면: 3번 출발대에 선 내 선수
   lobby() {
-    if (!this.ok) return; this.clear(); this.world('town'); const f = new Swimmer3(this.myLook(false)); this.scene.add(f.g); f.g.position.set(laneX(2), 1.6, BLOCK.z); this.act = [{ fig: f, dispose: () => f.dispose() }]; this.hero = f; this.heroS = this.idle(0); this.mode = 'lobby'; this.hi = 2; World.flags.visible = false;
+    if (!this.ok) return; this.clear(); this.world('town'); const f = new Swimmer3(this.myLook(false)); this.scene.add(f.g); f.g.position.set(laneX(2), 1.6, BLOCK.z); this.act = [{ fig: f, dispose: () => f.dispose() }]; this.hero = f; this.heroS = this.idle(0); this.mode = 'lobby'; this.hi = 2; World.flags.visible = World.signs[1].visible = false;
     const o = this.coach = new Coach3(); this.scene.add(o.g); this.extra.push({ m: o.g });
     // 아빠는 튜브를 끼고 둥둥, 엄마는 출발대 옆에서 구경
     const dad = new Swimmer3(Object.assign(castLook('dad'), { ring: true })), mom = new Swimmer3(castLook('mom')), Sd = this.idle(4), Sm = this.idle(5); this.scene.add(dad.g); this.scene.add(mom.g);
@@ -89,15 +91,15 @@ const View = {
   // 경기·수업 준비
   setup(race, ring) {
     if (!this.ok) return; this.clear(); this.race = race; const M = race.meet; this.world(M ? M.venue : 'town', M); this.mode = 'race'; this.mark = -1; this.focus = null; this.kick = 0; let ci = 0;
-    for (const s of race.sw) { let look; if (s.me) look = this.myLook(ring); else { let c; do c = CAPS[ci++ % 8]; while (c === CAPS[Store.d.cap]); look = { cap: c[1], suit: c[2], pup: PUPS[s.who.pup], flag: s.c }; } const a = new Actor(s, look); a.col = look.cap; this.scene.add(a.g); this.act.push(a); if (s.me) this.me = a; else { a.tag = this.nameTag(s); this.scene.add(a.tag); } }
+    for (const s of race.sw) { let look; if (s.me) look = this.myLook(ring); else { let c; do c = CAPS[ci++ % 8]; while (c === CAPS[Store.d.cap]); look = { cap: c[1], suit: c[2], pup: PUPS[s.who.pup], flag: s.c }; } const a = new Actor(s, look); a.look = look; a.col = look.cap; this.scene.add(a.g); this.act.push(a); if (s.me) this.me = a; else { a.tag = this.nameTag(s); this.scene.add(a.tag); } }
     if (race.kind === 'meet') { this.ref = new Penguin3(); this.scene.add(this.ref.g); this.extra.push({ m: this.ref.g }); this.ring = mesh(paint(put(new THREE.TorusGeometry(1.05, .05, 8, 40), 0, 0, 0, Math.PI / 2), '#ff2f3a'), toyMat({ glow: 1, alpha: .9, trans: true, depth: false })); this.ring.renderOrder = 8; this.ring.visible = false; this.scene.add(this.ring); this.extra.push({ m: this.ring }); }
-    else { this.coach = new Coach3(); this.scene.add(this.coach.g); this.extra.push({ m: this.coach.g }); }
+    else { this.coach = new Coach3(); this.scene.add(this.coach.g); this.extra.push({ m: this.coach.g }); World.signs[1].visible = false; }
     this.dolphins = new Map(); Object.assign(this.rig, RIGS.front, { yaw: Math.PI - .3, x: laneX(2), z: BLOCK.z }); this.snap = true;
   },
   nameTag(s) { const t = canvasTex(256, 84, g => { g.font = '40px Jua, sans-serif'; const w = Math.min(248, g.measureText(s.name).width + 92), x = 128 - w / 2; g.fillStyle = 'rgba(12,32,74,.82)'; g.beginPath(); g.roundRect(x, 10, w, 60, 30); g.fill(); g.save(); g.beginPath(); g.roundRect(x + 14, 24, 48, 32, 6); g.clip(); g.translate(x + 14, 24); Flags.draw(s.c, g, 48, 32); g.restore(); g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.fillText(s.name, x + 74, 42); }), m = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthWrite: false })); m.scale.set(1.5, .49, 1); m.renderOrder = 9; return m; },
   // 시상대: top = [{ look, me }] 1·2·3 등, 나머지면 나는 옆에 서서 손을 흔든다
-  podium(top, mine) {
-    if (!this.ok) return; const V = World.venue; this.clear(); this.world(V, null); this.mode = 'podium'; this.podiumOn = { t: 0, me: mine }; const Z = -6.2, b = prop('box3'); b.position.set(0, .22, Z); this.scene.add(b); this.extra.push({ m: b }); World.joy.value = 1;
+  podium(top, mine, meet) {
+    if (!this.ok) return; const V = World.venue; this.clear(); this.world(V, meet); this.mode = 'podium'; this.podiumOn = { t: 0, me: mine }; const Z = -6.2, b = prop('box3'); b.position.set(0, .22, Z); this.scene.add(b); this.extra.push({ m: b }); World.joy.value = 1;
     const at = [[0, 1.72], [1.55, 1.27], [-1.55, .97]], mc = ['#ffcf33', '#d5dee9', '#e0975a']; const add = (look, x, y, z, mode, i, medal) => { const f = new Swimmer3(look); this.scene.add(f.g); f.g.position.set(x, y, z); f.g.rotation.y = 0; const S = this.idle(i), a = { fig: f, dispose: () => f.dispose(), pod: { S, y, mode } }; if (medal) { const m = prop('medal', { color: medal, glow: .25 }); m.scale.setScalar(1.5); m.position.set(0, .16, .23); f.g.add(m); a.medal = m; } this.act.push(a); };
     top.slice(0, 3).forEach((o, i) => add(o.look, at[i][0], at[i][1], Z, 'win', i, mc[i])); if (mine) add(this.myLook(false), 2.9, .22, Z + 1.5, 'wave', 0);
     this.snap = true;
@@ -125,9 +127,9 @@ const View = {
       if (c.f) { const mode = sink ? 'stand' : c.act === 'win' || c.act === 'wave' || c.act === 'sad' ? (c.act === 'sad' || c.t < 4 ? c.act : 'stand') : 'stand', f = talk && Math.sin(t * 15) > .1 && [0, 1, 5].includes(c.face) ? (c.face === 1 ? 0 : 1) : c.face; c.f.pose(c.S, { t: t + c.z, mode, face: f }); c.g.position.x = x; c.g.position.z = c.z; c.g.rotation.set(0, yaw, sink ? Math.sin(t * 2) * .12 : 0); if (sink) c.g.position.y = y; else c.f.ground(y + hop); }
       else if (c.p) { c.p.update(t, !(c.face === 5 && Math.floor(t / 1.6) % 2), false, dt); c.g.position.set(x, 1.05 + Math.sin(t * 1.6) * .06 + hop, c.z); c.g.rotation.y = yaw; } else { c.o.update(t, talk, true); c.g.position.set(x, y + hop, c.z); c.g.rotation.y = yaw; }
     }
-    const s = this.say && this.cast[this.say], sunk = s && s.act === 'sink', asp = this.free.w / this.free.h, V = .70, tv = Math.tan(V / 2), full = Math.max(1.32 / tv, (this.span / 2 + .35) / (tv * asp)), D = Math.min(full, 6.4), f = s ? lerp(.22, .85, smooth(1, 1.7, full / D)) : 0, r = this.snap ? 1 : 0;
+    const s = this.say && this.cast[this.say], sunk = s && s.act === 'sink', asp = this.free.w / this.free.h, V = .70, tv = Math.tan(V / 2), full = Math.max(1.32 / tv, (this.span / 2 + .35) / (tv * asp)), D = Math.min(full, s ? 6.4 : 11), f = sunk ? .85 : s ? lerp(.22, .85, smooth(1, 1.7, full / D)) : 0, r = this.snap ? 1 : 0;
     this.camZ = r ? this.mid : ease(this.camZ, lerp(this.mid, s ? s.z : this.mid, f), 2.6, dt); this.camD = r ? D : ease(this.camD, D * (s ? .93 : 1), 2, dt); this.camL = ease(this.camL || 0, sunk ? 1 : 0, 3, dt); this.rig.v = V;
-    const c = this.cam, X = -HALF_X - 2; c.position.set(X + this.camD + this.camL * 1.5, 1.62 + this.camL * .7, this.camZ + Math.sin(t * .3) * .12); c.lookAt(X + this.camL * 1.6, 1.22 - this.camL * .72, this.camZ);
+    const c = this.cam, X = -HALF_X - 2, k = this.camL, wx = .85 - HALF_X; c.position.set(lerp(X + this.camD, wx + Math.max(3.1, 1.1 / (tv * asp)), k), lerp(1.62, 1.35, k), this.camZ + Math.sin(t * .3) * .12); c.lookAt(lerp(X, wx, k), lerp(1.22, .42, k), this.camZ);
   },
 
   /* ---- 경기에서 일어난 일을 연출로 ---- */
@@ -172,7 +174,7 @@ const View = {
 
   /* ---- 한 장면 그리기 ---- */
   frame(dt) {
-    this.t += dt; if (!this.ok || !this.scene) return; const t = this.t; World.tick(dt); this.fit(dt);
+    this.t += dt; if (!this.ok || !(this.mode === 'sea' ? Sea.scene : this.scene)) return; const t = this.t; World.tick(dt); this.fit(dt);
     if (this.mode === 'race') this.raceFrame(dt, t); else if (this.mode === 'lobby') this.lobbyFrame(dt, t); else if (this.mode === 'podium') this.podiumFrame(dt, t); else if (this.mode === 'story') this.storyFrame(dt, t); else if (this.mode === 'sea') Sea.frame(dt, t);
     this.extra = this.extra.filter(e => { if (e.up && e.up(t, dt)) { this.drop(e.m); return false; } return true; });
     this.fx.flush(); this.lens(dt); this.R.render(this.mode === 'sea' ? Sea.scene : this.scene, this.cam); this.pace(dt);
@@ -182,7 +184,7 @@ const View = {
   lens(dt) {
     const f = this.free, W = this.W, H = this.H, c = this.cam, asp = f.w / f.h, wide = (this.rig.wide * clamp(.62 + asp * .22, .74, 1) + this.kick * (this.calm ? 0 : 7)) * Math.PI / 180, v = this.rig.v || clamp(2 * Math.atan(Math.tan(wide / 2) / asp), .72, 1.12); this.kick = ease(this.kick, 0, 1.6, dt); this.shake = ease(this.shake, 0, 4, dt); this.snap = false;
     c.fov = clamp(2 * Math.atan(Math.tan(v / 2) * H / f.h) * 180 / Math.PI, 10, 130); c.aspect = W / H; c.setViewOffset(W, H, W / 2 - (f.x + f.w / 2), H / 2 - (f.y + f.h / 2), W, H); c.updateMatrixWorld();
-    const un = c.position.y < 0 && this.mode !== 'sea' ? 1 : this.mode === 'sea' ? 1 : 0; U.uUnder.value = un; if (this.scene && this.mode !== 'sea') { World.dry.visible = !un; World.under.visible = !!un; this.scene.background = un ? U.uDeep.value : null; }
+    const un = this.mode === 'sea' ? 2 : c.position.y < 0 ? 1 : 0; U.uUnder.value = un; if (this.scene && this.mode !== 'sea') { World.dry.visible = !un; World.under.visible = !!un; this.scene.background = un ? U.uDeep.value : null; }
   },
   rigTo(R, yaw, x, z, rate, dt) {
     const r = this.rig, s = this.snap; for (const k in R) r[k] = s ? R[k] : ease(r[k], R[k], rate, dt); if (yaw - r.yaw > Math.PI) r.yaw += TAU; if (r.yaw - yaw > Math.PI) r.yaw -= TAU; r.yaw = s ? yaw : ease(r.yaw, yaw, rate * .8, dt); r.x = s ? x : ease(r.x, x, rate, dt); r.z = s || Math.abs(r.z - z) > 6 ? z : ease(r.z, z, 9, dt);
@@ -194,24 +196,28 @@ const View = {
     for (const a of this.act) if (a.tag) { const v = race.state !== 'ready' && a.s.st !== 'out' && a.g.visible && this.cam.position.y > 0 && a.s.st !== 'done'; if (v) { a.tag.position.set(a.x, .95 + (a.s.ride > 0 ? .7 : 0), a.z); const d = a.tag.position.distanceTo(this.cam.position), ahead = (a.z - this.cam.position.z) * (this.aheadDir ?? 1); a.tag.visible = ahead > 2.6; const k = clamp(d * .115, .55, 1.7); a.tag.scale.set(1.5 * k, .49 * k, 1); } else a.tag.visible = false; }
     this.claws(dt, t);
     // 카메라
-    if (race.state === 'ready') { const m = this.focus != null ? this.act[this.focus] : me, close = this.focus != null; if (this.mark >= 0) this.rigTo(RIGS.chase, 0, me.x, BLOCK.z, 2.6, dt); else this.rigTo(close ? RIGS.face : RIGS.front, Math.PI - (close ? .25 : .32) + Math.sin(t * .5) * .05, m.x, BLOCK.z, close ? 4.5 : 3, dt); }
+    if (race.state === 'ready') { const m = this.focus != null ? this.act[this.focus] : me, close = this.focus != null; if (this.mark >= 0) this.rigTo(RIGS.chase, 0, me.x, BLOCK.z, 2.6, dt); else if (this.coach) this.rigTo(this.free.w > this.free.h * 1.1 ? RIGS.class : RIGS.tall, Math.PI + Math.sin(t * .4) * .06, me.x - .5, BLOCK.z, 3, dt); else this.rigTo(close ? RIGS.face : RIGS.front, Math.PI - (close ? .25 : .32) + Math.sin(t * .5) * .05, m.x, BLOCK.z, close ? 4.5 : 3, dt); }
     else { const h = me.dir > 0 ? 0 : Math.PI, red = s.redT > 0 || s.st === 'out', R = red ? RIGS.claw : s.st === 'sink' ? RIGS.sink : s.dive > .15 ? RIGS.under : s.st === 'done' ? RIGS.finish : RIGS.chase; this.rigTo(R, h, me.x, s.st === 'air' && s.lag > 0 ? BLOCK.z : me.z, R === RIGS.chase ? 2.6 : 3.4, dt); }
     if (this.ref) { const r = this.ref, ready = race.state === 'ready', dir = ready ? 1 : (this.aheadDir ?? 1), z = clamp(this.rig.z + dir * 6.2, -1, POOL + 1), g = r.g; g.position.set(this.snap ? me.x - dir * 1.9 : ease(g.position.x, me.x - dir * 1.9, 3, dt), 1.25 + Math.sin(t * 1.6) * .08, this.snap ? z : ease(g.position.z, z, 4, dt)); r.update(t, race.ref.go, race.ref.warn, dt); g.rotation.y = Math.atan2(this.cam.position.x - g.position.x, this.cam.position.z - g.position.z); g.visible = !ready && this.cam.position.y > 0; }
-    if (this.coach) { const o = this.coach, d = me.dir, ready = race.state === 'ready'; this.coachZ = ready ? 1.6 : Math.abs((this.coachZ ?? 0) - me.z) > 9 ? me.z : ease(this.coachZ ?? me.z, clamp(me.z + d * .95, 1, POOL - 1), 3, dt); const x = laneX(3) + .35; o.g.position.set(x, World.waveAt(x, this.coachZ, t) - .03, this.coachZ); o.g.rotation.set(0, (d > 0 ? 0 : Math.PI) + (ready ? Math.PI : .55 * d), Math.sin(t * 1.5) * .06, 'YXZ'); o.update(t, this.talk > 0); this.talk = Math.max(0, (this.talk || 0) - dt); if (!ready && Math.random() < dt * 14) this.fx.add(x + (Math.random() - .5) * .3, .02, this.coachZ - d * .75, (Math.random() - .5), .7 + Math.random(), -d * Math.random(), .5, .06, '#ffffff', 0); }
+    if (this.coach) { const o = this.coach, d = me.dir, ready = race.state === 'ready'; this.coachZ = ready ? .95 : Math.abs((this.coachZ ?? 0) - me.z) > 9 ? me.z : ease(this.coachZ ?? me.z, clamp(me.z + d * .95, 1, POOL - 1), 3, dt); const x = laneX(3) + .35; o.g.position.set(x, World.waveAt(x, this.coachZ, t) - .03, this.coachZ); o.g.rotation.set(0, (d > 0 ? 0 : Math.PI) + (ready ? .30 + Math.sin(t * .5) * .12 : .55 * d), Math.sin(t * 1.5) * .06, 'YXZ'); o.update(t, this.talk > 0); this.talk = Math.max(0, (this.talk || 0) - dt); if (!ready && Math.random() < dt * 14) this.fx.add(x + (Math.random() - .5) * .3, .02, this.coachZ - d * .75, (Math.random() - .5), .7 + Math.random(), -d * Math.random(), .5, .06, '#ffffff', 0); }
     World.joy.value = ease(World.joy.value, race.state === 'end' ? .9 : .22 + .4 * smooth(race.dist - 18, race.dist, s.d) + this.kick * .25, 2, dt);
   },
   // 빨간 카드: 인형뽑기 집게가 내려와 건져 간다
   claws(dt, t) { for (const a of this.act) { if (!(a.s.redT > 0 || a.s.st === 'out')) continue; if (!a.cm) { a.cm = prop('claw'); this.scene.add(a.cm); this.extra.push({ m: a.cm }); } const c = a.claw || 0, m = a.cm; m.position.set(a.x, c < 1.05 ? lerp(9, .62, smooth(0, 1, c)) : a.g.position.y + .52, a.z); m.rotation.y = c < 1.05 ? c * 2 : m.rotation.y; const q = c < 1 ? 1.12 : 1; m.scale.set(q, 1, q); m.visible = c < 4.6; } },
   lobbyFrame(dt, t) {
     const f = this.hero, S = this.heroS; this.hi = Math.max(0, (this.hi || 0) - dt); if (Math.random() < dt * .16 && !this.hi) this.hi = 1.8; f.pose(S, { t, mode: this.party > 0 ? 'win' : this.hi > 0 ? 'wave' : 'stand' }); this.party = Math.max(0, (this.party || 0) - dt); f.g.rotation.y = Math.sin(t * .5) * .12; f.ground(BLOCK.y); f.g.position.z = BLOCK.z - .1;
-    const o = this.coach; o.g.position.set(laneX(2) - 1.75, World.waveAt(0, 1.5, t) - .02, .85); o.g.rotation.set(0, .30 + Math.sin(t * .4) * .15, Math.sin(t * 1.3) * .05, 'YXZ'); this.talk = Math.max(0, (this.talk || 0) - dt); o.update(t, this.talk > 0); this.rigTo(this.free.w > this.free.h * 1.25 ? { back: 6.4, up: 1.75, side: .3, ahead: 0, ly: 1.12, wide: 62 } : { back: 6.6, up: 2.1, side: .2, ahead: 0, ly: 1.12, wide: 50 }, Math.PI + Math.sin(t * .22) * .10, laneX(2) + .1, BLOCK.z, 3, dt);
+    const o = this.coach; o.g.position.set(laneX(2) - 1.75, World.waveAt(0, 1.5, t) - .02, .85); o.g.rotation.set(0, .30 + Math.sin(t * .4) * .15, Math.sin(t * 1.3) * .05, 'YXZ'); this.talk = Math.max(0, (this.talk || 0) - dt); o.update(t, this.talk > 0); this.rigTo(this.free.w > this.free.h * 1.25 ? { back: 6.4, up: 1.75, side: .3, ahead: 0, ly: 1.12, wide: 62 } : { back: 7.6, up: 2.1, side: .2, ahead: 0, ly: 1.05, wide: 52 }, Math.PI + Math.sin(t * .22) * .10, laneX(2) + .1, BLOCK.z, 3, dt);
   },
   podiumFrame(dt, t) {
     const P = this.podiumOn; P.t += dt; for (const a of this.act) { a.fig.pose(a.pod.S, { t, mode: a.pod.mode }); a.fig.ground(a.pod.y); if (a.medal) { a.medal.position.y = .20; } }
-    if (Math.random() < dt * 9) this.fx.confetti(0, 3.6, -5.6, 8, 8); this.rigTo({ back: 6.6 - Math.min(1, P.t * .4) * .9, up: 2.4, side: .3, ahead: 0, ly: 1.72, wide: P.me ? 60 : 52 }, Math.PI + Math.sin(t * .3) * .12, P.me ? .5 : 0, -6.2, 2.5, dt);
+    if (Math.random() < dt * 9) this.fx.confetti(0, 3.6, -5.6, 8, 8); this.rigTo({ back: 7.2 - Math.min(1, P.t * .4) * .9, up: 2.5, side: .3, ahead: 0, ly: 1.90, wide: P.me ? 68 : 54 }, Math.PI + Math.sin(t * .3) * .12, P.me ? .6 : 0, -6.2, 2.5, dt);
   },
-  // 느린 기기: 화면 배율을 낮추고 관중을 줄인다
-  pace(dt) { const P = this.pc || (this.pc = { s: 0, n: 0 }); if (dt > .25) return; P.s += dt; if (++P.n < 70) return; const a = P.s / P.n; P.s = P.n = 0; if (a > .030 && this.px > .8 && !this.fixed) { this.px = Math.max(.75, this.px * .78); this.resize(this.W, this.H); if (a > .036 && !this.low) { this.low = true; if (World.crowd) for (const m of World.crowd) m.count = Math.ceil(m.full * .45); } } },
+  // 느린 기기: 화면 배율 → 관중 → 만화 테두리 차례로 줄인다
+  pace(dt) { const P = this.pc || (this.pc = { s: 0, n: 0 }); if (dt > .25) return; P.s += dt; if (++P.n < 70) return; const a = P.s / P.n; P.s = P.n = 0; if (a < .030 || this.fixed) return;
+    if (a > .036 && this.low === 1) { this.low = 2; Ink.show(this.scene, false); if (Sea.scene) Ink.show(Sea.scene, false); }
+    if (a > .036 && !this.low) { this.low = 1; if (World.crowd) for (const m of World.crowd) m.count = Math.ceil(m.full * .45); }
+    if (this.px > .8) { this.px = Math.max(.75, this.px * .78); this.resize(this.W, this.H); }
+  },
   // 3D 자리를 화면 좌표(px)로: 말풍선·글자 연출에 쓴다
   screen(o, up = .9) { if (!this.ok) return null; const p = o === 'me' ? this.me && this.me.g.position : o === 'coach' ? this.coach && this.coach.g.position : o; if (!p) return null; const v = this.v.copy(p); v.y += up; v.project(this.cam); return { x: (v.x * .5 + .5) * this.W, y: (-v.y * .5 + .5) * this.H, on: v.z < 1 }; }
 };

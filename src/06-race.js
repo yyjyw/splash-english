@@ -4,16 +4,16 @@
 const POOL = 50, LANES = 6, LANE_W = 2.3;
 
 class Race {
-  /* o: { kind:'lesson'|'meet', legs:[영법…], dist, meet, me:{name,lv(영법 레벨 함수),dive}, rivals:[…] } */
+  /* o: { kind:'lesson'|'meet', legs:[영법…], dist, meet, me:{name,lv(영법 레벨 함수),dive}, rivals:[…], easy: 같은 대회에서 잇달아 진 횟수 } */
   constructor(o) {
-    this.o = o; this.kind = o.kind; this.dist = o.dist; this.legs = o.legs; this.meet = o.meet || null;
+    this.o = o; this.kind = o.kind; this.dist = o.dist; this.legs = o.legs; this.meet = o.meet || null; this.easy = Math.min(TUNE.mercy[0], o.easy || 0) * TUNE.mercy[1];
     this.t = 0; this.clock = 0; this.state = 'ready'; this.ev = []; this.sw = []; this.fly = []; this.endT = 0;
     this.ref = { go: true, t: rnd(9, 13), warn: 0, face: 0 };
     this.nQ = 0; this.nOk = 0; this.nBad = 0; this.nSink = 0; this.nHit = 0; this.best = 0; this.hasty = 0; this.grades = { perfect: 0, great: 0, good: 0 };
-    const mine = o.kind === 'lesson' ? 2 : 2, L = o.rivals || [];
+    const mine = 2, L = o.rivals || [];
     this.me = this.add({ me: true, name: o.me.name, c: 'kr', lane: mine, lvOf: o.me.lv, diveLv: o.me.dive || 0 });
     const lanes = [0, 1, 3, 4, 5];
-    L.forEach((r, i) => this.add({ me: false, name: r.ko, en: r.en, c: r.c, lane: lanes[i], who: r, s: r.s * rnd(0.985, 1.015), wit: clamp(o.meet.wit * r.w, 0.2, 0.97), beat: o.meet.beat * rnd(0.92, 1.1), temper: r.t }));
+    L.forEach((r, i) => this.add({ me: false, name: r.ko, en: r.en, c: r.c, lane: lanes[i], who: r, s: r.s * rnd(0.985, 1.015), wit: clamp(o.meet.wit * r.w - this.easy, 0.2, 0.97), beat: o.meet.beat * rnd(0.92, 1.1), temper: r.t }));
   }
   add(x) {
     const s = Object.assign({ i: this.sw.length, d: 0, v: 0, ph: rand(), st: 'block', t0: 0, gulp: 0, combo: 0, boost: 0, slowT: 0, slowK: 1, stun: 0, shield: false, fins: 0, ride: 0, dive: 0, air: 1, ink: 0, turn: 0, rise: 0, sinkT: 0, yellow: 0, red: false, items: [], time: 0, rank: 0, zap: 0, incoming: 0, guard: false, lastHit: -99 }, x);
@@ -26,11 +26,12 @@ class Race {
   baseOf(s) {
     const k = STROKES[s.stroke].spd;
     if (s.me) return k * (TUNE.base + TUNE.perLv * (s.lvOf(s.stroke) - 1)) * (this.kind === 'lesson' ? 0.62 : 1);
-    const M = this.o.meet, gap = s.d - this.me.d, far = this.me.st === 'out' ? 0 : clamp(gap, -14, 14); return k * M.spd * s.s * (1 - far * M.band);
+    const M = this.o.meet, gap = s.d - this.me.d, far = this.me.st === 'out' ? 0 : clamp(gap, -14, 14); return k * M.spd * (1 - this.easy) * s.s * (1 - far * M.band);
   }
   start(early) { for (const s of this.sw) { s.st = 'air'; s.t0 = 0; s.lag = s.me ? 0 : rnd(0.12, 0.4); } this.state = 'swim'; this.say('go', { early }); }
-  // 출발 반응: sec = 신호 뒤 누른 시간. 빠를수록 멀리 뛴다
-  react(sec) { this.me.lag = clamp(sec, 0, 1.6); this.me.boost += sec < 0.3 ? 0.9 : sec < 0.6 ? 0.6 : sec < 1 ? 0.3 : 0; this.say('react', { sec }); }
+  // 출발 반응: hold 로 출발대에 서 있다가, 신호 뒤 sec 초에 누르면 뛴다. 빠를수록 멀리 뛴다
+  hold() { this.me.lag = 99; }
+  react(sec) { this.me.lag = 0; this.me.boost += sec < 0.3 ? 0.9 : sec < 0.6 ? 0.6 : sec < 1 ? 0.3 : 0; this.say('react', { sec }); }
 
   /* ---- 한 걸음 ---- */
   step(dt) {
@@ -70,7 +71,7 @@ class Race {
     const d0 = s.d; s.d += s.v * dt; s.ph += dt * this.cadence(s);
     const leg = Math.min(this.legs.length - 1, Math.floor(s.d / POOL)), wall = Math.floor(s.d / POOL) > Math.floor(d0 / POOL) && s.d < this.dist - 1;
     if (wall) { s.turn = 1; s.boost += 0.55; this.say('turn', { s }); if (this.legs.length > 1) { s.stroke = this.legs[leg]; s.q = this.formOf(s); this.say('stroke', { s }); } }
-    if (s.d >= this.dist) { s.d = this.dist; s.st = 'done'; s.time = this.t - (s.d - this.dist) / Math.max(0.3, s.v); s.dive = 0; this.say('finish', { s }); return; }
+    if (s.d >= this.dist) { s.time = this.t - (s.d - this.dist) / Math.max(0.3, s.v); s.d = this.dist; s.st = 'done'; s.dive = 0; this.say('finish', { s }); return; }
     if (!s.me) this.think(s, dt);
   }
   cadence(s) { const slow = s.stroke === 'breast' ? 0.8 : s.stroke === 'fly' ? 0.85 : 1; return (0.55 + s.v * 0.32 + (1 - s.q) * 0.35) * slow * (s.stun > 0 ? 2.2 : 1); }
@@ -162,8 +163,8 @@ class Race {
 
   /* ---- 카드 ---- */
   card(s, why) {
-    if (s.redT > 0 || s.st === 'out') return; s.yellow++; const red = s.yellow >= 2; s.slowT = Math.max(s.slowT, 1.2); s.slowK = 0.5; s.combo = 0;
-    if (red) { s.red = true; s.redT = 1.9; }
+    if (s.redT > 0 || s.st === 'out') return; s.yellow++; const red = s.yellow >= 2 && this.kind === 'meet'; s.slowT = Math.max(s.slowT, 1.2); s.slowK = 0.5; s.combo = 0;
+    if (red) { s.red = true; s.redT = 1.9; s.why = why; }
     this.say('card', { s, red, why });
   }
 
@@ -171,6 +172,8 @@ class Race {
     const key = s => s.red || s.st === 'out' ? -1e6 + s.d : s.st === 'done' ? 1e6 - s.time : s.d, L = this.sw.slice().sort((a, b) => key(b) - key(a)); L.forEach((s, i) => { s.rank = i + 1; });
     this.order = L;
   }
+  // 수업의 별: 거의 다 맞히면 셋
+  stars() { return this.nBad <= 1 && !this.nSink ? 3 : this.nBad <= 4 && this.nSink <= 1 ? 2 : 1; }
   // 끝난 뒤의 순위표: 아직 헤엄치는 선수는 지금 속도로 들어올 시간을 어림한다
   result() {
     const R = this.sw.map(s => ({ s, out: s.red || s.st === 'out', time: s.st === 'done' ? s.time : this.t + (this.dist - s.d) / Math.max(0.9, this.baseOf(s)) }));
