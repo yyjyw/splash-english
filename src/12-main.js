@@ -6,10 +6,10 @@ const SAYS = {                                 // 수업 중에 콩이가 외치
   bad: [['Mouth closed!', '입 다물어! 물 들어가!'], ['Blow it out!', '물 뱉어! 푸!'], ['Try again!', '다시 해 봐!'], ["It's okay!", '괜찮아!']],
   care: [['Be careful!', '한 번만 더 먹으면 가라앉아!'], ['Slow down and think!', '천천히 생각해!']]
 };
-// three.js 불러오기: 같은 저장소의 파일 → 인터넷(내용이 똑같은지 THREE_HASH 로 확인한다). 다 안 되면 간단한 그림(Flat)으로 한다
+// three.js 불러오기: 같은 폴더의 파일 → 인터넷(내용이 똑같은지 THREE_HASH 로 확인한다). 다 안 되면 간단한 그림(Flat)으로 한다
 const THREE_HASH = 'sha384-Lwojr+0fOVR25P8bdL6E0T2dv0q0ZT4Yy2Ia1dGOz6b5jLSzWZkdqlw0cKTQYKzT', THREE_NET = ['https://cdnjs.cloudflare.com/ajax/libs/three.js/0.159.0/three.min.js', 'https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js'];
 const addScript = src => new Promise(ok => { const s = document.createElement('script'); if (THREE_NET.includes(src)) { s.crossOrigin = 'anonymous'; s.integrity = THREE_HASH; } s.src = src; s.onload = () => ok(hasThree()); s.onerror = () => { s.remove(); ok(false); }; document.head.appendChild(s); });
-async function loadThree() { for (const s of [...(/\/swim\//.test(location.pathname) ? ['../three.min.js'] : ['three.min.js']), ...THREE_NET]) if (await addScript(s)) return true; return false; }
+async function loadThree() { for (const s of ['three.min.js', ...THREE_NET]) if (await addScript(s)) return true; return false; }
 // 글꼴: 전광판·이름표에도 쓰니 먼저 받되, 글꼴 서버가 대답하지 않으면 2.5초만 기다리고 기본 글꼴로 시작한다
 const FONTS = 'https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Jua&display=swap';
 function loadFonts() {
@@ -33,7 +33,7 @@ const Main = {
     addEventListener('popstate', () => this.back());
     // 클로드 페이지로 열었을 때: 새 판이 올라와 다시 열려도 쓰던 이름과 진행이 남게 한다
     const hot = window.claude && window.claude.hot; if (hot && hot.snapshot && hot.ready) { hot.snapshot(() => ({ d: Store.d, name: $('inName').value })); hot.ready(h => { if (!h) return; if (h.name) $('inName').value = String(h.name).slice(0, 8); if (h.d && UI.cur === 'title' && !Store.d.ch && !Store.d.xp) { Store.d = Store.fix(h.d); UI.ready(); } }); }
-    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && /\/swim\//.test(location.pathname)) navigator.serviceWorker.register('sw.js').catch(() => { });
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && self === top) navigator.serviceWorker.register('sw.js').catch(() => { });
   },
   size() { const w = innerWidth, h = innerHeight; View.resize(w, h); Flat.resize(w, h); UI.measure(); if (UI.cur === 'hud' && $('track').firstChild) { UI.trackW = $('track').clientWidth - 34; for (const d of UI.dots) d._x = -1; } if (this.hold) View.frame(0); },
   begin() { Snd.init(); Voice.unlock(); if (Store.d.name || Store.d.ch) this.home(); else { UI.join(); Snd.music('lobby'); } },
