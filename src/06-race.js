@@ -90,9 +90,10 @@ class Race {
   }
 
   /* ---- 문제를 맞히고 틀렸을 때 ---- */
-  right(s, sec) {
+  // push 는 문제가 어렵고 길수록 큰 값(Quiz.make). 대회에서만 쓴다: 수업은 빨리 끝나면 푸는 문제가 줄어든다
+  right(s, sec, push = 1) {
     s.combo++; const g = sec < TUNE.fast[0] ? 'perfect' : sec < TUNE.good[0] ? 'great' : 'good', k = g === 'perfect' ? TUNE.fast[1] : g === 'great' ? TUNE.good[1] : TUNE.slow;
-    s.boost += TUNE.boost * k * (1 + TUNE.combo * Math.min(6, s.combo - 1)) * (this.kind === 'lesson' ? 1.9 : 1);
+    s.boost += TUNE.boost * k * (1 + TUNE.combo * Math.min(6, s.combo - 1)) * (this.kind === 'lesson' ? 1.9 : push);
     if (s.combo % 3 === 0 && s.gulp > 0) { s.gulp--; this.say('dry', { s }); }
     return g;
   }
@@ -109,7 +110,7 @@ class Race {
     if (m.st === 'sink') { if (ok) { this.rescue(m); return { ok, rescued: true }; } this.say('stillSink', { s: m }); return { ok }; }
     this.nQ++;
     if (!ok) { this.nBad++; if (sec < TUNE.hasty[0] && ++this.hasty >= TUNE.hasty[1]) { this.hasty = 0; this.card(m, 'guess'); } this.wrong(m); return { ok }; }
-    this.nOk++; const grade = this.right(m, sec); this.grades[grade]++; this.best = Math.max(this.best, m.combo); let gave = null;
+    this.nOk++; const grade = this.right(m, sec, q && q.push); this.grades[grade]++; this.best = Math.max(this.best, m.combo); let gave = null;
     if (m.incoming > 0) { m.guard = true; }
     if (this.kind === 'meet' && ((q && q.item) || m.combo % 5 === 0)) gave = this.give(m);
     this.say('right', { s: m, grade, combo: m.combo }); return { ok, grade, gave };

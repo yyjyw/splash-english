@@ -10,6 +10,8 @@ const DIVE_TUNE = {
   words: 3                   // 한 번에 완성할 낱말 수
 };
 
+// 잠수의 난이도(1~5): 영어 실력을 따르되, 헤엄치는 법부터 익히도록 잠수 레벨보다 하나 위까지만
+const diveTier = () => clamp(Math.min(Math.round(Store.d.eng), skillLv('dive').n + 1), 1, 5);
 // 난이도에 맞는 길이의 낱말을 고른다(띄어쓰기 없는 것만)
 function diveWords(tier, n = DIVE_TUNE.words) {
   const len = [[3, 3], [3, 4], [4, 5], [4, 6], [5, 8]][clamp(tier, 1, 5) - 1], fit = WordBook.all.filter(w => /^[a-z]+$/.test(w.en) && w.lv <= Math.min(3, tier + 1)), out = [];

@@ -5,7 +5,8 @@
 const TURN_TUNE = {
   plan: ['do', 'mix', 'free', 'mix', 'trick', 'mix', 'trick', 'end'],      // 한 판의 차례. do 누가+무엇을 / mix 누가+무엇을+어떻게 / free 마음대로 / trick 아빠 속이기 / end 다 함께 마음대로
   rows: 3,                   // 한 칸에 놓는 카드의 수
-  show: [2.8, 0, 6],         // 영어 단계마다: 물음을 듣고 이만큼(초) 지나면 무엇을 시킬지 그림도 보여 준다(Easy 듣고 고르기 / Medium 그림 보고 읽기 / Hard 듣고 읽기)
+  start: [1, 2, 3],          // 영어 실력(Easy·Medium·Hard)마다 저절로 열리는 단계
+  show: [2.8, 0, 6],         // 영어 실력마다: 물음을 듣고 이만큼(초) 지나면 무엇을 시킬지 그림도 보여 준다(Easy 듣고 고르기 / Medium 그림 보고 읽기 / Hard 듣고 읽기)
   idle: 13,                  // 이만큼(초) 아무것도 안 누르면 다시 말해 준다
   stars: [5, 3],             // 한 번에 맞힌 것이 이만큼이면 별 셋, 별 둘(맞고 틀리는 차례는 do·mix·trick 여섯 번)
   long: [2.8, 2.2],          // 몸짓의 길이(초): 동물 흉내 / 그냥
@@ -13,7 +14,7 @@ const TURN_TUNE = {
 };
 const TURN_MAX = TURN_STEPS.length - 1, TURN_STARTS = [['now', 'Now, ', 'Now,'], ['please', 'Please ', 'Please'], ['quick', 'Quick, ', 'Quick,']];
 // 열린 단계의 번호(고르는 규칙은 saysLv 와 같다)
-const turnLv = () => Store.d.set.open ? TURN_MAX : clamp(Math.max(Store.d.turn, [1, 2, 3][Store.d.stage]), 1, TURN_MAX);
+const turnLv = () => Store.d.set.open ? TURN_MAX : clamp(Math.max(Store.d.turn, TURN_TUNE.start[engStage()]), 1, TURN_MAX);
 
 /* 카드 한 장: k 칸의 종류(who·do·like·how·start), id 이름, en 문장에 들어가는 말, a·t 카드에 쓰는 작은 글씨와 큰 글씨, say 눌렀을 때 읽는 말, e 그림, word 「My Words」에 적는 낱말 */
 function turnCard(k, id, many) {

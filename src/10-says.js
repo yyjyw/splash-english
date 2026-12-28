@@ -7,11 +7,11 @@ const SAYS_TUNE = {
   fast: 4,                   // 마지막 이만큼은 「Faster!」: 더 빨리 말하고 더 짧게 기다린다
   gulps: 3,                  // 이만큼 틀리면 물에 풍덩
   limit: [13, 10, 8.5],      // 처음 넷 / 가운데 / 빠른 차례에 기다리는 시간(초)
-  stage: [1.25, 1, .85],     // 영어 단계(Easy·Medium·Hard)에 따라 곱하는 값
+  stage: [1.25, 1, .85],     // 영어 실력(Easy·Medium·Hard)에 따라 곱하는 값
   more: 2.5,                 // 이어서 시키는 말은 동작이 하나 늘 때마다 더 기다린다(초)
-  start: [1, 3, 5],          // 영어 단계마다 처음에 열려 있는 묶음
+  start: [1, 3, 5],          // 영어 실력마다 저절로 열리는 묶음
   hint: [2.6, 4.6],          // 말이 끝나고 이만큼 지나면 글자도 보여 준다(동작 하나 / 이어서 여러 개)
-  help: [.5, .6, 0],         // 영어 단계마다: 기다리는 시간의 이만큼이 지나도 못 고르면 콩이가 몸으로 보여 준다(0 이면 안 보여 준다)
+  help: [.5, .6, 0],         // 영어 실력마다: 기다리는 시간의 이만큼이 지나도 못 고르면 콩이가 몸으로 보여 준다(0 이면 안 보여 준다)
   again: 3,                  // 틀린 말은 이만큼 뒤에 한 번 더 시킨다
   dad: .34,                  // 아빠가 엉뚱한 동작을 할 확률
   dadFall: 3,                // 아빠가 이만큼 틀리면 물에 빠진다(한 판에 한 번. 내가 빠질 때는 미룬다)
@@ -32,8 +32,8 @@ const bigFirst = s => s[0].toUpperCase() + s.slice(1), moveArt = L => L.map(([id
 for (const [id, say] of MOVES) WordBook.art[bigFirst(say) + '!'] = '#do-' + id;
 for (const m of MOVES) if (m[4]) for (let n = 2; n < SAY_TIMES.length; n++) WordBook.art[`${bigFirst(m[4])} ${SAY_TIMES[n]}!`] = moveArt([[m[0], n]]);
 
-// 열린 묶음의 번호. 단계(Easy·Medium·Hard)를 올리면 그만큼은 바로 열린다
-const saysLv = () => Store.d.set.open ? SAY_MAX : clamp(Math.max(Store.d.says, SAYS_TUNE.start[Store.d.stage]), 1, SAY_MAX);
+// 열린 묶음의 번호. 영어 실력(Easy·Medium·Hard)이 오르면 그만큼은 바로 열린다
+const saysLv = () => Store.d.set.open ? SAY_MAX : clamp(Math.max(Store.d.says, SAYS_TUNE.start[engStage()]), 1, SAY_MAX);
 // 시작 카드에서 처음에 골라 둘 놀이(1 연습, 2 속임수, 3 내가 코치): 고른 적이 있으면 그것, 없으면 앞의 놀이에서 별을 둘 넘게 받은 다음 것
 const saysMode = () => { const won = key => Object.keys(Store.d.best).some(k => k.replace(/\d+$/, '') === key && Store.d.best[k] > 1); return clamp(Math.floor(Store.d.mode), 0, 3) || (won('trick') ? 3 : won('says') ? 2 : 1); };
 // 묶음마다 새로 배우는 동작(4 와 7~9 는 새 동작이 아니라 새 말투)

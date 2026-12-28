@@ -11,7 +11,8 @@ const STROKES = {
 const STROKE_IDS = Object.keys(STROKES);
 const DIVE = { en: 'Diving', pic: '#diving', lv: 2, fun: 'Catch the letters and spell the word!' };
 const MEDLEY = ['fly', 'back', 'breast', 'free'];                       // 개인 혼영 차례
-const STAGES = [['Easy', 'ABC and words', '🐣'], ['Medium', 'Words and sentences', '🐥'], ['Hard', 'Sentences and riddles', '🦆']];
+// 영어 실력 1~5 단계: [이름, 나오는 문제, 그림]. 처음에는 앞의 셋 가운데 하나에서 시작하고, 그다음부터는 답에 따라 저절로 오르내린다(03-quiz.js 의 learn)
+const STAGES = [['Easy', 'ABC and words', '🐣'], ['Medium', 'Words and sentences', '🐥'], ['Hard', 'Sentences and riddles', '🦆'], ['Expert', 'Long sentences', '🐢'], ['Master', 'Tricky sentences', '🐬']];
 const TITLES = [[1, 'Doggy Paddler'], [3, 'Splash Kid'], [5, 'Wave Rider'], [7, 'Speedy Seal'], [9, 'National Star'], [11, 'Sea Legend'], [15, 'Ocean Master']];
 
 /* 레벨: 다음 레벨까지 필요한 점수 */
@@ -19,6 +20,8 @@ const needLv = n => 100 + 40 * (n - 1);             // 선수 레벨 n → n+1
 const needSk = n => 50 + 20 * (n - 1);              // 영법·잠수 레벨 n → n+1 (10 이 끝)
 function levelOf(xp, need, max) { let n = 1; while (n < max && xp >= need(n)) { xp -= need(n); n++; } const m = need(n); return { n, now: n >= max ? m : xp, need: m, k: n >= max ? 1 : xp / m }; }
 const heroLv = () => levelOf(Store.d.xp, needLv, 30);
+const engLv = () => clamp(Math.floor(Store.d.eng), 1, STAGES.length);              // 지금 영어 실력(1~5)
+const engStage = () => Math.min(3, engLv()) - 1;                                  // 「Coach says」 가 쓰는 세 단계(0 Easy, 1 Medium, 2 Hard 부터)
 const skillLv = id => levelOf(Store.d[id], needSk, 10);
 const titleOf = n => TITLES.filter(t => t[0] <= n).pop()[1];
 const isOpen = lv => Store.d.set.open || heroLv().n >= lv;
@@ -39,12 +42,24 @@ const TUNE = {
   boost: 0.95, boostTau: 1.75,              // 정답 한 번에 붙는 속도와 사그라드는 시간(초)
   fast: [2.8, 1], good: [6, 0.84], slow: 0.68,      // 2.8초 안 Perfect, 6초 안 Great, 그 뒤 Good
   combo: 0.07,                              // 연속 정답 하나마다 더 붙는 비율(6개까지)
+  push: [0.05, 0.12],                       // 대회에서 문제의 난이도가 하나 오를 때마다, 읽을 시간이 1초 늘 때마다 더 붙는 비율(어려운 문제를 푸는 아이가 느려지지 않게)
   wrong: [1.3, 0.42],                       // 틀리면 이 시간(초) 동안 이 비율로 느려진다
   gulps: 3,                                 // 물을 이만큼 먹으면 가라앉는다
   itemEvery: 3,                             // 몇 문제마다 아이템 문제가 나오나
   mercy: [6, 0.02],                         // 같은 대회에서 질 때마다(6번까지) 상대가 이만큼 느려지고 덜 맞힌다
   hasty: [0.9, 4],                          // 이 시간(초) 안에 찍어서 틀린 것이 이만큼 쌓이면 옐로카드
   limit: 16                                 // 한 문제를 기다려 주는 시간(초)
+};
+
+/* 영어 실력 맞추기: 답 하나마다 실력(1~5, 소수)을 조금씩 고쳐 잡고 그 실력의 문제를 낸다. 규칙은 03-quiz.js 의 learn */
+const ENG_TUNE = {
+  aim: 0.85,                                // 제 실력과 같은 난이도의 문제는 이만큼 맞힌다고 본다. 크게 하면 쉬워지고 작게 하면 어려워진다
+  step: [1.1, 0.4], first: 12,              // 답 하나로 움직이는 크기: 처음 first 문제(제자리를 빨리 찾는다) / 그다음(천천히 따라간다)
+  run: [3, 0.25, 2.25],                     // 이만큼 넘게 이어서 맞히면, 하나마다 이만큼씩 더 크게 오른다(마지막 값까지)
+  drop: 0.5,                                // 한 번 틀렸을 때 내려가는 양은 이만큼까지
+  slope: 1.1,                               // 난이도 한 단계의 차이가 얼마나 큰지
+  range: [0.5, 5.5],                        // 실력의 끝. 1 과 5 의 바깥을 조금 남겨 두어 끝 단계에서 한두 문제로 바뀌지 않게 한다
+  mix: [72, 18, 10]                         // 제 난이도 / 하나 쉬운 것 / 하나 어려운 것을 섞는 비율
 };
 
 /* 아이템: atk = 공격(심판이 STOP 을 들었을 때 쓰면 카드), fun = 처음 얻었을 때 알려 주는 말 */

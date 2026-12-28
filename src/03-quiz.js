@@ -28,14 +28,25 @@ const HOW = {
 };
 
 const Quiz = {
-  recent: [],                    // 방금 나온 문제(되풀이 막기)
-  streak: 0, heat: 0,            // 요즘 잘 맞히면 heat 가 올라 조금 더 어려운 문제가 섞인다
+  recent: [], KEEP: 40,          // 방금 나온 문제(되풀이 막기)와 기억하는 수
+  run: 0, away: false,           // 이어서 맞힌 수, 바로 앞의 문제에 답이 없었는지
   hearing: true,                 // 영어 음성이 안 나오는 기기에서는 듣기 문제를 내지 않는다
 
-  // 고른 단계(0 첫걸음, 1 낱말, 2 문장)와 선수 레벨로 난이도 1~5 를 정한다
-  tierFor(stage, lv) { return clamp(1 + stage + Math.floor((lv - 1) / 4), 1, Math.min(5, stage + 3)); },
-  rollTier(t) { const c = [[t, 60], [Math.max(1, t - 1), 26 - this.heat * 8], [Math.min(5, t + 1), 12 + this.heat * 8]]; return weighted(c); },
-  note(ok) { this.streak = ok ? Math.max(1, this.streak + 1) : Math.min(-1, this.streak - 1); this.heat = clamp(this.heat + (ok ? 0.15 : -0.4), -1, 1); },
+  /* ---- 아이의 실력에 저절로 맞추기 ----
+     Store.d.eng 이 아이의 영어 실력이다. 2.6 이면 난이도 2 와 3 의 문제를 4:6 으로 섞어 낸다. 맞히면 조금 오르고 틀리면 내려가서, 열에 여덟쯤 맞히는 자리에 머문다.
+     제 실력보다 어려운 문제를 맞히면 크게 오르고, 쉬운 문제를 틀리면 크게 내린다. 숫자는 04-data.js 의 ENG_TUNE */
+  rollTier(x) { const a = Math.floor(x), t = clamp(a + (chance(x - a) ? 1 : 0), 1, 5), m = ENG_TUNE.mix; return weighted([[t, m[0]], [Math.max(1, t - 1), m[1]], [Math.min(5, t + 1), m[2]]]); },
+  // 실력이 x 인 아이가 난이도 b 의 문제를 맞힐 확률. 보기가 n 개면 찍어도 n 번에 한 번은 맞는다
+  hope(x, b, n) { const T = ENG_TUNE, g = 1 / n; return g + (1 - g) / (1 + Math.exp(-T.slope * (x - b)) * (1 - T.aim) / (T.aim - g)); },
+  // 여기서부터 시작한다(입학할 때와 설정에서 고를 때)
+  startAt(n) { const D = Store.d; D.eng = D.engTop = n; D.engN = 0; this.run = 0; },
+  // 답 하나로 실력을 고쳐 잡는다. 처음 이르는 단계에 올라서면 그 번호를, 아니면 0 을 돌려준다
+  learn(q, ok, late) {
+    const D = Store.d, T = ENG_TUNE, gone = late && this.away; this.away = !!late; if (gone || q.rescue || q.weak) return 0;      // 잇달아 답이 없으면 자리를 비운 것이다. 구조 문제와 다시 나온 낱말도 세지 않는다
+    this.run = ok ? this.run + 1 : 0; const k = T.step[D.engN++ < T.first ? 0 : 1] * clamp(1 + (this.run - T.run[0]) * T.run[1], 1, T.run[2]), d = k * ((ok ? 1 : 0) - this.hope(D.eng, q.tier + (q.item ? .5 : 0), q.opts.length));
+    D.eng = clamp(D.eng + Math.max(-T.drop, d), ...T.range); D.says = Math.max(D.says, SAYS_TUNE.start[engStage()]); D.turn = Math.max(D.turn, TURN_TUNE.start[engStage()]);      // 이렇게 열린 「Coach says」 묶음은 실력이 도로 내려가도 닫히지 않는다
+    const n = engLv(); return n > D.engTop ? D.engTop = n : 0;
+  },
 
   TYPES: {
     1: { pic: 30, word: 22, hear: 20, first: 12, count: 8, color: 10, coach: 4, swim: 3 },
@@ -46,18 +57,19 @@ const Quiz = {
   },
 
   // kind: 'normal' 보통, 'item' 아이템이 걸린 재미 문제, 'rescue' 가라앉았을 때의 쉬운 문제. world 이면 국기 문제도 섞는다
+  // tier 는 난이도 1~5. 소수이면 두 난이도를 섞는다
   make({ tier = 1, kind = 'normal', world = false, lesson = false } = {}) {
     let q = null;
     for (let i = 0; i < 30; i++) { q = this.draw(tier, kind, world, lesson); if (!this.recent.includes(q.key)) break; }      // 방금 나온 문제는 되도록 다시 뽑지 않는다
-    this.recent.push(q.key); if (this.recent.length > 14) this.recent.shift();
-    [q.icon, q.head] = HOW[q.how = q.how || q.type]; q.item = kind === 'item'; q.rescue = kind === 'rescue'; q.tier = q.tier || tier;
+    this.recent.push(q.key); if (this.recent.length > this.KEEP) this.recent.shift();
+    [q.icon, q.head] = HOW[q.how = q.how || q.type]; q.item = kind === 'item'; q.rescue = kind === 'rescue'; q.tier = q.tier || tier; q.push = 1 + TUNE.push[0] * (q.tier - 1) + TUNE.push[1] * (this.readTime(q) - .4);
     return q;
   },
   draw(tier, kind, world, lesson) {
     if (kind === 'item') return this[chance(0.72) ? '_riddle' : '_silly'](this.rollTier(tier));
     if (kind === 'rescue') return this[pick(['_pic', '_word', '_coach'])](1);
     const weak = chance(0.2) && this.weakWord();
-    if (weak) return this[pick(this.hearing ? ['_pic', '_word', '_hear'] : ['_pic', '_word'])](Math.min(3, tier), weak);
+    if (weak) return Object.assign(this[pick(this.hearing ? ['_pic', '_word', '_hear'] : ['_pic', '_word'])](clamp(Math.round(tier), 1, 3), weak), { weak: true });
     const t = this.rollTier(tier), W = Object.assign({}, this.TYPES[t]);
     if (!this.hearing) delete W.hear;
     if (world) W.flag = 9;
@@ -67,11 +79,13 @@ const Quiz = {
 
   /* 틀린 낱말은 나중에 다시 나온다 */
   weakWord() { if (!Store.d) return null; const L = Object.keys(Store.d.words).filter(k => Store.d.words[k].bad > Store.d.words[k].ok && WordBook.by[k]); return L.length ? WordBook.by[pick(L)] : null; },
-  record(q, ok) {
-    if (!q.keep) this.note(ok); if (!Store.d || !q.ex) return;
+  // 돌려주는 값은 learn 과 같다(새로 이른 단계 또는 0)
+  record(q, ok, late) {
+    if (!Store.d || !q.ex) return 0;
     // keep: 「Coach says」의 긴 말은 통째로가 아니라 그 안의 동작들을 적는다. 차례를 틀린 것은 낱말을 모르는 것이 아니라서 틀렸다고 적지 않는다
     const W = Store.d.words; for (const k of q.keep ? (ok || q.keep.length < 2 ? q.keep : []) : [q.ex.en]) { if (k.length > 60) continue; const w = W[k] = W[k] || { ok: 0, bad: 0, t: 0 }; ok ? w.ok++ : w.bad++; w.t = Date.now(); }
     const ks = Object.keys(W); if (ks.length > 400) { ks.sort((a, b) => W[a].t - W[b].t); for (const x of ks.slice(0, ks.length - 400)) delete W[x]; }
+    return q.keep ? 0 : this.learn(q, ok, late);      // 「Coach says」 의 말은 실력을 고쳐 잡는 데 쓰지 않는다(난이도가 묶음으로 따로 정해진다)
   },
 
   /* ---- 보기 섞기 ---- */
@@ -86,6 +100,10 @@ const Quiz = {
     return out;
   },
   nOpt(t) { return t >= 2 ? 3 : 2; },
+  // 목록에서 하나를 고른다: 난이도(k 번째 칸)가 t 인 것을 먼저, 가끔은 그보다 쉬운 것도
+  one(L, k, t) { const A = L.filter(x => x[k] <= t), H = A.filter(x => x[k] === t); return pick(H.length && chance(.7) ? H : A); },
+  // 글이 길면 읽는 시간(초)을 따로 준다. 이만큼은 빠르기를 재지 않고(11-ui.js 의 ask), 맞히면 그만큼 더 세게 나간다(make 의 push)
+  readTime(q) { const len = q.long || q.ear || q.bubble || q.count ? (q.say || q.txt || '').length + (q.longOpt ? q.opts.reduce((a, o) => a + (o.t || '').length, 0) * .5 : 0) : 4; return clamp(len * .07, .4, 5.5) + (q.count ? q.count * .25 : 0); },
   exOf(w) { return { en: w.en, e: w.e }; },
 
   /* ---- 문제 종류 ---- */
@@ -156,15 +174,15 @@ const Quiz = {
     if (t >= 3 && chance(0.5)) return this.put(Object.assign(q, { how: 'shout', emo: e, sayAfter: en, longOpt: true }), { t: en }, o.map(x => ({ t: x[0] })));
     return this.put(Object.assign(q, { txt: en, bubble: true, say: en, pics: true }), { e }, o.map(x => ({ e: x[1] })));
   },
-  _fill(t) { const L = FILLS.filter(f => f[4] <= Math.max(2, t)), hard = L.filter(f => f[4] === t), f = pick(hard.length && chance(0.7) ? hard : L), full = f[0].replace('___', f[1]), q = { type: 'fill', key: 'fill:' + f[0], tier: t, hint: f[3], txt: f[0], sayAfter: full, long: true, ex: { en: full, e: f[3] } }; return this.put(q, { t: f[1] }, f[2].map(x => ({ t: x }))); },
-  _reply(t) { const L = REPLIES.filter(r => r[4] <= Math.max(2, t)), r = pick(L), q = { type: 'reply', key: 'reply:' + r[0], tier: t, hint: r[3], txt: r[0], bubble: true, say: r[0], sayAfter: r[1], long: true, longOpt: true, ex: { en: r[0] + ' — ' + r[1], e: r[3] } }; return this.put(q, { t: r[1] }, r[2].map(x => ({ t: x }))); },
-  _order(t) { const L = ORDERS.filter(o => o[3] <= Math.max(3, t)), o = pick(L), q = { type: 'order', key: 'order:' + o[0], tier: t, hint: o[2], sayAfter: o[0], long: true, longOpt: true, ex: { en: o[0], e: o[2] } }; return this.put(q, { t: o[0] }, o[1].map(x => ({ t: x }))); },
+  _fill(t) { const f = this.one(FILLS, 4, Math.max(2, t)), full = f[0].replace('___', f[1]), q = { type: 'fill', key: 'fill:' + f[0], tier: t, hint: f[3], txt: f[0], sayAfter: full, long: true, ex: { en: full, e: f[3] } }; return this.put(q, { t: f[1] }, f[2].map(x => ({ t: x }))); },
+  _reply(t) { const r = this.one(REPLIES, 4, Math.max(2, t)), q = { type: 'reply', key: 'reply:' + r[0], tier: t, hint: r[3], txt: r[0], bubble: true, say: r[0], sayAfter: r[1], long: true, longOpt: true, ex: { en: r[0] + ' — ' + r[1], e: r[3] } }; return this.put(q, { t: r[1] }, r[2].map(x => ({ t: x }))); },
+  _order(t) { const o = this.one(ORDERS, 3, Math.max(3, t)), q = { type: 'order', key: 'order:' + o[0], tier: t, hint: o[2], sayAfter: o[0], long: true, longOpt: true, ex: { en: o[0], e: o[2] } }; return this.put(q, { t: o[0] }, o[1].map(x => ({ t: x }))); },
   _flag() { const c = pick(COUNTRIES), o = shuffle(COUNTRIES.filter(x => x !== c)).slice(0, 2); return this.put({ type: 'flag', key: 'flag:' + c[0], flag: c[0], txt: 'Which country is this?', say: 'Which country is this?', sayAfter: c[1], ex: { en: c[1], e: '#flag-' + c[0] } }, { t: c[1] }, o.map(x => ({ t: x[1] }))); },
   optWord(en) { const w = WordBook.by[en.toLowerCase()]; return w ? { t: en, e: w.e } : { t: en }; },
   _riddle(t) {
-    const L = RIDDLES.filter(r => r[4] <= t), hard = L.filter(r => r[4] === t), r = pick(hard.length && chance(0.65) ? hard : L), all = [r[1]].concat(r[2]), pics = all.every(x => WordBook.by[x]);      // 셋 다 그림이 있을 때만 그림을 붙인다(답이 드러나지 않게)
+    const r = this.one(RIDDLES, 4, t), all = [r[1]].concat(r[2]), pics = all.every(x => WordBook.by[x]);      // 셋 다 그림이 있을 때만 그림을 붙인다(답이 드러나지 않게)
     const q = { type: 'riddle', key: 'riddle:' + r[0], tier: t, how: /^(What|Which|How)/.test(r[0]) ? 'joke' : 'riddle', txt: r[0], say: r[0].replace(/[“”]/g, ''), sayAfter: r[1], long: true, ex: { en: r[1], e: (WordBook.by[r[1]] || {}).e || '', note: r[3] } };
     const f = x => pics ? this.optWord(x) : { t: x }; return this.put(q, f(r[1]), r[2].map(f));
   },
-  _silly(t) { const L = SILLY.filter(s => s[4] <= t), s = pick(L), q = { type: 'silly', key: 'silly:' + s[0], tier: t, hint: s[3], txt: s[0], say: s[0].replace(/[“”]/g, ''), sayAfter: s[1], long: true, longOpt: true, ex: { en: s[0] + ' — ' + s[1], e: s[3], note: /^Yes/.test(s[1]) ? 'Of course!' : 'No way!' } }; return this.put(q, { t: s[1] }, s[2].map(x => ({ t: x }))); }
+  _silly(t) { const s = this.one(SILLY, 4, t), q = { type: 'silly', key: 'silly:' + s[0], tier: t, hint: s[3], txt: s[0], say: s[0].replace(/[“”]/g, ''), sayAfter: s[1], long: true, longOpt: true, ex: { en: s[0] + ' — ' + s[1], e: s[3], note: /^Yes/.test(s[1]) ? 'Of course!' : 'No way!' } }; return this.put(q, { t: s[1] }, s[2].map(x => ({ t: x }))); }
 };

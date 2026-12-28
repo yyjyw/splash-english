@@ -30,7 +30,8 @@ const Store = {
   key: 'swimEnglish.v1', d: null,
   defaults() {
     return {
-      v: 1, name: '', cap: 0, pup: 'cream', stage: 0, ch: 0,
+      v: 1, name: '', cap: 0, pup: 'cream', ch: 0,
+      eng: 1, engN: 0, engTop: 1,                               // 영어 실력(1~5, 소수), 지금 자리에서 시작한 뒤 답한 문제 수, 지금까지 이른 가장 높은 단계
       xp: 0, free: 0, back: 0, breast: 0, fly: 0, dive: 0,      // 선수 경험치, 영법별 점수
       says: 1, turn: 1, mode: 0,                                // 「Coach says」 놀이에서 열린 묶음(SAY_PACKS), 「My Turn!」 에서 열린 단계(TURN_STEPS), 마지막에 고른 놀이(0 아직 없음, 1 연습, 2 속임수, 3 내가 코치)
       medals: {}, best: {}, lose: {}, words: {}, seen: {},
@@ -47,7 +48,10 @@ const Store = {
     for (const k in out.words) { const w = out.words[k]; if (!obj(w) || !Number.isFinite(w.ok) || !Number.isFinite(w.bad)) delete out.words[k]; else out.words[k] = { ok: w.ok, bad: w.bad, t: w.t || 0 }; }
     for (const k in out.medals) if (![1, 2, 3].includes(out.medals[k])) delete out.medals[k];
     for (const o of [out.best, out.lose]) for (const k in o) if (!Number.isFinite(o[k])) delete o[k];
-    out.says = Math.max(1, Math.floor(out.says)); out.turn = Math.max(1, Math.floor(out.turn)); out.stage = clamp(Math.floor(out.stage), 0, 2); out.ch = Math.floor(out.ch); out.name = out.name === '\uBABD\uC774' ? NO_NAME : out.name.slice(0, NAME_MAX);      // 예전 판에서 이름을 비웠을 때 넣어 주던 우리말 이름은 영어 이름으로 바꾼다
+    out.says = Math.max(1, Math.floor(out.says)); out.turn = Math.max(1, Math.floor(out.turn)); out.ch = Math.floor(out.ch); out.name = out.name === '\uBABD\uC774' ? NO_NAME : out.name.slice(0, NAME_MAX);      // 예전 판에서 이름을 비웠을 때 넣어 주던 우리말 이름은 영어 이름으로 바꾼다
+    // 단계(stage 0~2)와 선수 레벨로 난이도를 정하던 예전 판의 저장값은 그때의 난이도에서 이어 간다
+    if (!Number.isFinite(d.eng)) { const s = clamp(Math.floor(d.stage) || 0, 0, 2); out.eng = clamp(1 + s + Math.floor((levelOf(out.xp, needLv, 30).n - 1) / 4), 1, Math.min(5, s + 3)); }
+    out.eng = clamp(out.eng, ...ENG_TUNE.range); out.engN = Math.floor(out.engN); out.engTop = clamp(Math.floor(Math.max(out.engTop, out.eng)), 1, STAGES.length);
     return out;
   },
   load() { let d = null; try { d = JSON.parse(localStorage.getItem(this.key)); } catch (e) { } this.d = this.fix(d && typeof d === 'object' ? d : {}); },

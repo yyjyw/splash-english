@@ -38,7 +38,7 @@ const Main = {
   size() { const w = innerWidth, h = innerHeight; View.resize(w, h); Flat.resize(w, h); UI.fit(); UI.measure(); if (UI.cur === 'hud' && $('track').firstChild) { UI.trackW = $('track').clientWidth - 34; for (const d of UI.dots) d._x = -1; } if (this.hold) View.frame(0); },
   begin() { Snd.init(); Voice.unlock(); if (Store.d.name || Store.d.ch) this.home(); else { UI.join(); Snd.music('lobby'); } },
   join(name) { Store.d.name = name.trim().slice(0, NAME_MAX) || NO_NAME; Store.save(); if (document.activeElement) document.activeElement.blur(); this.play(() => this.chapter()); },
-  reset() { Store.d = Store.defaults(); Store.save(); Quiz.recent = []; UI.stk = null; Voice.init(); Snd.vol(); View.lobby(); UI.ready(); UI.show('title'); },
+  reset() { Store.d = Store.defaults(); Store.save(); Quiz.recent = []; Quiz.startAt(1); Quiz.away = false; UI.stk = null; Voice.init(); Snd.vol(); View.lobby(); UI.ready(); UI.show('title'); },
 
   /* ---- 시계와 기다리기 ---- */
   loop(ts) {
@@ -97,17 +97,17 @@ const Main = {
       UI.race(r); Snd.music('race'); View.mark = 0; this.crouch = true; UI.big('Ready?'); Voice.say('Ready?'); await this.after(1.1); UI.big('Set…'); Snd.beep(520, .16); await this.after(.8); UI.big('GO!'); Snd.whistle(); this.crouch = false; r.start(); r.react(.4); this.asking(r); await this.after(.7); UI.bigOff();
       await this.until(() => r.state === 'end'); UI.closeQ(); UI.bubOff(); Snd.cheer(.8); UI.big('Finish!'); await this.after(1.7); UI.bigOff(); Store.d.n.plays++;
       this.passed(S); const n = r.stars(), g = this.award(REWARD.lesson.xp[n - 1], { [id]: REWARD.lesson.sk[n - 1] }); Snd.fanfare(); Snd.music('lobby');
-      Voice.say(UI.resLesson({ stars: n, title: `${STROKES[id].en} Class`, stats: [['Right', `${r.nOk}/${r.nQ}`], ['Best combo', r.best], ['Time', fmtSec(r.me.time)]], gain: g, words: this.log }), WHO.bean); const v = await this.tap(); await this.ups(g); if (v !== 'again') return;
+      Voice.say(UI.resLesson({ stars: n, title: `${STROKES[id].en} Class`, stats: [['Right', `${r.nOk}/${r.nQ}`], ['Best combo', r.best], ['Time', fmtSec(r.me.time)]], gain: g, words: this.log, extra: UI.engLine(this.engNew) }), WHO.bean); const v = await this.tap(); await this.ups(g); if (v !== 'again') return;
     }
   },
   // 문제를 내고 답을 받는 일. 경기가 끝날 때까지 되풀이한다
   asking(r) { this.askLoop(r).catch(e => { if (e !== QUIT) console.error(e); }); },
   async askLoop(r) {
-    const M = r.meet, tier = Quiz.tierFor(Store.d.stage, heroLv().n), N = { perfect: 'Perfect!', great: 'Great!', good: 'Good!' }, on = () => this.race === r && r.state === 'swim' && !(r.me.redT > 0); let n = 0; await this.after(1.5);
+    const M = r.meet, N = { perfect: 'Perfect!', great: 'Great!', good: 'Good!' }, on = () => this.race === r && r.state === 'swim' && !(r.me.redT > 0); let n = 0; this.engNew = 0; await this.after(1.5);
     while (on()) {
-      const sink = r.me.st === 'sink', item = !sink && !!M && ++n % TUNE.itemEvery === 0, q = Quiz.make({ tier, kind: sink ? 'rescue' : item ? 'item' : 'normal', world: !!M && M.who !== 'town', lesson: !M }), a = await UI.ask(q, M || sink ? '' : 'Q' + (r.nQ + 1)); if (!a || !on()) break;
+      const sink = r.me.st === 'sink', item = !sink && !!M && ++n % TUNE.itemEvery === 0, q = Quiz.make({ tier: Store.d.eng, kind: sink ? 'rescue' : item ? 'item' : 'normal', world: !!M && M.who !== 'town', lesson: !M }), a = await UI.ask(q, M || sink ? '' : 'Q' + (r.nQ + 1)); if (!a || !on()) break;
       const late = a.i < 0, ok = a.i === q.a; let title = 'Oops!'; if (late) { r.timeout(); title = "Time's up!"; } else { const x = r.answer(ok, a.sec, q); if (ok) title = x && x.grade ? N[x.grade] : 'Phew!'; }
-      Quiz.record(q, ok); this.log.push({ ex: q.ex, ok }); Store.d.n[ok ? 'ok' : 'bad']++; UI.mark(q, a.i, title); const say = q.sayAfter || (ok && q.say ? '' : q.ex.en); if (say) Voice.say(say.replace(' ↔ ', ', '), { rate: ok ? .95 : .8 }); else if (ok) Voice.stop();
+      const up = Quiz.record(q, ok, late); if (up) { this.engNew = up; Snd.levelup(); UI.engNews(up); } this.log.push({ ex: q.ex, ok }); Store.d.n[ok ? 'ok' : 'bad']++; UI.mark(q, a.i, title); const say = q.sayAfter || (ok && q.say ? '' : q.ex.en); if (say) Voice.say(say.replace(' ↔ ', ', '), { rate: ok ? .95 : .8 }); else if (ok) Voice.stop();
       await this.after(ok ? 1.1 : 2.3); UI.closeQ();
     }
     if (this.race === r) UI.closeQ();
@@ -123,7 +123,7 @@ const Main = {
       if (out) Snd.aww(); else { Snd.beep(1250, .3); Snd.cheer(1.2); if (m.rank === 1) Snd.fanfare(); UI.big(`${ORD[m.rank]}!`, m.rank <= 3 ? MEDAL[m.rank] + ' medal!' : 'Good race!'); } await this.after(out ? 2.4 : 2.6); UI.bigOff();
       const R = r.result(), rank = out ? 0 : m.rank, look = View.act.map(a => a.look), top = R.filter(x => !x.out).slice(0, 3), key = `${id}.${legs.length > 1 ? 'medley' : legs[0]}`, D = Store.d; D.n.plays++; D.n.hit += r.nHit; if (rank >= 1 && rank <= 3) D.medals[key] = Math.min(D.medals[key] || 9, rank); const best = !out && (!D.best[key] || m.time < D.best[key]), had = !!D.best[key]; if (best) D.best[key] = +m.time.toFixed(2);
       this.race = null; if (View.ok) View.podium(top.map(x => ({ look: look[x.s.i] })), !top.some(x => x.s.me), M); const pass = rank >= 1 && rank <= (S && S.first ? 1 : 3); if (pass) { D.lose[id] = 0; this.passed(S); } else if (!out) D.lose[id] = (D.lose[id] || 0) + 1; const P = meetPay(M, rank, legs), g = this.award(P.xp, P.sk);
-      Snd.music('lobby'); if (pass) Snd.fanfare(); Voice.say(UI.resMeet({ rank, out: out && m.why, pass, on: pass || !!(S && D.seen['p' + S.id]), newBest: best && had, rows: R, stats: [['Right', `${r.nOk}/${r.nQ}`], ['Hits', r.nHit], ['Sinks', r.nSink]], gain: g, words: this.log }), WHO.bean); const v = await this.tap(); await this.ups(g); if (v !== 'again') return;
+      Snd.music('lobby'); if (pass) Snd.fanfare(); Voice.say(UI.resMeet({ rank, out: out && m.why, pass, on: pass || !!(S && D.seen['p' + S.id]), newBest: best && had, rows: R, stats: [['Right', `${r.nOk}/${r.nQ}`], ['Hits', r.nHit], ['Sinks', r.nSink]], gain: g, words: this.log, extra: UI.engLine(this.engNew) }), WHO.bean); const v = await this.tap(); await this.ups(g); if (v !== 'again') return;
     }
   },
   // 선수 소개: 처음 나가는 대회는 모두, 그다음부터는 두 명만
@@ -170,7 +170,7 @@ const Main = {
     for (;;) {
       this.cs = null; this.deckFor(saysMode() > 2); Snd.ambient(.5, .2, 0); Snd.music('lobby'); UI.saysCard(sel); await this.tap(); const D = Store.d, k = UI.pack, trick = UI.mode === 2, key = (trick ? 'trick' : 'says') + k; this.ruleOff();
       if (UI.mode > 2) { sel = await this.myTurn(k); if (sel < 0) return; continue; } D.seen.says = 1; if (trick && !D.seen.trick) { UI.ruleCard(); this.ruleTour(); await this.tap(); this.ruleOff(); D.seen.trick = 1; }
-      const run = new SaysRun({ lv: k, stage: D.stage, trick, fresh: !D.best['says' + k] && !D.best['trick' + k], known: s => !!D.words[s] && D.words[s].ok > 0 }); this.log = [];
+      const run = new SaysRun({ lv: k, stage: engStage(), trick, fresh: !D.best['says' + k] && !D.best['trick' + k], known: s => !!D.words[s] && D.words[s].ok > 0 }); this.log = [];
       UI.says(run); this.cs = run; Snd.music('race'); UI.big('Ready?'); Voice.say('Are you ready?', WHO.bean); Deck.talk = 1; await this.after(1.5); UI.big('Listen!'); Snd.whistle(); await this.after(.8); UI.bigOff();
       while (run.state !== 'done') await this.command(run);
       UI.closeQ(); UI.bubOff(); for (const w of ['me', 'mom', 'dad']) Deck.mood(w, 'win'); if (run.stars() > 1) Deck.mood('bean', 'clap'); Deck.cheer(60); Snd.cheer(1); UI.big('Good job!'); await this.after(1.9); UI.bigOff(); this.cs = null; D.n.plays++;
@@ -246,7 +246,7 @@ const Main = {
   /* ---- 「My Turn!」: 내가 코치 되기 ----
      한 판을 한다. 돌려주는 값은 다음에 골라 둘 단계(0 이면 새로 열린 것), 그만하면 -1 */
   async myTurn(k) {
-    const D = Store.d, key = 'turn' + k, W = D.words, ok = s => !!W[s] && W[s].ok > 0, run = new TurnRun({ lv: k, stage: D.stage, fresh: !D.best[key], known: w => { const d = TURN_DO.find(d => d[1] === w); return ok(w) || !!d && !!MOVE[d[0]] && ok(bigFirst(MOVE[d[0]].say) + '!'); } });      // 「Coach says」 에서 맞힌 동작은 아는 낱말로 친다
+    const D = Store.d, key = 'turn' + k, W = D.words, ok = s => !!W[s] && W[s].ok > 0, run = new TurnRun({ lv: k, stage: engStage(), fresh: !D.best[key], known: w => { const d = TURN_DO.find(d => d[1] === w); return ok(w) || !!d && !!MOVE[d[0]] && ok(bigFirst(MOVE[d[0]].say) + '!'); } });      // 「Coach says」 에서 맞힌 동작은 아는 낱말로 친다
     D.seen.says = D.seen.turn = 1; UI.mine(run); this.cs = run; UI.big('My Turn!'); Deck.mood('me', 'win', 2); this.word('bean', run.fresh ? 'You are the coach! Pick the words, and say it!' : 'You are the coach!'); await this.after(run.fresh ? 3 : 1.9); UI.bigOff();
     while (run.state !== 'done') await this.myCall(run);
     UI.closeQ(); UI.bubOff(); for (const w in Deck.who) Deck.mood(w, 'win'); Deck.cheer(60); Snd.cheer(1); UI.big('Great job, Coach!'); await this.after(2); UI.bigOff(); this.cs = null; D.n.plays++;
@@ -302,7 +302,7 @@ const Main = {
   /* ---- 잠수 교실 ---- */
   async diving(S) {
     for (;;) {
-      const tier = Quiz.tierFor(Store.d.stage, heroLv().n), run = this.run = new DiveRun({ lv: skillLv('dive').n, tier, words: diveWords(tier), span: innerHeight > innerWidth ? 9.2 : 5.2 }), words = run.words.slice(); this.dived = false; Sea.start(run, S ? 'whistle' : 'star'); UI.diveCard(run, S); Snd.music('deep'); Snd.ambient(.1, 0, 1); await this.tap();
+      const tier = diveTier(), run = this.run = new DiveRun({ lv: skillLv('dive').n, tier, words: diveWords(tier), span: innerHeight > innerWidth ? 9.2 : 5.2 }), words = run.words.slice(); this.dived = false; Sea.start(run, S ? 'whistle' : 'star'); UI.diveCard(run, S); Snd.music('deep'); Snd.ambient(.1, 0, 1); await this.tap();
       UI.sea(run); this.dived = true; Snd.splash(.8); Snd.bubbles(12); Voice.say(run.word.en); await this.until(() => run.state === 'end' && run.endT > 3.6); this.dived = false; Store.d.n.plays++; this.passed(S); const n = run.stars(), g = this.award(REWARD.lesson.xp[n - 1], { dive: REWARD.lesson.sk[n - 1] });
       Snd.fanfare(); Voice.say(UI.resLesson({ stars: n, title: S ? 'You found the whistle!' : 'Diving Class', stats: [['Words', words.length], ['Oops', run.wrong], ['Out of air', run.gasps]], gain: g, words: words.map(w => ({ ex: { en: w.en, e: w.e }, ok: true })) }), WHO.bean); const v = await this.tap(); await this.ups(g); if (v !== 'again') { Sea.stop(); return; }
     }

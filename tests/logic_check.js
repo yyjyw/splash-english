@@ -8,8 +8,8 @@ Rand.seed(20); Store.load();
 
 part('영어 문제: 보기·정답·풀이가 온전한지', () => {
   const types = {}, codes = COUNTRIES.map(c => c[0]);
-  for (let stage = 0; stage < 3; stage++) for (const lv of [1, 5, 9, 14]) for (const [kind, world, lesson, N] of [['normal', false, true, 500], ['normal', true, false, 500], ['item', true, false, 250], ['rescue', false, false, 80]]) for (let i = 0; i < N; i++) {
-    const q = Quiz.make({ tier: Quiz.tierFor(stage, lv), kind, world, lesson }), id = q.key; types[q.type] = (types[q.type] || 0) + 1;
+  for (let eng = .5; eng <= 5.5; eng += .5) for (const [kind, world, lesson, N] of [['normal', false, true, 500], ['normal', true, false, 500], ['item', true, false, 250], ['rescue', false, false, 80]]) for (let i = 0; i < N; i++) {
+    const q = Quiz.make({ tier: eng, kind, world, lesson }), id = q.key; types[q.type] = (types[q.type] || 0) + 1;
     ok(q.opts.length >= (/^(Is|Can) /.test(q.txt || '') && q.type === 'silly' ? 2 : 3) && q.opts.length <= 4, id + ' 보기 수 ' + q.opts.length); ok(q.a >= 0 && q.a < q.opts.length, id + ' 정답 번호'); ok(new Set(q.opts.map(o => (o.t || '') + (o.e || ''))).size === q.opts.length, id + ' 보기가 겹침 ' + JSON.stringify(q.opts));
     ok(q.opts.every(o => o.t || o.e), id + ' 빈 보기'); ok(q.head && q.icon && q.how && q.ex && q.ex.en, id + ' 풀이 없음'); ok(q.ex.e || q.ex.note, id + ' 뜻을 알려 줄 그림이나 풀이 없음'); ok(WordBook.art[q.ex.en] && drawn(WordBook.art[q.ex.en]), id + ' 낱말장에 붙일 그림이 없음: ' + q.ex.en + ' (02-words.js 의 MORE_ART 에 넣는다)'); ok([q.emo, q.hint, q.ex.e, ...q.opts.map(o => o.e)].every(drawn), id + ' 없는 그림 ' + JSON.stringify(q)); ok(!HAN.test(JSON.stringify(q)), id + ' 한글이 있음 ' + JSON.stringify(q)); ok(!/undefined|NaN|null/.test(JSON.stringify(q)), id + ' 깨진 글자 ' + JSON.stringify(q)); ok(q.say || q.sayAfter, id + ' 읽어 줄 말 없음'); ok(q.emo || q.hint || q.txt || q.ear || q.flag || q.color || q.count, id + ' 보여 줄 것 없음'); if (q.ear) ok(q.pics || q.ex.e, id + ' 소리가 안 나올 때 보여 줄 그림 없음');
     ok(q.opts.every(o => (o.t || '').length <= 44) && (q.txt || '').length <= 100, id + ' 너무 긴 글'); if (q.flag) ok(codes.includes(q.flag), id + ' 국기'); if (q.letters) ok((q.txt.match(/_/g) || []).length === 1 && q.txt.replace('_', q.opts[q.a].t) === q.ex.en, id + ' 글자 채우기'); if (q.pics) ok(q.opts.every(o => o.e), id + ' 그림 보기');
@@ -17,6 +17,43 @@ part('영어 문제: 보기·정답·풀이가 온전한지', () => {
   for (const t of ['pic', 'word', 'hear', 'first', 'spell', 'count', 'color', 'opp', 'fill', 'rhyme', 'odd', 'reply', 'order', 'seq', 'swim', 'coach', 'flag', 'riddle', 'silly']) ok(types[t] > 5, '문제 종류 ' + t + ' 가 안 나옴');
   Quiz.hearing = false; for (let i = 0; i < 1500; i++) ok(!Quiz.make({ tier: 1 + i % 5 }).ear, '소리가 없는데 듣기 문제가 나옴'); Quiz.hearing = true;
   for (const c of 'abcdefghijklmnopqrstuvwxyz') ok((Quiz.LETTERS[c] || '').length >= 2 && !Quiz.LETTERS[c].includes(c), '헷갈리는 글자 ' + c);
+});
+
+part('난이도: 어떤 실력의 아이도 제자리를 찾고, 열에 여덟쯤 맞히는지', () => {
+  const T = X.ENG_TUNE, D0 = Store.d, mid = L => L.slice().sort((a, b) => a - b)[L.length >> 1], avg = L => L.reduce((a, b) => a + b, 0) / L.length;
+  // f(q) 대로 답하는 아이가 from 에서 시작해 N 문제를 푼다
+  const kid = (f, from, N) => { Store.d = Store.fix({}); Quiz.startAt(from); Quiz.recent = []; return Array.from({ length: N }, () => { const q = Quiz.make({ tier: Store.d.eng, lesson: true }), k = f(q), up = Quiz.record(q, k); return { eng: Store.d.eng, ok: k, up, q }; }); }, crowd = (f, from, N, M = 60) => { const G = Array.from({ length: M }, () => kid(f, from, N)); return { G, at: n => mid(G.map(L => L[n - 1].eng)), right: k => avg(G.map(L => L.slice(k).filter(x => x.ok).length / (N - k))) }; };
+  for (const a of [1, 2, 3, 4, 5]) for (const from of [1, 2, 3]) {
+    const c = crowd(q => run.knows(a, q), from, 90), at = `실력 ${a} 인 아이가 ${from} 에서 시작`; ok(Math.abs(c.at(16) - a) < 1.1, `${at}: 16문제 뒤 ${c.at(16).toFixed(1)}`); ok(Math.abs(c.at(90) - a) < .6, `${at}: 90문제 뒤 ${c.at(90).toFixed(1)}`); const r = c.right(20); ok(r > (a > 1 ? .72 : .66) && r < .92, `${at}: 맞히는 비율 ${(r * 100).toFixed(0)}%`);
+  }
+  // 게임이 생각하는 것과 다르게 답하는 아이들: 다 맞히기, 다 틀리기, 아무거나 찍기, 한 난이도까지는 다 알고 그 위로는 찍기
+  { const c = crowd(() => true, 1, 16, 20); ok(c.at(4) < 2.6 && c.at(8) >= 2.6 && c.at(12) >= 4 && c.at(16) >= 5, '다 맞히면 ' + [4, 8, 12, 16].map(n => c.at(n).toFixed(1))); ok(c.G.every(L => L.every((x, i) => !i || x.eng >= L[i - 1].eng)), '맞혔는데 내려감'); }
+  { const c = crowd(() => false, 3, 14, 20); ok(c.at(14) < 1.2 && c.G.every(L => L.every((x, i) => x.eng < (i ? L[i - 1].eng : 3) + 1e-9 && (i ? L[i - 1].eng : 3) - x.eng <= T.drop + 1e-9)), '다 틀리면 내려가되 한 번에 조금씩 ' + c.at(14).toFixed(1)); }
+  { const c = crowd(q => X.chance(1 / q.opts.length), 3, 60, 40); ok(c.at(60) < 1.2, '찍기만 하면 가장 쉬운 난이도로 ' + c.at(60).toFixed(1)); }
+  for (const a of [1, 2, 3, 4]) { const c = crowd(q => q.tier <= a ? X.chance(.96) : X.chance(1 / q.opts.length), 1, 90, 40), r = c.right(20); ok(c.at(90) > a - .5 && c.at(90) < a + 1.1, `난이도 ${a} 까지만 아는 아이: ${c.at(90).toFixed(1)}`); ok(r > .7, `난이도 ${a} 까지만 아는 아이가 맞히는 비율 ${(r * 100).toFixed(0)}%`); }
+  // 새 단계는 처음 이를 때 한 번씩만, 낮은 것부터 알린다. 어느 답 뒤에도 끝을 넘지 않는다
+  for (let g = 0; g < 80; g++) { const from = 1 + g % 3, L = kid(q => run.knows(1 + g % 5, q), from, 120), U = L.map(x => x.up).filter(Boolean); ok(U.every((u, i) => u > (i ? U[i - 1] : from) && u <= 5), `알린 단계 ${U} (${from} 에서 시작)`); ok(L.every(x => x.eng >= T.range[0] && x.eng <= T.range[1] && (!x.up || Math.floor(x.eng) === x.up)), '실력의 범위'); ok(Store.d.engTop === Math.max(from, ...U) && Store.d.engN === L.filter(x => !x.q.weak).length, '가장 높은 단계와 답한 수'); }
+  // 세지 않는 답: 구조 문제, 다시 나온 낱말, 잇달아 답이 없을 때의 두 번째부터
+  Store.d = Store.fix({}); Quiz.startAt(3); Quiz.away = false; const Q = Quiz.make({ tier: 3 }), put = (o, k, late) => { const a = Store.d.eng; Quiz.record(Object.assign({}, Q, { weak: false, rescue: false }, o), k, late); return Store.d.eng - a; };
+  ok(put({ rescue: true }, false) === 0 && put({ rescue: true }, true) === 0 && put({ weak: true }, true) === 0 && put({ weak: true }, false) === 0 && Store.d.engN === 0, '구조 문제와 다시 나온 낱말은 세지 않는다'); ok(put({}, false, true) < 0, '한 번 늦은 것은 틀린 것으로 센다'); ok(put({}, false, true) === 0 && put({}, false, true) === 0, '자리를 비우면 더 내려가지 않는다'); ok(put({}, true) > 0 && put({}, false, true) < 0, '돌아오면 다시 센다');
+  // 실력이 오르면 「Coach says」 의 묶음도 열리고, 내려가도 닫히지 않는다. 설정에서 눌러 보기만 한 것은 남기지 않는다
+  Store.d = Store.fix({}); Quiz.startAt(3); ok(X.saysLv() === X.SAYS_TUNE.start[2] && X.turnLv() === X.TURN_TUNE.start[2] && Store.d.says === 1 && Store.d.turn === 1, '설정에서 고른 단계'); Quiz.startAt(1); ok(X.saysLv() === 1 && X.turnLv() === 1, '도로 낮추면 처음대로'); Store.d.eng = 2.9; ok(Quiz.learn({ tier: 3, opts: [1, 2, 3, 4] }, true) === 3 && Store.d.says === X.SAYS_TUNE.start[2] && Store.d.turn === X.TURN_TUNE.start[2], '맞혀서 오르면 묶음이 열린다'); for (let i = 0; i < 30; i++) Quiz.learn({ tier: 1, opts: [1, 2, 3, 4] }, false); ok(X.engLv() === 1 && X.saysLv() === X.SAYS_TUNE.start[2] && X.turnLv() === X.TURN_TUNE.start[2], '내려가도 닫히지 않는다');
+  Store.d = D0; Quiz.recent = [];
+});
+
+part('난이도: 고르는 문제, 읽는 시간, 예전 저장값', () => {
+  const D0 = Store.d, avg = L => L.reduce((a, b) => a + b, 0) / L.length;
+  for (let x = 1; x <= 5.01; x += .5) { const L = Array.from({ length: 4000 }, () => Quiz.rollTier(x)), m = avg(L), near = L.filter(t => Math.abs(t - x) < 1).length / L.length; ok(L.every(t => t >= 1 && t <= 5 && t % 1 === 0), '난이도의 범위'); ok(Math.abs(m - x) < .25, `실력 ${x} 의 문제 난이도 평균 ${m.toFixed(2)}`); ok(near > .6, `실력 ${x} 와 가까운 문제 ${(near * 100).toFixed(0)}%`); }
+  // 실력이 다르면 문제도 정말 달라야 한다: 읽을 글이 길어지고, 문장으로 된 문제가 늘어난다
+  { const read = [1, 2, 3, 4, 5].map(t => avg(Array.from({ length: 1500 }, () => { const q = Quiz.make({ tier: t, lesson: true }); return (q.say || q.txt || '').length + avg(q.opts.map(o => (o.t || '').length)); }))); ok(read.every((v, i) => !i || v > read[i - 1] * 1.05), '난이도마다 읽을 글의 길이 ' + read.map(v => v.toFixed(0))); }
+  for (let t = 1; t <= 5; t++) for (let i = 0; i < 600; i++) { const q = Quiz.make({ tier: t, kind: i % 4 ? 'normal' : 'item', world: true }), s = Quiz.readTime(q); ok(s >= .4 && s <= 8 && q.push >= 1 && q.push < 2.1, q.key + ` 읽는 시간 ${s} 빠르기 ${q.push}`); ok(q.tier >= 1 && q.tier <= 5, q.key + ' 난이도 ' + q.tier); }
+  // 바로 앞에 나온 문제가 다시 나오지 않는지(틀린 낱말은 일부러 다시 낸다)
+  for (let t = 1; t <= 5; t++) { Store.d = Store.fix({}); Quiz.recent = []; const L = []; let same = 0; for (let i = 0; i < 400; i++) { const q = Quiz.make({ tier: t, lesson: true }); if (L.slice(-20).includes(q.key)) same++; L.push(q.key); } ok(same < 6, `난이도 ${t}: 스무 문제 안에 되풀이 ${same}번`); }
+  // 단계(stage)와 선수 레벨로 난이도를 정하던 예전 저장값은 그때 풀던 난이도에서 이어 간다
+  const xpAt = n => { let s = 0; for (let i = 1; i < n; i++) s += X.needLv(i); return s; }; for (const [stage, lv, want] of [[0, 1, 1], [0, 5, 2], [0, 9, 3], [0, 20, 3], [1, 1, 2], [1, 4, 2], [1, 5, 3], [1, 9, 4], [1, 25, 4], [2, 1, 3], [2, 5, 4], [2, 9, 5], [2, 28, 5], [9, 1, 3], ['x', 1, 1]]) { const o = Store.fix({ name: 'Bori', stage, xp: xpAt(lv) }); ok(X.levelOf(o.xp, X.needLv, 30).n === lv, '선수 레벨 ' + lv); ok(o.eng === want && o.engTop === want && o.engN === 0, `예전 저장값 stage ${stage}, Lv ${lv} → ${o.eng}`); const p = Store.fix(JSON.parse(JSON.stringify(Object.assign(o, { eng: 2.4, engN: 30, engTop: 4 })))); ok(p.eng === 2.4 && p.engN === 30 && p.engTop === 4, '새 저장값은 그대로'); }
+  // 잠수: 영어를 잘해도 처음에는 짧은 낱말로 헤엄치는 법부터
+  for (const [eng, dive, want] of [[5.5, 0, 2], [1, 0, 1], [.5, 1500, 1], [2.6, 1500, 3], [5.5, 1500, 5]]) { Store.d = Store.fix({ eng, dive }); ok(X.diveTier() === want, `잠수 난이도 ${eng} ${dive} → ${X.diveTier()}`); }
+  Store.d = D0; Quiz.recent = [];
 });
 
 part('빈칸 글자: 나쁜 말이나 두 답이 되는 글자가 안 나오는지', () => {
@@ -110,9 +147,9 @@ part('「Coach says」: 말과 정답이 맞고, 끝까지 가는지', () => {
   // 틀린 말은 조금 뒤에 한 번 더 나온다
   for (let g = 0; g < 60; g++) { const r = new SaysRun({ lv: 1 + g % SAY_MAX, stage: 1 }), q = r.question(); r.answer(false, false); let hit = 0; while (r.state !== 'done') { const p = r.question(); if (p.line === q.line && p.again) { hit++; ok(r.i === T.again, '다시 나오는 때 ' + r.i); } r.answer(true, false); } ok(hit === 1, '틀린 말이 다시 나와야 함 ' + q.line); }
   // 어느 묶음까지 열리는지
-  const D = Store.d; Store.d = Store.fix({ says: 'x' }); ok(X.saysLv() === 1, '처음에는 1번 묶음'); Store.d.stage = 2; ok(X.saysLv() === T.start[2], '어려운 단계는 더 열려 있다'); Store.d.says = 99; ok(X.saysLv() === SAY_MAX, '끝 묶음'); Store.d.says = 1; Store.d.set.open = true; ok(X.saysLv() === SAY_MAX, '모두 열기'); Store.d = D; ok(X.REWARD.says.xp.every((x, i) => x < X.REWARD.lesson.xp[i]), '점수는 수업보다 적게');
+  const D = Store.d; Store.d = Store.fix({ says: 'x' }); ok(X.saysLv() === 1, '처음에는 1번 묶음'); Store.d.eng = 3; ok(X.saysLv() === T.start[2], '어려운 단계는 더 열려 있다'); Store.d.says = 99; ok(X.saysLv() === SAY_MAX, '끝 묶음'); Store.d.says = 1; Store.d.set.open = true; ok(X.saysLv() === SAY_MAX, '모두 열기'); Store.d = D; ok(X.REWARD.says.xp.every((x, i) => x < X.REWARD.lesson.xp[i]), '점수는 수업보다 적게');
   // 낱말장: 긴 말은 그 안의 동작으로 적고, 차례만 틀린 것은 틀렸다고 적지 않는다
-  Store.d = Store.fix({}); const q = { keep: ['Jump!', 'Sit down!'], ex: { en: 'Jump, then sit down!' } }, h = Quiz.heat; Quiz.record(q, false); ok(!Object.keys(Store.d.words).length, '차례를 틀림'); Quiz.record(q, true); ok(Store.d.words['Jump!'].ok === 1 && Store.d.words['Sit down!'].ok === 1 && !Store.d.words[q.ex.en] && Quiz.heat === h, '낱말장'); Store.d = D;
+  Store.d = Store.fix({}); const q = { keep: ['Jump!', 'Sit down!'], ex: { en: 'Jump, then sit down!' } }, h = Store.d.eng; Quiz.record(q, false); ok(!Object.keys(Store.d.words).length, '차례를 틀림'); Quiz.record(q, true); ok(Store.d.words['Jump!'].ok === 1 && Store.d.words['Sit down!'].ok === 1 && !Store.d.words[q.ex.en] && Store.d.eng === h && !Store.d.engN, '낱말장'); Store.d = D;
 });
 
 part('「Coach says」 속임수: 들킬 단서가 없고, 카드와 쉬기가 맞는지', () => {
@@ -196,7 +233,7 @@ part('「My Turn!」: 카드판에 답이 하나이고, 틀린 칸만 다시 고
   for (let lv = 1; lv <= TURN_MAX; lv++) { const many = TURN_STEPS[lv][2], tail = TURN_STEPS[lv][1], need = [...TURN_WHO.filter(w => w[2] <= lv && (lv === TURN_MAX || w[3].includes(' ') === many)).map(w => 'who.' + w[0]), ...TURN_DO.filter(d => d[2] <= lv).map(d => 'do.' + d[0]), ...(tail.includes('like') ? TURN_LIKE.filter(l => l[2] <= lv).map(l => 'like.' + l[0]) : []), ...(tail.includes('how') ? TURN_HOW.map(h => 'how.' + h[0]) : [])]; for (const k of need) ok(met[lv].has(k), lv + '단계에서 안 나오는 카드 ' + k); }
   ok(starts.size === TURN_STARTS.length + 1, '속임수의 첫말 ' + [...starts]);
   // 어느 단계까지 열리는지
-  const D = Store.d; Store.d = Store.fix({ turn: 'x' }); ok(X.turnLv() === 1, '처음에는 1단계'); Store.d.stage = 2; ok(X.turnLv() === 3, '어려운 단계는 더 열려 있다'); Store.d.turn = 99; ok(X.turnLv() === TURN_MAX, '끝 단계'); Store.d.turn = 1; Store.d.set.open = true; ok(X.turnLv() === TURN_MAX, '모두 열기'); ok(Store.fix({ turn: 2.7 }).turn === 2, '저장값'); Store.d = D;
+  const D = Store.d; Store.d = Store.fix({ turn: 'x' }); ok(X.turnLv() === 1, '처음에는 1단계'); Store.d.eng = 3; ok(X.turnLv() === 3, '어려운 단계는 더 열려 있다'); Store.d.turn = 99; ok(X.turnLv() === TURN_MAX, '끝 단계'); Store.d.turn = 1; Store.d.set.open = true; ok(X.turnLv() === TURN_MAX, '모두 열기'); ok(Store.fix({ turn: 2.7 }).turn === 2, '저장값'); Store.d = D;
 });
 
 part('화면 글씨: 한글이 없고, 쓰는 그림이 모두 있는지', () => {
@@ -208,7 +245,7 @@ part('화면 글씨: 한글이 없고, 쓰는 그림이 모두 있는지', () =>
 });
 
 part('저장: 망가진 값이 들어와도 버티는지', () => {
-  const d0 = JSON.stringify(Store.defaults()); for (const v of [null, 5, 'x', [], { name: 7, xp: 'a', cap: -1, set: 3, words: { a: 1, b: { ok: 1, bad: 0 } }, medals: { 'town.free': 9, 'asia.fly': 1 }, best: { q: 'x' }, ch: 2.7, stage: 9, n: { ok: 'z' }, seen: null }]) { const o = Store.fix(v && typeof v === 'object' ? v : {}); ok(typeof o.name === 'string' && Number.isFinite(o.xp) && o.set.sfx === true && Number.isFinite(o.n.ok) && o.stage <= 2 && Number.isInteger(o.ch) && !o.words.a, '저장값 고치기 ' + JSON.stringify(v)); }
+  const d0 = JSON.stringify(Store.defaults()); for (const v of [null, 5, 'x', [], { name: 7, xp: 'a', cap: -1, set: 3, words: { a: 1, b: { ok: 1, bad: 0 } }, medals: { 'town.free': 9, 'asia.fly': 1 }, best: { q: 'x' }, ch: 2.7, stage: 9, n: { ok: 'z' }, seen: null }, { eng: -3, engN: 2.7, engTop: 0 }, { eng: 99, engN: 'x', engTop: 77 }, { eng: 'x', stage: 'y' }, { eng: null, engTop: -1, stage: null }]) { const o = Store.fix(v && typeof v === 'object' ? v : {}); ok(typeof o.name === 'string' && Number.isFinite(o.xp) && o.set.sfx === true && Number.isFinite(o.n.ok) && o.eng >= X.ENG_TUNE.range[0] && o.eng <= X.ENG_TUNE.range[1] && Number.isInteger(o.engN) && o.engN >= 0 && Number.isInteger(o.engTop) && o.engTop >= 1 && o.engTop <= 5 && !('stage' in o) && Number.isInteger(o.ch) && !o.words.a, '저장값 고치기 ' + JSON.stringify(v)); }
   ok(JSON.stringify(Store.defaults()) === d0, '기본값이 바뀜'); const o = Store.fix({ name: '몽이', words: { dog: { ok: 2, bad: 1, ko: '개', e: '🐶', t: 5 } } }); ok(o.name === X.NO_NAME && JSON.stringify(o.words.dog) === '{"ok":2,"bad":1,"t":5}', '예전 판의 저장값에서 우리말 빼기'); ok(Store.fix({ name: '콩순' }).name === '콩순', '직접 지은 이름은 그대로');
 });
 

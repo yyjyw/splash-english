@@ -89,6 +89,7 @@ b, h1, h2, h3 { font-weight: 600; } h2, .bub3 b { text-wrap: balance; }
 .stages button { padding: 8px 4px; border: 3px solid var(--line); border-radius: 15px; background: var(--foam); font-size: 17px; font-weight: 600; line-height: 1.2; }
 .stages button small { display: block; font-size: 12.5px; font-weight: 500; color: var(--ink2); }
 .stages button[aria-pressed=true] { border-color: var(--ink); background: #fff3b8; box-shadow: 0 3px 0 var(--ink); }
+.stages.five { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px 5px; } .stages.five button { padding: 6px 0 5px; font-size: clamp(12px, 3.7vw, 15px); white-space: nowrap; } .stages.five .e { display: block; font-size: 27px; line-height: 1.15; } .stages.five .rope, .stages.five p { grid-column: 1 / -1; } .stages.five p { font-size: 15px; line-height: 1.3; color: var(--ink2); }
 
 /* 로비 */
 .who { margin-right: auto; text-align: left; display: flex; align-items: center; gap: 9px; padding: 5px 14px 5px 6px; flex: 1; min-width: 0; max-width: 420px; border-radius: 22px; }
@@ -274,7 +275,7 @@ b, h1, h2, h3 { font-weight: 600; } h2, .bub3 b { text-wrap: balance; }
 .tips { display: grid; gap: 7px; } .tips > * { display: flex; align-items: center; gap: 11px; width: 100%; padding: 7px 13px; border: 2.5px solid var(--line); border-radius: 15px; background: var(--foam); text-align: left; font-size: 15px; line-height: 1.2; color: var(--ink2); } .tips b { display: block; font-size: 19.5px; line-height: 1.15; color: var(--ink); } .tips .ic { color: var(--deep); } .tips .e { margin-left: auto; font-size: 32px; white-space: nowrap; }
 .rowb { display: flex; gap: 10px; } .rowb .btn { flex: 1; padding: 8px 10px; }
 .riv { display: flex; align-items: center; gap: 13px; } .riv .pf { width: 84px; height: 84px; flex: none; } .riv img { width: 34px; border: 2px solid var(--ink); border-radius: 5px; vertical-align: -5px; margin-right: 7px; }
-.riv b { font-size: 30px; font-weight: 700; line-height: 1.1; } .riv small { display: block; margin-top: 3px; color: var(--ink2); font-size: 16px; } .card > .hi.new { font-size: 18px; } .hi.new .e { font-size: 27px; } .card > .hi { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; font-size: 20px; font-weight: 600; line-height: 1.2; color: var(--deep); } .hi .e { font-size: 32px; white-space: nowrap; }
+.riv b { font-size: 30px; font-weight: 700; line-height: 1.1; } .riv small { display: block; margin-top: 3px; color: var(--ink2); font-size: 16px; } .card > .hi.new { font-size: 18px; } .card > .hi.new.eng { font-size: 16px; white-space: nowrap; } .hi.eng span { display: grid; gap: 2px; justify-items: start; } .hi.eng .lvb { background: var(--ok); } .hi.new .e { font-size: 27px; } .card > .hi { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; font-size: 20px; font-weight: 600; line-height: 1.2; color: var(--deep); } .hi .e { font-size: 32px; white-space: nowrap; }
 .gobtn { display: grid; place-items: center; width: 100%; min-height: 128px; border: 4px solid var(--ink); border-radius: 34px; background: #ff8a80; box-shadow: 0 7px 0 var(--ink); font: 700 34px/1.1 var(--en); } .gobtn small { display: block; font-size: 19px; font-weight: 600; } .gobtn.on { background: #2fe08a; font-size: 58px; animation: pulse .3s infinite; }
 .gobtn:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--ink); }
 
@@ -357,6 +358,7 @@ h3 { font-size: 16px; color: var(--ink2); }
 @media (max-width: 440px) { .rule:not(.big) button { font-size: 13.5px; } .rule:not(.big) .e { font-size: 32px; } }
 @media (max-width: 374px) { .q.says .fb { gap: 0 8px; padding: 7px 12px 8px; } .q.says .fb .e { font-size: 46px; } .q.says .fb b small { margin-left: 6px; font-size: 14px; } .rule { gap: 6px; } .rule:not(.big) button { gap: 5px; padding: 5px; font-size: 12.5px; } .rule:not(.big) .e { font-size: 30px; } #hud.says #left b { display: none; } .rank { min-width: 60px; font-size: 23px; padding: 0 6px; } .q-emo { font-size: 62px; } .menu button { font-size: 16px; } }
 @media (max-width: 339px) { .q.says .fb .e { font-size: 42px; } .q.says .fb b { font-size: 18px; } .q.says .fb b small { margin-left: 5px; font-size: 13px; } .rule:not(.big) { grid-template-columns: 1.12fr 1fr; } .rule:not(.big) .e { font-size: 27px; } .rule:not(.big) b { font-size: 18px; } }
+@media (max-height: 360px) and (min-width: 700px) { .card > .hi.new.eng { min-height: 34px; } .hi.eng span { display: flex; align-items: center; gap: 8px; } }
 @media (hover: hover) and (pointer: fine) { .opt:hover { background: #fff3b8; } .done .opt:hover { background: var(--foam); } .done .opt.yes:hover { background: #b9f3cf; } .done .opt.no:hover { background: #ffd0cd; } .btn:hover, .sq:hover, .it:hover:not([disabled]) { filter: brightness(1.04); } }
 @media (hover: none) { .opt kbd { display: none; } .opts.long .opt { padding-left: 16px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; } .pop, .foul { animation-duration: 1.6s !important; } }
@@ -473,7 +475,8 @@ const Store = {
   key: 'swimEnglish.v1', d: null,
   defaults() {
     return {
-      v: 1, name: '', cap: 0, pup: 'cream', stage: 0, ch: 0,
+      v: 1, name: '', cap: 0, pup: 'cream', ch: 0,
+      eng: 1, engN: 0, engTop: 1,                               // 영어 실력(1~5, 소수), 지금 자리에서 시작한 뒤 답한 문제 수, 지금까지 이른 가장 높은 단계
       xp: 0, free: 0, back: 0, breast: 0, fly: 0, dive: 0,      // 선수 경험치, 영법별 점수
       says: 1, turn: 1, mode: 0,                                // 「Coach says」 놀이에서 열린 묶음(SAY_PACKS), 「My Turn!」 에서 열린 단계(TURN_STEPS), 마지막에 고른 놀이(0 아직 없음, 1 연습, 2 속임수, 3 내가 코치)
       medals: {}, best: {}, lose: {}, words: {}, seen: {},
@@ -490,7 +493,10 @@ const Store = {
     for (const k in out.words) { const w = out.words[k]; if (!obj(w) || !Number.isFinite(w.ok) || !Number.isFinite(w.bad)) delete out.words[k]; else out.words[k] = { ok: w.ok, bad: w.bad, t: w.t || 0 }; }
     for (const k in out.medals) if (![1, 2, 3].includes(out.medals[k])) delete out.medals[k];
     for (const o of [out.best, out.lose]) for (const k in o) if (!Number.isFinite(o[k])) delete o[k];
-    out.says = Math.max(1, Math.floor(out.says)); out.turn = Math.max(1, Math.floor(out.turn)); out.stage = clamp(Math.floor(out.stage), 0, 2); out.ch = Math.floor(out.ch); out.name = out.name === '\uBABD\uC774' ? NO_NAME : out.name.slice(0, NAME_MAX);      // 예전 판에서 이름을 비웠을 때 넣어 주던 우리말 이름은 영어 이름으로 바꾼다
+    out.says = Math.max(1, Math.floor(out.says)); out.turn = Math.max(1, Math.floor(out.turn)); out.ch = Math.floor(out.ch); out.name = out.name === '\uBABD\uC774' ? NO_NAME : out.name.slice(0, NAME_MAX);      // 예전 판에서 이름을 비웠을 때 넣어 주던 우리말 이름은 영어 이름으로 바꾼다
+    // 단계(stage 0~2)와 선수 레벨로 난이도를 정하던 예전 판의 저장값은 그때의 난이도에서 이어 간다
+    if (!Number.isFinite(d.eng)) { const s = clamp(Math.floor(d.stage) || 0, 0, 2); out.eng = clamp(1 + s + Math.floor((levelOf(out.xp, needLv, 30).n - 1) / 4), 1, Math.min(5, s + 3)); }
+    out.eng = clamp(out.eng, ...ENG_TUNE.range); out.engN = Math.floor(out.engN); out.engTop = clamp(Math.floor(Math.max(out.engTop, out.eng)), 1, STAGES.length);
     return out;
   },
   load() { let d = null; try { d = JSON.parse(localStorage.getItem(this.key)); } catch (e) { } this.d = this.fix(d && typeof d === 'object' ? d : {}); },
@@ -1493,14 +1499,25 @@ const HOW = {
 };
 
 const Quiz = {
-  recent: [],                    // 방금 나온 문제(되풀이 막기)
-  streak: 0, heat: 0,            // 요즘 잘 맞히면 heat 가 올라 조금 더 어려운 문제가 섞인다
+  recent: [], KEEP: 40,          // 방금 나온 문제(되풀이 막기)와 기억하는 수
+  run: 0, away: false,           // 이어서 맞힌 수, 바로 앞의 문제에 답이 없었는지
   hearing: true,                 // 영어 음성이 안 나오는 기기에서는 듣기 문제를 내지 않는다
 
-  // 고른 단계(0 첫걸음, 1 낱말, 2 문장)와 선수 레벨로 난이도 1~5 를 정한다
-  tierFor(stage, lv) { return clamp(1 + stage + Math.floor((lv - 1) / 4), 1, Math.min(5, stage + 3)); },
-  rollTier(t) { const c = [[t, 60], [Math.max(1, t - 1), 26 - this.heat * 8], [Math.min(5, t + 1), 12 + this.heat * 8]]; return weighted(c); },
-  note(ok) { this.streak = ok ? Math.max(1, this.streak + 1) : Math.min(-1, this.streak - 1); this.heat = clamp(this.heat + (ok ? 0.15 : -0.4), -1, 1); },
+  /* ---- 아이의 실력에 저절로 맞추기 ----
+     Store.d.eng 이 아이의 영어 실력이다. 2.6 이면 난이도 2 와 3 의 문제를 4:6 으로 섞어 낸다. 맞히면 조금 오르고 틀리면 내려가서, 열에 여덟쯤 맞히는 자리에 머문다.
+     제 실력보다 어려운 문제를 맞히면 크게 오르고, 쉬운 문제를 틀리면 크게 내린다. 숫자는 04-data.js 의 ENG_TUNE */
+  rollTier(x) { const a = Math.floor(x), t = clamp(a + (chance(x - a) ? 1 : 0), 1, 5), m = ENG_TUNE.mix; return weighted([[t, m[0]], [Math.max(1, t - 1), m[1]], [Math.min(5, t + 1), m[2]]]); },
+  // 실력이 x 인 아이가 난이도 b 의 문제를 맞힐 확률. 보기가 n 개면 찍어도 n 번에 한 번은 맞는다
+  hope(x, b, n) { const T = ENG_TUNE, g = 1 / n; return g + (1 - g) / (1 + Math.exp(-T.slope * (x - b)) * (1 - T.aim) / (T.aim - g)); },
+  // 여기서부터 시작한다(입학할 때와 설정에서 고를 때)
+  startAt(n) { const D = Store.d; D.eng = D.engTop = n; D.engN = 0; this.run = 0; },
+  // 답 하나로 실력을 고쳐 잡는다. 처음 이르는 단계에 올라서면 그 번호를, 아니면 0 을 돌려준다
+  learn(q, ok, late) {
+    const D = Store.d, T = ENG_TUNE, gone = late && this.away; this.away = !!late; if (gone || q.rescue || q.weak) return 0;      // 잇달아 답이 없으면 자리를 비운 것이다. 구조 문제와 다시 나온 낱말도 세지 않는다
+    this.run = ok ? this.run + 1 : 0; const k = T.step[D.engN++ < T.first ? 0 : 1] * clamp(1 + (this.run - T.run[0]) * T.run[1], 1, T.run[2]), d = k * ((ok ? 1 : 0) - this.hope(D.eng, q.tier + (q.item ? .5 : 0), q.opts.length));
+    D.eng = clamp(D.eng + Math.max(-T.drop, d), ...T.range); D.says = Math.max(D.says, SAYS_TUNE.start[engStage()]); D.turn = Math.max(D.turn, TURN_TUNE.start[engStage()]);      // 이렇게 열린 「Coach says」 묶음은 실력이 도로 내려가도 닫히지 않는다
+    const n = engLv(); return n > D.engTop ? D.engTop = n : 0;
+  },
 
   TYPES: {
     1: { pic: 30, word: 22, hear: 20, first: 12, count: 8, color: 10, coach: 4, swim: 3 },
@@ -1511,18 +1528,19 @@ const Quiz = {
   },
 
   // kind: 'normal' 보통, 'item' 아이템이 걸린 재미 문제, 'rescue' 가라앉았을 때의 쉬운 문제. world 이면 국기 문제도 섞는다
+  // tier 는 난이도 1~5. 소수이면 두 난이도를 섞는다
   make({ tier = 1, kind = 'normal', world = false, lesson = false } = {}) {
     let q = null;
     for (let i = 0; i < 30; i++) { q = this.draw(tier, kind, world, lesson); if (!this.recent.includes(q.key)) break; }      // 방금 나온 문제는 되도록 다시 뽑지 않는다
-    this.recent.push(q.key); if (this.recent.length > 14) this.recent.shift();
-    [q.icon, q.head] = HOW[q.how = q.how || q.type]; q.item = kind === 'item'; q.rescue = kind === 'rescue'; q.tier = q.tier || tier;
+    this.recent.push(q.key); if (this.recent.length > this.KEEP) this.recent.shift();
+    [q.icon, q.head] = HOW[q.how = q.how || q.type]; q.item = kind === 'item'; q.rescue = kind === 'rescue'; q.tier = q.tier || tier; q.push = 1 + TUNE.push[0] * (q.tier - 1) + TUNE.push[1] * (this.readTime(q) - .4);
     return q;
   },
   draw(tier, kind, world, lesson) {
     if (kind === 'item') return this[chance(0.72) ? '_riddle' : '_silly'](this.rollTier(tier));
     if (kind === 'rescue') return this[pick(['_pic', '_word', '_coach'])](1);
     const weak = chance(0.2) && this.weakWord();
-    if (weak) return this[pick(this.hearing ? ['_pic', '_word', '_hear'] : ['_pic', '_word'])](Math.min(3, tier), weak);
+    if (weak) return Object.assign(this[pick(this.hearing ? ['_pic', '_word', '_hear'] : ['_pic', '_word'])](clamp(Math.round(tier), 1, 3), weak), { weak: true });
     const t = this.rollTier(tier), W = Object.assign({}, this.TYPES[t]);
     if (!this.hearing) delete W.hear;
     if (world) W.flag = 9;
@@ -1532,11 +1550,13 @@ const Quiz = {
 
   /* 틀린 낱말은 나중에 다시 나온다 */
   weakWord() { if (!Store.d) return null; const L = Object.keys(Store.d.words).filter(k => Store.d.words[k].bad > Store.d.words[k].ok && WordBook.by[k]); return L.length ? WordBook.by[pick(L)] : null; },
-  record(q, ok) {
-    if (!q.keep) this.note(ok); if (!Store.d || !q.ex) return;
+  // 돌려주는 값은 learn 과 같다(새로 이른 단계 또는 0)
+  record(q, ok, late) {
+    if (!Store.d || !q.ex) return 0;
     // keep: 「Coach says」의 긴 말은 통째로가 아니라 그 안의 동작들을 적는다. 차례를 틀린 것은 낱말을 모르는 것이 아니라서 틀렸다고 적지 않는다
     const W = Store.d.words; for (const k of q.keep ? (ok || q.keep.length < 2 ? q.keep : []) : [q.ex.en]) { if (k.length > 60) continue; const w = W[k] = W[k] || { ok: 0, bad: 0, t: 0 }; ok ? w.ok++ : w.bad++; w.t = Date.now(); }
     const ks = Object.keys(W); if (ks.length > 400) { ks.sort((a, b) => W[a].t - W[b].t); for (const x of ks.slice(0, ks.length - 400)) delete W[x]; }
+    return q.keep ? 0 : this.learn(q, ok, late);      // 「Coach says」 의 말은 실력을 고쳐 잡는 데 쓰지 않는다(난이도가 묶음으로 따로 정해진다)
   },
 
   /* ---- 보기 섞기 ---- */
@@ -1551,6 +1571,10 @@ const Quiz = {
     return out;
   },
   nOpt(t) { return t >= 2 ? 3 : 2; },
+  // 목록에서 하나를 고른다: 난이도(k 번째 칸)가 t 인 것을 먼저, 가끔은 그보다 쉬운 것도
+  one(L, k, t) { const A = L.filter(x => x[k] <= t), H = A.filter(x => x[k] === t); return pick(H.length && chance(.7) ? H : A); },
+  // 글이 길면 읽는 시간(초)을 따로 준다. 이만큼은 빠르기를 재지 않고(11-ui.js 의 ask), 맞히면 그만큼 더 세게 나간다(make 의 push)
+  readTime(q) { const len = q.long || q.ear || q.bubble || q.count ? (q.say || q.txt || '').length + (q.longOpt ? q.opts.reduce((a, o) => a + (o.t || '').length, 0) * .5 : 0) : 4; return clamp(len * .07, .4, 5.5) + (q.count ? q.count * .25 : 0); },
   exOf(w) { return { en: w.en, e: w.e }; },
 
   /* ---- 문제 종류 ---- */
@@ -1621,17 +1645,17 @@ const Quiz = {
     if (t >= 3 && chance(0.5)) return this.put(Object.assign(q, { how: 'shout', emo: e, sayAfter: en, longOpt: true }), { t: en }, o.map(x => ({ t: x[0] })));
     return this.put(Object.assign(q, { txt: en, bubble: true, say: en, pics: true }), { e }, o.map(x => ({ e: x[1] })));
   },
-  _fill(t) { const L = FILLS.filter(f => f[4] <= Math.max(2, t)), hard = L.filter(f => f[4] === t), f = pick(hard.length && chance(0.7) ? hard : L), full = f[0].replace('___', f[1]), q = { type: 'fill', key: 'fill:' + f[0], tier: t, hint: f[3], txt: f[0], sayAfter: full, long: true, ex: { en: full, e: f[3] } }; return this.put(q, { t: f[1] }, f[2].map(x => ({ t: x }))); },
-  _reply(t) { const L = REPLIES.filter(r => r[4] <= Math.max(2, t)), r = pick(L), q = { type: 'reply', key: 'reply:' + r[0], tier: t, hint: r[3], txt: r[0], bubble: true, say: r[0], sayAfter: r[1], long: true, longOpt: true, ex: { en: r[0] + ' — ' + r[1], e: r[3] } }; return this.put(q, { t: r[1] }, r[2].map(x => ({ t: x }))); },
-  _order(t) { const L = ORDERS.filter(o => o[3] <= Math.max(3, t)), o = pick(L), q = { type: 'order', key: 'order:' + o[0], tier: t, hint: o[2], sayAfter: o[0], long: true, longOpt: true, ex: { en: o[0], e: o[2] } }; return this.put(q, { t: o[0] }, o[1].map(x => ({ t: x }))); },
+  _fill(t) { const f = this.one(FILLS, 4, Math.max(2, t)), full = f[0].replace('___', f[1]), q = { type: 'fill', key: 'fill:' + f[0], tier: t, hint: f[3], txt: f[0], sayAfter: full, long: true, ex: { en: full, e: f[3] } }; return this.put(q, { t: f[1] }, f[2].map(x => ({ t: x }))); },
+  _reply(t) { const r = this.one(REPLIES, 4, Math.max(2, t)), q = { type: 'reply', key: 'reply:' + r[0], tier: t, hint: r[3], txt: r[0], bubble: true, say: r[0], sayAfter: r[1], long: true, longOpt: true, ex: { en: r[0] + ' — ' + r[1], e: r[3] } }; return this.put(q, { t: r[1] }, r[2].map(x => ({ t: x }))); },
+  _order(t) { const o = this.one(ORDERS, 3, Math.max(3, t)), q = { type: 'order', key: 'order:' + o[0], tier: t, hint: o[2], sayAfter: o[0], long: true, longOpt: true, ex: { en: o[0], e: o[2] } }; return this.put(q, { t: o[0] }, o[1].map(x => ({ t: x }))); },
   _flag() { const c = pick(COUNTRIES), o = shuffle(COUNTRIES.filter(x => x !== c)).slice(0, 2); return this.put({ type: 'flag', key: 'flag:' + c[0], flag: c[0], txt: 'Which country is this?', say: 'Which country is this?', sayAfter: c[1], ex: { en: c[1], e: '#flag-' + c[0] } }, { t: c[1] }, o.map(x => ({ t: x[1] }))); },
   optWord(en) { const w = WordBook.by[en.toLowerCase()]; return w ? { t: en, e: w.e } : { t: en }; },
   _riddle(t) {
-    const L = RIDDLES.filter(r => r[4] <= t), hard = L.filter(r => r[4] === t), r = pick(hard.length && chance(0.65) ? hard : L), all = [r[1]].concat(r[2]), pics = all.every(x => WordBook.by[x]);      // 셋 다 그림이 있을 때만 그림을 붙인다(답이 드러나지 않게)
+    const r = this.one(RIDDLES, 4, t), all = [r[1]].concat(r[2]), pics = all.every(x => WordBook.by[x]);      // 셋 다 그림이 있을 때만 그림을 붙인다(답이 드러나지 않게)
     const q = { type: 'riddle', key: 'riddle:' + r[0], tier: t, how: /^(What|Which|How)/.test(r[0]) ? 'joke' : 'riddle', txt: r[0], say: r[0].replace(/[“”]/g, ''), sayAfter: r[1], long: true, ex: { en: r[1], e: (WordBook.by[r[1]] || {}).e || '', note: r[3] } };
     const f = x => pics ? this.optWord(x) : { t: x }; return this.put(q, f(r[1]), r[2].map(f));
   },
-  _silly(t) { const L = SILLY.filter(s => s[4] <= t), s = pick(L), q = { type: 'silly', key: 'silly:' + s[0], tier: t, hint: s[3], txt: s[0], say: s[0].replace(/[“”]/g, ''), sayAfter: s[1], long: true, longOpt: true, ex: { en: s[0] + ' — ' + s[1], e: s[3], note: /^Yes/.test(s[1]) ? 'Of course!' : 'No way!' } }; return this.put(q, { t: s[1] }, s[2].map(x => ({ t: x }))); }
+  _silly(t) { const s = this.one(SILLY, 4, t), q = { type: 'silly', key: 'silly:' + s[0], tier: t, hint: s[3], txt: s[0], say: s[0].replace(/[“”]/g, ''), sayAfter: s[1], long: true, longOpt: true, ex: { en: s[0] + ' — ' + s[1], e: s[3], note: /^Yes/.test(s[1]) ? 'Of course!' : 'No way!' } }; return this.put(q, { t: s[1] }, s[2].map(x => ({ t: x }))); }
 };
 
 /* ===== 게임 숫자와 등장인물 =====
@@ -1647,7 +1671,8 @@ const STROKES = {
 const STROKE_IDS = Object.keys(STROKES);
 const DIVE = { en: 'Diving', pic: '#diving', lv: 2, fun: 'Catch the letters and spell the word!' };
 const MEDLEY = ['fly', 'back', 'breast', 'free'];                       // 개인 혼영 차례
-const STAGES = [['Easy', 'ABC and words', '🐣'], ['Medium', 'Words and sentences', '🐥'], ['Hard', 'Sentences and riddles', '🦆']];
+// 영어 실력 1~5 단계: [이름, 나오는 문제, 그림]. 처음에는 앞의 셋 가운데 하나에서 시작하고, 그다음부터는 답에 따라 저절로 오르내린다(03-quiz.js 의 learn)
+const STAGES = [['Easy', 'ABC and words', '🐣'], ['Medium', 'Words and sentences', '🐥'], ['Hard', 'Sentences and riddles', '🦆'], ['Expert', 'Long sentences', '🐢'], ['Master', 'Tricky sentences', '🐬']];
 const TITLES = [[1, 'Doggy Paddler'], [3, 'Splash Kid'], [5, 'Wave Rider'], [7, 'Speedy Seal'], [9, 'National Star'], [11, 'Sea Legend'], [15, 'Ocean Master']];
 
 /* 레벨: 다음 레벨까지 필요한 점수 */
@@ -1655,6 +1680,8 @@ const needLv = n => 100 + 40 * (n - 1);             // 선수 레벨 n → n+1
 const needSk = n => 50 + 20 * (n - 1);              // 영법·잠수 레벨 n → n+1 (10 이 끝)
 function levelOf(xp, need, max) { let n = 1; while (n < max && xp >= need(n)) { xp -= need(n); n++; } const m = need(n); return { n, now: n >= max ? m : xp, need: m, k: n >= max ? 1 : xp / m }; }
 const heroLv = () => levelOf(Store.d.xp, needLv, 30);
+const engLv = () => clamp(Math.floor(Store.d.eng), 1, STAGES.length);              // 지금 영어 실력(1~5)
+const engStage = () => Math.min(3, engLv()) - 1;                                  // 「Coach says」 가 쓰는 세 단계(0 Easy, 1 Medium, 2 Hard 부터)
 const skillLv = id => levelOf(Store.d[id], needSk, 10);
 const titleOf = n => TITLES.filter(t => t[0] <= n).pop()[1];
 const isOpen = lv => Store.d.set.open || heroLv().n >= lv;
@@ -1675,12 +1702,24 @@ const TUNE = {
   boost: 0.95, boostTau: 1.75,              // 정답 한 번에 붙는 속도와 사그라드는 시간(초)
   fast: [2.8, 1], good: [6, 0.84], slow: 0.68,      // 2.8초 안 Perfect, 6초 안 Great, 그 뒤 Good
   combo: 0.07,                              // 연속 정답 하나마다 더 붙는 비율(6개까지)
+  push: [0.05, 0.12],                       // 대회에서 문제의 난이도가 하나 오를 때마다, 읽을 시간이 1초 늘 때마다 더 붙는 비율(어려운 문제를 푸는 아이가 느려지지 않게)
   wrong: [1.3, 0.42],                       // 틀리면 이 시간(초) 동안 이 비율로 느려진다
   gulps: 3,                                 // 물을 이만큼 먹으면 가라앉는다
   itemEvery: 3,                             // 몇 문제마다 아이템 문제가 나오나
   mercy: [6, 0.02],                         // 같은 대회에서 질 때마다(6번까지) 상대가 이만큼 느려지고 덜 맞힌다
   hasty: [0.9, 4],                          // 이 시간(초) 안에 찍어서 틀린 것이 이만큼 쌓이면 옐로카드
   limit: 16                                 // 한 문제를 기다려 주는 시간(초)
+};
+
+/* 영어 실력 맞추기: 답 하나마다 실력(1~5, 소수)을 조금씩 고쳐 잡고 그 실력의 문제를 낸다. 규칙은 03-quiz.js 의 learn */
+const ENG_TUNE = {
+  aim: 0.85,                                // 제 실력과 같은 난이도의 문제는 이만큼 맞힌다고 본다. 크게 하면 쉬워지고 작게 하면 어려워진다
+  step: [1.1, 0.4], first: 12,              // 답 하나로 움직이는 크기: 처음 first 문제(제자리를 빨리 찾는다) / 그다음(천천히 따라간다)
+  run: [3, 0.25, 2.25],                     // 이만큼 넘게 이어서 맞히면, 하나마다 이만큼씩 더 크게 오른다(마지막 값까지)
+  drop: 0.5,                                // 한 번 틀렸을 때 내려가는 양은 이만큼까지
+  slope: 1.1,                               // 난이도 한 단계의 차이가 얼마나 큰지
+  range: [0.5, 5.5],                        // 실력의 끝. 1 과 5 의 바깥을 조금 남겨 두어 끝 단계에서 한두 문제로 바뀌지 않게 한다
+  mix: [72, 18, 10]                         // 제 난이도 / 하나 쉬운 것 / 하나 어려운 것을 섞는 비율
 };
 
 /* 아이템: atk = 공격(심판이 STOP 을 들었을 때 쓰면 카드), fun = 처음 얻었을 때 알려 주는 말 */
@@ -2234,9 +2273,10 @@ class Race {
   }
 
   /* ---- 문제를 맞히고 틀렸을 때 ---- */
-  right(s, sec) {
+  // push 는 문제가 어렵고 길수록 큰 값(Quiz.make). 대회에서만 쓴다: 수업은 빨리 끝나면 푸는 문제가 줄어든다
+  right(s, sec, push = 1) {
     s.combo++; const g = sec < TUNE.fast[0] ? 'perfect' : sec < TUNE.good[0] ? 'great' : 'good', k = g === 'perfect' ? TUNE.fast[1] : g === 'great' ? TUNE.good[1] : TUNE.slow;
-    s.boost += TUNE.boost * k * (1 + TUNE.combo * Math.min(6, s.combo - 1)) * (this.kind === 'lesson' ? 1.9 : 1);
+    s.boost += TUNE.boost * k * (1 + TUNE.combo * Math.min(6, s.combo - 1)) * (this.kind === 'lesson' ? 1.9 : push);
     if (s.combo % 3 === 0 && s.gulp > 0) { s.gulp--; this.say('dry', { s }); }
     return g;
   }
@@ -2253,7 +2293,7 @@ class Race {
     if (m.st === 'sink') { if (ok) { this.rescue(m); return { ok, rescued: true }; } this.say('stillSink', { s: m }); return { ok }; }
     this.nQ++;
     if (!ok) { this.nBad++; if (sec < TUNE.hasty[0] && ++this.hasty >= TUNE.hasty[1]) { this.hasty = 0; this.card(m, 'guess'); } this.wrong(m); return { ok }; }
-    this.nOk++; const grade = this.right(m, sec); this.grades[grade]++; this.best = Math.max(this.best, m.combo); let gave = null;
+    this.nOk++; const grade = this.right(m, sec, q && q.push); this.grades[grade]++; this.best = Math.max(this.best, m.combo); let gave = null;
     if (m.incoming > 0) { m.guard = true; }
     if (this.kind === 'meet' && ((q && q.item) || m.combo % 5 === 0)) gave = this.give(m);
     this.say('right', { s: m, grade, combo: m.combo }); return { ok, grade, gave };
@@ -3384,6 +3424,8 @@ const DIVE_TUNE = {
   words: 3                   // 한 번에 완성할 낱말 수
 };
 
+// 잠수의 난이도(1~5): 영어 실력을 따르되, 헤엄치는 법부터 익히도록 잠수 레벨보다 하나 위까지만
+const diveTier = () => clamp(Math.min(Math.round(Store.d.eng), skillLv('dive').n + 1), 1, 5);
 // 난이도에 맞는 길이의 낱말을 고른다(띄어쓰기 없는 것만)
 function diveWords(tier, n = DIVE_TUNE.words) {
   const len = [[3, 3], [3, 4], [4, 5], [4, 6], [5, 8]][clamp(tier, 1, 5) - 1], fit = WordBook.all.filter(w => /^[a-z]+$/.test(w.en) && w.lv <= Math.min(3, tier + 1)), out = [];
@@ -3511,11 +3553,11 @@ const SAYS_TUNE = {
   fast: 4,                   // 마지막 이만큼은 「Faster!」: 더 빨리 말하고 더 짧게 기다린다
   gulps: 3,                  // 이만큼 틀리면 물에 풍덩
   limit: [13, 10, 8.5],      // 처음 넷 / 가운데 / 빠른 차례에 기다리는 시간(초)
-  stage: [1.25, 1, .85],     // 영어 단계(Easy·Medium·Hard)에 따라 곱하는 값
+  stage: [1.25, 1, .85],     // 영어 실력(Easy·Medium·Hard)에 따라 곱하는 값
   more: 2.5,                 // 이어서 시키는 말은 동작이 하나 늘 때마다 더 기다린다(초)
-  start: [1, 3, 5],          // 영어 단계마다 처음에 열려 있는 묶음
+  start: [1, 3, 5],          // 영어 실력마다 저절로 열리는 묶음
   hint: [2.6, 4.6],          // 말이 끝나고 이만큼 지나면 글자도 보여 준다(동작 하나 / 이어서 여러 개)
-  help: [.5, .6, 0],         // 영어 단계마다: 기다리는 시간의 이만큼이 지나도 못 고르면 콩이가 몸으로 보여 준다(0 이면 안 보여 준다)
+  help: [.5, .6, 0],         // 영어 실력마다: 기다리는 시간의 이만큼이 지나도 못 고르면 콩이가 몸으로 보여 준다(0 이면 안 보여 준다)
   again: 3,                  // 틀린 말은 이만큼 뒤에 한 번 더 시킨다
   dad: .34,                  // 아빠가 엉뚱한 동작을 할 확률
   dadFall: 3,                // 아빠가 이만큼 틀리면 물에 빠진다(한 판에 한 번. 내가 빠질 때는 미룬다)
@@ -3536,8 +3578,8 @@ const bigFirst = s => s[0].toUpperCase() + s.slice(1), moveArt = L => L.map(([id
 for (const [id, say] of MOVES) WordBook.art[bigFirst(say) + '!'] = '#do-' + id;
 for (const m of MOVES) if (m[4]) for (let n = 2; n < SAY_TIMES.length; n++) WordBook.art[`${bigFirst(m[4])} ${SAY_TIMES[n]}!`] = moveArt([[m[0], n]]);
 
-// 열린 묶음의 번호. 단계(Easy·Medium·Hard)를 올리면 그만큼은 바로 열린다
-const saysLv = () => Store.d.set.open ? SAY_MAX : clamp(Math.max(Store.d.says, SAYS_TUNE.start[Store.d.stage]), 1, SAY_MAX);
+// 열린 묶음의 번호. 영어 실력(Easy·Medium·Hard)이 오르면 그만큼은 바로 열린다
+const saysLv = () => Store.d.set.open ? SAY_MAX : clamp(Math.max(Store.d.says, SAYS_TUNE.start[engStage()]), 1, SAY_MAX);
 // 시작 카드에서 처음에 골라 둘 놀이(1 연습, 2 속임수, 3 내가 코치): 고른 적이 있으면 그것, 없으면 앞의 놀이에서 별을 둘 넘게 받은 다음 것
 const saysMode = () => { const won = key => Object.keys(Store.d.best).some(k => k.replace(/\d+$/, '') === key && Store.d.best[k] > 1); return clamp(Math.floor(Store.d.mode), 0, 3) || (won('trick') ? 3 : won('says') ? 2 : 1); };
 // 묶음마다 새로 배우는 동작(4 와 7~9 는 새 동작이 아니라 새 말투)
@@ -3747,7 +3789,8 @@ const Deck = {
 const TURN_TUNE = {
   plan: ['do', 'mix', 'free', 'mix', 'trick', 'mix', 'trick', 'end'],      // 한 판의 차례. do 누가+무엇을 / mix 누가+무엇을+어떻게 / free 마음대로 / trick 아빠 속이기 / end 다 함께 마음대로
   rows: 3,                   // 한 칸에 놓는 카드의 수
-  show: [2.8, 0, 6],         // 영어 단계마다: 물음을 듣고 이만큼(초) 지나면 무엇을 시킬지 그림도 보여 준다(Easy 듣고 고르기 / Medium 그림 보고 읽기 / Hard 듣고 읽기)
+  start: [1, 2, 3],          // 영어 실력(Easy·Medium·Hard)마다 저절로 열리는 단계
+  show: [2.8, 0, 6],         // 영어 실력마다: 물음을 듣고 이만큼(초) 지나면 무엇을 시킬지 그림도 보여 준다(Easy 듣고 고르기 / Medium 그림 보고 읽기 / Hard 듣고 읽기)
   idle: 13,                  // 이만큼(초) 아무것도 안 누르면 다시 말해 준다
   stars: [5, 3],             // 한 번에 맞힌 것이 이만큼이면 별 셋, 별 둘(맞고 틀리는 차례는 do·mix·trick 여섯 번)
   long: [2.8, 2.2],          // 몸짓의 길이(초): 동물 흉내 / 그냥
@@ -3755,7 +3798,7 @@ const TURN_TUNE = {
 };
 const TURN_MAX = TURN_STEPS.length - 1, TURN_STARTS = [['now', 'Now, ', 'Now,'], ['please', 'Please ', 'Please'], ['quick', 'Quick, ', 'Quick,']];
 // 열린 단계의 번호(고르는 규칙은 saysLv 와 같다)
-const turnLv = () => Store.d.set.open ? TURN_MAX : clamp(Math.max(Store.d.turn, [1, 2, 3][Store.d.stage]), 1, TURN_MAX);
+const turnLv = () => Store.d.set.open ? TURN_MAX : clamp(Math.max(Store.d.turn, TURN_TUNE.start[engStage()]), 1, TURN_MAX);
 
 /* 카드 한 장: k 칸의 종류(who·do·like·how·start), id 이름, en 문장에 들어가는 말, a·t 카드에 쓰는 작은 글씨와 큰 글씨, say 눌렀을 때 읽는 말, e 그림, word 「My Words」에 적는 낱말 */
 function turnCard(k, id, many) {
@@ -3922,7 +3965,7 @@ const UI = {
   measure() {
     const W = innerWidth, H = innerHeight, s = $(this.cur), t = s && s.querySelector('[data-top]'), d = s && s.querySelector('[data-dock]'); let x1 = W, y0 = 0, y1 = H;
     if (t) { const r = t.getBoundingClientRect(); if (r.height) y0 = r.bottom; } if (d) { const r = d.getBoundingClientRect(); if (r.height) { if (r.width < W * .62 && r.height > H * .55 && r.left > W * .3) x1 = r.left; else y1 = r.top; } }
-    if (this.cur === 'hud') { const A = $('acts').getBoundingClientRect(); if (!A.height) { if (y1 < H && !$('hud').classList.contains('turn')) y1 += 60; } else if (x1 < W) y1 = A.top + 12; } if (this.cur === 'title') { y0 = H * .27; y1 = H * .95; } if (y1 - y0 < 120) { y0 = 0; y1 = Math.max(120, y1); } View.setFree(0, y0, x1, y1 - y0); $('news').style.top = y0 + 4 + 'px'; $('news').style.right = $('cut').style.right = W - x1 + 'px'; this.free = { x: 0, y: y0, w: x1, h: y1 - y0 };
+    if (this.cur === 'hud') { const A = $('acts').getBoundingClientRect(); if (!A.height) { if (y1 < H && !$('hud').classList.contains('turn')) y1 += 60; } else if (x1 < W) y1 = A.top + 12; } if (this.cur === 'title') { y0 = H * .27; y1 = H * .95; } const line = Math.min(y0, Math.max(0, y1 - 38)) + 4; if (y1 - y0 < 120) { y0 = 0; y1 = Math.max(120, y1); } View.setFree(0, y0, x1, y1 - y0); $('news').style.top = line + 'px'; $('news').style.right = $('cut').style.right = W - x1 + 'px'; this.free = { x: 0, y: y0, w: x1, h: y1 - y0 };
   },
   ready() { const b = $('btnStart'); b.disabled = false; b.innerHTML = ic('play') + (Store.d.name || Store.d.ch ? 'Continue' : 'Start'); },
   tell(s) { $('live').textContent = s; },
@@ -3933,7 +3976,14 @@ const UI = {
     cap.innerHTML = CAPS.map((c, i) => { const ok = isOpen(c[3]) || c[3] <= lv; if (!ok && !all) return ''; return `<button type="button" data-k="${i}" aria-pressed="${Store.d.cap === i}" aria-label="${c[0]}" ${ok ? '' : 'disabled'}><svg viewBox="0 0 120 84" width="42" height="30">${capSvg(c[1]).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>${ok ? '' : `<span class="lk">Lv.${c[3]}</span>`}</button>`; }).join('');
     const wire = (box, key, num) => box.onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; Store.d[key] = num ? +b.dataset.k : b.dataset.k; Store.save(); this.picks(pup, cap, all); View.dress(); }; wire(pup, 'pup'); wire(cap, 'cap', true);
   },
-  stages(box) { box.innerHTML = STAGES.map((s, i) => `<button type="button" data-k="${i}" aria-pressed="${Store.d.stage === i}"><span class="e">${s[2]}</span> ${s[0]}<small>${s[1]}</small></button>`).join(''); box.onclick = e => { const b = e.target.closest('button'); if (!b) return; Store.d.stage = +b.dataset.k; Store.save(); this.stages(box); }; },
+  /* 영어 실력. 입학할 때는 앞의 셋 가운데 시작할 곳을 고르고, 설정(all)에서는 다섯 단계와 지금 자리를 보여 준다. 답에 따라 저절로 움직이고, 누르면 거기서 다시 시작한다 */
+  stages(box, all) {
+    const now = engLv() - 1; box.innerHTML = (all ? STAGES : STAGES.slice(0, 3)).map((s, i) => `<button type="button" data-k="${i}" aria-pressed="${now === i}"><span class="e">${s[2]}</span> ${s[0]}${all ? '' : `<small>${s[1]}</small>`}</button>`).join('') + (all ? `<div class="rope aqua" style="--k:${(clamp(Store.d.eng, 1, 5.5) - 1) / 5}"><i></i></div><p><b>${STAGES[now][1]}.</b> It goes up when you answer well, and down when it is too hard. Tap to change it.</p>` : '');
+    box.onclick = e => { const b = e.target.closest('button'); if (!b) return; Quiz.startAt(+b.dataset.k + 1); Store.save(); this.stages(box, all); };
+  },
+  // 새 단계에 처음 올라섰을 때: 헤엄치는 동안 뜨는 한 줄과 결과 화면의 한 줄(내려갈 때는 아무 말도 하지 않는다)
+  engNews(n) { this.news(`${eTag(STAGES[n - 1][2])}English level ${n}!`, 'good', 3800); },
+  engLine(n) { return n ? `<p class="hi new eng"><span><b class="lvb">English level ${n}!</b> ${STAGES[n - 1][1]}</span>${eTag(STAGES[n - 1][2])}</p>` : ''; },
   join() { $('inName').value = Store.d.name; this.picks($('joinPup'), $('joinCap')); this.stages($('joinStage')); this.show('join'); },
 
   /* ---- 로비 ---- */
@@ -3981,8 +4031,8 @@ const UI = {
   switches() { return [['sfx', 'Sounds', ''], ['bgm', 'Music', ''], ['voice', 'English voice', 'Off = no listening questions']].map(([k, t, s]) => `<button class="sw" role="switch" data-sw="${k}" aria-checked="${Store.d.set[k]}"><span>${t}${s ? `<small>${s}</small>` : ''}</span><i></i></button>`).join(''); },
   flip(e) { const b = e.target.closest('[data-sw]'); if (!b) return false; const k = b.dataset.sw, v = Store.d.set[k] = !Store.d.set[k]; b.setAttribute('aria-checked', v); Store.save(); if (k === 'open') this.stk = null; if (k === 'voice') { Voice.init(); if (!v) { Quiz.hearing = false; Voice.stop(); } } Snd.vol(); return true; },
   setSheet() {
-    const b = this.sheet('Settings', this.switches() + `<h3>English level</h3><div class="stages" id="sStage"></div><button class="sw" role="switch" data-sw="open" aria-checked="${Store.d.set.open}"><span>Open everything<small>All classes and races (for grown-ups)</small></span><i></i></button><button class="btn warn wide" data-x>Start over</button>`, { onShut: () => { if (this.cur === 'lobby') this.lobby(); } });
-    this.stages($('sStage')); b.onclick = e => { if (this.flip(e)) return; if (e.target.closest('[data-x]')) this.sheet('Erase everything?', '<p class="none">Your story, levels, medals and words will be gone. You cannot get them back!</p><div class="rowb"><button class="btn" data-n>No</button><button class="btn warn" data-y>Yes, erase</button></div>', { onShut: () => { if (this.cur === 'lobby') this.lobby(); } }).onclick = e2 => { if (e2.target.closest('[data-n]')) this.setSheet(); if (e2.target.closest('[data-y]')) { this.onShut = null; this.shut(true); Main.reset(); } }; };
+    const b = this.sheet('Settings', this.switches() + `<h3>English level</h3><div class="stages five" id="sStage"></div><button class="sw" role="switch" data-sw="open" aria-checked="${Store.d.set.open}"><span>Open everything<small>All classes and races (for grown-ups)</small></span><i></i></button><button class="btn warn wide" data-x>Start over</button>`, { onShut: () => { if (this.cur === 'lobby') this.lobby(); } });
+    this.stages($('sStage'), true); b.onclick = e => { if (this.flip(e)) return; if (e.target.closest('[data-x]')) this.sheet('Erase everything?', '<p class="none">Your story, levels, medals and words will be gone. You cannot get them back!</p><div class="rowb"><button class="btn" data-n>No</button><button class="btn warn" data-y>Yes, erase</button></div>', { onShut: () => { if (this.cur === 'lobby') this.lobby(); } }).onclick = e2 => { if (e2.target.closest('[data-n]')) this.setSheet(); if (e2.target.closest('[data-y]')) { this.onShut = null; this.shut(true); Main.reset(); } }; };
   },
   pauseSheet() { this.sheet('Paused', `<button class="btn main big wide" data-r>${ic('play')}Keep swimming</button>${this.switches()}<button class="btn warn wide" data-q>${ic('home')}Stop and go home</button>`, { onShut: () => Main.resume() }).onclick = e => { if (this.flip(e)) return; if (e.target.closest('[data-r]')) this.shut(); if (e.target.closest('[data-q]')) { this.onShut = null; this.shut(true); Main.quit(); } }; },
 
@@ -4070,7 +4120,7 @@ const UI = {
     return new Promise(ok => {
       const n = q.opts.length, lab = q.item ? '🎁 Item' : q.rescue ? 'SOS' : prog || '', long = !!q.longOpt, S = Store.d.seen, k = 'q' + q.how, how = !(S[k] >= 2); if (how) S[k] = (S[k] || 0) + 1;      // 처음 두 번은 할 일(head)도 읽어 준다
       $('qbox').innerHTML = `<div class="panel q${q.item ? ' item' : ''}${q.rescue ? ' rescue' : ''}${long ? ' tall' : ''}${q.type === 'says' ? ' says' : ''}" id="qc"><div class="q-head">${lab ? `<span class="lab">${lab}</span>` : ''}<b><span class="e">${q.icon}</span>${q.rescue ? 'Swim up! ' : ''}${esc(q.head)}</b>${q.say && !q.ear && Quiz.hearing ? `<button class="sq" id="qSay" aria-label="Listen" style="width:40px;height:34px;border-width:2.5px;box-shadow:none">${ic('ear')}</button>` : ''}</div><div class="q-time" id="qTime"><i></i></div><div class="q-body">${this.body(q)}</div><div class="opts n${n}${q.pics ? ' pics' : ''}${q.opts.every(o => o.e && o.t) ? ' both' : ''}${long ? ' long' : ''}${q.rows ? ' rows' : ''}">${q.opts.map((o, i) => `<button class="opt" data-i="${i}"${o.t ? '' : ` aria-label="Picture ${i + 1}"`}><kbd>${i + 1}</kbd>${eTag(o.e)}${o.t ? `<span>${esc(o.t)}</span>` : ''}</button>`).join('')}</div></div>`; 
-      const len = (q.long || q.ear || q.bubble || q.count ? (q.say || q.txt || '').length + (long ? q.opts.reduce((a, o) => a + (o.t || '').length, 0) * .5 : 0) : 4); this.q = { q, how, t: 0, ok, done: false, grace: clamp(len * .07, .4, 5.5) + (q.count ? q.count * .25 : 0) + (how ? 1.6 : 0) }; $('qc').querySelector('.opts').onclick = e => { const b = e.target.closest('.opt'); if (b) this.answer(+b.dataset.i); }; this.fit();
+      this.q = { q, how, t: 0, ok, done: false, grace: Quiz.readTime(q) + (how ? 1.6 : 0) }; $('qc').querySelector('.opts').onclick = e => { const b = e.target.closest('.opt'); if (b) this.answer(+b.dataset.i); }; this.fit();
       for (const id of ['qEar', 'qSay']) if ($(id)) $(id).onclick = () => this.sayQ(); this.last.inc = undefined; this.tell(q.head + ' ' + (q.ear ? '' : q.txt || '')); this.sayQ(true);
     });
   },
@@ -4086,7 +4136,7 @@ const UI = {
   // 글이 정해진 높이를 넘치면 들어갈 때까지 글자를 줄인다(글이 나올 때 카드가 커져서 단추가 움직이지 않게)
   squeeze(e, box, H, min = 14) { let z = parseFloat(getComputedStyle(e).fontSize); while (z > min && (box.scrollHeight > H + 1 || box.scrollWidth > box.clientWidth + 1)) e.style.fontSize = --z + 'px'; },
   // 소리가 안 나오는 기기: 듣기 문제를 글자나 그림으로 보여 준다
-  showEar(q) { const s = $('qShow'); if (!s) return; if (q.type === 'says') { const H = s.parentNode.clientHeight; s.className = 'q-txt'; s.textContent = q.line; this.squeeze(s, s, H); return; } s.classList.remove('hide'); if (q.pics) s.textContent = q.say; else { s.className = 'q-emo'; s.innerHTML = pic(q.ex.e); } },
+  showEar(q) { const s = $('qShow'); if (!s) return; if (q.type === 'says') { const H = s.parentNode.clientHeight; s.className = 'q-txt'; s.textContent = q.line; this.squeeze(s, s, H, 13); return; } s.classList.remove('hide'); if (q.pics) s.textContent = q.say; else { s.className = 'q-emo'; s.innerHTML = pic(q.ex.e); } },
   tickQ(dt) { const c = this.q; if (!c || c.done) return; c.t += dt; const u = Math.max(0, c.t - c.grace), T = $('qTime'), max = c.q.limit || TUNE.limit; if (c.q.line && !c.shown && (c.q.hintAt < 0 || u > c.q.hintAt)) { c.shown = true; this.showEar(c.q); } if (T) { T.firstChild.style.transform = `scaleX(${clamp(1 - u / max, 0, 1).toFixed(3)})`; T.className = 'q-time' + (u > TUNE.good[0] ? ' s' : u > TUNE.fast[0] ? ' g' : ''); } if (u > (c.q.trick ? Math.min(max, Math.max(c.q.wait, c.more || 0)) : max)) this.answer(-1); },
   // 「Coach says」에서는 말이 시작되자마자 누른 것은 앞 화면에서 이어 누른 것으로 보고 세지 않는다
   answer(i) { const c = this.q; if (!c || c.done || i >= c.q.opts.length || Main.hold || (i >= 0 && c.q.type === 'says' && c.t < SAYS_TUNE.early)) return; c.done = true; c.ok({ i, raw: c.t, sec: c.t < TUNE.hasty[0] ? c.t : Math.max(TUNE.hasty[0], c.t - c.grace) }); },
@@ -4128,7 +4178,7 @@ const UI = {
   resLesson(o) { const B = this.bean(o.stars); this.stage(`<div class="res-h"><div>${this.stars(o.stars)}<h2>${o.title}</h2></div><div class="stamp">PASS</div></div>${o.extra || ''}${B.html}${this.stats(o.stats)}${this.gains(o.gain)}<div class="rowb"><button class="btn" data-v="again">${ic('again')}Again</button><button class="btn main" data-v="next">Next</button></div>${this.wordChips(o.words)}`); this.grow(); return B.en; },
   resMeet(o) {
     const B = this.bean(o.rank === 1 ? 'win' : o.out || (o.pass ? 2 : 'lose')), head = o.out ? `${eTag('🟥')}<div><h2>Red Card!</h2><p>You are out!</p></div>` : `${o.rank <= 3 ? medalSvg(o.rank) : ''}<div><h2>${ORD[o.rank]} place!</h2><p>${o.rank <= 3 ? MEDAL[o.rank] + ' medal!' : 'Good race!'}</p>${o.newBest ? '<span class="lvb" style="background:var(--ok)">New best time!</span>' : ''}</div>`;
-    this.stage(`<div class="res-h">${head}</div>${B.html}<div class="table">${o.rows.map(r => `<div class="${r.s.me ? 'me' : ''}"><b>${r.rank || '-'}</b><img src="${Flags.url(r.s.c)}" alt=""><span>${esc(r.s.me ? myName() : r.s.name)}</span><span>${r.out ? 'Out' : fmtSec(r.time)}</span></div>`).join('')}</div>${this.stats(o.stats)}${this.gains(o.gain)}<div class="rowb"><button class="btn${o.on ? '' : ' main'}" data-v="again">${ic('again')}Try again</button><button class="btn${o.on ? ' main' : ''}" data-v="next">${o.on ? 'Next' : 'Go home'}</button></div>${this.wordChips(o.words)}`); this.grow(); return B.en;
+    this.stage(`<div class="res-h">${head}</div>${o.extra || ''}${B.html}<div class="table">${o.rows.map(r => `<div class="${r.s.me ? 'me' : ''}"><b>${r.rank || '-'}</b><img src="${Flags.url(r.s.c)}" alt=""><span>${esc(r.s.me ? myName() : r.s.name)}</span><span>${r.out ? 'Out' : fmtSec(r.time)}</span></div>`).join('')}</div>${this.stats(o.stats)}${this.gains(o.gain)}<div class="rowb"><button class="btn${o.on ? '' : ' main'}" data-v="again">${ic('again')}Try again</button><button class="btn${o.on ? ' main' : ''}" data-v="next">${o.on ? 'Next' : 'Go home'}</button></div>${this.wordChips(o.words)}`); this.grow(); return B.en;
   },
   levelUp(a, b) {
     const L = []; for (let n = a + 1; n <= b; n++) { for (const id of STROKE_IDS) if (STROKES[id].lv === n) L.push([STROKES[id].pic, 'New class: ' + STROKES[id].en]); if (DIVE.lv === n) L.push([DIVE.pic, 'New class: ' + DIVE.en]); for (const m of MEETS) if (m.lv === n) L.push(['🏁', 'New race: ' + m.en]); for (const c of CAPS) if (c[3] === n) L.push([`#cap-${c[1].slice(1)}`, 'New swim cap: ' + c[0]]); for (const t of TITLES) if (t[0] === n) L.push(['⭐', `You are a ${t[1]} now!`]); }
@@ -4255,7 +4305,7 @@ const Main = {
   size() { const w = innerWidth, h = innerHeight; View.resize(w, h); Flat.resize(w, h); UI.fit(); UI.measure(); if (UI.cur === 'hud' && $('track').firstChild) { UI.trackW = $('track').clientWidth - 34; for (const d of UI.dots) d._x = -1; } if (this.hold) View.frame(0); },
   begin() { Snd.init(); Voice.unlock(); if (Store.d.name || Store.d.ch) this.home(); else { UI.join(); Snd.music('lobby'); } },
   join(name) { Store.d.name = name.trim().slice(0, NAME_MAX) || NO_NAME; Store.save(); if (document.activeElement) document.activeElement.blur(); this.play(() => this.chapter()); },
-  reset() { Store.d = Store.defaults(); Store.save(); Quiz.recent = []; UI.stk = null; Voice.init(); Snd.vol(); View.lobby(); UI.ready(); UI.show('title'); },
+  reset() { Store.d = Store.defaults(); Store.save(); Quiz.recent = []; Quiz.startAt(1); Quiz.away = false; UI.stk = null; Voice.init(); Snd.vol(); View.lobby(); UI.ready(); UI.show('title'); },
 
   /* ---- 시계와 기다리기 ---- */
   loop(ts) {
@@ -4314,17 +4364,17 @@ const Main = {
       UI.race(r); Snd.music('race'); View.mark = 0; this.crouch = true; UI.big('Ready?'); Voice.say('Ready?'); await this.after(1.1); UI.big('Set…'); Snd.beep(520, .16); await this.after(.8); UI.big('GO!'); Snd.whistle(); this.crouch = false; r.start(); r.react(.4); this.asking(r); await this.after(.7); UI.bigOff();
       await this.until(() => r.state === 'end'); UI.closeQ(); UI.bubOff(); Snd.cheer(.8); UI.big('Finish!'); await this.after(1.7); UI.bigOff(); Store.d.n.plays++;
       this.passed(S); const n = r.stars(), g = this.award(REWARD.lesson.xp[n - 1], { [id]: REWARD.lesson.sk[n - 1] }); Snd.fanfare(); Snd.music('lobby');
-      Voice.say(UI.resLesson({ stars: n, title: `${STROKES[id].en} Class`, stats: [['Right', `${r.nOk}/${r.nQ}`], ['Best combo', r.best], ['Time', fmtSec(r.me.time)]], gain: g, words: this.log }), WHO.bean); const v = await this.tap(); await this.ups(g); if (v !== 'again') return;
+      Voice.say(UI.resLesson({ stars: n, title: `${STROKES[id].en} Class`, stats: [['Right', `${r.nOk}/${r.nQ}`], ['Best combo', r.best], ['Time', fmtSec(r.me.time)]], gain: g, words: this.log, extra: UI.engLine(this.engNew) }), WHO.bean); const v = await this.tap(); await this.ups(g); if (v !== 'again') return;
     }
   },
   // 문제를 내고 답을 받는 일. 경기가 끝날 때까지 되풀이한다
   asking(r) { this.askLoop(r).catch(e => { if (e !== QUIT) console.error(e); }); },
   async askLoop(r) {
-    const M = r.meet, tier = Quiz.tierFor(Store.d.stage, heroLv().n), N = { perfect: 'Perfect!', great: 'Great!', good: 'Good!' }, on = () => this.race === r && r.state === 'swim' && !(r.me.redT > 0); let n = 0; await this.after(1.5);
+    const M = r.meet, N = { perfect: 'Perfect!', great: 'Great!', good: 'Good!' }, on = () => this.race === r && r.state === 'swim' && !(r.me.redT > 0); let n = 0; this.engNew = 0; await this.after(1.5);
     while (on()) {
-      const sink = r.me.st === 'sink', item = !sink && !!M && ++n % TUNE.itemEvery === 0, q = Quiz.make({ tier, kind: sink ? 'rescue' : item ? 'item' : 'normal', world: !!M && M.who !== 'town', lesson: !M }), a = await UI.ask(q, M || sink ? '' : 'Q' + (r.nQ + 1)); if (!a || !on()) break;
+      const sink = r.me.st === 'sink', item = !sink && !!M && ++n % TUNE.itemEvery === 0, q = Quiz.make({ tier: Store.d.eng, kind: sink ? 'rescue' : item ? 'item' : 'normal', world: !!M && M.who !== 'town', lesson: !M }), a = await UI.ask(q, M || sink ? '' : 'Q' + (r.nQ + 1)); if (!a || !on()) break;
       const late = a.i < 0, ok = a.i === q.a; let title = 'Oops!'; if (late) { r.timeout(); title = "Time's up!"; } else { const x = r.answer(ok, a.sec, q); if (ok) title = x && x.grade ? N[x.grade] : 'Phew!'; }
-      Quiz.record(q, ok); this.log.push({ ex: q.ex, ok }); Store.d.n[ok ? 'ok' : 'bad']++; UI.mark(q, a.i, title); const say = q.sayAfter || (ok && q.say ? '' : q.ex.en); if (say) Voice.say(say.replace(' ↔ ', ', '), { rate: ok ? .95 : .8 }); else if (ok) Voice.stop();
+      const up = Quiz.record(q, ok, late); if (up) { this.engNew = up; Snd.levelup(); UI.engNews(up); } this.log.push({ ex: q.ex, ok }); Store.d.n[ok ? 'ok' : 'bad']++; UI.mark(q, a.i, title); const say = q.sayAfter || (ok && q.say ? '' : q.ex.en); if (say) Voice.say(say.replace(' ↔ ', ', '), { rate: ok ? .95 : .8 }); else if (ok) Voice.stop();
       await this.after(ok ? 1.1 : 2.3); UI.closeQ();
     }
     if (this.race === r) UI.closeQ();
@@ -4340,7 +4390,7 @@ const Main = {
       if (out) Snd.aww(); else { Snd.beep(1250, .3); Snd.cheer(1.2); if (m.rank === 1) Snd.fanfare(); UI.big(`${ORD[m.rank]}!`, m.rank <= 3 ? MEDAL[m.rank] + ' medal!' : 'Good race!'); } await this.after(out ? 2.4 : 2.6); UI.bigOff();
       const R = r.result(), rank = out ? 0 : m.rank, look = View.act.map(a => a.look), top = R.filter(x => !x.out).slice(0, 3), key = `${id}.${legs.length > 1 ? 'medley' : legs[0]}`, D = Store.d; D.n.plays++; D.n.hit += r.nHit; if (rank >= 1 && rank <= 3) D.medals[key] = Math.min(D.medals[key] || 9, rank); const best = !out && (!D.best[key] || m.time < D.best[key]), had = !!D.best[key]; if (best) D.best[key] = +m.time.toFixed(2);
       this.race = null; if (View.ok) View.podium(top.map(x => ({ look: look[x.s.i] })), !top.some(x => x.s.me), M); const pass = rank >= 1 && rank <= (S && S.first ? 1 : 3); if (pass) { D.lose[id] = 0; this.passed(S); } else if (!out) D.lose[id] = (D.lose[id] || 0) + 1; const P = meetPay(M, rank, legs), g = this.award(P.xp, P.sk);
-      Snd.music('lobby'); if (pass) Snd.fanfare(); Voice.say(UI.resMeet({ rank, out: out && m.why, pass, on: pass || !!(S && D.seen['p' + S.id]), newBest: best && had, rows: R, stats: [['Right', `${r.nOk}/${r.nQ}`], ['Hits', r.nHit], ['Sinks', r.nSink]], gain: g, words: this.log }), WHO.bean); const v = await this.tap(); await this.ups(g); if (v !== 'again') return;
+      Snd.music('lobby'); if (pass) Snd.fanfare(); Voice.say(UI.resMeet({ rank, out: out && m.why, pass, on: pass || !!(S && D.seen['p' + S.id]), newBest: best && had, rows: R, stats: [['Right', `${r.nOk}/${r.nQ}`], ['Hits', r.nHit], ['Sinks', r.nSink]], gain: g, words: this.log, extra: UI.engLine(this.engNew) }), WHO.bean); const v = await this.tap(); await this.ups(g); if (v !== 'again') return;
     }
   },
   // 선수 소개: 처음 나가는 대회는 모두, 그다음부터는 두 명만
@@ -4387,7 +4437,7 @@ const Main = {
     for (;;) {
       this.cs = null; this.deckFor(saysMode() > 2); Snd.ambient(.5, .2, 0); Snd.music('lobby'); UI.saysCard(sel); await this.tap(); const D = Store.d, k = UI.pack, trick = UI.mode === 2, key = (trick ? 'trick' : 'says') + k; this.ruleOff();
       if (UI.mode > 2) { sel = await this.myTurn(k); if (sel < 0) return; continue; } D.seen.says = 1; if (trick && !D.seen.trick) { UI.ruleCard(); this.ruleTour(); await this.tap(); this.ruleOff(); D.seen.trick = 1; }
-      const run = new SaysRun({ lv: k, stage: D.stage, trick, fresh: !D.best['says' + k] && !D.best['trick' + k], known: s => !!D.words[s] && D.words[s].ok > 0 }); this.log = [];
+      const run = new SaysRun({ lv: k, stage: engStage(), trick, fresh: !D.best['says' + k] && !D.best['trick' + k], known: s => !!D.words[s] && D.words[s].ok > 0 }); this.log = [];
       UI.says(run); this.cs = run; Snd.music('race'); UI.big('Ready?'); Voice.say('Are you ready?', WHO.bean); Deck.talk = 1; await this.after(1.5); UI.big('Listen!'); Snd.whistle(); await this.after(.8); UI.bigOff();
       while (run.state !== 'done') await this.command(run);
       UI.closeQ(); UI.bubOff(); for (const w of ['me', 'mom', 'dad']) Deck.mood(w, 'win'); if (run.stars() > 1) Deck.mood('bean', 'clap'); Deck.cheer(60); Snd.cheer(1); UI.big('Good job!'); await this.after(1.9); UI.bigOff(); this.cs = null; D.n.plays++;
@@ -4463,7 +4513,7 @@ const Main = {
   /* ---- 「My Turn!」: 내가 코치 되기 ----
      한 판을 한다. 돌려주는 값은 다음에 골라 둘 단계(0 이면 새로 열린 것), 그만하면 -1 */
   async myTurn(k) {
-    const D = Store.d, key = 'turn' + k, W = D.words, ok = s => !!W[s] && W[s].ok > 0, run = new TurnRun({ lv: k, stage: D.stage, fresh: !D.best[key], known: w => { const d = TURN_DO.find(d => d[1] === w); return ok(w) || !!d && !!MOVE[d[0]] && ok(bigFirst(MOVE[d[0]].say) + '!'); } });      // 「Coach says」 에서 맞힌 동작은 아는 낱말로 친다
+    const D = Store.d, key = 'turn' + k, W = D.words, ok = s => !!W[s] && W[s].ok > 0, run = new TurnRun({ lv: k, stage: engStage(), fresh: !D.best[key], known: w => { const d = TURN_DO.find(d => d[1] === w); return ok(w) || !!d && !!MOVE[d[0]] && ok(bigFirst(MOVE[d[0]].say) + '!'); } });      // 「Coach says」 에서 맞힌 동작은 아는 낱말로 친다
     D.seen.says = D.seen.turn = 1; UI.mine(run); this.cs = run; UI.big('My Turn!'); Deck.mood('me', 'win', 2); this.word('bean', run.fresh ? 'You are the coach! Pick the words, and say it!' : 'You are the coach!'); await this.after(run.fresh ? 3 : 1.9); UI.bigOff();
     while (run.state !== 'done') await this.myCall(run);
     UI.closeQ(); UI.bubOff(); for (const w in Deck.who) Deck.mood(w, 'win'); Deck.cheer(60); Snd.cheer(1); UI.big('Great job, Coach!'); await this.after(2); UI.bigOff(); this.cs = null; D.n.plays++;
@@ -4519,7 +4569,7 @@ const Main = {
   /* ---- 잠수 교실 ---- */
   async diving(S) {
     for (;;) {
-      const tier = Quiz.tierFor(Store.d.stage, heroLv().n), run = this.run = new DiveRun({ lv: skillLv('dive').n, tier, words: diveWords(tier), span: innerHeight > innerWidth ? 9.2 : 5.2 }), words = run.words.slice(); this.dived = false; Sea.start(run, S ? 'whistle' : 'star'); UI.diveCard(run, S); Snd.music('deep'); Snd.ambient(.1, 0, 1); await this.tap();
+      const tier = diveTier(), run = this.run = new DiveRun({ lv: skillLv('dive').n, tier, words: diveWords(tier), span: innerHeight > innerWidth ? 9.2 : 5.2 }), words = run.words.slice(); this.dived = false; Sea.start(run, S ? 'whistle' : 'star'); UI.diveCard(run, S); Snd.music('deep'); Snd.ambient(.1, 0, 1); await this.tap();
       UI.sea(run); this.dived = true; Snd.splash(.8); Snd.bubbles(12); Voice.say(run.word.en); await this.until(() => run.state === 'end' && run.endT > 3.6); this.dived = false; Store.d.n.plays++; this.passed(S); const n = run.stars(), g = this.award(REWARD.lesson.xp[n - 1], { dive: REWARD.lesson.sk[n - 1] });
       Snd.fanfare(); Voice.say(UI.resLesson({ stars: n, title: S ? 'You found the whistle!' : 'Diving Class', stats: [['Words', words.length], ['Oops', run.wrong], ['Out of air', run.gasps]], gain: g, words: words.map(w => ({ ex: { en: w.en, e: w.e }, ok: true })) }), WHO.bean); const v = await this.tap(); await this.ups(g); if (v !== 'again') { Sea.stop(); return; }
     }
