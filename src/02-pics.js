@@ -1,10 +1,11 @@
 /* ===== 그림 사전 =====
    화면에 우리말이 없으니 뜻은 그림이 알려 준다. 이모지로 나타내기 어려운 말(팔을 위로!, 깊은, 상자 안에 …)은 여기에 직접 그렸다.
    낱말·이야기 자료의 그림 자리에 쓰는 법:  '🐶' 이모지 그대로   '#deep' 여기 있는 그림   '#cap-red' 그 색 수영 모자(COLORS, '#cap' 만 쓰면 주인공이 쓴 모자)   '#flag-kr' 국기   '#month-3' 3월, '#day-2' 월요일
-   여러 개를 나란히 놓으려면 띄어 쓴다: '👕 💦'
+   '#do-jump' 내 강아지의 몸짓(DO).   여러 개를 나란히 놓으려면 띄어 쓴다: '👕 💦'
    둘을 견주는 그림(big ↔ small)은 말하는 쪽만 색칠하고 다른 쪽은 흐리게 그린다. */
 const PICS = (() => {
-  const K = '#17306b', RED = '#ff5a4e', SUN = '#ffd21f', FUR = '#f8dfb0', EAR = '#e2a65c', SEA = '#58cdf3', LINE = 'stroke-linejoin="round" stroke-linecap="round"', ST = (w = 4, c = K) => `stroke="${c}" stroke-width="${w}" ${LINE}`;
+  let FUR = '#f8dfb0', EAR = '#e2a65c', ME = null;      // ME 가 있으면 cream 대신 지금 고른 강아지로 그린다(아래 mine)
+  const K = '#17306b', RED = '#ff5a4e', SUN = '#ffd21f', SEA = '#58cdf3', LINE = 'stroke-linejoin="round" stroke-linecap="round"', ST = (w = 4, c = K) => `stroke="${c}" stroke-width="${w}" ${LINE}`;
   const P = (d, f = 'none', s = ST()) => `<path d="${d}" fill="${f}" ${s}/>`, C = (x, y, r, f, s = ST()) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${s}/>`, R = (x, y, w, h, r, f, s = ST()) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${s}/>`;
   const T = (t, x, y, z, f = K) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="${z}" fill="${f}">${t}</text>`, at = (x, y, s, rot = 0, sx = 1) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s * sx} ${s})">`;
   const limb = (d, w = 8, f = FUR) => P(d, 'none', ST(w + 7)) + P(d, 'none', ST(w, f)), flip = s => `<g transform="matrix(-1 0 0 1 100 0)">${s}</g>`, both = s => s + flip(s), drop = (x, y, s = 1) => at(x, y, s) + P('M0-9C5-3 7 0 7 4A7 7 0 0 1-7 4C-7 0-5-3 0-9z', '#7fe3ff', ST(3)) + '</g>', bub = (x, y, r) => C(x, y, r, '#e9fbff', ST(3)) + P(`M${x - r * .5} ${y - r * .1}q${r * .1}-${r * .4} ${r * .5}-${r * .45}`, 'none', ST(2.4, '#fff'));
@@ -13,17 +14,18 @@ const PICS = (() => {
   const arrow = (x, y, a, n, f = SUN) => at(x, y, 1, a) + P(`M0-6H${n - 15}V-15L${n + 3} 0 ${n - 15} 15V6H0z`, f, ST(4)) + '</g>';
   // 강아지 머리(가운데가 0,0, 반지름 22). m 표정: '' 웃음 / open 입 벌림 / puff 볼 빵빵 / shut 눈 감음 / up 위를 봄 / sad 시무룩 / hard 낑낑 / flat 흐린 쪽(견주는 그림)
   const head = (x, y, s = 1, m = '', cap = RED, rot = 0) => {
+    if (ME && m !== 'flat' && typeof pupFace === 'function') return at(x, y, s * .69, rot) + `<g transform="translate(-50 -52)">${pupFace(ME.p, { cap: ME.cap, mood: m }).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g></g>`;
     const g = m === 'flat', L = g ? '#a9bacf' : K, w = 4 / Math.max(s, .55), Z = ST(w, L), fur = g ? '#eef3f8' : FUR, ear = g ? '#dde6ef' : EAR, e = 'M-19-10Q-36-12-33 10-24 14-17 4z', E = P(e, ear, Z) + `<g transform="scale(-1 1)">${P(e, ear, Z)}</g>`, dot = (x, y, r = 3.4) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${L}"/>`, arc = (x, u) => P(`M${x - 4} ${u ? 3 : 1}q4 ${u ? -5 : 5} 8 0`, 'none', ST(w * .85, L));
     const eyes = m === 'shut' ? arc(-8) + arc(8) : m === 'up' ? C(-8, 0, 5.5, '#fff', ST(w * .7)) + C(8, 0, 5.5, '#fff', ST(w * .7)) + dot(-8, -3, 2.8) + dot(8, -3, 2.8) : m === 'hard' ? P('M-12-2l8 4-8 3M12-2l-8 4 8 3', 'none', ST(w * .85)) : dot(-8, 1) + dot(8, 1);
     const mouth = m === 'open' ? `<ellipse cx="0" cy="15" rx="5.500" ry="5.500" fill="#b8323c" ${ST(w * .7)}/>` : m === 'puff' ? C(-14, 11, 8, '#ffc4b4', ST(w * .7)) + C(14, 11, 8, '#ffc4b4', ST(w * .7)) + P('M-3 15h6', 'none', ST(w * .8)) : m === 'sad' || m === 'hard' ? P('M-6 17q6-6 12 0', 'none', ST(w * .8)) : P('M-6 13q6 6 12 0', 'none', ST(w * .8, L));
     return at(x, y, s, rot) + E + C(0, 0, 22, fur, Z) + P('M-22-4Q-23-25 0-25T22-4Q0-14-22-4z', g ? '#d3deea' : cap, Z) + eyes + mouth + `<ellipse cx="0" cy="8" rx="4.500" ry="3.200" fill="${L}"/></g>`;
   };
   // 선 강아지: 팔 두 개의 길(왼쪽 어깨 38,58 / 오른쪽 어깨 62,58)과 표정을 정한다
-  const stand = (l, r, m = '', shirt = '#1d9bf0', y = 0) => at(0, y, 1) + limb('M43 80 42 92') + limb('M57 80 58 92') + limb(l) + limb(r) + P('M37 56Q50 50 63 56L65 82Q50 88 35 82z', shirt) + head(50, 34, .95, m) + '</g>';
+  const suit = () => ME ? ME.suit : '#1d9bf0', stand = (l, r, m = '', shirt = suit(), y = 0) => at(0, y, 1) + limb('M43 80 42 92') + limb('M57 80 58 92') + limb(l) + limb(r) + P('M37 56Q50 50 63 56L65 82Q50 88 35 82z', shirt) + head(50, 34, .95, m) + '</g>';
   // 물통(옆에서 본 수영장): y 가 물 높이
   const tank = (y, f = SEA) => P(`M6 ${y}q11-8 22 0t22 0t22 0t22 0V82a12 12 0 0 1-12 12H18a12 12 0 0 1-12-12z`, f), sea = (f = SEA) => R(5, 5, 90, 90, 20, f), wav = (x, y, n = 1) => P(`M${x} ${y}q6-5 12 0t12 0`.repeat(1) + (n > 1 ? `t12 0` : ''), 'none', ST(3, '#fff'));
   // 옆에서 본 헤엄: 몸이 물에 누워 있다
-  const swim = (m = '', legs = 'M30 58 14 50M30 60 14 68', arm = '') => limb(legs, 7) + P('M26 58Q30 46 52 48L60 62Q44 72 30 68 24 64 26 58z', '#1d9bf0') + arm + head(68, 46, .86, m);
+  const swim = (m = '', legs = 'M30 58 14 50M30 60 14 68', arm = '') => limb(legs, 7) + P('M26 58Q30 46 52 48L60 62Q44 72 30 68 24 64 26 58z', suit()) + arm + head(68, 46, .86, m);
   const splash = (x, y, s = 1) => at(x, y, s) + P('M-14 6Q-16-6-8-2-8-16 0-10 6-18 8-4 16-8 14 6z', '#c9f5ff', ST(3.4)) + '</g>';
   // 위에서 본 네 가지 영법: 물 위의 몸과 팔다리 모양
   const top = (arms, legs, face, more = '') => sea('#7fdcf8') + P('M16 20h10M74 82h10M14 78h8M80 16h6', 'none', ST(3, '#fff')) + more + limb(legs, 7) + limb(arms, 7) + P('M39 44Q50 38 61 44L58 68Q50 73 42 68z', RED) + (face ? head(50, 28, .72, '') : C(50, 27, 14.5, RED) + P('M50 13v28', 'none', ST(3, '#fff')));
@@ -121,6 +123,50 @@ const PICS = (() => {
     onbox: () => box('#e8a15a', 18, 58, 64, 34) + `<g transform="translate(12 -8) scale(.86)">${P('M12 62Q14 50 24 56 34 60 36 50 24 32 40 24 60 20 62 38 62 44 58 50 74 56 68 68 58 78 36 76 14 76 12 62z', SUN)}${P('M61 34q12 0 13 5-1 6-13 5z', '#ff8a1c')}${C(50, 35, 3, K, 'stroke="none"')}</g>`,
     under: () => limb('M14 34V92M86 34V92', 5, '#c98350') + R(4, 22, 92, 14, 4, '#e8a15a') + P('M34 90Q30 66 44 64L42 50 50 56H60L68 50 67 66Q74 84 68 90z', '#8b99aa') + C(51, 66, 2.6, K, 'stroke="none"') + C(61, 66, 2.6, K, 'stroke="none"') + P('M54 72q2 3 4 0', 'none', ST(3)) + P('M34 88Q22 88 24 74', 'none', ST(5))
   };
+  /* ---- 내 강아지의 몸짓('#do-jump' …): 「Coach says」 놀이의 단추 ----
+     얼굴·털·모자·옷 색은 지금 고른 강아지를 따른다. 주황 줄은 움직임, 분홍 동그라미는 만지는 곳 */
+  const GO = '#ff7a1a', HOT = '#ff3d8b', paw = (x, y, r = 6.5) => C(x, y, r, FUR), moji = (t, x, y, z = 34) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${z}" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif">${t}</text>`;
+  const rays = (x, y, a, b, L, c = GO) => P(L.map(d => { const t = d * Math.PI / 180, q = v => (x + Math.cos(t) * v).toFixed(1) + ' ' + (y + Math.sin(t) * v).toFixed(1); return `M${q(a)}L${q(b)}`; }).join(''), 'none', ST(4.5, c)), hot = (x, y, r) => C(x, y, r, 'none', ST(8, '#fff')) + C(x, y, r, 'none', ST(4.5, HOT)), floor = (x = 16, w = 68, y = 96) => P(`M${x} ${y}h${w}`, 'none', ST(4, '#9db4d0'));
+  // 선 강아지: l·r 팔 길, legs 다리 길, front 면 팔이 몸 앞으로 온다, z 크기(발 쪽이 기준)·x·y·rot 몸 전체를 옮기고 기울인다, hr 고개
+  const doll = ({ l = 'M39 60Q29 66 30 76', r = 'M61 60Q71 66 70 76', legs = ['M43 80 42 92', 'M57 80 58 92'], m = '', x = 0, y = 0, rot = 0, hr = 0, z = 1, front = false, tummy = false }) => { const arms = limb(l) + limb(r); return `<g transform="translate(${x + 50 - 50 * z} ${y + 94 - 94 * z}) scale(${z}) rotate(${rot} 50 60)">` + legs.map(d => limb(d)).join('') + (front ? '' : arms) + P('M37 56Q50 50 63 56L65 82Q50 88 35 82z', suit()) + (tummy ? `<ellipse cx="50" cy="71" rx="13" ry="12" fill="#fff8e8" ${ST(3)}/>` : '') + head(50, 33, .95, m, RED, hr) + (front ? arms : '') + '</g>'; };
+  const zz = (x, y) => T('Z', x, y, 19) + T('z', x - 13, y + 11, 15), note = (x, y, s = 1) => at(x, y, s) + P('M0 0V-20L12-24V-4', 'none', ST(4.5, HOT)) + `<ellipse cx="-4" cy="1" rx="5" ry="4" fill="${HOT}"/><ellipse cx="8" cy="-3" rx="5" ry="4" fill="${HOT}"/></g>`;
+  const big = (m, more = '', x = 50, y = 54, s = 1.3) => head(x, y, s, m) + more, arm = (d, x, y) => limb(d, 9) + paw(x, y, 9);      // big: 얼굴만 크게
+  const DO = {
+    jump: () => floor(26, 48) + doll({ l: 'M39 60Q24 52 20 34', r: 'M61 60Q76 52 80 34', legs: ['M43 80 34 82 38 90', 'M57 80 66 82 62 90'], m: 'happy', z: .84, y: -10 }) + P('M36 88V93M50 86V93M64 88V93', 'none', ST(4.5, GO)) + arrow(90, 74, -90, 34),
+    clap: () => doll({ l: 'M38 60Q26 74 44 72', r: 'M62 60Q74 74 56 72', m: 'happy', front: true }) + paw(45, 71, 7.5) + paw(55, 71, 7.5) + rays(50, 70, 27, 37, [180, 205, 155, 0, 25, -25]),
+    spin: () => P('M14 74Q14 60 50 60T86 74', 'none', ST(6, GO)) + doll({ l: 'M39 60 14 56', r: 'M61 60 86 56', m: 'happy' }) + P('M14 74Q14 88 50 88 66 88 74 85', 'none', ST(10, '#fff')) + P('M14 74Q14 88 50 88 66 88 74 85', 'none', ST(6, GO)) + P('M70 75 86 80 74 93z', GO, ST(3, GO)),
+    sit: () => floor(8, 84) + limb('M44 80Q30 78 24 88', 10) + limb('M56 80Q70 78 76 88', 10) + P('M37 60Q50 54 63 60L66 88Q50 93 34 88z', suit()) + limb('M39 64Q30 72 34 82') + limb('M61 64Q70 72 66 82') + `<ellipse cx="22" cy="86" rx="8" ry="9" fill="${FUR}" ${ST()}/><ellipse cx="78" cy="86" rx="8" ry="9" fill="${FUR}" ${ST()}/>` + head(50, 38, .95) + arrow(92, 22, 90, 32),
+    wave: () => doll({ r: 'M61 60Q80 54 82 34', m: 'happy' }) + paw(82, 32, 8) + P('M70 14Q82 8 93 15M96 26Q100 34 97 43', 'none', ST(4.5, GO)),
+    dance: () => doll({ l: 'M39 60Q26 74 16 64', r: 'M61 60Q74 48 84 30', legs: ['M43 80 32 92', 'M57 80 62 82 72 90'], m: 'happy', rot: -8 }) + note(12, 34) + note(80, 74, .85),
+    sleep: () => R(8, 60, 84, 30, 9, '#8fd6f7') + R(8, 50, 40, 22, 9, '#fff') + head(34, 50, .95, 'shut', RED, -14) + P('M50 62Q70 52 92 62V82Q92 90 84 90H50Q42 76 50 62z', '#5b8def') + P('M58 66q10 10 34 6', 'none', ST(3, '#fff')) + zz(84, 24),
+    swim: () => tank(56) + swim('happy', 'M30 58 12 52M30 60 13 66', '') + limb('M56 56Q62 30 82 28 92 30 94 42', 7) + splash(12, 50, .8),
+    up: () => doll({ l: 'M39 60Q22 50 18 24', r: 'M61 60Q78 50 82 24', m: 'happy' }) + paw(18, 22, 7.5) + paw(82, 22, 7.5) + P('M6 26V8M1 14l5-7 5 7M94 26V8M89 14l5-7 5 7', 'none', ST(4.5, GO)),
+    wide: () => doll({ l: 'M39 61H12', r: 'M61 61H88' }) + paw(12, 61, 7.5) + paw(88, 61, 7.5) + P('M16 44H2M8 37l-7 7 7 7M84 44H98M92 37l7 7-7 7', 'none', ST(4.5, GO)),
+    stomp: () => floor(8, 84, 95) + doll({ l: 'M39 60Q22 58 24 72', r: 'M61 60Q78 58 76 72', legs: ['M43 80 42 91', 'M57 78 74 74 72 84'], m: 'hard', y: -1 }) + rays(42, 92, 13, 22, [180, 205, 0, -25]) + P('M86 72V90M80 84l6 7 6-7', 'none', ST(4.5, GO)),
+    hop: () => floor(36, 28) + doll({ l: 'M39 60Q26 60 20 48', r: 'M61 60Q74 60 80 48', legs: ['M44 80 45 90', 'M57 78 72 78 78 66'], z: .86, y: -8 }) + P('M8 92Q14 74 24 90', 'none', ST(4.5, GO)) + P('M18 86l7 6 3-9', 'none', ST(4.5, GO)),
+    nose: () => big('') + arm('M96 98Q88 78 66 66', 64, 65) + hot(50, 62, 15),
+    ears: () => { const [x, y] = ME && /point|bat|semi/.test(ME.p.ear) ? [27, 25] : [32, 40]; return big('happy', '', 50, 54, 1.12) + both(arm(`M${50 + x - 18} 99Q${50 + x + 16} 86 ${50 + x + 5} ${y + 12}`, 50 + x + 4, y + 9)) + both(hot(50 + x - 1, y, 15)); },
+    head: () => big('', '', 50, 60) + arm('M96 98Q104 40 72 22', 66, 20) + hot(56, 20, 18),
+    tummy: () => doll({ l: 'M39 60Q26 66 28 80', r: 'M62 60Q82 76 58 72', front: true, tummy: true, z: 1.3, y: 11 }) + paw(59, 76, 9) + hot(50, 75, 21),
+    toes: () => floor(10, 80) + limb('M32 44 32 88M42 44 43 88', 9) + `<ellipse cx="30" cy="91" rx="9" ry="5.500" fill="${FUR}" ${ST()}/><ellipse cx="46" cy="91" rx="9" ry="5.500" fill="${FUR}" ${ST()}/>` + limb('M62 48Q66 72 54 84', 7) + P('M26 46Q22 24 46 26L70 38Q74 52 62 56L34 52Q28 52 26 46z', suit()) + head(72, 55, .8, '', RED, 28) + paw(53, 85) + hot(44, 86, 14),
+    eyes: () => big('shut'),
+    mouth: () => big('open'),
+    tail: () => limb('M43 80 42 92') + limb('M57 80 58 92') + limb('M39 60Q29 66 30 76') + limb('M61 60Q71 66 70 76') + P('M37 56Q50 50 63 56L65 82Q50 88 35 82z', suit()) + (ME ? at(50, 33, .655) + `<g transform="translate(-50 -52)">${typeof pupFace === 'function' ? pupFace(ME.p, { cap: ME.cap, mood: 'behind' }).replace(/^<svg[^>]*>|<\/svg>$/g, '') : ''}</g></g>` : head(50, 33, .95)) + limb('M50 74Q58 66 66 74 72 82 82 74', 8, EAR) + P('M78 90Q92 88 94 72M76 60Q86 54 94 58', 'none', ST(4.5, GO)),
+    kick: () => tank(58) + at(7, 2, .96) + swim('happy', 'M30 58 12 46M30 60 14 70') + '</g>' + splash(20, 42, 1.15) + drop(34, 26, .9) + drop(14, 20, .8),
+    bubbles: () => sea() + head(38, 62, 1.1, 'open') + bub(70, 62, 9) + bub(82, 42, 10) + bub(66, 26, 8) + bub(86, 18, 5),
+    breath: () => sea() + head(50, 52, 1.25, 'puff') + wav(12, 18) + wav(64, 90),
+    paddle: () => tank(62) + swim('', 'M30 58 16 58M30 60 18 68') + limb('M50 60Q54 74 66 74M56 58Q70 66 82 64', 7) + P('M72 84q8 5 16-2M88 82l1-7M88 82l-7-1', 'none', ST(4.5, '#fff')),
+    frog: () => floor(6, 44) + `<g transform="translate(1 7) scale(.88)">${limb('M40 72 20 66 26 84', 9)}${limb('M60 72 80 66 74 84', 9)}${P('M38 54Q50 48 62 54L64 76Q50 82 36 76z', suit())}${limb('M42 60 40 80', 7)}${limb('M58 60 60 80', 7)}${head(50, 32, .92, 'happy')}</g>` + P('M8 90Q20 74 34 92', 'none', ST(4.5, GO)) + moji('\u{1F438}', 82, 96, 32),
+    penguin: () => floor(20, 44) + doll({ l: 'M39 60 26 80', r: 'M61 60 74 80', legs: ['M44 82 40 92', 'M56 82 60 88'], rot: -11, x: -8 }) + P('M6 60q-6 10 0 20', 'none', ST(4.5, GO)) + moji('\u{1F427}', 83, 96, 32),
+    crab: () => doll({ l: 'M39 60Q14 62 14 40', r: 'M61 60Q86 62 86 40', legs: ['M43 80 28 80 26 92', 'M57 80 72 80 74 92'] }) + P('M14 42 6 30M14 42 22 30M86 42 78 30M86 42 94 30', 'none', ST(10)) + P('M14 42 6 30M14 42 22 30M86 42 78 30M86 42 94 30', 'none', ST(5, FUR)) + moji('\u{1F980}', 50, 100, 26),
+    bird: () => doll({ l: 'M39 60Q22 60 8 44', r: 'M61 60Q78 60 92 44', legs: ['M44 82 40 90', 'M56 82 60 90'], m: 'happy', z: .88, y: -10 }) + P('M4 62Q8 72 18 74M96 62Q92 72 82 74', 'none', ST(4.5, GO)) + moji('\u{1F426}', 82, 100, 30),
+    elephant: () => floor(16, 48) + doll({ l: 'M39 60Q30 66 34 76', r: 'M62 58Q64 58 64 60', legs: ['M43 80 42 92', 'M57 80 60 92'], x: -10 }) + limb('M42 44Q50 60 66 54 78 48 76 32', 9) + moji('\u{1F418}', 82, 97, 32),
+    monkey: () => doll({ l: 'M39 60Q10 58 18 28 22 18 32 16', r: 'M61 60Q90 64 76 78 70 82 64 76', legs: ['M43 80 32 82 30 92', 'M57 80 68 82 70 92'], m: 'happy', front: true }) + moji('\u{1F435}', 86, 40, 28),
+    lion: () => doll({ l: 'M39 60Q18 60 18 38', r: 'M61 60Q82 60 82 38', m: 'open' }) + P('M12 38 8 28M18 36V25M24 38 28 28M76 38 72 28M82 36V25M88 38 92 28', 'none', ST(4.5)) + moji('\u{1F981}', 84, 98, 32)
+  };
+  const mine = draw => { const f = FUR, e = EAR, c = CAPS[Store.d.cap] || CAPS[0], p = PUPS[Store.d.pup] || PUPS.cream; ME = { p, cap: c[1], suit: c[2] }; FUR = p.fur; EAR = p.dark; try { return draw(); } finally { ME = null; FUR = f; EAR = e; } };
+  A.do = id => DO[id] ? mine(DO[id]) : ''; A.says = () => P('M6 8H94V66H46L26 86 28 66H6z', '#fff') + T('Jump!', 50, 46, 27, HOT) + `<g transform="translate(56 58) scale(.4)">${P('M10 30H78V48H60A24 24 0 1 1 24 46H10z', SUN, ST(9))}</g>`; A.DO = DO;
+  A.n = v => C(50, 50, 44, SUN, ST(7)) + T(v, 50, 73, 66); A.to = () => P('M8 40H54V20L94 50 54 80V60H8z', '#19c9a3', ST(6));      // 횟수와 차례
   return A;
 })();
 const PIC_TAG = 'class="px" viewBox="-3 -3 106 106" aria-hidden="true"';

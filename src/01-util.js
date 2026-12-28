@@ -32,6 +32,7 @@ const Store = {
     return {
       v: 1, name: '', cap: 0, pup: 'cream', stage: 0, ch: 0,
       xp: 0, free: 0, back: 0, breast: 0, fly: 0, dive: 0,      // 선수 경험치, 영법별 점수
+      says: 1,                                                  // 「Coach says」 놀이에서 열린 묶음(SAY_PACKS)
       medals: {}, best: {}, lose: {}, words: {}, seen: {},
       set: { sfx: true, bgm: true, voice: true, open: false },
       n: { plays: 0, ok: 0, bad: 0, sink: 0, yellow: 0, red: 0, hit: 0 }
@@ -46,7 +47,7 @@ const Store = {
     for (const k in out.words) { const w = out.words[k]; if (!obj(w) || !Number.isFinite(w.ok) || !Number.isFinite(w.bad)) delete out.words[k]; else out.words[k] = { ok: w.ok, bad: w.bad, t: w.t || 0 }; }
     for (const k in out.medals) if (![1, 2, 3].includes(out.medals[k])) delete out.medals[k];
     for (const o of [out.best, out.lose]) for (const k in o) if (!Number.isFinite(o[k])) delete o[k];
-    out.stage = clamp(Math.floor(out.stage), 0, 2); out.ch = Math.floor(out.ch); out.name = out.name === '\uBABD\uC774' ? NO_NAME : out.name.slice(0, NAME_MAX);      // 예전 판에서 이름을 비웠을 때 넣어 주던 우리말 이름은 영어 이름으로 바꾼다
+    out.says = Math.max(1, Math.floor(out.says)); out.stage = clamp(Math.floor(out.stage), 0, 2); out.ch = Math.floor(out.ch); out.name = out.name === '\uBABD\uC774' ? NO_NAME : out.name.slice(0, NAME_MAX);      // 예전 판에서 이름을 비웠을 때 넣어 주던 우리말 이름은 영어 이름으로 바꾼다
     return out;
   },
   load() { let d = null; try { d = JSON.parse(localStorage.getItem(this.key)); } catch (e) { } this.d = this.fix(d && typeof d === 'object' ? d : {}); },

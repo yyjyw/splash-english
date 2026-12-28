@@ -1,9 +1,9 @@
-// 화면 없이 확인할 수 있는 것들: 영어 문제, 이야기, 경기 규칙, 잠수, 저장.   사용: node tests/logic_check.js   (몇 초)
+// 화면 없이 확인할 수 있는 것들: 영어 문제, 이야기, 경기 규칙, 잠수, 저장.   사용: node tests/logic_check.js [검사 이름]   (몇 초)
 const X = require('./load.js')(), run = require('./sim.js')(X), { Rand, Store, Quiz, WordBook, STORY, WHO, STROKES, STROKE_IDS, MEETS, MEET, MEDLEY, RIVALS, PUPS, MY_PUPS, CAPS, COUNTRIES, ITEMS, FOULS, TUNE, BEAN_SAYS, COLORS, SWIM_WORDS, COACH_WORDS, RIDDLES, Race, DiveRun, diveWords } = X;
 const fs = require('fs'), path = require('path'), HAN = /[\u1100-\u11ff\u3130-\u318f\uac00-\ud7a3]/;
 // 그림 글 안의 '#이름' 이 모두 그림 사전(02-pics.js)·모자 색·나라에 있는지
 const drawn = e => (e || '').split(' ').every(t => { if (t[0] !== '#') return !/[a-z]/.test(t); const [k, v] = t.slice(1).split('-'); return k === 'cap' ? v === undefined || COLORS.some(c => c[0] === v) || /^[0-9a-f]{6}$/i.test(v) : k === 'flag' ? COUNTRIES.some(c => c[0] === v) : !!X.PICS[k]; });
-let bad = 0, n = 0; const ok = (c, msg) => { n++; if (!c) { bad++; if (bad < 40) console.log('  ✗ ' + msg); } }, part = (name, f) => { const b = bad, m = n; f(); console.log((bad === b ? 'PASS ' : 'FAIL ') + name + ' (' + (n - m) + '가지)'); };
+let bad = 0, n = 0; const ok = (c, msg) => { n++; if (!c) { bad++; if (bad < 40) console.log('  ✗ ' + msg); } }, only = process.argv[2], part = (name, f) => { if (only && !name.includes(only)) return; const b = bad, m = n; f(); console.log((bad === b ? 'PASS ' : 'FAIL ') + name + ' (' + (n - m) + '가지)'); };
 Rand.seed(20); Store.load();
 
 part('영어 문제: 보기·정답·풀이가 온전한지', () => {
@@ -80,12 +80,47 @@ part('잠수: 낱말을 끝까지 모을 수 있는지', () => {
   ok(sum / runs < 65, '잠수가 평균으로 너무 김 ' + (sum / runs).toFixed(0));
 });
 
+part('「Coach says」: 시키는 말마다 몸짓·그림·소리가 있는지', () => {
+  const { MOVES, MOVE, SAY_PACKS, SAY_MAX, Moves, Snd, PICS } = X, ids = MOVES.map(m => m[0]); let snd = 0; Snd.tone = Snd.hiss = () => { snd++; }; ok(new Set(ids).size === MOVES.length && new Set(MOVES.map(m => m[1])).size === MOVES.length, '이름이나 말이 겹침');
+  for (const [id, say, pack, not, short] of MOVES) {
+    ok(Moves.has(id) && PICS.DO[id] && drawn('#do-' + id), id + ' 몸짓이나 그림'); snd = 0; Snd.act(id, 0); ok(snd > 0, id + ' 소리'); ok(/^[a-z' ]+$/.test(say) && [1, 2, 3, 5, 6].includes(pack), id + ' 말과 묶음'); ok(drawn(WordBook.art[X.bigFirst(say) + '!']) && WordBook.art[X.bigFirst(say) + '!'], id + ' 낱말장 그림');
+    for (const k of not ? not.split(' ') : []) ok(MOVE[k] && k !== id, id + ' 함께 내지 않을 것 ' + k); if (short) for (let n = 2; n <= 4; n++) ok(Object.keys(WordBook.art).some(k => k.startsWith(X.bigFirst(short) + ' ') && WordBook.art[k] === `#do-${id} #n-${n}`), id + ' 횟수 그림');
+    const L = [[id, 1]], B = Moves.beats(L), T = Moves.total(L); ok(T > .9 && T < 3 && B.length && B.every((b, i) => b.t > 0 && b.t < T && (!i || b.t > B[i - 1].t)), id + ' 길이와 박자 ' + T.toFixed(1)); ok(Moves.at(L, 0)[0] === id && !Moves.at(L, T + .01), id + ' 차례');
+    if (id !== 'swim') for (const loop of [false, true]) for (let t = 0; t < T + .3; t += .07) { const p = Moves.pose(id, t, 1, t, 0, 'flop', loop); ok([p.pitch, p.yaw, p.lean, p.hop, ...p.A.flat(), ...p.L.flat(), ...p.head, ...p.arm].every(Number.isFinite), id + ' 자세에 숫자가 아닌 값'); }
+  }
+  ok(SAY_PACKS.length === SAY_MAX + 1 && [1, 2, 3, 5, 6].every(k => X.packMoves(k).length >= 5), '묶음'); SAY_PACKS.slice(1).forEach((p, i) => { ok(p[0] && drawn(p[1]), i + 1 + '번 묶음의 보기'); if (p[2]) for (const x of p[2].split(' ')) ok(MOVE[x.split('.')[0]] && +x.split('.')[1] > 0, '보기 몸짓 ' + x); });
+});
+
+part('「Coach says」: 말과 정답이 맞고, 끝까지 가는지', () => {
+  const { SaysRun, SAYS_TUNE: T, MOVE, MOVES, SAY_MAX, rand } = X, id = Object.fromEntries(MOVES.map(m => [m[1], m[0]])), short = Object.fromEntries(MOVES.filter(m => m[4]).map(m => [m[4], m[0]])), TIMES = { two: 2, three: 3, four: 4 }, kinds = new Set();
+  // 영어 문장을 거꾸로 풀어서 할 일을 알아낸다: 게임이 정한 정답과 같아야 한다
+  const read = s => { let m; if ((m = s.match(/^(\w+) (two|three|four) times$/))) return [[short[m[1]], TIMES[m[2]]]]; if ((m = s.match(/^before you (.+), (.+)$/))) return [[id[m[2]], 1], [id[m[1]], 1]]; if ((m = s.match(/^after you (.+), (.+)$/))) return [[id[m[1]], 1], [id[m[2]], 1]]; if ((m = s.match(/^(.+), then (.+)$/))) return [[id[m[1]], 1], [id[m[2]], 1]]; if ((m = s.match(/^(.+), (.+), and (.+)$/))) return m.slice(1).map(x => [id[x], 1]); return [[id[s], 1]]; };
+  for (let lv = 1; lv <= SAY_MAX; lv++) for (let stage = 0; stage < 3; stage++) for (let g = 0; g < 40; g++) {
+    const acc = [1, .9, .6, 0][g % 4], known = g % 8 < 4, r = new SaysRun({ lv, stage, fresh: !known, known: () => known }), seen = {}; let k = 0, sos = 0, late = 0, wrong = 0, demo = 0, prev = '';
+    while (r.state !== 'done' && k++ < 80) {
+      const fall = r.state === 'fall', i = r.i, q = r.question(), key = lv + '묶음 「' + q.say + '」'; ok(q.opts.length >= 3 && q.opts.length <= 4 && new Set(q.opts.map(o => o.e)).size === q.opts.length, key + ' 보기'); ok(q.opts[q.a].act === q.act && q.opts.every(o => o.act && drawn(o.e)), key + ' 정답 자리와 그림');
+      ok(q.say === `Coach says, ${q.say.slice(12, -1)}!` && q.line === X.bigFirst(q.say.slice(12)), key + ' 말과 글'); ok(JSON.stringify(read(q.say.slice(12, -1))) === JSON.stringify(q.act), key + ' 정답이 말과 다름 ' + JSON.stringify(q.act)); ok(q.keep.length === q.act.length && q.keep.every(s => WordBook.art[s]), key + ' 낱말장에 적을 말');
+      const one = q.act.length === 1; if (one) for (const o of q.opts) if (o.act !== q.act) ok(o.act[0][0] === q.act[0][0] ? o.act[0][1] !== q.act[0][1] : !MOVE[q.act[0][0]].not.includes(o.act[0][0]) && !MOVE[o.act[0][0]].not.includes(q.act[0][0]), key + ' 헷갈리는 보기 ' + o.e); ok(q.act.every(a => MOVE[a[0]].pack <= lv || fall || lv < 5), key + ' 아직 안 배운 말');
+      ok(q.limit > 6 && q.limit < 26 && q.hintAt < q.limit && q.helpAt < q.limit, key + ' 시간 ' + q.limit); if (q.demo) { demo++; ok(!known && !q.fast && !fall, key + ' 콩이가 보여 줄 때가 아님'); } kinds.add(one ? q.act[0][1] > 1 ? 'times' : 'one' : /before|after/.test(q.say) ? 'before' : q.act.length > 2 ? 'three' : 'then');
+      ok(fall && r.sos ? q.line === prev : q.line !== prev, key + ' 같은 말이 잇달아 나옴(구조 신호는 맞힐 때까지 같은 말) ' + prev); prev = q.line; if (!fall) { seen[q.line] = (seen[q.line] || 0) + 1; ok(seen[q.line] <= 3, key + ' 너무 자주 나옴 ' + seen[q.line]); } const good = rand() < acc, slow = !good && rand() < .3; r.answer(good, slow); if (fall) { sos++; ok(good || r.i === i, '구조 문제는 차례를 세지 않는다'); if (r.state !== 'fall') ok(r.gulp === 0, '구조된 뒤 물을 다 뱉음'); } else { if (slow) late++; else if (!good) wrong++; ok(r.i === i + 1, key + ' 차례'); if (r.dad && r.dad !== 'fall' && r.dad !== 'back') ok(!q.act.some(a => a[0] === r.dad), key + ' 아빠가 틀려야 하는데 맞음'); } ok(r.gulp <= T.gulps, '물'); ok(r.dad !== 'fall' || r.state !== 'fall', '아빠와 함께 빠지지 않는다'); r.ev.length = 0;
+    }
+    ok(r.state === 'done' && r.marks.length === T.n && r.marks.every(Boolean) && r.nOk + r.nBad + r.nLate === T.n && r.nBad === wrong && r.nLate === late, lv + '묶음 한 판 ' + r.state + ' ' + k); const st = r.stars(); ok(acc === 1 ? st === 3 && !sos : acc ? st >= 1 && st <= 3 : st === 1, `별 ${st} (맞힌 비율 ${acc})`); if (!known && lv < 4) ok(demo > 0, '처음 하는 말은 콩이가 보여 준다');
+  }
+  ok(kinds.size === 5, '말투 다섯 가지 ' + [...kinds]);
+  // 틀린 말은 조금 뒤에 한 번 더 나온다
+  for (let g = 0; g < 60; g++) { const r = new SaysRun({ lv: 1 + g % SAY_MAX, stage: 1 }), q = r.question(); r.answer(false, false); let hit = 0; while (r.state !== 'done') { const p = r.question(); if (p.line === q.line && p.again) { hit++; ok(r.i === T.again, '다시 나오는 때 ' + r.i); } r.answer(true, false); } ok(hit === 1, '틀린 말이 다시 나와야 함 ' + q.line); }
+  // 어느 묶음까지 열리는지
+  const D = Store.d; Store.d = Store.fix({ says: 'x' }); ok(X.saysLv() === 1, '처음에는 1번 묶음'); Store.d.stage = 2; ok(X.saysLv() === T.start[2], '어려운 단계는 더 열려 있다'); Store.d.says = 99; ok(X.saysLv() === SAY_MAX, '끝 묶음'); Store.d.says = 1; Store.d.set.open = true; ok(X.saysLv() === SAY_MAX, '모두 열기'); Store.d = D; ok(X.REWARD.says.xp.every((x, i) => x < X.REWARD.lesson.xp[i]), '점수는 수업보다 적게');
+  // 낱말장: 긴 말은 그 안의 동작으로 적고, 차례만 틀린 것은 틀렸다고 적지 않는다
+  Store.d = Store.fix({}); const q = { keep: ['Jump!', 'Sit down!'], ex: { en: 'Jump, then sit down!' } }, h = Quiz.heat; Quiz.record(q, false); ok(!Object.keys(Store.d.words).length, '차례를 틀림'); Quiz.record(q, true); ok(Store.d.words['Jump!'].ok === 1 && Store.d.words['Sit down!'].ok === 1 && !Store.d.words[q.ex.en] && Quiz.heat === h, '낱말장'); Store.d = D;
+});
+
 part('화면 글씨: 한글이 없고, 쓰는 그림이 모두 있는지', () => {
   const src = path.join(__dirname, '..', 'src'), bare = t => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1').replace(/<!--[\s\S]*?-->/g, '');      // 설명글(주석)은 화면에 안 나오니 뺀다
   for (const f of fs.readdirSync(src)) bare(fs.readFileSync(path.join(src, f), 'utf8')).split('\n').forEach(t => ok(!HAN.test(t), `${f} 에 한글: ${t.trim().slice(0, 120)}`));
   ok(!HAN.test(fs.readFileSync(path.join(src, '..', 'manifest.webmanifest'), 'utf8')), 'manifest 에 한글');
   const look = (v, at) => { if (typeof v === 'string') { for (const t of v.split(' ')) if (/^#[a-z]+(-\w+)?$/.test(t) && !/^#[0-9a-f]{6}$/i.test(t)) ok(drawn(t), at + ' 없는 그림 ' + t); } else if (v && typeof v === 'object') for (const k in v) look(v[k], at + '.' + k); };
-  for (const k of ['WORDS', 'OPPOSITES', 'FILLS', 'REPLIES', 'ORDERS', 'SILLY', 'SWIM_WORDS', 'COACH_WORDS', 'SEQS', 'STROKES', 'DIVE', 'ITEMS', 'FOULS', 'RIVALS', 'STORY', 'BEAN_SAYS', 'HOW', 'STAGES']) look(X[k], k);
+  for (const k of ['WORDS', 'OPPOSITES', 'FILLS', 'REPLIES', 'ORDERS', 'SILLY', 'SWIM_WORDS', 'COACH_WORDS', 'SEQS', 'STROKES', 'DIVE', 'ITEMS', 'FOULS', 'RIVALS', 'STORY', 'BEAN_SAYS', 'HOW', 'STAGES', 'SAY_PACKS']) look(X[k], k);
 });
 
 part('저장: 망가진 값이 들어와도 버티는지', () => {

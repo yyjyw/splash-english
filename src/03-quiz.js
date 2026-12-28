@@ -68,9 +68,9 @@ const Quiz = {
   /* 틀린 낱말은 나중에 다시 나온다 */
   weakWord() { if (!Store.d) return null; const L = Object.keys(Store.d.words).filter(k => Store.d.words[k].bad > Store.d.words[k].ok && WordBook.by[k]); return L.length ? WordBook.by[pick(L)] : null; },
   record(q, ok) {
-    this.note(ok); if (!Store.d || !q.ex) return;
-    const W = Store.d.words, k = q.ex.en; if (k.length > 60) return;
-    const w = W[k] = W[k] || { ok: 0, bad: 0, t: 0 }; ok ? w.ok++ : w.bad++; w.t = Date.now();
+    if (!q.keep) this.note(ok); if (!Store.d || !q.ex) return;
+    // keep: 「Coach says」의 긴 말은 통째로가 아니라 그 안의 동작들을 적는다. 차례를 틀린 것은 낱말을 모르는 것이 아니라서 틀렸다고 적지 않는다
+    const W = Store.d.words; for (const k of q.keep ? (ok || q.keep.length < 2 ? q.keep : []) : [q.ex.en]) { if (k.length > 60) continue; const w = W[k] = W[k] || { ok: 0, bad: 0, t: 0 }; ok ? w.ok++ : w.bad++; w.t = Date.now(); }
     const ks = Object.keys(W); if (ks.length > 400) { ks.sort((a, b) => W[a].t - W[b].t); for (const x of ks.slice(0, ks.length - 400)) delete W[x]; }
   },
 

@@ -117,8 +117,8 @@ const Flags = {
 };
 
 /* ---- 얼굴 그림 ----
-   위 두 줄은 눈(물안경 낀 눈 / 맨눈), 아래 줄은 주둥이에 붙는 입. 0 웃음 1 신남 2 어질어질 3 물먹음·깜짝 4 시무룩 5 씩씩 */
-const FACES = 6;
+   위 두 줄은 눈(물안경 낀 눈 / 맨눈), 아래 줄은 주둥이에 붙는 입. 0 웃음 1 신남 2 어질어질 3 물먹음·깜짝 4 시무룩 5 씩씩 6 눈 감음 7 입 크게 벌림 8 볼 빵빵 */
+const FACES = 9;
 let faceTexture = null;
 function faceTex() {
   return faceTexture || (faceTexture = canvasTex(FACES * 256, 768, g => {
@@ -129,7 +129,7 @@ function faceTex() {
       for (const s of [-1, 1]) {
         const x = 128 + s * X; if (gog) { oval(x, Y, 45, 41, '#26313f'); const gr = g.createLinearGradient(0, Y - 34, 0, Y + 34); gr.addColorStop(0, '#fbffff'); gr.addColorStop(1, '#bdeefc'); oval(x, Y, 37, 33, gr); }
         g.strokeStyle = ink; g.lineWidth = 9;
-        if (f === 1) { g.beginPath(); g.arc(x, Y + 12, 19, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); }                                                                      // ^ ^
+        if (f === 1) { g.beginPath(); g.arc(x, Y + 12, 19, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); } else if (f === 6) { g.beginPath(); g.arc(x, Y - 8, 21, Math.PI * .1, Math.PI * .9); g.stroke(); g.lineWidth = 6; g.beginPath(); for (const a of [.25, .5, .75]) { const c = Math.cos(Math.PI * a), n = Math.sin(Math.PI * a); g.moveTo(x + c * 21, Y - 8 + n * 21); g.lineTo(x + c * 31, Y - 8 + n * 31); } g.stroke(); }                                                                      // ^ ^
         else if (f === 2) { if (!gog) oval(x, Y, 32, 34, '#ffffff'); g.lineWidth = 6.5; g.beginPath(); for (let i = 0; i <= 48; i++) { const a = i * .26, r = 1 + i * .57; g[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * r * s, Y + Math.sin(a) * r); } g.stroke(); }      // 빙글빙글
         else {
           if (!gog) { oval(x, Y, 27, 34, '#ffffff'); g.lineWidth = 3; g.strokeStyle = 'rgba(29,34,51,.28)'; g.beginPath(); g.ellipse(x, Y, 27, 34, 0, 0, TAU); g.stroke(); }
@@ -139,7 +139,8 @@ function faceTex() {
           if (!gog && (f === 0 || f === 3)) { g.lineWidth = 7; g.strokeStyle = 'rgba(29,34,51,.55)'; g.beginPath(); g.arc(x, Y - (f === 3 ? 34 : 26), 20, Math.PI * 1.25, Math.PI * 1.75); g.stroke(); }
         }
         if (gog) { g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 5; g.beginPath(); g.arc(x, Y, 29, Math.PI * 1.08, Math.PI * 1.32); g.stroke(); }
-        oval(128 + s * 88, 162, f === 3 ? 26 : 21, f === 3 ? 20 : 14, f === 3 ? 'rgba(60,170,235,.5)' : 'rgba(255,96,96,.40)');
+        if (f === 8) { oval(128 + s * 84, 170, 41, 38, '#ff9d92'); oval(128 + s * 76, 158, 12, 9, 'rgba(255,255,255,.55)'); g.lineWidth = 6; g.strokeStyle = ink; g.beginPath(); g.ellipse(128 + s * 84, 170, 41, 38, 0, s > 0 ? -.9 : Math.PI * .6, s > 0 ? Math.PI * .4 : Math.PI + .9); g.stroke(); }
+        else oval(128 + s * 88, 162, f === 3 ? 26 : 21, f === 3 ? 20 : 14, f === 3 ? 'rgba(60,170,235,.5)' : 'rgba(255,96,96,.40)');
       }
       g.restore();
     }
@@ -151,6 +152,9 @@ function faceTex() {
       if (f === 2) { g.beginPath(); for (let i = 0; i <= 30; i++) g.lineTo(66 + i * 124 / 30, 106 + Math.sin(i / 30 * TAU * 2) * 13); g.stroke(); }
       if (f === 3) { oval(128, 118, 25, 30, '#8c2432'); g.beginPath(); g.ellipse(128, 118, 25, 30, 0, 0, TAU); g.stroke(); }
       if (f === 4) { g.beginPath(); g.arc(128, 142, 40, Math.PI * 1.18, Math.PI * 1.82); g.stroke(); }
+      if (f === 6) lip(86, 34, 22);
+      if (f === 7) { g.beginPath(); g.ellipse(128, 136, 66, 62, 0, 0, TAU); g.fillStyle = '#8c2432'; g.fill(); g.save(); g.clip(); oval(128, 184, 46, 34, '#ff8793'); g.restore(); g.fillStyle = '#fff'; for (const q of [-1, 1]) { g.beginPath(); g.moveTo(128 + q * 44, 90); g.lineTo(128 + q * 20, 78); g.lineTo(128 + q * 29, 112); g.fill(); } g.beginPath(); g.ellipse(128, 136, 66, 62, 0, 0, TAU); g.stroke(); }
+      if (f === 8) { g.beginPath(); g.moveTo(98, 104); g.quadraticCurveTo(113, 95, 128, 104); g.quadraticCurveTo(143, 113, 158, 104); g.stroke(); }
       if (f === 5) { g.beginPath(); g.moveTo(74, 98); g.quadraticCurveTo(128, 122, 182, 92); g.stroke(); }
       g.restore();
     }
@@ -253,6 +257,11 @@ class Swimmer3 {
   }
   setFace(i) { if (this.fi === i) return; this.fi = i; this.face.material.uniforms.uRect.value.set(i / FACES, this.gog ? 2 / 3 : 1 / 3, 1 / FACES, 1 / 3); this.mouth.material.uniforms.uRect.value.set(i / FACES, 0, 1 / FACES, 1 / 3); }
 
+  // 숨을 참을 때 부풀어 오르는 볼(처음 쓸 때 만든다)
+  puff(on, t) {
+    if (!this.puffs) this.puffs = [-1, 1].map(s => { const m = mesh(paint(ball(.125, .115, .120, 16, 12), '#ffb0a4', .25), this.mat); Ink.add(m); m.position.set(s * .185, -.235, .150); this.head.add(m); return m; });
+    for (const m of this.puffs) { m.visible = on; m.scale.setScalar(1 + Math.sin(t * 22) * .05); }
+  }
   // 어깨·엉덩이 자리에서 손 자리까지 팔을 구부려 놓는다(팔꿈치는 pole 쪽)
   reach(up, fo, S, T, pole, l1, l2, flat) {
     const D = _v1.subVectors(T, S); let d = D.length(); const m = (l1 + l2) * .995; if (d > m) { D.multiplyScalar(m / d); d = m; } if (d < .06) { D.set(0, -.06, 0); d = .06; } const n = _v2.copy(D).divideScalar(d), a = clamp((l1 * l1 + d * d - l2 * l2) / (2 * d), -l1, l1), h = Math.sqrt(Math.max(0, l1 * l1 - a * a));
@@ -261,7 +270,7 @@ class Swimmer3 {
   }
   /* s: 선수 상태(경기 계산의 값과 같은 이름), o: { mode, t(초), dt } */
   pose(s, o) {
-    const t = o.t, q = s.q, ph = s.ph, st = o.mode || s.stroke, r = this.root, W = 1 - q; let y = -.10, pitch = 0, roll = 0, yaw = 0, head = [0, 0, 0], chP = 0, peP = 0, face = 0, legs = null, x = 0, z = 0; const A = this._A, P = this._P; this.hop = 0;
+    const t = o.t, q = s.q, ph = s.ph, st = o.mode || s.stroke, r = this.root, W = 1 - q; let y = -.10, pitch = 0, roll = 0, yaw = 0, head = [0, 0, 0], chP = 0, peP = 0, face = 0, legs = null, x = 0, z = 0; const A = this._A, P = this._P; this.hop = 0; this.mv = null;
     r.rotation.set(0, 0, 0); r.position.set(0, 0, 0);
     const flutter = (amp, n, sp = .02) => [0, 1].map(k => { const w = TAU * (n * ph + k / 2); return [amp * Math.sin(w) + W * .16, sp + W * .10, Math.max(0, amp * 1.7 * Math.sin(w - 1.1)) + W * .22, 0]; }), dolphin = (amp, n, d = 0) => { const w = TAU * n * ph + d, a = [amp * Math.sin(w), .02, Math.max(0, amp * 1.9 * Math.sin(w - 1.0)), 0]; return [a, a]; };
     const arms = (T, off, poleF) => { for (const k of [0, 1]) { const p = loopAt(ARM[T], ph + (k ? off : 0)), f = this._f; f[0] = p[0]; f[1] = p[1]; f[2] = p[2]; if (W > .55 && (T === 'free' || T === 'back')) { const g = loopAt(ARM.flap, ph * 1 + (k ? .5 : 0)), m = smooth(.55, 1, W) * .7; for (let i = 0; i < 3; i++) f[i] = lerp(f[i], g[i], m); } A[k].set((k ? 1 : -1) * f[0], f[1], f[2]); poleF(P[k], k, ph + (k ? off : 0)); } };
@@ -292,27 +301,30 @@ class Swimmer3 {
       pitch = Math.PI / 2; y = 0; const br = Math.sin(t * 2.2) * .02, e = st === 'win'; this.hop = e ? Math.abs(Math.sin(t * 5 + s.i)) * .16 : 0; for (const k of [0, 1]) { const sd = k ? 1 : -1; if (e) A[k].set(sd * (.30 + Math.sin(t * 10 + k) * .04), -.04, .46); else if (st === 'wave' && k) A[k].set(sd * (.30 + Math.sin(t * 7) * .10), -.10, .42); else if (st === 'sad') A[k].set(sd * .10, -.10, -.50); else A[k].set(sd * .26, -.02, -.44 + br); P[k].set(sd, -.2, -.6); } legs = [0, 1].map(k => [0, .06, e ? Math.max(0, .5 - this.hop * 3) : 0, 0]); head = [Math.PI / 2 - (st === 'sad' ? .5 : .06) - Math.PI / 2, Math.sin(t * .9) * .12, Math.sin(t * 1.3) * .06]; face = e || st === 'wave' ? 1 : st === 'sad' ? 3 : 0; chP = br * .6;
     }
     else if (st === 'sit') { pitch = Math.PI / 2; y = 0; const w = o.talk ? Math.sin(t * 11) : Math.sin(t * 2); for (const k of [0, 1]) { const sd = k ? 1 : -1; if (k) A[k].set(-.02, -.30, .16 + w * .03); else A[k].set(sd * .30, -.16 + w * .06, o.talk ? .30 + w * .10 : -.14); P[k].set(sd, .2, -.6); } legs = [0, 1].map(k => [1.35, .30, .9, 0]); head = [-.04 + (o.talk ? w * .05 : 0), Math.sin(t * 1.1) * .14, Math.sin(t * .8) * .10]; face = o.talk && w > 0 ? 1 : 5; }
+    else if (st === 'do') {      // 「Coach says」 놀이의 몸짓: o.id 는 07-moves.js 의 이름, o.T 는 시작하고 지난 시간
+      const b = this.mv = Moves.pose(o.id, o.T || 0, o.n || 0, t, s.i, this.earKind, o.loop); pitch = b.pitch; yaw = b.yaw; x = b.x; y = 0; z = b.z; chP = b.chP; peP = b.peP; head = b.head; legs = b.L; face = b.face; this.hop = b.hop; for (const k of [0, 1]) { A[k].set(...b.A[k]); P[k].set(...b.P[k]); }
+    }
     // 서툴수록 몸이 흔들린다
     if (['free', 'back', 'breast', 'fly'].includes(st)) { roll += Math.sin(t * 5.3 + s.i) * .22 * sway; yaw = Math.sin(t * 3.1 + s.i * 2) * .16 * sway; x = Math.sin(t * 2.3 + s.i) * .10 * sway; y += Math.sin(t * 4.1) * .03 * sway; if (s.slowT > 0 && s.gulp) face = 3; if (s.combo >= 3) face = 1; if (s.ink > 0 || s.stun > 0) face = 2; }
-    if (o.face != null) face = o.face; this.setFace(face);
-    r.position.set(x, y, z); r.rotation.set(-pitch, yaw, 0, 'YXZ'); this.apply(roll, chP, peP, head, legs, s, st);
+    if (o.face != null) face = o.face; this.setFace(face); if (face === 8 || this.puffs) this.puff(face === 8, t);
+    r.position.set(x, y, z); r.rotation.set(-pitch, yaw, 0, 'YXZ'); if (this.mv && this.mv.lean) r.quaternion.premultiply(_q1.setFromAxisAngle(_Z, this.mv.lean)); this.apply(roll, chP, peP, head, legs, s, st);
   }
-  // 발바닥이 물건 위(높이 top)에 닿도록 세운다
-  ground(top) { this.root.updateMatrix(); let m = 9; for (const l of this.leg) m = Math.min(m, _v1.copy(l.ft.position).applyMatrix4(this.root.matrix).y); this.g.position.y = top + (-m + .05) * this.size + this.hop; }
+  // 발바닥(앉은 자세에서는 엉덩이)이 물건 위(높이 top)에 닿도록 세운다
+  ground(top) { this.root.updateMatrix(); let m = 9; for (const l of this.leg) m = Math.min(m, _v1.copy(l.ft.position).applyMatrix4(this.root.matrix).y); if (this.mv) m = Math.min(m, _v1.copy(this.pelvis.position).applyMatrix4(this.root.matrix).y - .11); this.g.position.y = top + (-m + .05) * this.size + this.hop; }
   apply(roll, chP, peP, head, legs, s, st) {
     const R = _q1.setFromAxisAngle(_Z, roll), c = this.chest, dt = .016, bel = this.bel0 + s.gulp * .30; this.belK = ease(this.belK || 1, bel, 5, dt); const B = this.belK;
     c.position.set(0, 0, .22).applyQuaternion(R); c.quaternion.copy(R).multiply(_q2.setFromAxisAngle(_X, -chP)); this.pelvis.position.set(0, Math.sin(-peP) * .06, -.17).applyQuaternion(R); this.pelvis.quaternion.copy(R).multiply(_q2.setFromAxisAngle(_X, peP));
     this.belly.position.set(0, -(B - 1) * .10, .02).applyQuaternion(R); this.belly.quaternion.copy(R); this.belly.scale.set(1 + (B - 1) * .45, B, 1 + (B - 1) * .5);
     this.head.rotation.set(-head[0], head[2], -head[1], 'YXZ');
-    const cR = c.quaternion, cp = c.position, pR = this.pelvis.quaternion, pp = this.pelvis.position, up = Math.abs(roll) > 2 ? -1 : 1;
+    const cR = c.quaternion, cp = c.position, pR = this.pelvis.quaternion, pp = this.pelvis.position, up = Math.abs(roll) > 2 ? -1 : 1, mv = this.mv, cosP = mv ? Math.cos(mv.pitch) : 0, sinP = mv ? Math.sin(mv.pitch) : 1;
     for (const k of [0, 1]) {
-      const a = this.arm[k], sd = k ? 1 : -1, S = _s1.set(sd * up * .205, .012, .115).applyQuaternion(cR).add(cp), T = _s2.copy(this._A[k]).add(S); this.reach(a.up, a.fo, S, T, this._P[k], L_UP, L_FO, _s3.set(0, 1, 0)); 
+      const a = this.arm[k], sd = k ? 1 : -1, S = _s1.set(sd * up * .205, .012, .115).applyQuaternion(cR).add(cp), T = _s2.copy(this._A[k]).add(S); const sk = mv ? mv.arm[k] : 1; a.up.scale.z = a.fo.scale.z = sk; this.reach(a.up, a.fo, S, T, this._P[k], L_UP * sk, L_FO * sk, _s3.set(0, 1, 0));
       const l = this.leg[k], g = legs[k], H = _s1.set(sd * up * .092, 0, -.10).applyQuaternion(pR).add(pp), th = g[0], sp = g[1] * sd;
       // 다리는 뒤(-z)로 뻗는다. th 만큼 아래로 굽히고 sp 만큼 벌린 뒤 무릎을 kn 만큼 위로 접는다
       const d1 = _d1.set(Math.sin(sp) * Math.cos(th * .5), -Math.sin(th), -Math.cos(th) * Math.cos(sp)).normalize(), a2 = th - g[2], d2 = _d2.set(Math.sin(sp) * Math.cos(a2) * (g[2] > 1 ? .5 : 1) + g[3] * sd * .22, -Math.sin(a2), -Math.cos(a2) * Math.cos(sp)).normalize();
-      aim(l.th, H, d1, _Y); const K = _s2.copy(H).addScaledVector(d1, L_TH * this.lK); aim(l.sh, K, d2, _Y); const F = _s3.copy(K).addScaledVector(d2, L_SH * this.lK), stand = st === 'stand' || st === 'wave' || st === 'win' || st === 'sad' || st === 'mark', d3 = _d3.copy(d2); if (stand) d3.set(sd * .18, -1, st === 'mark' ? .4 : -.05); else d3.x += g[3] * sd * 1.4; aim(l.ft, F, d3.normalize(), stand ? _Z : _Y); l.fin.position.copy(l.ft.position); l.fin.quaternion.copy(l.ft.quaternion); l.fin.visible = s.fins > 0; l.ft.visible = !l.fin.visible;
+      aim(l.th, H, d1, _Y); const K = _s2.copy(H).addScaledVector(d1, L_TH * this.lK); aim(l.sh, K, d2, _Y); const F = _s3.copy(K).addScaledVector(d2, L_SH * this.lK), stand = !!mv || st === 'stand' || st === 'wave' || st === 'win' || st === 'sad' || st === 'mark', d3 = _d3.copy(d2); if (mv) mv.sit ? d3.set(sd * .22, -.25, 1) : d3.set(sd * mv.toe, -sinP, cosP); else if (stand) d3.set(sd * .18, -1, st === 'mark' ? .4 : -.05); else d3.x += g[3] * sd * 1.4; aim(l.ft, F, d3.normalize(), mv ? mv.sit ? _Y : _d2.set(0, cosP, sinP) : stand ? _Z : _Y); l.fin.position.copy(l.ft.position); l.fin.quaternion.copy(l.ft.quaternion); l.fin.visible = s.fins > 0; l.ft.visible = !l.fin.visible;
     }
-    const T = U.uT.value, hap = this.fi === 1 ? 1 : .45; this.tail.rotation.set(0, 0, Math.sin(T * (6 + hap * 9) + s.i) * (.22 + hap * .38)); this.ears.forEach((e, i) => { const f = Math.sin(T * (this.earKind === 'flop' || this.earKind === 'puff' ? 5.2 : 3.1) + i * .7 + s.i * 2), d = i ? 1 : -1; e.rotation.y = e.userData.r + d * f * (this.earKind === 'flop' || this.earKind === 'puff' ? .16 : .05) - d * Math.min(.5, s.v ? s.v * .12 : 0) * (this.earKind === 'flop' ? -1 : 0); });
+    const T = U.uT.value, hap = this.fi === 1 ? 1 : .45; this.tail.rotation.set(0, 0, Math.sin(T * (6 + hap * 9) + s.i) * (.22 + hap * .38) * (mv ? mv.wag > 1 ? 1.9 : 1 : 1)); this.ears.forEach((e, i) => { const f = Math.sin(T * (this.earKind === 'flop' || this.earKind === 'puff' ? 5.2 : 3.1) + i * .7 + s.i * 2), d = i ? 1 : -1; e.rotation.y = e.userData.r + d * f * (this.earKind === 'flop' || this.earKind === 'puff' ? .16 : .05) - d * Math.min(.5, s.v ? s.v * .12 : 0) * (this.earKind === 'flop' ? -1 : 0); });
     if (this.ring) { this.ring.visible = ['free', 'back', 'breast', 'fly', 'stand', 'wave'].includes(st); const up = st === 'stand' || st === 'wave'; this.ring.position.set(this.root.position.x, up ? -.06 : .02, up ? 0 : -.06); }
     this.bub.visible = !!s.shield; if (s.shield) { const w = 1.08 + Math.sin(U.uT.value * 5) * .03; this.bub.scale.set(w * .8, w * .8, w * 1.15); }
     this.mat.uniforms.uFlash.value = s.zap > 0 ? (Math.sin(U.uT.value * 60) > 0 ? .85 : .1) : 0; const ink = s.ink > 0 ? .35 : 1; this.mat.uniforms.uTint.value.setRGB(ink, ink, ink + (1 - ink) * .2);

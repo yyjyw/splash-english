@@ -110,6 +110,8 @@ b, h1, h2, h3 { font-weight: 600; } h2, .bub3 b { text-wrap: balance; }
 .menu .ic { width: 32px; height: 32px; }
 .menu small { font-size: 13px; font-weight: 500; opacity: .85; }
 .menu button:nth-child(1) { background: #ffd9d5; } .menu button:nth-child(2) { background: #bdeefd; } .menu button:nth-child(3) { background: #ffeaa0; }
+/* 「Coach Says」 단추는 아래에 한 줄로 넓게 */
+.menu button:nth-child(4) { position: relative; grid-column: 1 / -1; grid-template-columns: auto auto auto; justify-content: center; align-items: center; gap: 10px; padding: 7px 10px 8px; background: #ffd3ea; } .menu .new { position: absolute; top: -10px; right: 12px; padding: 2px 10px; border: 2.5px solid var(--ink); border-radius: 10px; background: var(--red); color: #fff; font: 700 13px/1.2 var(--en); transform: rotate(5deg); }
 
 /* ---- 경기 계기판 ---- */
 .hud { flex-wrap: wrap; align-items: stretch; row-gap: 7px; }
@@ -191,8 +193,20 @@ b, h1, h2, h3 { font-weight: 600; } h2, .bub3 b { text-wrap: balance; }
 .warnbar { position: absolute; left: 50%; bottom: calc(100% + 4px); transform: translateX(-50%); display: flex; gap: 8px; align-items: center; padding: 6px 16px; border-radius: 99px; background: #ee2b2b; color: #fff; font-size: 18px; white-space: nowrap; animation: shake .25s infinite; }
 .warnbar svg { width: 30px; height: 30px; }
 
+/* ---- 「Coach says」 ----
+   그림을 고르는 놀이라 카드를 낮게, 그림은 크게. rows: 이어서 시키는 말이 나오는 묶음(보기를 한 줄에 하나씩) */
+.marks { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; align-items: center; height: 100%; margin: 0 -13px; } .marks i { height: 15px; border: 2.5px solid var(--ink); border-radius: 7px; background: rgba(255, 255, 255, .75); } .marks .ok { background: #2fd07f; } .marks .bad { background: var(--red); } .marks .now { height: 24px; background: var(--sun); }
+#hud.says { --qh: 226px; } #hud.says.rows { --qh: 322px; } .q.says { min-height: 0; } .q.says .q-head { display: none; }
+.q.says .q-body { flex: none; flex-wrap: nowrap; justify-content: flex-start; min-height: 66px; text-align: left; } .q.says .q-ear { flex: none; width: 74px; padding: 9px 0 8px; border-radius: 21px; } .q.says .q-ear .ic { width: 40px; height: 40px; } .q.says .q-txt { flex: 1; min-width: 0; line-height: 1.1; } .q.says .q-txt.wait { font-size: 25px; color: var(--ink2); }
+.q.says .opt { min-height: 98px; padding: 3px 5px; } .q.says .opt .e { display: block; width: 100%; font-size: 26px; text-align: center; } .q.says .opt .px { display: block; width: 100%; max-width: 100px; height: auto; margin: 0 auto; } .q.says .n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; } .q.says .opts:not(.rows) .px ~ .px { position: absolute; right: 3px; bottom: 3px; width: 40px; }
+.q.says .fb { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto; gap: 0 10px; top: 8px; height: 90px; padding: 7px 16px 8px; } .q.says .fb b { font-size: 20px; } .q.says .fb span:last-child { grid-area: 2 / 1; font-size: 26px; line-height: 1.1; } .q.says .fb .e { grid-area: 1 / 2 / 3; font-size: 58px; white-space: nowrap; }
+.q.says .rows { grid-template-columns: minmax(0, 1fr); gap: 7px; } .q.says .rows .opt { min-height: 66px; padding: 2px 8px; } .q.says .rows .opt .e { font-size: 21px; } .q.says .rows .opt .px { display: inline-block; width: 58px; height: 58px; margin: 0 2px; vertical-align: middle; } .q.says .rows .px + .sp + .px:nth-of-type(even) { width: 30px; height: 30px; }
+.packs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px 7px; } .packs button { display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 52px; padding: 3px 0; border: 3px solid var(--ink); border-radius: 15px; background: #fff; box-shadow: 0 3px 0 var(--ink); font: 700 22px/1 var(--en); } .packs button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); } .packs button[aria-pressed=true] { background: var(--sun); } .packs button[disabled] { border-color: var(--line); background: var(--foam); box-shadow: none; color: #9db0cf; cursor: default; }
+.packs small { display: flex; height: 14px; color: #cfdfec; } .packs small i { display: block; } .packs small .ic { display: block; width: 13px; height: 14px; } .packs .on { color: #ff9d00; } .packs [disabled] small { height: 0; }
+.flatdo { position: absolute; transform: translate(-50%, -50%); pointer-events: none; } .flatdo svg { display: block; width: 100%; height: 100%; }
+
 /* 뜨는 글자·알림·말풍선 */
-.pop { position: absolute; transform: translate(-50%, -50%); font: 700 40px/1 var(--en); color: #fff; -webkit-text-stroke: .20em var(--ink); paint-order: stroke fill; pointer-events: none; white-space: nowrap; animation: pop 1.1s cubic-bezier(.2, 1.5, .4, 1) forwards; }
+.pop { position: absolute; text-align: center; transform: translate(-50%, -50%); font: 700 40px/1 var(--en); color: #fff; -webkit-text-stroke: .20em var(--ink); paint-order: stroke fill; pointer-events: none; white-space: nowrap; animation: pop 1.1s cubic-bezier(.2, 1.5, .4, 1) forwards; }
 .pop.perfect { color: var(--sun); font-size: 52px; } .pop.great { color: #8ff0ff; } .pop.bad { color: #a9d8ff; } .pop.item { color: #ffb0d2; font-size: 31px; }
 .pop small { display: block; font-size: .5em; text-align: center; margin-top: 3px; }
 @keyframes pop { 0% { opacity: 0; transform: translate(-50%, -20%) scale(.4); } 18% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -130%) scale(1); } }
@@ -229,7 +243,7 @@ b, h1, h2, h3 { font-weight: 600; } h2, .bub3 b { text-wrap: balance; }
 .tips { display: grid; gap: 7px; } .tips > * { display: flex; align-items: center; gap: 11px; width: 100%; padding: 7px 13px; border: 2.5px solid var(--line); border-radius: 15px; background: var(--foam); text-align: left; font-size: 15px; line-height: 1.2; color: var(--ink2); } .tips b { display: block; font-size: 19.5px; line-height: 1.15; color: var(--ink); } .tips .ic { color: var(--deep); } .tips .e { margin-left: auto; font-size: 32px; white-space: nowrap; }
 .rowb { display: flex; gap: 10px; } .rowb .btn { flex: 1; padding: 8px 10px; }
 .riv { display: flex; align-items: center; gap: 13px; } .riv .pf { width: 84px; height: 84px; flex: none; } .riv img { width: 34px; border: 2px solid var(--ink); border-radius: 5px; vertical-align: -5px; margin-right: 7px; }
-.riv b { font-size: 30px; font-weight: 700; line-height: 1.1; } .riv small { display: block; margin-top: 3px; color: var(--ink2); font-size: 16px; } .card > .hi { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; font-size: 20px; font-weight: 600; line-height: 1.2; color: var(--deep); } .hi .e { font-size: 32px; white-space: nowrap; }
+.riv b { font-size: 30px; font-weight: 700; line-height: 1.1; } .riv small { display: block; margin-top: 3px; color: var(--ink2); font-size: 16px; } .card > .hi.new { font-size: 18px; } .hi.new .e { font-size: 27px; } .card > .hi { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; font-size: 20px; font-weight: 600; line-height: 1.2; color: var(--deep); } .hi .e { font-size: 32px; white-space: nowrap; }
 .gobtn { display: grid; place-items: center; width: 100%; min-height: 128px; border: 4px solid var(--ink); border-radius: 34px; background: #ff8a80; box-shadow: 0 7px 0 var(--ink); font: 700 34px/1.1 var(--en); } .gobtn small { display: block; font-size: 19px; font-weight: 600; } .gobtn.on { background: #2fe08a; font-size: 58px; animation: pulse .3s infinite; }
 .gobtn:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--ink); }
 
@@ -282,6 +296,7 @@ h3 { font-size: 16px; color: var(--ink2); }
   #tale .dock { top: auto; left: var(--sl); right: var(--sr); width: auto; max-width: 720px; margin: 0 auto; display: block; } #tale .top { right: var(--sr); } .say .t { font-size: 22px; } .say .p { margin-top: 3px; font-size: 28px; } .say { padding: 19px 18px 10px; }
   #sea .top { right: var(--sr); }
   .gobtn { min-height: 160px; }
+  #hud.says, #hud.says.rows { --qh: 0px; } .q.says .opt { min-height: 70px; } .q.says .rows .opt { min-height: 54px; } .q.says .rows .opt .px { width: 46px; height: 46px; } .q.says .q-txt.wait { font-size: 21px; } .menu button:nth-child(4) { padding: 4px 8px 5px; } .packs { gap: 6px; } .packs button { min-height: 44px; font-size: 19px; border-radius: 13px; }
 }
 /* ---- 넓은 화면: 문제와 보기를 나란히 ---- */
 @media (min-width: 900px) and (min-height: 561px) {
@@ -290,6 +305,7 @@ h3 { font-size: 16px; color: var(--ink2); }
   .q { display: grid; grid-template-columns: 1fr 1.25fr; grid-template-rows: auto auto 1fr; gap: 9px 20px; padding: 14px 20px 18px; } .q-head, .q-time { grid-column: 1 / -1; } .q .opts { align-content: center; } .q-emo { font-size: 104px; } .q-emo:only-child { font-size: 128px; } .q-txt { font-size: 42px; } .q-txt.mid { font-size: 32px; } .q-txt.long { font-size: 27px; } .q-hint { font-size: 60px; } .q-hint:only-child { font-size: 76px; }
   .opt { min-height: 64px; font-size: 24px; } .fb { left: 20px; right: 20px; top: 13px; }
   .home { grid-template-columns: 1.25fr 1fr; align-items: stretch; } #lobby .dock { max-width: 900px; } .menu { grid-template-columns: 1fr; } .menu button { grid-template-columns: 40px 1fr auto; justify-items: start; align-items: center; padding: 8px 18px; font-size: 21px; gap: 10px; }
+  #hud.says { --qh: 176px; } #hud.says.rows { --qh: 262px; } .q.says .q-body { align-content: center; } .q.says .fb { top: 31px; bottom: 14px; right: auto; height: auto; width: 376px; } .menu button:nth-child(4) { grid-template-columns: 40px 1fr auto; justify-content: stretch; padding: 8px 18px; } .packs { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 5px; } .packs small .ic { width: 12px; }
   .chap { padding: 18px 22px; } .chap h2 { font-size: 31px; } .chap > .e { font-size: 66px; } #tale .dock { max-width: 820px; } .say .t { font-size: 30px; } .say .p { font-size: 40px; }
   #sheet { place-items: center; padding-bottom: 20px; } .sheet { border-bottom: 3px solid var(--ink); border-radius: 28px; max-height: 88vh; } .sheet > div { padding-bottom: 20px; }
   .rank { font-size: 32px; min-width: 92px; }
@@ -298,8 +314,10 @@ h3 { font-size: 16px; color: var(--ink2); }
 }
 /* 키 작은 전화기: 입학 신청서가 한눈에 들어오게 */
 @media (orientation: portrait) and (max-height: 700px) { .join { gap: 7px; padding: 11px 14px 13px; max-height: 90vh; } .join h2 { font-size: 21px; } .join label { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; } .join input { height: 42px; font-size: 19px; } .join .pick button { height: 46px; } #joinCap button { height: 42px; } .join .pick svg.pf { height: 38px; } .join .stages small { display: none; } }
+@media (orientation: portrait) and (max-height: 700px) { #hud.says { --qh: 214px; } #hud.says.rows { --qh: 288px; } .q.says { gap: 6px; } .q.says .q-body { min-height: 60px; } .q.says .q-ear { padding: 6px 0 5px; } .q.says .fb { height: 82px; } .q.says .rows .opt { min-height: 57px; } .q.says .rows .opt .px { width: 50px; height: 50px; } }
+@media (orientation: portrait) and (max-height: 600px) { #hud.says.rows { --qh: 258px; } .q.says .rows .opt { min-height: 47px; } .q.says .rows .opt .px { width: 42px; height: 42px; } }
 @media (max-width: 374px), (orientation: landscape) and (max-width: 700px) { .join .stages .e { display: block; } }
-@media (max-width: 374px) { .rank { min-width: 60px; font-size: 23px; padding: 0 6px; } .q-emo { font-size: 62px; } .menu button { font-size: 16px; } }
+@media (max-width: 374px) { #hud.says #left b { display: none; } .rank { min-width: 60px; font-size: 23px; padding: 0 6px; } .q-emo { font-size: 62px; } .menu button { font-size: 16px; } }
 @media (hover: hover) and (pointer: fine) { .opt:hover { background: #fff3b8; } .done .opt:hover { background: var(--foam); } .done .opt.yes:hover { background: #b9f3cf; } .done .opt.no:hover { background: #ffd0cd; } .btn:hover, .sq:hover, .it:hover:not([disabled]) { filter: brightness(1.04); } }
 @media (hover: none) { .opt kbd { display: none; } .opts.long .opt { padding-left: 16px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; } .pop, .foul { animation-duration: 1.6s !important; } }
@@ -418,6 +436,7 @@ const Store = {
     return {
       v: 1, name: '', cap: 0, pup: 'cream', stage: 0, ch: 0,
       xp: 0, free: 0, back: 0, breast: 0, fly: 0, dive: 0,      // 선수 경험치, 영법별 점수
+      says: 1,                                                  // 「Coach says」 놀이에서 열린 묶음(SAY_PACKS)
       medals: {}, best: {}, lose: {}, words: {}, seen: {},
       set: { sfx: true, bgm: true, voice: true, open: false },
       n: { plays: 0, ok: 0, bad: 0, sink: 0, yellow: 0, red: 0, hit: 0 }
@@ -432,7 +451,7 @@ const Store = {
     for (const k in out.words) { const w = out.words[k]; if (!obj(w) || !Number.isFinite(w.ok) || !Number.isFinite(w.bad)) delete out.words[k]; else out.words[k] = { ok: w.ok, bad: w.bad, t: w.t || 0 }; }
     for (const k in out.medals) if (![1, 2, 3].includes(out.medals[k])) delete out.medals[k];
     for (const o of [out.best, out.lose]) for (const k in o) if (!Number.isFinite(o[k])) delete o[k];
-    out.stage = clamp(Math.floor(out.stage), 0, 2); out.ch = Math.floor(out.ch); out.name = out.name === '\uBABD\uC774' ? NO_NAME : out.name.slice(0, NAME_MAX);      // 예전 판에서 이름을 비웠을 때 넣어 주던 우리말 이름은 영어 이름으로 바꾼다
+    out.says = Math.max(1, Math.floor(out.says)); out.stage = clamp(Math.floor(out.stage), 0, 2); out.ch = Math.floor(out.ch); out.name = out.name === '\uBABD\uC774' ? NO_NAME : out.name.slice(0, NAME_MAX);      // 예전 판에서 이름을 비웠을 때 넣어 주던 우리말 이름은 영어 이름으로 바꾼다
     return out;
   },
   load() { let d = null; try { d = JSON.parse(localStorage.getItem(this.key)); } catch (e) { } this.d = this.fix(d && typeof d === 'object' ? d : {}); },
@@ -442,10 +461,11 @@ const Store = {
 /* ===== 그림 사전 =====
    화면에 우리말이 없으니 뜻은 그림이 알려 준다. 이모지로 나타내기 어려운 말(팔을 위로!, 깊은, 상자 안에 …)은 여기에 직접 그렸다.
    낱말·이야기 자료의 그림 자리에 쓰는 법:  '🐶' 이모지 그대로   '#deep' 여기 있는 그림   '#cap-red' 그 색 수영 모자(COLORS, '#cap' 만 쓰면 주인공이 쓴 모자)   '#flag-kr' 국기   '#month-3' 3월, '#day-2' 월요일
-   여러 개를 나란히 놓으려면 띄어 쓴다: '👕 💦'
+   '#do-jump' 내 강아지의 몸짓(DO).   여러 개를 나란히 놓으려면 띄어 쓴다: '👕 💦'
    둘을 견주는 그림(big ↔ small)은 말하는 쪽만 색칠하고 다른 쪽은 흐리게 그린다. */
 const PICS = (() => {
-  const K = '#17306b', RED = '#ff5a4e', SUN = '#ffd21f', FUR = '#f8dfb0', EAR = '#e2a65c', SEA = '#58cdf3', LINE = 'stroke-linejoin="round" stroke-linecap="round"', ST = (w = 4, c = K) => `stroke="${c}" stroke-width="${w}" ${LINE}`;
+  let FUR = '#f8dfb0', EAR = '#e2a65c', ME = null;      // ME 가 있으면 cream 대신 지금 고른 강아지로 그린다(아래 mine)
+  const K = '#17306b', RED = '#ff5a4e', SUN = '#ffd21f', SEA = '#58cdf3', LINE = 'stroke-linejoin="round" stroke-linecap="round"', ST = (w = 4, c = K) => `stroke="${c}" stroke-width="${w}" ${LINE}`;
   const P = (d, f = 'none', s = ST()) => `<path d="${d}" fill="${f}" ${s}/>`, C = (x, y, r, f, s = ST()) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${s}/>`, R = (x, y, w, h, r, f, s = ST()) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${s}/>`;
   const T = (t, x, y, z, f = K) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="${z}" fill="${f}">${t}</text>`, at = (x, y, s, rot = 0, sx = 1) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s * sx} ${s})">`;
   const limb = (d, w = 8, f = FUR) => P(d, 'none', ST(w + 7)) + P(d, 'none', ST(w, f)), flip = s => `<g transform="matrix(-1 0 0 1 100 0)">${s}</g>`, both = s => s + flip(s), drop = (x, y, s = 1) => at(x, y, s) + P('M0-9C5-3 7 0 7 4A7 7 0 0 1-7 4C-7 0-5-3 0-9z', '#7fe3ff', ST(3)) + '</g>', bub = (x, y, r) => C(x, y, r, '#e9fbff', ST(3)) + P(`M${x - r * .5} ${y - r * .1}q${r * .1}-${r * .4} ${r * .5}-${r * .45}`, 'none', ST(2.4, '#fff'));
@@ -454,17 +474,18 @@ const PICS = (() => {
   const arrow = (x, y, a, n, f = SUN) => at(x, y, 1, a) + P(`M0-6H${n - 15}V-15L${n + 3} 0 ${n - 15} 15V6H0z`, f, ST(4)) + '</g>';
   // 강아지 머리(가운데가 0,0, 반지름 22). m 표정: '' 웃음 / open 입 벌림 / puff 볼 빵빵 / shut 눈 감음 / up 위를 봄 / sad 시무룩 / hard 낑낑 / flat 흐린 쪽(견주는 그림)
   const head = (x, y, s = 1, m = '', cap = RED, rot = 0) => {
+    if (ME && m !== 'flat' && typeof pupFace === 'function') return at(x, y, s * .69, rot) + `<g transform="translate(-50 -52)">${pupFace(ME.p, { cap: ME.cap, mood: m }).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g></g>`;
     const g = m === 'flat', L = g ? '#a9bacf' : K, w = 4 / Math.max(s, .55), Z = ST(w, L), fur = g ? '#eef3f8' : FUR, ear = g ? '#dde6ef' : EAR, e = 'M-19-10Q-36-12-33 10-24 14-17 4z', E = P(e, ear, Z) + `<g transform="scale(-1 1)">${P(e, ear, Z)}</g>`, dot = (x, y, r = 3.4) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${L}"/>`, arc = (x, u) => P(`M${x - 4} ${u ? 3 : 1}q4 ${u ? -5 : 5} 8 0`, 'none', ST(w * .85, L));
     const eyes = m === 'shut' ? arc(-8) + arc(8) : m === 'up' ? C(-8, 0, 5.5, '#fff', ST(w * .7)) + C(8, 0, 5.5, '#fff', ST(w * .7)) + dot(-8, -3, 2.8) + dot(8, -3, 2.8) : m === 'hard' ? P('M-12-2l8 4-8 3M12-2l-8 4 8 3', 'none', ST(w * .85)) : dot(-8, 1) + dot(8, 1);
     const mouth = m === 'open' ? `<ellipse cx="0" cy="15" rx="5.500" ry="5.500" fill="#b8323c" ${ST(w * .7)}/>` : m === 'puff' ? C(-14, 11, 8, '#ffc4b4', ST(w * .7)) + C(14, 11, 8, '#ffc4b4', ST(w * .7)) + P('M-3 15h6', 'none', ST(w * .8)) : m === 'sad' || m === 'hard' ? P('M-6 17q6-6 12 0', 'none', ST(w * .8)) : P('M-6 13q6 6 12 0', 'none', ST(w * .8, L));
     return at(x, y, s, rot) + E + C(0, 0, 22, fur, Z) + P('M-22-4Q-23-25 0-25T22-4Q0-14-22-4z', g ? '#d3deea' : cap, Z) + eyes + mouth + `<ellipse cx="0" cy="8" rx="4.500" ry="3.200" fill="${L}"/></g>`;
   };
   // 선 강아지: 팔 두 개의 길(왼쪽 어깨 38,58 / 오른쪽 어깨 62,58)과 표정을 정한다
-  const stand = (l, r, m = '', shirt = '#1d9bf0', y = 0) => at(0, y, 1) + limb('M43 80 42 92') + limb('M57 80 58 92') + limb(l) + limb(r) + P('M37 56Q50 50 63 56L65 82Q50 88 35 82z', shirt) + head(50, 34, .95, m) + '</g>';
+  const suit = () => ME ? ME.suit : '#1d9bf0', stand = (l, r, m = '', shirt = suit(), y = 0) => at(0, y, 1) + limb('M43 80 42 92') + limb('M57 80 58 92') + limb(l) + limb(r) + P('M37 56Q50 50 63 56L65 82Q50 88 35 82z', shirt) + head(50, 34, .95, m) + '</g>';
   // 물통(옆에서 본 수영장): y 가 물 높이
   const tank = (y, f = SEA) => P(`M6 ${y}q11-8 22 0t22 0t22 0t22 0V82a12 12 0 0 1-12 12H18a12 12 0 0 1-12-12z`, f), sea = (f = SEA) => R(5, 5, 90, 90, 20, f), wav = (x, y, n = 1) => P(`M${x} ${y}q6-5 12 0t12 0`.repeat(1) + (n > 1 ? `t12 0` : ''), 'none', ST(3, '#fff'));
   // 옆에서 본 헤엄: 몸이 물에 누워 있다
-  const swim = (m = '', legs = 'M30 58 14 50M30 60 14 68', arm = '') => limb(legs, 7) + P('M26 58Q30 46 52 48L60 62Q44 72 30 68 24 64 26 58z', '#1d9bf0') + arm + head(68, 46, .86, m);
+  const swim = (m = '', legs = 'M30 58 14 50M30 60 14 68', arm = '') => limb(legs, 7) + P('M26 58Q30 46 52 48L60 62Q44 72 30 68 24 64 26 58z', suit()) + arm + head(68, 46, .86, m);
   const splash = (x, y, s = 1) => at(x, y, s) + P('M-14 6Q-16-6-8-2-8-16 0-10 6-18 8-4 16-8 14 6z', '#c9f5ff', ST(3.4)) + '</g>';
   // 위에서 본 네 가지 영법: 물 위의 몸과 팔다리 모양
   const top = (arms, legs, face, more = '') => sea('#7fdcf8') + P('M16 20h10M74 82h10M14 78h8M80 16h6', 'none', ST(3, '#fff')) + more + limb(legs, 7) + limb(arms, 7) + P('M39 44Q50 38 61 44L58 68Q50 73 42 68z', RED) + (face ? head(50, 28, .72, '') : C(50, 27, 14.5, RED) + P('M50 13v28', 'none', ST(3, '#fff')));
@@ -562,6 +583,50 @@ const PICS = (() => {
     onbox: () => box('#e8a15a', 18, 58, 64, 34) + `<g transform="translate(12 -8) scale(.86)">${P('M12 62Q14 50 24 56 34 60 36 50 24 32 40 24 60 20 62 38 62 44 58 50 74 56 68 68 58 78 36 76 14 76 12 62z', SUN)}${P('M61 34q12 0 13 5-1 6-13 5z', '#ff8a1c')}${C(50, 35, 3, K, 'stroke="none"')}</g>`,
     under: () => limb('M14 34V92M86 34V92', 5, '#c98350') + R(4, 22, 92, 14, 4, '#e8a15a') + P('M34 90Q30 66 44 64L42 50 50 56H60L68 50 67 66Q74 84 68 90z', '#8b99aa') + C(51, 66, 2.6, K, 'stroke="none"') + C(61, 66, 2.6, K, 'stroke="none"') + P('M54 72q2 3 4 0', 'none', ST(3)) + P('M34 88Q22 88 24 74', 'none', ST(5))
   };
+  /* ---- 내 강아지의 몸짓('#do-jump' …): 「Coach says」 놀이의 단추 ----
+     얼굴·털·모자·옷 색은 지금 고른 강아지를 따른다. 주황 줄은 움직임, 분홍 동그라미는 만지는 곳 */
+  const GO = '#ff7a1a', HOT = '#ff3d8b', paw = (x, y, r = 6.5) => C(x, y, r, FUR), moji = (t, x, y, z = 34) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${z}" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif">${t}</text>`;
+  const rays = (x, y, a, b, L, c = GO) => P(L.map(d => { const t = d * Math.PI / 180, q = v => (x + Math.cos(t) * v).toFixed(1) + ' ' + (y + Math.sin(t) * v).toFixed(1); return `M${q(a)}L${q(b)}`; }).join(''), 'none', ST(4.5, c)), hot = (x, y, r) => C(x, y, r, 'none', ST(8, '#fff')) + C(x, y, r, 'none', ST(4.5, HOT)), floor = (x = 16, w = 68, y = 96) => P(`M${x} ${y}h${w}`, 'none', ST(4, '#9db4d0'));
+  // 선 강아지: l·r 팔 길, legs 다리 길, front 면 팔이 몸 앞으로 온다, z 크기(발 쪽이 기준)·x·y·rot 몸 전체를 옮기고 기울인다, hr 고개
+  const doll = ({ l = 'M39 60Q29 66 30 76', r = 'M61 60Q71 66 70 76', legs = ['M43 80 42 92', 'M57 80 58 92'], m = '', x = 0, y = 0, rot = 0, hr = 0, z = 1, front = false, tummy = false }) => { const arms = limb(l) + limb(r); return `<g transform="translate(${x + 50 - 50 * z} ${y + 94 - 94 * z}) scale(${z}) rotate(${rot} 50 60)">` + legs.map(d => limb(d)).join('') + (front ? '' : arms) + P('M37 56Q50 50 63 56L65 82Q50 88 35 82z', suit()) + (tummy ? `<ellipse cx="50" cy="71" rx="13" ry="12" fill="#fff8e8" ${ST(3)}/>` : '') + head(50, 33, .95, m, RED, hr) + (front ? arms : '') + '</g>'; };
+  const zz = (x, y) => T('Z', x, y, 19) + T('z', x - 13, y + 11, 15), note = (x, y, s = 1) => at(x, y, s) + P('M0 0V-20L12-24V-4', 'none', ST(4.5, HOT)) + `<ellipse cx="-4" cy="1" rx="5" ry="4" fill="${HOT}"/><ellipse cx="8" cy="-3" rx="5" ry="4" fill="${HOT}"/></g>`;
+  const big = (m, more = '', x = 50, y = 54, s = 1.3) => head(x, y, s, m) + more, arm = (d, x, y) => limb(d, 9) + paw(x, y, 9);      // big: 얼굴만 크게
+  const DO = {
+    jump: () => floor(26, 48) + doll({ l: 'M39 60Q24 52 20 34', r: 'M61 60Q76 52 80 34', legs: ['M43 80 34 82 38 90', 'M57 80 66 82 62 90'], m: 'happy', z: .84, y: -10 }) + P('M36 88V93M50 86V93M64 88V93', 'none', ST(4.5, GO)) + arrow(90, 74, -90, 34),
+    clap: () => doll({ l: 'M38 60Q26 74 44 72', r: 'M62 60Q74 74 56 72', m: 'happy', front: true }) + paw(45, 71, 7.5) + paw(55, 71, 7.5) + rays(50, 70, 27, 37, [180, 205, 155, 0, 25, -25]),
+    spin: () => P('M14 74Q14 60 50 60T86 74', 'none', ST(6, GO)) + doll({ l: 'M39 60 14 56', r: 'M61 60 86 56', m: 'happy' }) + P('M14 74Q14 88 50 88 66 88 74 85', 'none', ST(10, '#fff')) + P('M14 74Q14 88 50 88 66 88 74 85', 'none', ST(6, GO)) + P('M70 75 86 80 74 93z', GO, ST(3, GO)),
+    sit: () => floor(8, 84) + limb('M44 80Q30 78 24 88', 10) + limb('M56 80Q70 78 76 88', 10) + P('M37 60Q50 54 63 60L66 88Q50 93 34 88z', suit()) + limb('M39 64Q30 72 34 82') + limb('M61 64Q70 72 66 82') + `<ellipse cx="22" cy="86" rx="8" ry="9" fill="${FUR}" ${ST()}/><ellipse cx="78" cy="86" rx="8" ry="9" fill="${FUR}" ${ST()}/>` + head(50, 38, .95) + arrow(92, 22, 90, 32),
+    wave: () => doll({ r: 'M61 60Q80 54 82 34', m: 'happy' }) + paw(82, 32, 8) + P('M70 14Q82 8 93 15M96 26Q100 34 97 43', 'none', ST(4.5, GO)),
+    dance: () => doll({ l: 'M39 60Q26 74 16 64', r: 'M61 60Q74 48 84 30', legs: ['M43 80 32 92', 'M57 80 62 82 72 90'], m: 'happy', rot: -8 }) + note(12, 34) + note(80, 74, .85),
+    sleep: () => R(8, 60, 84, 30, 9, '#8fd6f7') + R(8, 50, 40, 22, 9, '#fff') + head(34, 50, .95, 'shut', RED, -14) + P('M50 62Q70 52 92 62V82Q92 90 84 90H50Q42 76 50 62z', '#5b8def') + P('M58 66q10 10 34 6', 'none', ST(3, '#fff')) + zz(84, 24),
+    swim: () => tank(56) + swim('happy', 'M30 58 12 52M30 60 13 66', '') + limb('M56 56Q62 30 82 28 92 30 94 42', 7) + splash(12, 50, .8),
+    up: () => doll({ l: 'M39 60Q22 50 18 24', r: 'M61 60Q78 50 82 24', m: 'happy' }) + paw(18, 22, 7.5) + paw(82, 22, 7.5) + P('M6 26V8M1 14l5-7 5 7M94 26V8M89 14l5-7 5 7', 'none', ST(4.5, GO)),
+    wide: () => doll({ l: 'M39 61H12', r: 'M61 61H88' }) + paw(12, 61, 7.5) + paw(88, 61, 7.5) + P('M16 44H2M8 37l-7 7 7 7M84 44H98M92 37l7 7-7 7', 'none', ST(4.5, GO)),
+    stomp: () => floor(8, 84, 95) + doll({ l: 'M39 60Q22 58 24 72', r: 'M61 60Q78 58 76 72', legs: ['M43 80 42 91', 'M57 78 74 74 72 84'], m: 'hard', y: -1 }) + rays(42, 92, 13, 22, [180, 205, 0, -25]) + P('M86 72V90M80 84l6 7 6-7', 'none', ST(4.5, GO)),
+    hop: () => floor(36, 28) + doll({ l: 'M39 60Q26 60 20 48', r: 'M61 60Q74 60 80 48', legs: ['M44 80 45 90', 'M57 78 72 78 78 66'], z: .86, y: -8 }) + P('M8 92Q14 74 24 90', 'none', ST(4.5, GO)) + P('M18 86l7 6 3-9', 'none', ST(4.5, GO)),
+    nose: () => big('') + arm('M96 98Q88 78 66 66', 64, 65) + hot(50, 62, 15),
+    ears: () => { const [x, y] = ME && /point|bat|semi/.test(ME.p.ear) ? [27, 25] : [32, 40]; return big('happy', '', 50, 54, 1.12) + both(arm(`M${50 + x - 18} 99Q${50 + x + 16} 86 ${50 + x + 5} ${y + 12}`, 50 + x + 4, y + 9)) + both(hot(50 + x - 1, y, 15)); },
+    head: () => big('', '', 50, 60) + arm('M96 98Q104 40 72 22', 66, 20) + hot(56, 20, 18),
+    tummy: () => doll({ l: 'M39 60Q26 66 28 80', r: 'M62 60Q82 76 58 72', front: true, tummy: true, z: 1.3, y: 11 }) + paw(59, 76, 9) + hot(50, 75, 21),
+    toes: () => floor(10, 80) + limb('M32 44 32 88M42 44 43 88', 9) + `<ellipse cx="30" cy="91" rx="9" ry="5.500" fill="${FUR}" ${ST()}/><ellipse cx="46" cy="91" rx="9" ry="5.500" fill="${FUR}" ${ST()}/>` + limb('M62 48Q66 72 54 84', 7) + P('M26 46Q22 24 46 26L70 38Q74 52 62 56L34 52Q28 52 26 46z', suit()) + head(72, 55, .8, '', RED, 28) + paw(53, 85) + hot(44, 86, 14),
+    eyes: () => big('shut'),
+    mouth: () => big('open'),
+    tail: () => limb('M43 80 42 92') + limb('M57 80 58 92') + limb('M39 60Q29 66 30 76') + limb('M61 60Q71 66 70 76') + P('M37 56Q50 50 63 56L65 82Q50 88 35 82z', suit()) + (ME ? at(50, 33, .655) + `<g transform="translate(-50 -52)">${typeof pupFace === 'function' ? pupFace(ME.p, { cap: ME.cap, mood: 'behind' }).replace(/^<svg[^>]*>|<\/svg>$/g, '') : ''}</g></g>` : head(50, 33, .95)) + limb('M50 74Q58 66 66 74 72 82 82 74', 8, EAR) + P('M78 90Q92 88 94 72M76 60Q86 54 94 58', 'none', ST(4.5, GO)),
+    kick: () => tank(58) + at(7, 2, .96) + swim('happy', 'M30 58 12 46M30 60 14 70') + '</g>' + splash(20, 42, 1.15) + drop(34, 26, .9) + drop(14, 20, .8),
+    bubbles: () => sea() + head(38, 62, 1.1, 'open') + bub(70, 62, 9) + bub(82, 42, 10) + bub(66, 26, 8) + bub(86, 18, 5),
+    breath: () => sea() + head(50, 52, 1.25, 'puff') + wav(12, 18) + wav(64, 90),
+    paddle: () => tank(62) + swim('', 'M30 58 16 58M30 60 18 68') + limb('M50 60Q54 74 66 74M56 58Q70 66 82 64', 7) + P('M72 84q8 5 16-2M88 82l1-7M88 82l-7-1', 'none', ST(4.5, '#fff')),
+    frog: () => floor(6, 44) + `<g transform="translate(1 7) scale(.88)">${limb('M40 72 20 66 26 84', 9)}${limb('M60 72 80 66 74 84', 9)}${P('M38 54Q50 48 62 54L64 76Q50 82 36 76z', suit())}${limb('M42 60 40 80', 7)}${limb('M58 60 60 80', 7)}${head(50, 32, .92, 'happy')}</g>` + P('M8 90Q20 74 34 92', 'none', ST(4.5, GO)) + moji('\u{1F438}', 82, 96, 32),
+    penguin: () => floor(20, 44) + doll({ l: 'M39 60 26 80', r: 'M61 60 74 80', legs: ['M44 82 40 92', 'M56 82 60 88'], rot: -11, x: -8 }) + P('M6 60q-6 10 0 20', 'none', ST(4.5, GO)) + moji('\u{1F427}', 83, 96, 32),
+    crab: () => doll({ l: 'M39 60Q14 62 14 40', r: 'M61 60Q86 62 86 40', legs: ['M43 80 28 80 26 92', 'M57 80 72 80 74 92'] }) + P('M14 42 6 30M14 42 22 30M86 42 78 30M86 42 94 30', 'none', ST(10)) + P('M14 42 6 30M14 42 22 30M86 42 78 30M86 42 94 30', 'none', ST(5, FUR)) + moji('\u{1F980}', 50, 100, 26),
+    bird: () => doll({ l: 'M39 60Q22 60 8 44', r: 'M61 60Q78 60 92 44', legs: ['M44 82 40 90', 'M56 82 60 90'], m: 'happy', z: .88, y: -10 }) + P('M4 62Q8 72 18 74M96 62Q92 72 82 74', 'none', ST(4.5, GO)) + moji('\u{1F426}', 82, 100, 30),
+    elephant: () => floor(16, 48) + doll({ l: 'M39 60Q30 66 34 76', r: 'M62 58Q64 58 64 60', legs: ['M43 80 42 92', 'M57 80 60 92'], x: -10 }) + limb('M42 44Q50 60 66 54 78 48 76 32', 9) + moji('\u{1F418}', 82, 97, 32),
+    monkey: () => doll({ l: 'M39 60Q10 58 18 28 22 18 32 16', r: 'M61 60Q90 64 76 78 70 82 64 76', legs: ['M43 80 32 82 30 92', 'M57 80 68 82 70 92'], m: 'happy', front: true }) + moji('\u{1F435}', 86, 40, 28),
+    lion: () => doll({ l: 'M39 60Q18 60 18 38', r: 'M61 60Q82 60 82 38', m: 'open' }) + P('M12 38 8 28M18 36V25M24 38 28 28M76 38 72 28M82 36V25M88 38 92 28', 'none', ST(4.5)) + moji('\u{1F981}', 84, 98, 32)
+  };
+  const mine = draw => { const f = FUR, e = EAR, c = CAPS[Store.d.cap] || CAPS[0], p = PUPS[Store.d.pup] || PUPS.cream; ME = { p, cap: c[1], suit: c[2] }; FUR = p.fur; EAR = p.dark; try { return draw(); } finally { ME = null; FUR = f; EAR = e; } };
+  A.do = id => DO[id] ? mine(DO[id]) : ''; A.says = () => P('M6 8H94V66H46L26 86 28 66H6z', '#fff') + T('Jump!', 50, 46, 27, HOT) + `<g transform="translate(56 58) scale(.4)">${P('M10 30H78V48H60A24 24 0 1 1 24 46H10z', SUN, ST(9))}</g>`; A.DO = DO;
+  A.n = v => C(50, 50, 44, SUN, ST(7)) + T(v, 50, 73, 66); A.to = () => P('M8 40H54V20L94 50 54 80V60H8z', '#19c9a3', ST(6));      // 횟수와 차례
   return A;
 })();
 const PIC_TAG = 'class="px" viewBox="-3 -3 106 106" aria-hidden="true"';
@@ -1043,6 +1108,57 @@ const COACH_WORDS = [
   ["Don't run by the pool!", '#norun', 4]
 ];
 
+/* ---- 「Coach says」 놀이(10-says.js)에서 시키는 말 ----
+   [이름, 시키는 말, 묶음, 함께 보기로 내지 않을 것들(그림이나 뜻이 비슷해서), 「세 번」처럼 횟수를 셀 때 쓰는 짧은 말]
+     이름: 3D 몸짓(07-moves.js)·소리(05-sound.js 의 act)·단추 그림(02-pics.js 의 '#do-이름')이 모두 이 이름을 쓴다
+     시키는 말: 소문자로 적는다. "Coach says, jump!", "Jump!", "Jump, then sit down!" 처럼 문장은 게임이 만든다
+     묶음: SAY_PACKS 의 번호. 레벨이 오르면 하나씩 열린다 */
+const MOVES = [
+  ['jump', 'jump', 1, 'hop frog', 'jump'],
+  ['clap', 'clap your hands', 1, '', 'clap'],
+  ['spin', 'spin around', 1, 'dance'],
+  ['sit', 'sit down', 1, ''],
+  ['wave', 'wave hello', 1, 'up'],
+  ['dance', 'dance', 1, 'spin monkey'],
+  ['sleep', 'go to sleep', 2, 'eyes'],
+  ['swim', 'swim', 2, 'paddle kick'],
+  ['up', 'put your hands up', 2, 'wave wide bird'],
+  ['wide', 'stretch your arms', 2, 'up bird'],
+  ['stomp', 'stomp your feet', 2, 'hop kick elephant', 'stomp'],
+  ['hop', 'hop on one foot', 2, 'jump stomp frog kick', 'hop'],
+  ['nose', 'touch your nose', 3, ''],
+  ['ears', 'touch your ears', 3, ''],
+  ['head', 'touch your head', 3, ''],
+  ['tummy', 'touch your tummy', 3, ''],
+  ['toes', 'touch your toes', 3, ''],
+  ['eyes', 'close your eyes', 3, 'sleep'],
+  ['mouth', 'open your mouth', 3, 'lion bubbles'],
+  ['tail', 'wag your tail', 5, ''],
+  ['kick', 'kick your legs', 5, 'stomp hop swim paddle', 'kick'],
+  ['bubbles', 'blow bubbles', 5, 'mouth breath'],
+  ['breath', 'hold your breath', 5, 'bubbles'],
+  ['paddle', 'do the doggy paddle', 5, 'swim kick'],
+  ['frog', 'jump like a frog', 6, 'jump hop'],
+  ['penguin', 'walk like a penguin', 6, ''],
+  ['crab', 'walk like a crab', 6, ''],
+  ['bird', 'fly like a bird', 6, 'wide up'],
+  ['elephant', 'walk like an elephant', 6, 'stomp'],
+  ['monkey', 'dance like a monkey', 6, 'dance'],
+  ['lion', 'roar like a lion', 6, 'mouth']
+];
+/* 묶음이 열릴 때 보여 주는 보기: [말, 그림, 몸짓(이름.횟수)]. 1~3·5·6 은 MOVES 의 묶음이고, 4 는 횟수, 7~9 는 이어서 시키기 */
+const SAY_PACKS = [null,
+  ['Jump! Clap your hands!', '#do-jump #do-clap'],
+  ['Stomp your feet! Go to sleep!', '#do-stomp #do-sleep'],
+  ['Touch your nose! Touch your toes!', '#do-nose #do-toes'],
+  ['Jump three times!', '#do-jump #n-3', 'jump.3'],
+  ['Wag your tail! Blow bubbles!', '#do-tail #do-bubbles'],
+  ['Walk like a penguin!', '#do-penguin'],
+  ['Clap your hands, then spin around!', '#do-clap #to #do-spin', 'clap.1 spin.1'],
+  ['Before you jump, clap your hands!', '#do-clap #to #do-jump', 'clap.1 jump.1'],
+  ['Jump, spin around, and sit down!', '#do-jump #do-spin #do-sit', 'jump.1 spin.1 sit.1']
+];
+
 /* 빈칸 채우기: [문장(___ 자리에 답), 답, 틀린 말들, 그림, 난이도] — 그림을 보면 답이 하나여야 한다 */
 const FILLS = [
   ['I ___ a swimmer.', 'am', ['is', 'are'], '#swimmer', 2],
@@ -1310,9 +1426,9 @@ const Quiz = {
   /* 틀린 낱말은 나중에 다시 나온다 */
   weakWord() { if (!Store.d) return null; const L = Object.keys(Store.d.words).filter(k => Store.d.words[k].bad > Store.d.words[k].ok && WordBook.by[k]); return L.length ? WordBook.by[pick(L)] : null; },
   record(q, ok) {
-    this.note(ok); if (!Store.d || !q.ex) return;
-    const W = Store.d.words, k = q.ex.en; if (k.length > 60) return;
-    const w = W[k] = W[k] || { ok: 0, bad: 0, t: 0 }; ok ? w.ok++ : w.bad++; w.t = Date.now();
+    if (!q.keep) this.note(ok); if (!Store.d || !q.ex) return;
+    // keep: 「Coach says」의 긴 말은 통째로가 아니라 그 안의 동작들을 적는다. 차례를 틀린 것은 낱말을 모르는 것이 아니라서 틀렸다고 적지 않는다
+    const W = Store.d.words; for (const k of q.keep ? (ok || q.keep.length < 2 ? q.keep : []) : [q.ex.en]) { if (k.length > 60) continue; const w = W[k] = W[k] || { ok: 0, bad: 0, t: 0 }; ok ? w.ok++ : w.bad++; w.t = Date.now(); }
     const ks = Object.keys(W); if (ks.length > 400) { ks.sort((a, b) => W[a].t - W[b].t); for (const x of ks.slice(0, ks.length - 400)) delete W[x]; }
   },
 
@@ -1439,6 +1555,7 @@ const isOpen = lv => Store.d.set.open || heroLv().n >= lv;
 /* 받는 점수 */
 const REWARD = {
   lesson: { xp: [40, 50, 60], sk: [50, 60, 70] },                       // 수업·잠수: 별 1·2·3개일 때 선수 점수, 영법 점수
+  says: { xp: [20, 30, 40] },                                           // 「Coach says」 한 판(영법 점수는 없다)
   meet: { xp: [1, 0.75, 0.6, 0.4, 0.4, 0.4], out: 0.15, sk: [70, 60, 55, 45, 45, 45] },      // 대회 1~6등: 대회 점수(MEETS 의 xp)에 곱하는 값, 영법 점수
   medley: 0.6                                                           // 혼영은 영법 점수를 네 영법에 이만큼씩 나눠 준다
 };
@@ -1838,6 +1955,20 @@ const Snd = {
   dash() { this.hiss(0.7, { vol: 0.24, f: 400, f2: 3200, q: 1.2 }); this.tone(180, 0.6, { vol: 0.14, f2: 620, type: 'sawtooth' }); },
   dolphin() { for (let i = 0; i < 5; i++) this.tone(rnd(1500, 2100), 0.1, { at: i * 0.09, vol: 0.09, f2: rnd(2500, 3400) }); },
   claw() { for (let i = 0; i < 10; i++) this.tone(300 + i * 22, 0.06, { at: i * 0.09, vol: 0.08, type: 'square' }); },
+  /* 「Coach says」 몸짓의 소리: 이름은 MOVES 와 같고, i 는 몇 번째 박자인지 */
+  act(id, i = 0) {
+    const t = (f, len, o) => this.tone(f, len, Object.assign({ vol: 0.14, type: 'triangle' }, o)), h = (len, o) => this.hiss(len, o), boing = f => t(f, 0.3, { vol: 0.18, f2: f * 2.6 }), boop = f => t(f, 0.14, { vol: 0.2, type: 'sine', f2: f * 1.5 });
+    const A = {
+      jump: () => { boing(260 + i % 2 * 40); t(120, 0.12, { at: 0.42, vol: 0.2, f2: 60 }); }, hop: () => boing(380 + i % 3 * 45), clap: () => { h(0.06, { vol: 0.5, f: 1700, q: 0.9, atk: 0.002 }); h(0.05, { vol: 0.25, f: 3200, q: 0.8, atk: 0.002, at: 0.012 }); },
+      spin: () => h(0.5, { vol: 0.16, f: 500, f2: 2300, q: 1.4, atk: 0.12 }), sit: () => { t(420, 0.22, { f2: 150, vol: 0.18 }); h(0.1, { at: 0.2, vol: 0.2, f: 400, q: 0.6 }); }, wave: () => t([988, 1319, 1175][i % 3], 0.22, { type: 'sine' }), dance: () => { t([523, 659, 784, 659][i % 4], 0.2); t([262, 330, 392, 330][i % 4], 0.16, { vol: 0.1, type: 'square' }); },
+      sleep: () => { t(95, 0.8, { type: 'sawtooth', vol: 0.09, f2: 70 }); t(620, 0.8, { at: 0.9, vol: 0.07, type: 'sine', f2: 1050 }); }, swim: () => h(0.32, { vol: 0.22, f: 1700, f2: 500, q: 0.6 }), up: () => { t(392, 0.3, { f2: 880 }); t(1047, 0.25, { at: 0.24, vol: 0.09 }); }, wide: () => t(170, 0.5, { f2: 330, vol: 0.2 }),
+      stomp: () => { t(100, 0.16, { vol: 0.34, type: 'sine', f2: 45 }); h(0.08, { vol: 0.22, f: 260, q: 0.6, atk: 0.002 }); }, nose: () => { boop(760); boop(900); }, ears: () => { boop(560); t(700, 0.14, { at: 0.16, vol: 0.18, type: 'sine', f2: 1050 }); }, head: () => { for (const k of [0, 1]) t(480, 0.06, { at: k * 0.16, vol: 0.24, type: 'sine', f2: 380 }); }, tummy: () => { t(190, 0.3, { vol: 0.16, type: 'sine', f2: 260 }); t(210, 0.3, { at: 0.34, vol: 0.14, type: 'sine', f2: 150 }); },
+      toes: () => t(880, 0.45, { f2: 220 }), eyes: () => { t(784, 0.4, { vol: 0.09, type: 'sine' }); t(523, 0.6, { at: 0.2, vol: 0.09, type: 'sine' }); }, mouth: () => { t(300, 0.7, { vol: 0.12, type: 'sawtooth', f2: 340, atk: 0.06 }); t(450, 0.7, { vol: 0.06, f2: 510, atk: 0.06 }); }, tail: () => { for (let k = 0; k < 6; k++) h(0.09, { at: k * 0.16, vol: 0.13, f: k % 2 ? 1500 : 1000, q: 1.2 }); },
+      kick: () => h(0.16, { vol: 0.2, f: 1500, f2: 600, q: 0.6 }), paddle: () => h(0.18, { vol: 0.15, f: 1100, f2: 420, q: 0.6 }), bubbles: () => this.bubbles(3, 1.2), breath: () => { h(0.7, { vol: 0.16, f: 500, f2: 2200, q: 1.1, atk: 0.35 }); t(300, 0.5, { at: 1.1, vol: 0.05, type: 'sine', f2: 420 }); },
+      frog: () => { for (const k of [0, 1]) t(170, 0.11, { at: k * 0.13, vol: 0.14, type: 'sawtooth', f2: 300 }); boing(230); }, penguin: () => t(i % 2 ? 330 : 262, 0.12, { vol: 0.16, type: 'square', f2: i % 2 ? 300 : 236 }), crab: () => { for (const k of [0, 1]) t(1500, 0.025, { at: k * 0.07, vol: 0.12, type: 'square' }); }, bird: () => t(2100, 0.13, { vol: 0.08, type: 'sine', f2: 3100 }),
+      elephant: () => { if (i % 4 === 0) { t(330, 0.7, { vol: 0.12, type: 'sawtooth', f2: 720, atk: 0.05 }); t(495, 0.7, { vol: 0.05, type: 'sawtooth', f2: 1080, atk: 0.05 }); } t(75, 0.2, { vol: 0.34, type: 'sine', f2: 42 }); }, monkey: () => { t(420, 0.13, { vol: 0.16, type: 'sine', f2: 700 }); t(460, 0.13, { at: 0.16, vol: 0.14, type: 'sine', f2: 780 }); }, lion: () => { t(120, 1.1, { vol: 0.24, type: 'sawtooth', f2: 62, atk: 0.12 }); h(1.1, { vol: 0.3, f: 420, f2: 180, q: 0.5, atk: 0.14 }); }
+    }; if (A[id]) A[id]();
+  },
   cheer(v = 1) { this.hiss(1.8, { vol: 0.16 * v, f: 1100, f2: 1500, q: 0.6, atk: 0.3 }); for (let i = 0; i < 7; i++) this.tone(rnd(500, 900), 0.4, { at: 0.15 + Math.random() * 0.8, vol: 0.022 * v, type: 'triangle', f2: rnd(800, 1300) }); },
   aww() { this.hiss(1.2, { vol: 0.09, f: 700, f2: 350, q: 0.8, atk: 0.2 }); this.tone(440, 0.9, { vol: 0.05, f2: 290, type: 'triangle' }); },
   levelup() { [523, 659, 784, 1047, 1319].forEach((f, i) => { this.tone(f, 0.3, { at: i * 0.09, vol: 0.16, type: 'triangle' }); this.tone(f * 2, 0.2, { at: i * 0.09, vol: 0.05 }); }); },
@@ -2199,8 +2330,8 @@ const Flags = {
 };
 
 /* ---- 얼굴 그림 ----
-   위 두 줄은 눈(물안경 낀 눈 / 맨눈), 아래 줄은 주둥이에 붙는 입. 0 웃음 1 신남 2 어질어질 3 물먹음·깜짝 4 시무룩 5 씩씩 */
-const FACES = 6;
+   위 두 줄은 눈(물안경 낀 눈 / 맨눈), 아래 줄은 주둥이에 붙는 입. 0 웃음 1 신남 2 어질어질 3 물먹음·깜짝 4 시무룩 5 씩씩 6 눈 감음 7 입 크게 벌림 8 볼 빵빵 */
+const FACES = 9;
 let faceTexture = null;
 function faceTex() {
   return faceTexture || (faceTexture = canvasTex(FACES * 256, 768, g => {
@@ -2211,7 +2342,7 @@ function faceTex() {
       for (const s of [-1, 1]) {
         const x = 128 + s * X; if (gog) { oval(x, Y, 45, 41, '#26313f'); const gr = g.createLinearGradient(0, Y - 34, 0, Y + 34); gr.addColorStop(0, '#fbffff'); gr.addColorStop(1, '#bdeefc'); oval(x, Y, 37, 33, gr); }
         g.strokeStyle = ink; g.lineWidth = 9;
-        if (f === 1) { g.beginPath(); g.arc(x, Y + 12, 19, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); }                                                                      // ^ ^
+        if (f === 1) { g.beginPath(); g.arc(x, Y + 12, 19, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); } else if (f === 6) { g.beginPath(); g.arc(x, Y - 8, 21, Math.PI * .1, Math.PI * .9); g.stroke(); g.lineWidth = 6; g.beginPath(); for (const a of [.25, .5, .75]) { const c = Math.cos(Math.PI * a), n = Math.sin(Math.PI * a); g.moveTo(x + c * 21, Y - 8 + n * 21); g.lineTo(x + c * 31, Y - 8 + n * 31); } g.stroke(); }                                                                      // ^ ^
         else if (f === 2) { if (!gog) oval(x, Y, 32, 34, '#ffffff'); g.lineWidth = 6.5; g.beginPath(); for (let i = 0; i <= 48; i++) { const a = i * .26, r = 1 + i * .57; g[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * r * s, Y + Math.sin(a) * r); } g.stroke(); }      // 빙글빙글
         else {
           if (!gog) { oval(x, Y, 27, 34, '#ffffff'); g.lineWidth = 3; g.strokeStyle = 'rgba(29,34,51,.28)'; g.beginPath(); g.ellipse(x, Y, 27, 34, 0, 0, TAU); g.stroke(); }
@@ -2221,7 +2352,8 @@ function faceTex() {
           if (!gog && (f === 0 || f === 3)) { g.lineWidth = 7; g.strokeStyle = 'rgba(29,34,51,.55)'; g.beginPath(); g.arc(x, Y - (f === 3 ? 34 : 26), 20, Math.PI * 1.25, Math.PI * 1.75); g.stroke(); }
         }
         if (gog) { g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 5; g.beginPath(); g.arc(x, Y, 29, Math.PI * 1.08, Math.PI * 1.32); g.stroke(); }
-        oval(128 + s * 88, 162, f === 3 ? 26 : 21, f === 3 ? 20 : 14, f === 3 ? 'rgba(60,170,235,.5)' : 'rgba(255,96,96,.40)');
+        if (f === 8) { oval(128 + s * 84, 170, 41, 38, '#ff9d92'); oval(128 + s * 76, 158, 12, 9, 'rgba(255,255,255,.55)'); g.lineWidth = 6; g.strokeStyle = ink; g.beginPath(); g.ellipse(128 + s * 84, 170, 41, 38, 0, s > 0 ? -.9 : Math.PI * .6, s > 0 ? Math.PI * .4 : Math.PI + .9); g.stroke(); }
+        else oval(128 + s * 88, 162, f === 3 ? 26 : 21, f === 3 ? 20 : 14, f === 3 ? 'rgba(60,170,235,.5)' : 'rgba(255,96,96,.40)');
       }
       g.restore();
     }
@@ -2233,6 +2365,9 @@ function faceTex() {
       if (f === 2) { g.beginPath(); for (let i = 0; i <= 30; i++) g.lineTo(66 + i * 124 / 30, 106 + Math.sin(i / 30 * TAU * 2) * 13); g.stroke(); }
       if (f === 3) { oval(128, 118, 25, 30, '#8c2432'); g.beginPath(); g.ellipse(128, 118, 25, 30, 0, 0, TAU); g.stroke(); }
       if (f === 4) { g.beginPath(); g.arc(128, 142, 40, Math.PI * 1.18, Math.PI * 1.82); g.stroke(); }
+      if (f === 6) lip(86, 34, 22);
+      if (f === 7) { g.beginPath(); g.ellipse(128, 136, 66, 62, 0, 0, TAU); g.fillStyle = '#8c2432'; g.fill(); g.save(); g.clip(); oval(128, 184, 46, 34, '#ff8793'); g.restore(); g.fillStyle = '#fff'; for (const q of [-1, 1]) { g.beginPath(); g.moveTo(128 + q * 44, 90); g.lineTo(128 + q * 20, 78); g.lineTo(128 + q * 29, 112); g.fill(); } g.beginPath(); g.ellipse(128, 136, 66, 62, 0, 0, TAU); g.stroke(); }
+      if (f === 8) { g.beginPath(); g.moveTo(98, 104); g.quadraticCurveTo(113, 95, 128, 104); g.quadraticCurveTo(143, 113, 158, 104); g.stroke(); }
       if (f === 5) { g.beginPath(); g.moveTo(74, 98); g.quadraticCurveTo(128, 122, 182, 92); g.stroke(); }
       g.restore();
     }
@@ -2335,6 +2470,11 @@ class Swimmer3 {
   }
   setFace(i) { if (this.fi === i) return; this.fi = i; this.face.material.uniforms.uRect.value.set(i / FACES, this.gog ? 2 / 3 : 1 / 3, 1 / FACES, 1 / 3); this.mouth.material.uniforms.uRect.value.set(i / FACES, 0, 1 / FACES, 1 / 3); }
 
+  // 숨을 참을 때 부풀어 오르는 볼(처음 쓸 때 만든다)
+  puff(on, t) {
+    if (!this.puffs) this.puffs = [-1, 1].map(s => { const m = mesh(paint(ball(.125, .115, .120, 16, 12), '#ffb0a4', .25), this.mat); Ink.add(m); m.position.set(s * .185, -.235, .150); this.head.add(m); return m; });
+    for (const m of this.puffs) { m.visible = on; m.scale.setScalar(1 + Math.sin(t * 22) * .05); }
+  }
   // 어깨·엉덩이 자리에서 손 자리까지 팔을 구부려 놓는다(팔꿈치는 pole 쪽)
   reach(up, fo, S, T, pole, l1, l2, flat) {
     const D = _v1.subVectors(T, S); let d = D.length(); const m = (l1 + l2) * .995; if (d > m) { D.multiplyScalar(m / d); d = m; } if (d < .06) { D.set(0, -.06, 0); d = .06; } const n = _v2.copy(D).divideScalar(d), a = clamp((l1 * l1 + d * d - l2 * l2) / (2 * d), -l1, l1), h = Math.sqrt(Math.max(0, l1 * l1 - a * a));
@@ -2343,7 +2483,7 @@ class Swimmer3 {
   }
   /* s: 선수 상태(경기 계산의 값과 같은 이름), o: { mode, t(초), dt } */
   pose(s, o) {
-    const t = o.t, q = s.q, ph = s.ph, st = o.mode || s.stroke, r = this.root, W = 1 - q; let y = -.10, pitch = 0, roll = 0, yaw = 0, head = [0, 0, 0], chP = 0, peP = 0, face = 0, legs = null, x = 0, z = 0; const A = this._A, P = this._P; this.hop = 0;
+    const t = o.t, q = s.q, ph = s.ph, st = o.mode || s.stroke, r = this.root, W = 1 - q; let y = -.10, pitch = 0, roll = 0, yaw = 0, head = [0, 0, 0], chP = 0, peP = 0, face = 0, legs = null, x = 0, z = 0; const A = this._A, P = this._P; this.hop = 0; this.mv = null;
     r.rotation.set(0, 0, 0); r.position.set(0, 0, 0);
     const flutter = (amp, n, sp = .02) => [0, 1].map(k => { const w = TAU * (n * ph + k / 2); return [amp * Math.sin(w) + W * .16, sp + W * .10, Math.max(0, amp * 1.7 * Math.sin(w - 1.1)) + W * .22, 0]; }), dolphin = (amp, n, d = 0) => { const w = TAU * n * ph + d, a = [amp * Math.sin(w), .02, Math.max(0, amp * 1.9 * Math.sin(w - 1.0)), 0]; return [a, a]; };
     const arms = (T, off, poleF) => { for (const k of [0, 1]) { const p = loopAt(ARM[T], ph + (k ? off : 0)), f = this._f; f[0] = p[0]; f[1] = p[1]; f[2] = p[2]; if (W > .55 && (T === 'free' || T === 'back')) { const g = loopAt(ARM.flap, ph * 1 + (k ? .5 : 0)), m = smooth(.55, 1, W) * .7; for (let i = 0; i < 3; i++) f[i] = lerp(f[i], g[i], m); } A[k].set((k ? 1 : -1) * f[0], f[1], f[2]); poleF(P[k], k, ph + (k ? off : 0)); } };
@@ -2374,27 +2514,30 @@ class Swimmer3 {
       pitch = Math.PI / 2; y = 0; const br = Math.sin(t * 2.2) * .02, e = st === 'win'; this.hop = e ? Math.abs(Math.sin(t * 5 + s.i)) * .16 : 0; for (const k of [0, 1]) { const sd = k ? 1 : -1; if (e) A[k].set(sd * (.30 + Math.sin(t * 10 + k) * .04), -.04, .46); else if (st === 'wave' && k) A[k].set(sd * (.30 + Math.sin(t * 7) * .10), -.10, .42); else if (st === 'sad') A[k].set(sd * .10, -.10, -.50); else A[k].set(sd * .26, -.02, -.44 + br); P[k].set(sd, -.2, -.6); } legs = [0, 1].map(k => [0, .06, e ? Math.max(0, .5 - this.hop * 3) : 0, 0]); head = [Math.PI / 2 - (st === 'sad' ? .5 : .06) - Math.PI / 2, Math.sin(t * .9) * .12, Math.sin(t * 1.3) * .06]; face = e || st === 'wave' ? 1 : st === 'sad' ? 3 : 0; chP = br * .6;
     }
     else if (st === 'sit') { pitch = Math.PI / 2; y = 0; const w = o.talk ? Math.sin(t * 11) : Math.sin(t * 2); for (const k of [0, 1]) { const sd = k ? 1 : -1; if (k) A[k].set(-.02, -.30, .16 + w * .03); else A[k].set(sd * .30, -.16 + w * .06, o.talk ? .30 + w * .10 : -.14); P[k].set(sd, .2, -.6); } legs = [0, 1].map(k => [1.35, .30, .9, 0]); head = [-.04 + (o.talk ? w * .05 : 0), Math.sin(t * 1.1) * .14, Math.sin(t * .8) * .10]; face = o.talk && w > 0 ? 1 : 5; }
+    else if (st === 'do') {      // 「Coach says」 놀이의 몸짓: o.id 는 07-moves.js 의 이름, o.T 는 시작하고 지난 시간
+      const b = this.mv = Moves.pose(o.id, o.T || 0, o.n || 0, t, s.i, this.earKind, o.loop); pitch = b.pitch; yaw = b.yaw; x = b.x; y = 0; z = b.z; chP = b.chP; peP = b.peP; head = b.head; legs = b.L; face = b.face; this.hop = b.hop; for (const k of [0, 1]) { A[k].set(...b.A[k]); P[k].set(...b.P[k]); }
+    }
     // 서툴수록 몸이 흔들린다
     if (['free', 'back', 'breast', 'fly'].includes(st)) { roll += Math.sin(t * 5.3 + s.i) * .22 * sway; yaw = Math.sin(t * 3.1 + s.i * 2) * .16 * sway; x = Math.sin(t * 2.3 + s.i) * .10 * sway; y += Math.sin(t * 4.1) * .03 * sway; if (s.slowT > 0 && s.gulp) face = 3; if (s.combo >= 3) face = 1; if (s.ink > 0 || s.stun > 0) face = 2; }
-    if (o.face != null) face = o.face; this.setFace(face);
-    r.position.set(x, y, z); r.rotation.set(-pitch, yaw, 0, 'YXZ'); this.apply(roll, chP, peP, head, legs, s, st);
+    if (o.face != null) face = o.face; this.setFace(face); if (face === 8 || this.puffs) this.puff(face === 8, t);
+    r.position.set(x, y, z); r.rotation.set(-pitch, yaw, 0, 'YXZ'); if (this.mv && this.mv.lean) r.quaternion.premultiply(_q1.setFromAxisAngle(_Z, this.mv.lean)); this.apply(roll, chP, peP, head, legs, s, st);
   }
-  // 발바닥이 물건 위(높이 top)에 닿도록 세운다
-  ground(top) { this.root.updateMatrix(); let m = 9; for (const l of this.leg) m = Math.min(m, _v1.copy(l.ft.position).applyMatrix4(this.root.matrix).y); this.g.position.y = top + (-m + .05) * this.size + this.hop; }
+  // 발바닥(앉은 자세에서는 엉덩이)이 물건 위(높이 top)에 닿도록 세운다
+  ground(top) { this.root.updateMatrix(); let m = 9; for (const l of this.leg) m = Math.min(m, _v1.copy(l.ft.position).applyMatrix4(this.root.matrix).y); if (this.mv) m = Math.min(m, _v1.copy(this.pelvis.position).applyMatrix4(this.root.matrix).y - .11); this.g.position.y = top + (-m + .05) * this.size + this.hop; }
   apply(roll, chP, peP, head, legs, s, st) {
     const R = _q1.setFromAxisAngle(_Z, roll), c = this.chest, dt = .016, bel = this.bel0 + s.gulp * .30; this.belK = ease(this.belK || 1, bel, 5, dt); const B = this.belK;
     c.position.set(0, 0, .22).applyQuaternion(R); c.quaternion.copy(R).multiply(_q2.setFromAxisAngle(_X, -chP)); this.pelvis.position.set(0, Math.sin(-peP) * .06, -.17).applyQuaternion(R); this.pelvis.quaternion.copy(R).multiply(_q2.setFromAxisAngle(_X, peP));
     this.belly.position.set(0, -(B - 1) * .10, .02).applyQuaternion(R); this.belly.quaternion.copy(R); this.belly.scale.set(1 + (B - 1) * .45, B, 1 + (B - 1) * .5);
     this.head.rotation.set(-head[0], head[2], -head[1], 'YXZ');
-    const cR = c.quaternion, cp = c.position, pR = this.pelvis.quaternion, pp = this.pelvis.position, up = Math.abs(roll) > 2 ? -1 : 1;
+    const cR = c.quaternion, cp = c.position, pR = this.pelvis.quaternion, pp = this.pelvis.position, up = Math.abs(roll) > 2 ? -1 : 1, mv = this.mv, cosP = mv ? Math.cos(mv.pitch) : 0, sinP = mv ? Math.sin(mv.pitch) : 1;
     for (const k of [0, 1]) {
-      const a = this.arm[k], sd = k ? 1 : -1, S = _s1.set(sd * up * .205, .012, .115).applyQuaternion(cR).add(cp), T = _s2.copy(this._A[k]).add(S); this.reach(a.up, a.fo, S, T, this._P[k], L_UP, L_FO, _s3.set(0, 1, 0)); 
+      const a = this.arm[k], sd = k ? 1 : -1, S = _s1.set(sd * up * .205, .012, .115).applyQuaternion(cR).add(cp), T = _s2.copy(this._A[k]).add(S); const sk = mv ? mv.arm[k] : 1; a.up.scale.z = a.fo.scale.z = sk; this.reach(a.up, a.fo, S, T, this._P[k], L_UP * sk, L_FO * sk, _s3.set(0, 1, 0));
       const l = this.leg[k], g = legs[k], H = _s1.set(sd * up * .092, 0, -.10).applyQuaternion(pR).add(pp), th = g[0], sp = g[1] * sd;
       // 다리는 뒤(-z)로 뻗는다. th 만큼 아래로 굽히고 sp 만큼 벌린 뒤 무릎을 kn 만큼 위로 접는다
       const d1 = _d1.set(Math.sin(sp) * Math.cos(th * .5), -Math.sin(th), -Math.cos(th) * Math.cos(sp)).normalize(), a2 = th - g[2], d2 = _d2.set(Math.sin(sp) * Math.cos(a2) * (g[2] > 1 ? .5 : 1) + g[3] * sd * .22, -Math.sin(a2), -Math.cos(a2) * Math.cos(sp)).normalize();
-      aim(l.th, H, d1, _Y); const K = _s2.copy(H).addScaledVector(d1, L_TH * this.lK); aim(l.sh, K, d2, _Y); const F = _s3.copy(K).addScaledVector(d2, L_SH * this.lK), stand = st === 'stand' || st === 'wave' || st === 'win' || st === 'sad' || st === 'mark', d3 = _d3.copy(d2); if (stand) d3.set(sd * .18, -1, st === 'mark' ? .4 : -.05); else d3.x += g[3] * sd * 1.4; aim(l.ft, F, d3.normalize(), stand ? _Z : _Y); l.fin.position.copy(l.ft.position); l.fin.quaternion.copy(l.ft.quaternion); l.fin.visible = s.fins > 0; l.ft.visible = !l.fin.visible;
+      aim(l.th, H, d1, _Y); const K = _s2.copy(H).addScaledVector(d1, L_TH * this.lK); aim(l.sh, K, d2, _Y); const F = _s3.copy(K).addScaledVector(d2, L_SH * this.lK), stand = !!mv || st === 'stand' || st === 'wave' || st === 'win' || st === 'sad' || st === 'mark', d3 = _d3.copy(d2); if (mv) mv.sit ? d3.set(sd * .22, -.25, 1) : d3.set(sd * mv.toe, -sinP, cosP); else if (stand) d3.set(sd * .18, -1, st === 'mark' ? .4 : -.05); else d3.x += g[3] * sd * 1.4; aim(l.ft, F, d3.normalize(), mv ? mv.sit ? _Y : _d2.set(0, cosP, sinP) : stand ? _Z : _Y); l.fin.position.copy(l.ft.position); l.fin.quaternion.copy(l.ft.quaternion); l.fin.visible = s.fins > 0; l.ft.visible = !l.fin.visible;
     }
-    const T = U.uT.value, hap = this.fi === 1 ? 1 : .45; this.tail.rotation.set(0, 0, Math.sin(T * (6 + hap * 9) + s.i) * (.22 + hap * .38)); this.ears.forEach((e, i) => { const f = Math.sin(T * (this.earKind === 'flop' || this.earKind === 'puff' ? 5.2 : 3.1) + i * .7 + s.i * 2), d = i ? 1 : -1; e.rotation.y = e.userData.r + d * f * (this.earKind === 'flop' || this.earKind === 'puff' ? .16 : .05) - d * Math.min(.5, s.v ? s.v * .12 : 0) * (this.earKind === 'flop' ? -1 : 0); });
+    const T = U.uT.value, hap = this.fi === 1 ? 1 : .45; this.tail.rotation.set(0, 0, Math.sin(T * (6 + hap * 9) + s.i) * (.22 + hap * .38) * (mv ? mv.wag > 1 ? 1.9 : 1 : 1)); this.ears.forEach((e, i) => { const f = Math.sin(T * (this.earKind === 'flop' || this.earKind === 'puff' ? 5.2 : 3.1) + i * .7 + s.i * 2), d = i ? 1 : -1; e.rotation.y = e.userData.r + d * f * (this.earKind === 'flop' || this.earKind === 'puff' ? .16 : .05) - d * Math.min(.5, s.v ? s.v * .12 : 0) * (this.earKind === 'flop' ? -1 : 0); });
     if (this.ring) { this.ring.visible = ['free', 'back', 'breast', 'fly', 'stand', 'wave'].includes(st); const up = st === 'stand' || st === 'wave'; this.ring.position.set(this.root.position.x, up ? -.06 : .02, up ? 0 : -.06); }
     this.bub.visible = !!s.shield; if (s.shield) { const w = 1.08 + Math.sin(U.uT.value * 5) * .03; this.bub.scale.set(w * .8, w * .8, w * 1.15); }
     this.mat.uniforms.uFlash.value = s.zap > 0 ? (Math.sin(U.uT.value * 60) > 0 ? .85 : .1) : 0; const ink = s.ink > 0 ? .35 : 1; this.mat.uniforms.uTint.value.setRGB(ink, ink, ink + (1 - ink) * .2);
@@ -2408,6 +2551,70 @@ function initFigure() {
 }
 // 물체의 +z 를 dir 로, 윗면을 up 쪽으로 돌려 놓는다
 function aim(m, pos, dir, up) { m.position.copy(pos); const z = _a1.copy(dir).normalize(), x = _a2.crossVectors(up, z); if (x.lengthSq() < 1e-6) x.set(1, 0, 0); x.normalize(); const y = _a3.crossVectors(z, x); _mA.makeBasis(x, y, z); m.quaternion.setFromRotationMatrix(_mA); }
+
+/* ===== 몸짓 =====
+   「Coach says」 놀이에서 시키는 대로 하는 몸짓(MOVES 의 이름마다 하나). 서 있는 자세에서 부드럽게 들어갔다가 나온다.
+   몸의 자리는 07-figure.js 와 같다: x 옆(+가 왼손), -y 앞, z 위. 손 자리는 어깨에서 잰 거리(m), 다리는 [앞으로 든 각, 벌림, 무릎 굽힘], arm 은 팔을 고무처럼 늘이는 배율(머리가 커서 그냥은 정수리에 손이 안 닿는다).
+   길이·박자(len, beats)는 화면과 상관없는 계산이라 3D 를 못 쓰는 기기에서도 소리와 숫자를 맞추는 데 쓴다. */
+const Moves = (() => {
+  const S = Math.sin, C = Math.cos, PI = Math.PI, HOME = { pitch: PI / 2, yaw: 0, lean: 0, x: 0, z: 0, hop: 0, chP: 0, peP: 0, face: 0, arm: 1, wag: 1, toe: .18, sit: false };
+  const hand = (b, k, x, y, z, px = 1, py = -.2, pz = -.6) => { const s = k ? 1 : -1; b.A[k] = [s * x, y, z]; b.P[k] = [s * px, py, pz]; }, hands = (b, ...p) => { hand(b, 0, ...p); hand(b, 1, ...p); };
+  const legs = (b, a, c = a) => { b.L = [a, c]; }, squat = (b, a, sp = .1) => legs(b, [a, sp, a * 2, 0]), hips = b => hands(b, .13, -.10, -.33, 1, .5, .1), chair = b => { b.sit = true; legs(b, [1.38, .34, .75, 0]); };
+  /* 몸짓: { each 한 번의 길이(초), n 보통 몇 번 하는지, at 소리가 나는 때(한 번 안에서 0~1), f(자세, u 한 번 안에서 0~1, i 몇 번째, T 시작하고 지난 시간, w 전체에서 0~1, 귀 모양) } */
+  const D = {
+    jump: { each: .66, n: 2, at: .20, f(b, u) { const v = clamp((u - .2) / .62, 0, 1), air = 4 * v * (1 - v), c = u < .2 ? S(u / .2 * PI) : u > .82 ? S((u - .82) / .18 * PI) : 0; b.hop = air * .46; squat(b, .72 * c + air * .30, .10 + air * .16); hands(b, .30, -.06, lerp(-.42, .50, smooth(.10, .34, u) - smooth(.68, .95, u))); b.face = 1; } },
+    clap: { each: .36, n: 4, at: .5, f(b, u) { const o = Math.abs(C(PI * u)); hands(b, -.080 + o * .24, -.42, .04 + o * .05, 1, .1, -.35); b.face = 1; b.hop = (1 - o) * .02; b.head[2] = S(u * PI * 2) * .05; } },
+    spin: { each: .62, n: 2, at: .1, f(b, u, i, T, w) { b.yaw = PI * 4 * smooth(0, 1, w); hands(b, .50, -.02, .04); b.hop = Math.abs(S(PI * u)) * .05; b.face = 1; } },
+    sit: { each: 1.5, n: 1, at: .16, f(b, u, i, T) { chair(b); hands(b, .02, -.33, -.20, 1, .1, -.3); b.head[1] = S(T * 2.4) * .14; b.face = 1; } },
+    wave: { each: .5, n: 3, at: .1, f(b, u, i, T) { hand(b, 1, .30 + S(T * 12) * .13, -.10, .42, 1, -.3, -.2); b.head[2] = .12; b.lean = -.05; b.face = 1; b.arm = 1.1; } },
+    dance: { each: .5, n: 4, at: .1, f(b, u, i, T) { const w = T * PI * 2; for (const k of [0, 1]) hand(b, k, .36, -.14, .10 + .34 * S(w + k * PI), 1, -.2, -.3); b.lean = .15 * S(w); b.yaw = .38 * S(w / 2); b.hop = Math.abs(S(w)) * .10; b.x = .10 * S(w); legs(b, [.30 + .28 * S(w), .16, .5 + .45 * S(w), 0], [.30 - .28 * S(w), .16, .5 - .45 * S(w), 0]); b.head[2] = -.18 * S(w); b.face = 1; } },
+    sleep: { each: 2, n: 1, at: .2, f(b, u, i, T) { chair(b); hand(b, 1, .10, -.27, .20, 1, .1, -.5); hand(b, 0, -.33, -.32, .17, .4, -.2, -1); b.head = [-.16 + S(T * 2.2) * .03, 0, -.42]; b.chP = -.10 + S(T * 2.2) * .03; b.face = 6; } },
+    swim: { each: .5, n: 4, at: .3, f(b, u, i, T) { const ph = T * 1.25; b.pitch = .66; b.yaw = .75; for (const k of [0, 1]) { const p = loopAt(ARM.free, ph + (k ? .5 : 0)), g = ((ph + (k ? .5 : 0)) % 1 + 1) % 1, r = bump(g, .5, 1.02); b.A[k] = [(k ? 1 : -1) * p[0], p[1], p[2]]; b.P[k] = [(k ? 1 : -1) * (1 - r * .55), .25 + r, 0]; } const q = PI / 2 - b.pitch; legs(b, [q + .12 * S(T * 12), .08, .22, 0], [q - .12 * S(T * 12), .08, .22, 0]); b.head = [.62, -.25, .10 * S(ph * PI * 2)]; b.face = 1; } },
+    up: { each: 1.3, n: 1, at: .12, f(b, u, i, T) { hands(b, .22, -.03, .52, 1, -.1, -.1); b.arm = 1.12; b.hop = Math.abs(S(T * 7)) * .04; b.head[0] = .16; b.face = 1; } },
+    wide: { each: 1.3, n: 1, at: .12, f(b, u, i, T) { hands(b, .58, -.02, .05 + S(T * 9) * .02); b.arm = 1.10 + S(T * 9) * .03; b.chP = .12; b.face = 1; } },
+    stomp: { each: .40, n: 4, at: .82, f(b, u, i) { const k = i % 2, l = u < .8 ? S(u / .8 * PI) : 0, d = u > .8 ? S((u - .8) / .2 * PI) : 0, a = [1.15 * l + .22 * d, .16, 1.55 * l + .44 * d, 0], c = [.22 * d, .16, .44 * d, 0]; legs(b, k ? c : a, k ? a : c); b.lean = (k ? 1 : -1) * .10 * l; hips(b); b.face = 5; } },
+    hop: { each: .48, n: 3, at: .15, f(b, u) { const a = S(PI * u); b.hop = a * .28; legs(b, [.42, .10, 1.85, 0], [.42 * (1 - a), .02, .84 * (1 - a), 0]); hands(b, .46, -.04, .10 + a * .08); b.lean = -.07; b.face = 1; } },
+    nose: { each: 1.3, n: 1, at: .2, f(b, u, i, T) { hips(b); hand(b, 1, -.125, -.55 + Math.abs(S(T * 7)) * .05, .255, 1, -.1, -.5); b.arm = [1, 1.24]; b.head[1] = 0; b.head[2] = -.06; } },
+    ears: { each: 1.3, n: 1, at: .2, f(b, u, i, T, w, ear) { const top = !/flop|puff|cord/.test(ear || ''), j = S(T * 9) * .02; if (top) { hands(b, .165 + j, -.10, .60, 1, -.1, .1); b.arm = 1.34; } else { hands(b, .245 + j, -.10, .42, 1, -.2, -.2); b.arm = 1.10; } b.head[1] = 0; b.face = 1; } },
+    head: { each: 1.3, n: 1, at: .2, f(b, u, i, T) { hands(b, -.02, -.16, .74 + Math.abs(S(T * 7)) * .05, 1, -.1, .1); b.arm = 1.72; b.head[1] = 0; b.head[0] = -.12; b.face = 1; } },
+    tummy: { each: 1.4, n: 1, at: .2, f(b, u, i, T) { const w = T * 9; hands(b, -.125 + C(w) * .045, -.29, -.33 + S(w) * .045, 1, .1, -.3); b.chP = .10; b.face = 1; } },
+    toes: { each: 1.5, n: 1, at: .3, f(b, u, i, T) { b.pitch = .04; b.yaw = 1.05; const q = PI / 2 - b.pitch; legs(b, [q + .04, .07, .16, 0]); hands(b, -.10, -.55 + Math.abs(S(T * 5)) * .04, -.13, 1, 0, 0); b.arm = 1.24; b.chP = -.22; b.head = [.70, -.55, 0]; b.toe = .10; } },
+    eyes: { each: 1.5, n: 1, at: .2, f(b, u, i, T) { hands(b, .16, .10, -.42); b.head = [.02, S(T * 2) * .06, 0]; b.face = 6; } },
+    mouth: { each: 1.3, n: 1, at: .2, f(b, u, i, T) { hips(b); b.head = [.16 + S(T * 14) * .02, 0, 0]; b.chP = .06; b.face = 7; } },
+    tail: { each: 1.7, n: 1, at: .2, f(b, u, i, T) { b.yaw = 2.35; b.wag = 3.4; hips(b); b.head = [.04, -1.15, 0]; b.lean = S(T * 13) * .05; b.peP = .12; b.face = 1; } },
+    kick: { each: .25, n: 7, at: .5, f(b, u, i, T) { const w = T * PI * 4; b.sit = true; b.pitch = 1.80; b.yaw = .80; legs(b, [1.40 + S(w) * .34, .10, .12, 0], [1.40 - S(w) * .34, .10, .12, 0]); hands(b, .20, .26, -.40, 1, .3, 0); b.head = [-.08, -.35, .06 * S(w / 2)]; b.face = 1; } },
+    bubbles: { each: .3, n: 5, at: .2, f(b, u, i, T) { hands(b, -.09, -.40, .12, 1, .1, -.6); b.head[0] = .16; b.chP = S(T * 5) * .05; b.face = 3; } },
+    breath: { each: 1.8, n: 1, at: .1, f(b, u, i, T) { const q = smooth(.35, 1, u); hands(b, .02, -.24, -.10, 1, .2, -.5); b.hop = Math.abs(S(T * 22)) * .012 * q; b.chP = .12; b.head = [.10, 0, S(T * 24) * .035 * q]; b.face = 8; } },
+    paddle: { each: .25, n: 7, at: .3, f(b, u, i, T) { const w = T * PI * 4; b.pitch = .80; b.yaw = .70; for (const k of [0, 1]) hand(b, k, -.03, -.24 + .14 * C(w + k * PI), .36 + .13 * S(w + k * PI), 1, .1, -.4); const q = PI / 2 - b.pitch; legs(b, [q + .20 * S(w), .10, .35, 0], [q - .20 * S(w), .10, .35, 0]); b.head = [.62, -.25, .07 * S(w / 2)]; b.hop = Math.abs(S(w)) * .03; b.face = 1; } },
+    frog: { each: .86, n: 2, at: .30, f(b, u) { const v = clamp((u - .3) / .52, 0, 1), a = 4 * v * (1 - v), g = 1 - Math.min(1, a * 2.2); b.hop = a * .58; b.pitch = lerp(PI / 2, 1.12, g); legs(b, [lerp(.25, 1.72, g), .58, lerp(.5, 2.15, g), 0]); hands(b, lerp(.36, -.02, g), lerp(-.12, -.34, g), lerp(.42, -.40, g), 1, 0, -.2); b.head[0] = lerp(.1, .4, g); b.toe = .8; b.face = 1; } },
+    penguin: { each: .42, n: 5, at: .5, f(b, u, i, T) { const w = T * PI / .42; b.lean = .17 * S(w); b.x = .34 * S(T * 3.1); b.yaw = .40 * C(T * 3.1); hands(b, .27, .04, -.43, 1, .4, 0); legs(b, [0, .05, .45 * Math.max(0, S(w)), 0], [0, .05, .45 * Math.max(0, -S(w)), 0]); b.toe = .75; b.hop = Math.abs(S(w)) * .02; b.face = 0; } },
+    crab: { each: .35, n: 6, at: .5, f(b, u, i, T) { const w = T * PI / .35, q = S(T * 16) * .03; squat(b, .66, .52); b.L[0] = [.66, .52 + .10 * S(w), 1.32, 0]; b.L[1] = [.66, .52 - .10 * S(w), 1.32, 0]; b.x = .46 * S(T * 3.0); b.hop = Math.abs(S(w)) * .03; hands(b, .30 + q, -.16, .33 + q, 1, -.1, -.4); b.arm = 1.05; b.toe = .7; b.face = 1; } },
+    bird: { each: .36, n: 5, at: .1, f(b, u, i, T) { const w = T * PI * 2 / .36; hands(b, .52, .02, .06 + .32 * S(w)); b.arm = 1.12; b.hop = .16 + .12 * S(w - .9); b.pitch = 1.36; legs(b, [-.10, .06, .35, 0]); b.yaw = .40 * S(T * 3.2); b.head[0] = .28; b.face = 1; } },
+    elephant: { each: .55, n: 4, at: .6, f(b, u, i, T) { const w = T * PI / .55, q = S(T * 3.6); b.pitch = 1.34; b.yaw = -.42; hand(b, 1, .02 + .22 * q, -.60, .22 + .26 * q, .2, .3, -1); hand(b, 0, -.150, -.50, .25, 1, -.1, -.5); b.arm = [1.18, 1.40]; b.lean = .10 * S(w); legs(b, [.24 + .5 * Math.max(0, S(w)), .14, .1 + .9 * Math.max(0, S(w)), 0], [.24 + .5 * Math.max(0, -S(w)), .14, .1 + .9 * Math.max(0, -S(w)), 0]); b.head = [.1, .2, 0]; } },
+    monkey: { each: .5, n: 4, at: .3, f(b, u, i, T) { const w = T * PI * 2, q = S(T * 26) * .02; squat(b, .55, .34); b.lean = .17 * S(w); b.x = .14 * S(w); b.hop = Math.abs(S(w)) * .12; hand(b, 1, .00 + q, -.12, .74 + q, 1, -.1, .1); hand(b, 0, .03 + q, -.16, -.14 + q, 1.2, .3, .2); b.arm = [1, 1.70]; b.toe = .5; b.head = [0, 0, -.16 * S(w)]; b.face = 1; } },
+    lion: { each: 1.6, n: 1, at: .1, f(b, u, i, T) { const q = S(T * 10) * .04; squat(b, .30, .30); b.pitch = 1.38; hands(b, .27, -.36 - q, .34 + q, 1, -.1, -.6); b.arm = 1.08; b.z = .10 * S(PI * u); b.head = [.12 + S(T * 18) * .03, S(T * 6) * .10, 0]; b.face = 7; } },
+    /* 시키는 말에는 없는 것: 귀 기울여 듣기, 코치의 지휘, 물에 빠지기 */
+    listen: { each: 2, n: 1, at: 2, f(b, u, i, T) { hand(b, 1, .235, -.06, .39, 1, -.1, -.4); hand(b, 0, .13, -.10, -.33, 1, .5, .1); b.head = [.02, .12, .16 + S(T * 3) * .02]; b.lean = -.05; } },
+    boss: { each: 2, n: 1, at: 2, f(b, u, i, T) { const w = S(T * 9); hips(b); hand(b, 1, .12 + w * .05, -.44, .20 + w * .08, 1, 0, -.5); b.head = [.02 + w * .04, S(T * 2.1) * .16, S(T * 1.7) * .08]; b.hop = Math.max(0, w) * .02; b.face = w > .1 ? 1 : 5; } },
+    fold: { each: 2, n: 1, at: 2, f(b, u, i, T) { hands(b, -.10, -.27, -.13, 1, .1, -.5); b.head = [.0, S(T * 1.6) * .20, S(T * 1.2) * .08]; b.lean = S(T * 1.6) * .03; b.face = 5; } }
+  };
+  const has = id => !!D[id], reps = (id, n) => n > 1 ? n : D[id].n, len = (id, n) => D[id].each * reps(id, n) + .30;
+  return {
+    has, len, ids: Object.keys(D),
+    total: L => L.reduce((a, [id, n]) => a + len(id, n), 0),
+    // 이어지는 동작들 [[이름, 횟수] …] 에서 소리가 나는 때: { t 초, id, i 몇 번째, n 세는 횟수(한 번뿐이면 0) }
+    beats(L) { const out = []; let t = 0; for (const [id, n] of L) { const d = D[id]; for (let i = 0; i < reps(id, n); i++) out.push({ t: t + .12 + (i + d.at) * d.each, id, i, n: n > 1 ? n : 0 }); t += len(id, n); } return out; },
+    // T 초일 때 무엇을 하고 있는지: [이름, 횟수, 그 동작을 시작하고 지난 시간] 또는 끝났으면 null
+    at(L, T) { for (const [id, n] of L) { const d = len(id, n); if (T < d) return [id, n, T]; T -= d; } return null; },
+    // 자세 하나. w 는 서 있는 자세에서 얼마나 들어왔는지(0~1)
+    pose(id, T, n, t, i, ear, loop) {
+      const d = D[id], N = reps(id, n), all = d.each * N, x = clamp(T - .12, 0, all - 1e-4), T1 = loop ? T : x, br = S(t * 2.2 + i) * .02, w = loop ? smooth(0, .2, T) : Math.min(smooth(0, .16, T), 1 - smooth(all + .12, all + .30, T));
+      const b = Object.assign({}, HOME, { A: [0, 1].map(k => [(k ? 1 : -1) * .26, -.02, -.44 + br]), P: [0, 1].map(k => [k ? 1 : -1, -.2, -.6]), L: [[0, .06, 0, 0], [0, .06, 0, 0]], head: [-.06, S(t * .9 + i) * .12, S(t * 1.3 + i) * .06] }), a = Object.assign({}, b, { A: b.A.slice(), P: b.P.slice(), L: b.L.slice(), head: b.head.slice() });
+      d.f(a, x / d.each % 1, Math.floor(x / d.each), T1, x / all, ear); if (!a.arm.map) a.arm = [a.arm, a.arm]; if (w >= 1) return a;
+      const m = (p, q) => p.map((v, j) => lerp(v, q[j], w)); for (const k of ['pitch', 'lean', 'x', 'z', 'hop', 'chP', 'peP', 'wag', 'toe']) a[k] = lerp(b[k], a[k], w); a.arm = a.arm.map(v => lerp(1, v, w)); a.yaw = id === 'spin' ? a.yaw : lerp(0, a.yaw, w); for (const k of ['A', 'P', 'L']) a[k] = [0, 1].map(j => m(b[k][j], a[k][j])); a.head = m(b.head, a.head); if (w < .5) { a.face = 0; a.sit = false; } return a;
+    }
+  };
+})();
 
 /* ===== 3D 소품과 조연: 심판 펭귄, 코치 수달, 아이템, 집게, 물보라 ===== */
 const Geo = {
@@ -2506,7 +2713,7 @@ class Spray {
     this.m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uT: U.uT, uPx: { value: 600 }, uUnder: U.uUnder }, vertexShader: `attribute vec3 aV, aC; attribute vec4 aK; varying vec3 c; varying float al, kd; uniform float uT, uPx, uUnder;
       void main() { float a = uT - aK.x, L = aK.y; kd = aK.w; if (a < 0. || a > L) { gl_Position = vec4(9., 9., 9., 1.); gl_PointSize = 0.; return; } float u = a / L; vec3 p = position + aV * a;
         if (kd < .5) { p.y -= 4.6 * a * a; if (p.y < -.02 && aV.y > 0.) { gl_Position = vec4(9., 9., 9., 1.); gl_PointSize = 0.; return; } al = 1. - u * u; }
-        else if (kd < 1.5) { p.x += sin(a * 7. + position.z * 9.) * .05; al = min(1., (1. - u) * 3.); if (p.y > -.03) al = 0.; }
+        else if (kd < 1.5) { p.x += sin(a * 7. + position.z * 9.) * .05; al = min(1., (1. - u) * 3.); if (kd < 1.2 && p.y > -.03) al = 0.; }
         else if (kd < 2.5) { p.y -= .55 * a; p.x += sin(a * 2.6 + position.x * 7.) * .4; al = min(1., (1. - u) * 3.); }
         else { al = 1. - u; }
         c = aC; vec4 m = viewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * m; gl_PointSize = clamp(aK.z * uPx / max(.3, -m.z) * (kd > 2.5 ? 1. + u * 1.5 : 1.), 1., 90.); }`,
@@ -2514,7 +2721,7 @@ class Spray {
         if (kd > .5 && kd < 1.5) { float e = smoothstep(.30, .47, r); gl_FragColor = vec4(mix(c, vec3(1.), h), al * (e * .8 + .12 + h * .8)); return; } if (kd > 2.5) { gl_FragColor = vec4(c, al * smoothstep(.5, .1, r)); return; } gl_FragColor = vec4(mix(c, vec3(1.), h * .7), al * smoothstep(.5, .36, r)); }` });
     this.o = new THREE.Points(g, this.m); this.o.frustumCulled = false; this.o.renderOrder = 7; this.col = new THREE.Color();
   }
-  // kind: 0 물방울(떨어진다) 1 공기 방울(떠오른다) 2 꽃가루 3 연기·먹물
+  // kind: 0 물방울(떨어진다) 1 공기 방울(떠오르다가 물 밖에서 사라진다) 1.4 물 밖에 떠다니는 비눗방울 2 꽃가루 3 연기·먹물
   add(x, y, z, vx, vy, vz, life, size, color = '#ffffff', kind = 0) { const i = this.i = (this.i + 1) % this.n, c = this.col.set(color); this.p.set([x, y, z], i * 3); this.v.set([vx, vy, vz], i * 3); this.k.set([U.uT.value, life, size, kind], i * 4); this.c.set([c.r, c.g, c.b], i * 3); this.dirty = true; }
   burst(x, y, z, n, pow = 2, size = .09, color = '#f2fdff') { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, r = Math.random() * pow * .55; this.add(x + Math.cos(a) * .12, y, z + Math.sin(a) * .12, Math.cos(a) * r, pow * (.45 + Math.random() * .75), Math.sin(a) * r, .5 + pow * .22, size * (.5 + Math.random()), color, 0); } }
   bubbles(x, y, z, n, r = .3, size = .07) { for (let i = 0; i < n; i++) this.add(x + (Math.random() - .5) * r, y + (Math.random() - .5) * r, z + (Math.random() - .5) * r, 0, .5 + Math.random() * .7, 0, .8 + Math.random() * 1.6, size * (.4 + Math.random()), '#d9f8ff', 1); }
@@ -2872,7 +3079,7 @@ const View = {
   /* ---- 한 장면 그리기 ---- */
   frame(dt) {
     this.t += dt; if (!this.ok || !(this.mode === 'sea' ? Sea.scene : this.scene)) return; const t = this.t; World.tick(dt); this.fit(dt);
-    if (this.mode === 'race') this.raceFrame(dt, t); else if (this.mode === 'lobby') this.lobbyFrame(dt, t); else if (this.mode === 'podium') this.podiumFrame(dt, t); else if (this.mode === 'story') this.storyFrame(dt, t); else if (this.mode === 'sea') Sea.frame(dt, t);
+    if (this.mode === 'race') this.raceFrame(dt, t); else if (this.mode === 'lobby') this.lobbyFrame(dt, t); else if (this.mode === 'podium') this.podiumFrame(dt, t); else if (this.mode === 'story') this.storyFrame(dt, t); else if (this.mode === 'sea') Sea.frame(dt, t); else if (this.mode === 'deck') Deck.frame(dt, t);
     this.extra = this.extra.filter(e => { if (e.up && e.up(t, dt)) { this.drop(e.m); return false; } return true; });
     this.fx.flush(); this.lens(dt); this.R.render(this.mode === 'sea' ? Sea.scene : this.scene, this.cam); this.pace(dt);
   },
@@ -3044,7 +3251,179 @@ const Flat = {
   frame(t, race, run) { const g = this.g; if (!g) return; const W = this.W, H = this.H, f = View.to || { x: 0, y: 0, w: W, h: H }; const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#8fe6fb'); gr.addColorStop(1, '#1287d0'); g.fillStyle = gr; g.fillRect(0, 0, W, H); g.textAlign = 'center'; g.textBaseline = 'middle'; if (run) this.sea(g, t, run, f); else if (race) this.pool(g, t, race, f); },
   pool(g, t, race, f) { const n = race.sw.length, lh = Math.min(62, f.h / n), y0 = f.y + (f.h - lh * n) / 2; race.sw.slice().sort((a, b) => a.lane - b.lane).forEach((s, i) => { const y = y0 + (i + .5) * lh, x = f.x + 34 + (f.w - 68) * clamp(s.d / race.dist, 0, 1); g.strokeStyle = i % 2 ? '#ffd21f' : '#ff5a4e'; g.setLineDash([12, 8]); g.lineWidth = 4; g.beginPath(); g.moveTo(f.x, y + lh / 2); g.lineTo(f.x + f.w, y + lh / 2); g.stroke(); g.setLineDash([]); g.save(); g.translate(x, y + Math.sin(t * 5 + i) * 3 + (s.st === 'sink' ? 14 : 0)); g.globalAlpha = s.st === 'out' ? .25 : s.st === 'sink' || s.dive > 0 ? .55 : 1; g.fillStyle = s.me ? '#ff5a4e' : '#ffffff'; g.beginPath(); g.arc(0, 0, lh * .40, 0, TAU); g.fill(); g.font = `${lh * .5}px sans-serif`; g.fillText('🐶', 0, 2); g.restore(); }); },
   sea(g, t, run, f) { const k = f.h / (run.span + 1.6), X = x => f.x + f.w * .26 + (x - run.x) * k, Y = y => f.y - y * k + 8; this.k = k; this.f = f; g.fillStyle = '#ffe2a6'; g.fillRect(0, Y(-run.span - .7), this.W, this.H); for (const o of run.things) { const x = X(o.x), y = Y(run.bobY(o)); if (o.kind === 'jelly') { g.font = `${k * 1.1}px sans-serif`; g.fillText('🪼', x, y); continue; } g.fillStyle = 'rgba(255,255,255,.92)'; g.beginPath(); g.arc(x, y, k * .6, 0, TAU); g.fill(); g.lineWidth = 3; g.strokeStyle = '#17306b'; g.stroke(); g.fillStyle = '#17306b'; g.font = `700 ${k * (o.kind === 'air' ? .42 : .85)}px Fredoka, sans-serif`; g.fillText(o.kind === 'air' ? 'AIR' : o.ch, x, y + 2); } g.font = `${k * 1.2}px sans-serif`; g.fillText('🐶', X(run.x + run.ox), Y(run.y)); },
+  // 「Coach says」: 지금 하는 동작의 그림을 한가운데에 크게(e 가 없으면 치운다)
+  deck(e) { if (e === this.e) return; this.e = e; let b = $('flatdo'); if (!e) { if (b) b.remove(); return; } if (!b) { b = document.createElement('div'); b.id = 'flatdo'; b.className = 'flatdo'; $('fx').appendChild(b); } const f = UI.free, s = Math.min(230, f.h * .8, f.w * .8); b.style.cssText = `left:${f.x + f.w / 2}px;top:${f.y + f.h / 2}px;width:${s}px;height:${s}px`; b.innerHTML = e === '#me' ? myFace({ gog: false }) : pic(e); },
   pointer(px, py, run) { const f = this.f; if (f) run.aim((px - f.x - f.w * .26) / this.k, (f.y + 8 - py) / this.k); }
+};
+
+/* ===== 「Coach says」: 듣고 움직이기 =====
+   콩이 코치가 영어로 시키면 내 강아지가 그대로 움직인다. 시키는 말과 묶음은 02-words.js 의 MOVES·SAY_PACKS.
+   SaysRun 은 화면을 모르는 계산(Node 에서도 검사한다). 3D 물가는 09-view.js 의 deck, 몸짓은 07-moves.js.
+   지금은 모든 말이 "Coach says, …" 로 시작한다. 속임수("Jump!" 만 하면 가만히)와 내가 코치 되기는 다음 단계에서 이 위에 얹는다. */
+const SAYS_TUNE = {
+  n: 12,                     // 한 판에 시키는 말의 수
+  fast: 4,                   // 마지막 이만큼은 「Faster!」: 더 빨리 말하고 더 짧게 기다린다
+  gulps: 3,                  // 이만큼 틀리면 물에 풍덩
+  limit: [13, 10, 8.5],      // 처음 넷 / 가운데 / 빠른 차례에 기다리는 시간(초)
+  stage: [1.25, 1, .85],     // 영어 단계(Easy·Medium·Hard)에 따라 곱하는 값
+  more: 2.5,                 // 이어서 시키는 말은 동작이 하나 늘 때마다 더 기다린다(초)
+  start: [1, 3, 5],          // 영어 단계마다 처음에 열려 있는 묶음
+  hint: [2.6, 4.6],          // 말이 끝나고 이만큼 지나면 글자도 보여 준다(동작 하나 / 이어서 여러 개)
+  help: [.5, .6, 0],         // 영어 단계마다: 기다리는 시간의 이만큼이 지나도 못 고르면 콩이가 몸으로 보여 준다(0 이면 안 보여 준다)
+  again: 3,                  // 틀린 말은 이만큼 뒤에 한 번 더 시킨다
+  dad: .34,                  // 아빠가 엉뚱한 동작을 할 확률
+  dadFall: 3,                // 아빠가 이만큼 틀리면 물에 빠진다(한 판에 한 번. 내가 빠질 때는 미룬다)
+  dadOut: 2,                 // 이만큼 뒤에 다시 올라온다
+  sos: 3                     // 물에 빠졌을 때 이만큼 못 맞히면 엄마가 건져 준다
+};
+const MOVE = Object.fromEntries(MOVES.map(([id, say, pack, not, short]) => [id, { id, say, pack, not: not ? not.split(' ') : [], short }]));
+const SAY_TIMES = ['', 'once', 'two times', 'three times', 'four times'], SAY_MAX = SAY_PACKS.length - 1;
+const bigFirst = s => s[0].toUpperCase() + s.slice(1), moveArt = L => L.map(([id, n]) => '#do-' + id + (n > 1 ? ' #n-' + n : '')).join(' #to ');
+for (const [id, say] of MOVES) WordBook.art[bigFirst(say) + '!'] = '#do-' + id;
+for (const m of MOVES) if (m[4]) for (let n = 2; n < SAY_TIMES.length; n++) WordBook.art[`${bigFirst(m[4])} ${SAY_TIMES[n]}!`] = moveArt([[m[0], n]]);
+
+// 열린 묶음의 번호. 단계(Easy·Medium·Hard)를 올리면 그만큼은 바로 열린다
+const saysLv = () => Store.d.set.open ? SAY_MAX : clamp(Math.max(Store.d.says, SAYS_TUNE.start[Store.d.stage]), 1, SAY_MAX);
+// 묶음마다 새로 배우는 동작(4 와 7~9 는 새 동작이 아니라 새 말투)
+const packMoves = k => MOVES.filter(m => m[2] === k);
+
+class SaysRun {
+  /* o: { lv 고른 묶음, stage 영어 단계 0~2, known(말) 전에 맞힌 적이 있는 말인지, fresh 이 묶음을 처음 하는지 } */
+  constructor(o) {
+    this.lv = clamp(o.lv, 1, SAY_MAX); this.stage = o.stage || 0; this.known = o.known || (() => false); this.fresh = !!o.fresh; this.redo = []; this.marks = []; this.sos = 0; this.cur = null; this.i = 0; this.state = 'play'; this.gulp = 0; this.combo = 0; this.best = 0; this.nOk = 0; this.nBad = 0; this.nLate = 0; this.nFall = 0; this.t0 = 0; this.ev = []; this.said = {}; this.last = []; this.dadBad = 0;
+    this.plan = this.makePlan();
+  }
+  say(type, x) { this.ev.push(Object.assign({ type }, x)); }
+  get fast() { return this.i >= SAYS_TUNE.n - SAYS_TUNE.fast; }
+
+  /* ---- 차례 짜기: 아는 말로 몸을 풀고, 새로 열린 묶음을 넉넉히 섞는다 ---- */
+  makePlan() {
+    const n = SAYS_TUNE.n, lv = this.lv, out = [], old = [1, 2, 3, 5, 6].filter(k => k < lv), kindOf = k => k === 4 ? 'times' : k === 7 ? 'then' : k === 8 ? 'before' : k === 9 ? 'three' : 'one';
+    this.kind = kindOf(lv); for (let i = 0; i < n; i++) {
+      const fresh = lv === 1 || i === 1 || i === 2 || (i > 2 && chance(.5)), k = fresh ? lv : i === 0 ? 1 : pick([...Array(lv)].map((_, j) => j + 1));
+      out.push(kindOf(k) === 'one' ? { kind: 'one', pack: k } : { kind: kindOf(k), pack: old.length ? pick(old) : 1 });
+    }
+    return out;
+  }
+  // 묶음에서 동작 하나. 방금 나온 것은 되도록 피하고, 곧 다시 시킬 것(redo)은 뺀다
+  one(pack) { const wait = this.redo.flatMap(r => r.m.do_.map(d => d[0])), all = MOVES.filter(m => m[2] <= this.lv && !wait.includes(m[0])), L = all.filter(m => m[2] === pack), f = A => A.filter(m => !this.last.includes(m[0])), c = f(L).length ? f(L) : f(all).length ? f(all) : all; return pick(c)[0]; }
+  // 서로 헷갈리지 않는 다른 동작 n 개
+  others(ids, n, count) {
+    const out = [], ok = m => !ids.includes(m[0]) && !out.includes(m[0]) && !ids.concat(out).some(k => MOVE[k].not.includes(m[0]) || MOVE[m[0]].not.includes(k)) && (!count || m[4]), near = ids[0] ? MOVE[ids[0]].pack : 1;
+    const A = shuffle(MOVES.filter(m => m[2] <= Math.max(this.lv, 2))), L = this.lv > 1 ? A.filter(m => m[2] === near).concat(A) : A;      // 같은 묶음(몸 만지기끼리, 동물끼리)에서 먼저 고른다
+    for (const m of L) if (out.length < n && ok(m)) out.push(m[0]);
+    return out;
+  }
+  same(a, b) { return a.length === b.length && a.every((x, i) => x[0] === b[i][0] && x[1] === b[i][1]); }
+
+  /* ---- 시키는 말 하나 만들기 ----
+     do: [[동작, 횟수] …] 차례대로 할 일 */
+  make(kind, pack) {
+    let do_, en, wrong = [];
+    if (kind === 'times') {
+      const L = MOVES.filter(m => m[4] && m[2] <= this.lv), a = pick(L.filter(m => !this.last.includes(m[0])).concat(L).slice(0, 4)), n = rint(2, 4), m = shuffle([2, 3, 4].filter(x => x !== n))[0], o = this.others([a[0]], 1, true)[0];
+      do_ = [[a[0], n]]; en = `${a[4]} ${SAY_TIMES[n]}`; wrong = [[[a[0], m]]]; wrong.push([[o || a[0], o ? n : 9 - n - m]]);
+    } else if (kind === 'then' || kind === 'before') {
+      const a = this.one(pack), b = this.others([a], 1)[0], c = this.others([a, b], 1)[0], A = MOVE[a].say, B = MOVE[b].say; do_ = [[a, 1], [b, 1]]; wrong = [[[b, 1], [a, 1]], chance(.5) ? [[a, 1], [c, 1]] : [[c, 1], [b, 1]]];
+      en = kind === 'then' ? `${A}, then ${B}` : chance(.5) ? `before you ${B}, ${A}` : `after you ${A}, ${B}`;
+    } else if (kind === 'three') {
+      const a = this.one(pack), [b, c] = this.others([a], 2), p = (...L) => L.map(x => [x, 1]); do_ = p(a, b, c); en = `${MOVE[a].say}, ${MOVE[b].say}, and ${MOVE[c].say}`; wrong = shuffle([p(b, a, c), p(a, c, b), p(c, b, a), p(b, c, a)]).slice(0, 2);
+    } else { const a = this.one(pack); do_ = [[a, 1]]; en = MOVE[a].say; wrong = this.others([a], this.lv >= 5 && this.i > 5 ? 3 : 2).map(x => [[x, 1]]); }
+    return { do_, en, wrong };
+  }
+  // 다음에 시킬 말. 물에 빠져 있으면 쉬운 구조 신호를 낸다. 못 맞히면 같은 말을 다시 해서, 방금 본 정답으로 올라올 수 있게 한다
+  question() {
+    const T = SAYS_TUNE, rescue = this.state === 'fall', P = this.plan[this.i]; let m;
+    if (rescue) { const S = ['swim', 'kick', 'paddle'], L = S.filter(x => !this.redo.concat({ m: this.cur }).some(r => r.m.do_.some(d => d[0] === x))), a = this.sos ? this.cur.do_[0][0] : pick(L.length ? L : S); m = { do_: [[a, 1]], en: MOVE[a].say, wrong: shuffle(['sleep', 'sit', 'dance', 'wave']).slice(0, 2).map(x => [[x, 1]]) }; }
+    else if (this.redo.length && this.redo[0].at <= this.i) m = Object.assign({}, this.redo.shift().m, { again: true });      // 아까 틀린 말을 다시
+    else for (let k = 0, n = v => this.said[v.en] || 0; k < 20 && (!m || n(m) > +(k > 9)); k++) { const v = Object.assign(this.make(P.kind, k > 9 ? 0 : P.pack), { kind: P.kind }); if (!m || n(v) < n(m)) m = v; }      // 여러 번 뽑아 가장 적게 시킨 말을 고른다. 묶음의 말을 두 번씩 다 시켰으면 다른 묶음에서도 찾는다
+    this.cur = m; this.said[m.en] = (this.said[m.en] || 0) + 1; this.last = this.last.concat(m.do_.map(x => x[0])).slice(-4);
+    const en = bigFirst(m.en) + '!', long = m.do_.length > 1, base = m.do_.map(([id, n]) => n > 1 ? `${bigFirst(MOVE[id].short)} ${SAY_TIMES[n]}!` : bigFirst(MOVE[id].say) + '!'), right = { e: moveArt(m.do_), act: m.do_ };
+    // line: 눈으로 보는 글. 처음에는 감추었다가 hintAt 이 지나면 보여 준다
+    const q = { type: 'says', how: 'says', icon: '👂', head: 'Listen and move!', key: 'says:' + m.en, pics: true, ear: true, rows: long, line: en, say: `Coach says, ${m.en}!`, sayAfter: en, ex: { en, e: right.e }, keep: base, act: m.do_, rescue, fast: this.fast && !rescue, again: !!m.again };
+    const newKind = this.fresh && m.kind === this.kind && m.kind !== 'one' && !this.shown; if (newKind) this.shown = true;
+    q.demo = !rescue && !q.again && !q.fast && (newKind || (m.kind === 'one' && !this.known(base[0])));      // 처음 듣는 말은 콩이가 말하면서 몸으로도 보여 준다
+    q.limit = (T.limit[this.i < 4 ? 0 : this.fast ? 2 : 1] + (m.do_.length - 1) * T.more + (rescue ? 4 : 0)) * T.stage[this.stage]; q.hintAt = q.demo || rescue ? -1 : T.hint[+long]; q.helpAt = q.demo ? 0 : q.limit * T.help[this.stage];
+    return Quiz.put(q, right, m.wrong.map(w => ({ e: moveArt(w), act: w })));
+  }
+
+  /* ---- 대답한 뒤 ---- */
+  answer(ok, late) {
+    const T = SAYS_TUNE; if (this.state === 'fall') { if (ok) this.rescued(true); else if (++this.sos >= T.sos) this.rescued(false); return; }
+    if (ok) { this.nOk++; this.combo++; this.best = Math.max(this.best, this.combo); this.say('right', { combo: this.combo }); if (this.combo % 3 === 0) { this.say('combo', { n: this.combo }); if (this.gulp) { this.gulp--; this.say('dry'); } } }
+    else {
+      this.combo = 0; if (!this.cur.again && this.i + T.again < T.n) this.redo.push({ at: this.i + T.again, m: this.cur });
+      if (late) { this.nLate++; this.say('late'); } else { this.nBad++; this.gulp++; this.say('wrong', { n: this.gulp }); }      // 늦은 것은 물을 먹이지 않는다
+    }
+    this.marks[this.i] = ok ? 'ok' : 'bad'; this.i++; this.dadTurn(); if (this.gulp >= T.gulps) { this.nFall++; this.sos = 0; this.state = 'fall'; this.say('fall'); } else if (this.i >= T.n) this.state = 'done';
+  }
+  rescued(self) { this.gulp = 0; this.state = this.i >= SAYS_TUNE.n ? 'done' : 'play'; this.say('rescue', { self }); }
+  // 아빠는 가끔 엉뚱한 동작을 하고, 세 번째에는 물에 빠졌다가 조금 뒤에 올라온다. 재미로만 하는 일이라 점수와는 상관없다
+  dadTurn() {
+    const T = SAYS_TUNE; this.dad = null; if (this.dadAt) { if (this.i >= this.dadAt && !this.dadDry) { this.dadDry = true; this.dad = 'back'; } return; } if (!chance(T.dad)) return;
+    this.dad = pick(['dance', 'sleep', 'spin', 'wave', 'jump', 'nose'].filter(x => !this.cur.do_.some(d => d[0] === x))); if (++this.dadBad >= T.dadFall && this.i < T.n - T.dadOut && this.gulp < T.gulps) { this.dadAt = this.i + T.dadOut; this.dad = 'fall'; }
+  }
+  stars() { const bad = this.nBad + this.nLate; return bad <= 1 && !this.nFall ? 3 : bad <= 4 && this.nFall <= 1 ? 2 : 1; }
+}
+
+/* ---- 물가(3D) ----
+   콩이는 뒤쪽 높은 의자 위에서 시키고, 나는 가운데 앞, 아빠와 엄마는 그 뒤 양옆에 선다. 가로로 넓은 화면에서는 의자를 낮춰 옆에 둔다(side).
+   몸짓은 차례(seq)로 받아 시간에 맞춰 보여 주고, 물에 빠지면(fall) 첨벙거리다가(wet) 다시 뛰어오른다(back). */
+const Deck = {
+  who: {}, SEAT: 2.10, FALL: .85, BACK: .9,
+  start() {
+    const V = View; this.who = {}; this.talk = 0; if (!V.ok) { for (const w of ['me', 'bean', 'dad', 'mom']) this.who[w] = { w, seq: null, T: 0, sp: 1, mood: '', st: '' }; return; } V.clear(); V.world('town'); V.mode = 'deck'; const X = this.X = -HALF_X - 2.5, Z = this.Z = 16.9 /* 파라솔과 파라솔 사이 */, chair = this.stool = this.chair(); V.scene.add(chair); V.extra.push({ m: chair });
+    const add = (w, look, x, z, y, i, h) => { const f = new Swimmer3(look); V.scene.add(f.g); V.act.push({ fig: f, dispose: () => f.dispose() }); return this.who[w] = { w, f, g: f.g, S: V.idle(i), x, z, y, h, seq: null, T: 0, sp: 1, mood: '', moodT: 0, st: '', q: 0, wet: 0, face: null }; };
+    const me = add('me', V.myLook(false, false), X + .55, Z, .22, 0, 1.5), bean = add('bean', castLook('bean'), X, Z, 0, 1, 1.0); add('dad', castLook('dad'), X - .55, Z + 1.30, .22, 2, 2.0); add('mom', castLook('mom'), X - .55, Z - 1.30, .22, 3, 1.5);
+    V.me = me; V.coach = bean; this.camL = 0; this.camZ = Z; bean.mood = 'boss'; V.snap = true;
+  },
+  // 3D 를 못 쓰는 기기: 지금 하는 동작을 그림으로 보여 준다(보여 줄 것이 바뀔 때만 새로 그린다)
+  flat(dt) {
+    const me = this.who.me, b = this.who.bean; if (!me) return null; let id = null; this.talk = Math.max(0, this.talk - dt); for (const c of [me, b]) if (c.seq) { c.T += dt * c.sp; const m = c.T < 0 ? null : Moves.at(c.seq, c.T); if (c.T >= 0 && !m) c.seq = null; if (m) id = '#do-' + m[0]; }
+    return me.st ? '#sink' : id || (this.talk ? '#says' : '#me');
+  },
+  // 콩이의 높은 의자: 하얀 다리, 노란 사다리, 빨간 발판
+  chair() {
+    const h = this.SEAT, L = [], post = (x, z, X, Z, y0, y1, r) => { const g = tube([[x, y0, z], [(x + X) / 2, (y0 + y1) / 2, (z + Z) / 2], [X, y1, Z]], () => r, 8); L.push(paint(g, '#ffffff', .4)); };
+    for (const s of [-1, 1]) { post(.46, s * .46, .34, s * .34, 0, h - .04, .046); post(-.46, s * .46, -.34, s * .34, 0, h + .95, .046); }
+    for (let i = 1; i < 7; i++) { const u = i / 7, w = lerp(.46, .34, u); L.push(paint(put(tube([[0, 0, -w], [0, 0, 0], [0, 0, w]], () => .036, 8), lerp(.46, .34, u), h * u, 0), '#ffd21f', .4)); }
+    L.push(paint(put(new THREE.BoxGeometry(.92, .09, .96), 0, h - .045, 0), '#ff5a4e', .4), paint(put(new THREE.BoxGeometry(.07, .30, .92), -.36, h + .74, 0), '#ff5a4e', .4), paint(put(ball(.10, .10, .10, 14, 10), -.32, h + .74, 0, 0, 0, 0, .45, 1, 1), '#ffffff', .4)); const m = mesh(merge(L), toyMat()); Ink.add(m); return m;
+  },
+  act(w, seq, delay = 0, sp = 1) { const c = this.who[w]; if (!c || c.st) return; c.seq = seq; c.T = -delay * sp; c.sp = sp; c.face = null; },
+  mood(w, m, sec = 1e9) { const c = this.who[w]; if (c) { c.mood = m; c.moodT = sec; c.mt = 0; } },
+  fall(w) { const c = this.who[w]; if (c && !c.st) { c.st = 'fall'; c.q = 0; c.seq = null; } },
+  back(w) { const c = this.who[w]; if (c && c.st) { if (!View.ok) { c.st = ''; return; } c.st = 'back'; c.q = 0; const x = .85 - HALF_X; View.fx.burst(x, .05, c.z, 90, 4.4, .13); World.ripple(x, c.z, 1.3); } },
+  // 소리가 나는 때마다 몸짓에 어울리는 작은 효과
+  beat(id, i) {
+    const c = this.who.me, fx = View.fx, r = Math.random; if (!View.ok || !c || c.st) return; const p = c.g.position, x = p.x, y = .24, z = p.z;
+    if (['jump', 'stomp', 'hop', 'frog', 'elephant'].includes(id)) { if (id === 'stomp' || id === 'elephant') View.bump = .05; for (let k = 0; k < 9; k++) { const a = r() * TAU; fx.add(x + Math.cos(a) * .2, y, z + Math.sin(a) * .3, Math.cos(a) * 1.1, .3 + r() * .5, Math.sin(a) * 1.3, .45, .10, '#ffffff', 3); } }
+    if (id === 'clap') for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; fx.add(x + .52, p.y + .30, z, .4, Math.sin(a) * 1.5, Math.cos(a) * 1.5, .32, .09, '#ffd21f', 3); }
+    if (id === 'bubbles') for (let k = 0; k < 3; k++) fx.add(x + .55, p.y + .52, z + (r() - .5) * .12, .5 + r() * .7, .5 + r() * .6, (r() - .5) * .9, 1.3 + r() * .9, .10 + r() * .13, '#c9f3ff', 1.4);
+    if (id === 'kick' || id === 'swim' || id === 'paddle') for (let k = 0; k < 5; k++) fx.add(x + .5 + r() * .2, id === 'kick' ? .5 : p.y, z + (r() - .5) * .6, .6 + r(), 1 + r() * 1.6, (r() - .5) * 1.6, .6, .08, '#eafcff', 0);
+    if (id === 'dance' || id === 'monkey') fx.add(x + .2, p.y + .95, z + (i % 2 ? .5 : -.5), 0, .9, (r() - .5) * .6, .9, .16, i % 2 ? '#ff7fc0' : '#ffd21f', 3);
+    if (id === 'lion') for (let k = 0; k < 16; k++) { const a = k / 16 * TAU; fx.add(x + .6, p.y + .50, z, 1.6, Math.sin(a) * 1.3, Math.cos(a) * 1.3, .5, .15, '#ffb52e', 3); }
+  },
+  stop() { this.who = {}; }, stopActs() { for (const w in this.who) this.who[w].seq = null; },
+  cheer(n = 26) { if (View.ok) { View.fx.confetti(this.X + .6, 2.6, this.Z, n, 4.2); World.joy.value = 1; } },
+  frame(dt, t) {
+    const V = View, W = this.who, wx = .85 - HALF_X, fx = V.fx, r = Math.random; this.talk = Math.max(0, this.talk - dt);
+    const f = V.free, asp = f.w / f.h, sd = this.side = V.snap ? +(asp > 1.6) : ease(this.side || 0, asp > 1.6 ? 1 : 0, 4, dt), hi = lerp(1, .56, sd), bean = W.bean; this.stool.position.set(lerp(this.X - 1.45, this.X - .25, sd), .22, this.Z + sd * 2.62); this.stool.scale.set(1, hi, 1); bean.x = this.stool.position.x + .07; bean.z = this.stool.position.z; bean.y = .22 + this.SEAT * hi;
+    for (const w in W) {
+      const c = W[w], g = c.g, size = c.f.size, o = { t: t + c.z }; c.q += dt; c.moodT -= dt; if (c.moodT <= 0) { c.mood = w === 'bean' ? 'boss' : ''; c.moodT = 1e9; } c.mt = (c.mt || 0) + dt;
+      if (c.st === 'fall' || c.st === 'back') {
+        const back = c.st === 'back', u = clamp(c.q / (back ? this.BACK : this.FALL), 0, 1), a = back ? 1 - u : u, k = back ? a : smooth(.22, 1, a), y0 = .22 + .79 * size, y = lerp(y0, -.62, k * k) + Math.sin(k * Math.PI) * (back ? 1.0 : .55); c.f.pose(c.S, { t: t * (back ? 1 : 1.2), mode: 'claw', face: back ? 1 : 3 });
+        g.position.set(lerp(c.x, wx, k), y, c.z); g.quaternion.setFromAxisAngle(_Y, Math.PI / 2 + (back ? u * TAU : 0)); g.quaternion.multiply(_q1.setFromAxisAngle(_X, back ? 0 : k * .9 - Math.sin(clamp(u / .22, 0, 1) * Math.PI) * .25));
+        if (u >= 1) { if (back) { c.st = ''; c.wet = 3; c.mood = ''; } else { c.st = 'wet'; fx.burst(wx, .05, c.z, 120, 4.6, .14); World.ripple(wx, c.z, 1.6); } c.q = 0; } continue;
+      }
+      if (c.st === 'wet') { c.f.pose(c.S, Object.assign(o, { mode: 'do', id: 'bird', T: c.q + 1, loop: true, face: c.face ?? 3 })); g.position.set(wx, -.55 + Math.sin(t * 1.9) * .08, c.z); g.rotation.set(0, Math.PI / 2, Math.sin(t * 2.2) * .12); if (r() < dt * 16) fx.add(wx + r() * .3, .05, c.z + (r() - .5) * .9, (r() - .5), 1 + r() * 1.6, (r() - .5) * 1.4, .6, .09, '#f4fdff', 0); continue; }
+      let m = null; if (c.seq) { c.T += dt * c.sp; m = c.T < 0 ? null : Moves.at(c.seq, c.T); if (c.T >= 0 && !m) c.seq = null; }
+      if (m) c.f.pose(c.S, Object.assign(o, { mode: 'do', id: m[0], n: m[1], T: m[2], face: c.face })); else if (c.mood === 'win' || c.mood === 'sad') c.f.pose(c.S, Object.assign(o, { mode: c.mood, face: c.face })); else if (c.mood) c.f.pose(c.S, Object.assign(o, { mode: 'do', id: w === 'bean' && c.mood === 'boss' && !this.talk ? 'fold' : c.mood, T: c.mt, loop: true, face: c.face })); else c.f.pose(c.S, Object.assign(o, { mode: 'stand', face: c.face }));
+      g.rotation.set(0, Math.PI / 2 + (w === 'dad' ? -.16 : w === 'mom' ? .16 : w === 'bean' ? .45 * sd : 0), 0); c.f.ground(c.y); g.position.x = c.x; g.position.z = c.z; if (c.wet > 0) { c.wet -= dt; if (r() < dt * 22) fx.add(c.x + (r() - .5) * .5, g.position.y + (r() - .3) * .8, c.z + (r() - .5) * .6, 0, .05, 0, .5, .07, '#d9f8ff', 0); }
+    }
+    // 카메라: 물 위에서 네 식구를 정면으로. 내가 물에 빠지면 물가로 내려온다
+    const tv = Math.tan(lerp(.35, .24, sd)), D = Math.max(lerp(1.72, 1.45, sd) / tv, lerp(2.0, 2.75, sd) / (tv * asp)), drop = [W.me, W.dad].find((c, i) => (c.st === 'fall' && c.q > .3) || (c.st === 'wet' && (!i || c.q < 1.1))); this.camL = V.snap ? 0 : ease(this.camL, drop ? 1 : 0, 3.2, dt); if (drop) this.camZ = drop.z; V.rig.v = 2 * Math.atan(tv); V.bump = ease(V.bump || 0, 0, 9, dt);
+    const c = V.cam, k = this.camL, X = this.X, b = V.calm ? 0 : V.bump * Math.sin(t * 60); const mid = lerp(this.Z + sd * .45, this.camZ, k); c.position.set(lerp(X + D, wx + Math.max(1.13 / tv, 1.15 / (tv * asp)), k), lerp(lerp(2.25, 2.0, sd), 1.35, k) + b, mid + Math.sin(t * .3) * .10); c.lookAt(lerp(X, wx, k), lerp(lerp(1.74, 1.30, sd), .45, k) + b, mid); World.joy.value = ease(World.joy.value, .22, .8, dt);
+  }
 };
 
 /* ===== 화면 =====
@@ -3055,6 +3434,7 @@ const ICON = {
   class: '<path d="M4 8h5a3 3 0 0 1 3 2 3 3 0 0 1 3-2h5v4a4 4 0 0 1-4 4h-1a3 3 0 0 1-3-3 3 3 0 0 1-3 3H8a4 4 0 0 1-4-4zM1.5 10.500H4m16 0h2.500"/>',
   dive: '<path d="M2 6c2-2 4-2 6 0s4 2 6 0 4-2 7 0M12 10.500V20m0 0-4-4m4 4 4-4"/>',
   medal: '<circle cx="12" cy="15.500" r="5.500"/><path d="M8.600 11 5.500 3h4.300L12 9l2.200-6h4.300l-3.100 8"/>',
+  says: '<path d="M4 4h16a1.800 1.800 0 0 1 1.800 1.800v8.400A1.800 1.800 0 0 1 20 16h-7.500L7 20.500V16H4a1.800 1.800 0 0 1-1.800-1.800V5.800A1.800 1.800 0 0 1 4 4zM12 7v3.500M12 13v.1"/>',
   book: '<path d="M4 5c3-1 6-.700 8 1.200C14 4.300 17 4 20 5v13.500c-3-1-6-.700-8 1.200-2-1.900-5-2.200-8-1.200zM12 6.200v13.500"/>',
   list: '<path d="M6.500 3H18a1.500 1.500 0 0 1 1.500 1.500V21H7a2 2 0 0 1-2-2V4.500A1.500 1.500 0 0 1 6.500 3zM9 8h6.500M9 12h6.500M9 16h4"/>',
   set: '<path d="M4 7.500h8m6 0h2M4 16.500h2m6 0h8"/><circle cx="15" cy="7.500" r="2.500"/><circle cx="9" cy="16.500" r="2.500"/>',
@@ -3078,13 +3458,16 @@ const ART = (() => {
   };
 })();
 // 강아지 얼굴(2D): 고르는 단추, 순위표, 진행 줄, 3D 가 안 되는 기기의 대화 장면
-function pupFace(p, { cap, gog, happy } = {}) {
+// mood: happy 신남 / shut 눈 감음 / open 입 크게 벌림 / puff 볼 빵빵 / hard 힘줌 / behind 뒤통수
+function pupFace(p, { cap, gog, happy, mood } = {}) {
+  if (mood === 'happy') happy = true;
   const K = '#2a2530', rx = 32 * (p.slim || 1), L = 50 - rx, R = 50 + rx, S = `stroke="${K}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`, E = p.ear, back = E === 'point' || E === 'bat' || E === 'semi';
   const shape = { point: 'M60 28 80 4q9 18 4 40z', bat: 'M58 28Q66 2 83 1q13 16 4 45z', semi: 'M61 26Q74 5 89 16q6 9-1 18-9-7-19-5z', flop: 'M69 24q21-5 26 18 3 23-8 29-11-3-11-24z', puff: 'M72 27q14-8 20 5 9 8 1 18 1 14-12 14-13 1-12-12-6-8 1-14-2-7 2-11z', cord: 'M66 19q23 4 27 30 2 16-1 29l-6-6-5 8-5-9-6 6q3-30-4-58z' }[E];
   const one = `<path d="${shape}" fill="${E === 'cord' || E === 'puff' ? p.lite === p.fur ? p.dark : p.dark : p.dark}" ${S}/>` + (E === 'point' ? '<path d="M68 27 78 13q4 12 1 22z" fill="#ffb9b0"/>' : E === 'bat' ? '<path d="M67 28Q71 11 81 9q6 12 0 27z" fill="#ffb9b0"/>' : ''), ears = one + `<g transform="matrix(-1 0 0 1 100 0)">${one}</g>`;
-  const eye = x => happy ? `<path d="M${x - 5} 49q5-7 10 0" fill="none" ${S}/>` : `<ellipse cx="${x}" cy="48" rx="4.700" ry="6.200" fill="${K}"/><circle cx="${x + 1.6}" cy="45.500" r="1.900" fill="#fff"/>`, lens = x => `<circle cx="${x}" cy="47.500" r="10.500" fill="#dff6ff" stroke="${K}" stroke-width="3.500"/>`;
+  const eye = x => happy ? `<path d="M${x - 5} 49q5-7 10 0" fill="none" ${S}/>` : mood === 'shut' ? `<path d="M${x - 6} 46q6 7 12 0" fill="none" ${S}/>` : mood === 'hard' ? `<path d="${x < 50 ? 'M31 43l10 5-10 5' : 'M69 43l-10 5 10 5'}" fill="none" ${S}/>` : `<ellipse cx="${x}" cy="48" rx="4.700" ry="6.200" fill="${K}"/><circle cx="${x + 1.6}" cy="45.500" r="1.900" fill="#fff"/>`, lens = x => `<circle cx="${x}" cy="47.500" r="10.500" fill="#dff6ff" stroke="${K}" stroke-width="3.500"/>`;
+  if (mood === 'behind') return `<svg class="pf" viewBox="0 0 100 100" aria-hidden="true">${back ? ears : ''}<ellipse cx="50" cy="52" rx="${rx}" ry="32" fill="${p.fur}" ${S}/>` + (cap ? `<path d="M${L} 58Q${L - 1} 11 50 11T${R} 58Q50 68 ${L} 58z" fill="${cap}" ${S}/><path d="M50 11v51" stroke="#fff" stroke-width="4" opacity=".85"/>` : '') + (back ? '' : ears) + '</svg>';
   return `<svg class="pf" viewBox="0 0 100 100" aria-hidden="true">${back ? ears : ''}<ellipse cx="50" cy="52" rx="${rx}" ry="32" fill="${p.fur}" ${S}/>${p.patch ? `<ellipse cx="65" cy="44" rx="13" ry="15" fill="${p.dark}"/>` : ''}${p.blaze ? '<path d="M46 21h8l5 32H41z" fill="#fff"/>' : ''}${p.cheek ? `<ellipse cx="${L + 11}" cy="64" rx="10" ry="11" fill="${p.lite}"/><ellipse cx="${R - 11}" cy="64" rx="10" ry="11" fill="${p.lite}"/>` : ''}${p.brow ? `<circle cx="37" cy="37" r="3.500" fill="${p.lite}"/><circle cx="63" cy="37" r="3.500" fill="${p.lite}"/>` : ''}`
-    + `<ellipse cx="50" cy="66" rx="${17 * (p.mask ? 1.15 : 1)}" ry="13" fill="${p.mask ? p.dark : p.lite}"/>${gog ? `<path d="M${L} 46H${R}" stroke="${K}" stroke-width="5"/>` + lens(36) + lens(64) : ''}${eye(36)}${eye(64)}<circle cx="${L + 9}" cy="60" r="4.500" fill="#ff9c94" opacity=".75"/><circle cx="${R - 9}" cy="60" r="4.500" fill="#ff9c94" opacity=".75"/><ellipse cx="50" cy="59.500" rx="6.500" ry="4.600" fill="${p.nose || K}"/>${happy ? `<path d="M41 66q9 4 18 0-1 12-9 12t-9-12z" fill="#b8323c" ${S}/>` : `<path d="M50 64v4m-8 0q4 5 8 0 4 5 8 0" fill="none" stroke="${p.mask ? '#f7e3c2' : K}" stroke-width="2.600" stroke-linecap="round"/>`}`
+    + `<ellipse cx="50" cy="66" rx="${17 * (p.mask ? 1.15 : 1)}" ry="13" fill="${p.mask ? p.dark : p.lite}"/>${gog ? `<path d="M${L} 46H${R}" stroke="${K}" stroke-width="5"/>` + lens(36) + lens(64) : ''}${eye(36)}${eye(64)}<circle cx="${L + 9}" cy="60" r="4.500" fill="#ff9c94" opacity=".75"/><circle cx="${R - 9}" cy="60" r="4.500" fill="#ff9c94" opacity=".75"/><ellipse cx="50" cy="59.500" rx="6.500" ry="4.600" fill="${p.nose || K}"/>${happy ? `<path d="M41 66q9 4 18 0-1 12-9 12t-9-12z" fill="#b8323c" ${S}/>` : mood === 'open' ? `<ellipse cx="50" cy="73" rx="10" ry="9" fill="#b8323c" ${S}/><path d="M43 78q7-5 14 0-3 3.500-7 3.500T43 78z" fill="#ff8793"/>` : mood === 'puff' ? `<circle cx="27" cy="66" r="12" fill="#ffb3a8" ${S}/><circle cx="73" cy="66" r="12" fill="#ffb3a8" ${S}/><path d="M46 70h8" stroke="${p.mask ? '#f7e3c2' : K}" stroke-width="3.500" stroke-linecap="round"/>` : `<path d="M50 64v4m-8 0q4 5 8 0 4 5 8 0" fill="none" stroke="${p.mask ? '#f7e3c2' : K}" stroke-width="2.600" stroke-linecap="round"/>`}`
     + (p.bangs ? `<path d="M22 28q28-16 56 0 2 14-4 20-5-3-6-8-4 9-9 9-4-3-4-9-4 10-9 10-5-3-5-10-3 8-8 9-9-6-11-21z" fill="${p.fur}" ${S}/>` : '') + (cap ? `<path d="M${L + 1} 42Q${L - 1} 11 50 11T${R - 1} 42Q50 26 ${L + 1} 42z" fill="${cap}" ${S}/><path d="M50 11v18" stroke="#fff" stroke-width="4" opacity=".85"/>` : '') + (back ? '' : ears) + '</svg>';
 }
 const myFace = o => pupFace(PUPS[Store.d.pup] || PUPS.cream, Object.assign({ cap: (CAPS[Store.d.cap] || CAPS[0])[1] }, o));
@@ -3153,8 +3536,8 @@ const UI = {
       h = `${eTag(ok ? S.art : '🔒')}<span class="n">${i ? 'Chapter ' + i : 'The Story'}</span><h2>${esc(S.en)}</h2><p>${ok ? esc(S.goal || 'Open the Swim School!') : `Opens at level ${S.lv}. Take a class to level up!`}</p>${beads}<div class="rowb"><button class="btn main" data-a="${ok ? 'go' : 'train'}">${ok ? ic('play') + 'Play the story' : ic('class') + 'Practice ' + T.en}</button>${i > 0 ? `<button class="sq" data-a="map" aria-label="See the story again" style="height:54px;width:54px">${ic('book')}</button>` : ''}</div>`;
     }
     box.innerHTML = h; box.onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; if (b.dataset.a === 'go') Main.play(() => Main.chapter()); if (b.dataset.a === 'train') { const T = Main.train(); Main.play(() => T.id === 'dive' ? Main.diving() : Main.lesson(T.id)); } if (b.dataset.a === 'map') this.mapSheet(); };
-    const M = $('menu'), dv = isOpen(DIVE.lv), mt = isOpen(MEETS[0].lv); M.innerHTML = [['class', 'Lessons', 'Learn to swim', true], ['dive', 'Diving', dv ? 'Spell words' : 'Level ' + DIVE.lv, dv], ['medal', 'Races', mt ? 'Win a medal' : 'Level ' + MEETS[0].lv, mt]].map(([k, t, sub, ok]) => `<button data-k="${k}">${ic(ok ? k : 'lock')}<span>${t}</span><small>${sub}</small></button>`).join('');
-    M.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.k === 'class') this.classSheet(); if (b.dataset.k === 'medal') this.meetSheet(); if (b.dataset.k === 'dive') dv ? Main.play(() => Main.diving()) : this.note(`Diving opens at level ${DIVE.lv}. Take a class to level up!`); }; this.show('lobby');
+    const M = $('menu'), dv = isOpen(DIVE.lv), mt = isOpen(MEETS[0].lv); M.innerHTML = [['class', 'Lessons', 'Learn to swim', true], ['dive', 'Diving', dv ? 'Spell words' : 'Level ' + DIVE.lv, dv], ['medal', 'Races', mt ? 'Win a medal' : 'Level ' + MEETS[0].lv, mt], ['says', 'Coach Says', 'Listen and move', true]].map(([k, t, sub, ok]) => `<button data-k="${k}">${ic(ok ? k : 'lock')}<span>${t}</span><small>${sub}</small>${k === 'says' && !Store.d.seen.says ? '<i class="new">NEW</i>' : ''}</button>`).join('');
+    M.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.k === 'class') this.classSheet(); if (b.dataset.k === 'medal') this.meetSheet(); if (b.dataset.k === 'says') Main.play(() => Main.says()); if (b.dataset.k === 'dive') dv ? Main.play(() => Main.diving()) : this.note(`Diving opens at level ${DIVE.lv}. Take a class to level up!`); }; this.show('lobby');
   },
 
   /* ---- 겹쳐 뜨는 판 ---- */
@@ -3208,6 +3591,13 @@ const UI = {
   tips(L) { return `<div class="tips">${L.map(([t, e, sub]) => `<button data-say="${esc(sub ? t + '. ' + sub : t)}">${ic('ear')}<span><b>${esc(t)}</b>${esc(sub || '')}</span>${eTag(e)}</button>`).join('')}</div>`; },
   lessonCard(id) { const s = STROKES[id]; this.stage(`${this.top(s.en, s.pic, skillLv(id).n)}<p>${s.fun}</p>${this.tips(s.tips)}<button class="btn main big wide" data-v="go">Go!</button>`); },
   diveCard(run, story) { const mouse = matchMedia('(hover: hover) and (pointer: fine)').matches; this.stage(`${this.top(story ? 'Find the Whistle!' : 'Diving Class', story ? '#whistle' : DIVE.pic, skillLv('dive').n)}<p>${DIVE.fun}</p>${this.tips([['Move', mouse ? '🖱️' : '👆', mouse ? 'Use the mouse or the arrow keys.' : 'Drag your finger to swim.'], ['Spell', '🔤', 'Catch the letters in order.'], ['Breathe', '#breathe', 'No air? Catch an AIR bubble!']])}<button class="btn main big wide" data-v="go">Dive!</button>`); },
+  // 「Coach says」: 묶음을 고르고, 나올 말을 눌러 들어 본다(누르면 강아지도 움직인다)
+  saysCard(sel) {
+    const top = saysLv(), k = this.pack = clamp(sel || top, 1, top), L = packMoves(k), E = L.length ? L.map(m => [bigFirst(m[1]) + '!', '#do-' + m[0], m[0] + '.1']) : [[SAY_PACKS[k][0], SAY_PACKS[k][1], SAY_PACKS[k][2]]];
+    const packs = SAY_PACKS.slice(1).map((p, i) => { const n = i + 1, ok = n <= top, st = Store.d.best['says' + n] || 0; return `<button data-p="${n}" aria-pressed="${n === k}" aria-label="Step ${n}${ok ? `, ${st} of 3 stars` : ', locked'}" ${ok ? '' : 'disabled'}>${ok ? n : ic('lock')}<small>${[1, 2, 3].map(j => `<i class="${j <= st ? 'on' : ''}">${ok ? ic('star') : ''}</i>`).join('')}</small></button>`; }).join('');
+    const b = this.stage(`${this.top('Coach Says', '#says')}<p>Listen, tap, and move with your puppy!</p><div class="packs">${packs}</div><button class="btn main big wide" data-v="go">Go!</button><h3>Tap and try!</h3><div class="words">${E.map(([en, e, act]) => speakBtn(en, e).replace('<button ', `<button data-do="${act}" `)).join('')}</div>`), f = b.onclick;
+    b.onclick = e => { const p = e.target.closest('[data-p]'), d = e.target.closest('[data-do]'); if (p) { if (+p.dataset.p !== k) { this.saysCard(+p.dataset.p); this.turn--; } } else if (d) Main.moves('me', d.dataset.do.split(' ').map(x => { const [id, n] = x.split('.'); return [id, +n]; })); else f(e); };
+  },
   meetCard(M, legs) { const md = legs.length > 1; this.stage(`${this.top(M.en, '🏁')}<p class="len">${M.dist} m ${md ? 'Medley' : STROKES[legs[0]].en}</p><div class="legs">${legs.map(s => `<span>${eTag(STROKES[s].pic)}${md ? `<small>${STROKES[s].en}</small>` : ''}</span>`).join('')}</div><button class="btn main big wide" data-v="go">Meet the swimmers</button><button class="btn wide" data-v="skip">Skip to the race</button>`); },
   pickStroke(M) { const b = this.stage(`${this.top('Pick your stroke!', '🏁')}<p>${M.en}, ${M.dist} m</p>${this.strokeChips(M.id, this.stk || this.topStroke())}<button class="btn main big wide" data-v="go">This one!</button>`), f = b.onclick; b.onclick = e => { const s = e.target.closest('[data-s]'); if (s) { this.stk = s.dataset.s; this.pickStroke(M); } else f(e); }; },
   rival(s, k, n) { this.stage(`<div class="riv">${pupFace(PUPS[s.who.pup], { happy: true })}<div><b>${esc(s.name)}</b><small><img src="${Flags.url(s.c)}" alt="">${COUNTRY[s.c]} · ${PUPS[s.who.pup].en}</small></div></div><p class="hi">“${esc(s.who.hi)}”${eTag(s.who.pic)}</p><div class="rowb"><button class="btn" data-v="skip">Skip</button><button class="btn main" data-v="next">Next ${k}/${n}</button></div>`); if (k > 1) this.turn--; /* 「Next」는 빨리 눌러 넘길 수 있게 */ },
@@ -3215,20 +3605,32 @@ const UI = {
 
   /* ---- 경기 계기판 ---- */
   race(r) {
-    const meet = r.kind === 'meet'; this.last = {}; this.q = null; $('qbox').innerHTML = ''; $('news').innerHTML = ''; $('blots').innerHTML = ''; this.bubOff(); $('acts').classList.toggle('hide', !meet); $('sign').classList.toggle('hide', !meet); $('combo').classList.add('hide');
+    const meet = r.kind === 'meet'; $('hud').classList.remove('says', 'rows'); this.last = {}; this.q = null; $('qbox').innerHTML = ''; $('news').innerHTML = ''; $('blots').innerHTML = ''; this.bubOff(); $('acts').classList.toggle('hide', !meet); $('sign').classList.toggle('hide', !meet); $('combo').classList.add('hide');
     const R = $('rank'); R.classList.toggle('hide', !meet); R.textContent = ''; $('track').innerHTML = `<div class="rope aqua" style="--k:0"><i></i></div>` + r.sw.map(s => s.me ? '' : `<span class="dot" style="background:${(View.ok && View.act[s.i] ? View.act[s.i].col : CAPS[(s.i + 1) % 8][1])}"></span>`).join('') + `<span class="dot me">${myFace({ gog: true })}</span>`;
     this.dots = [...$('track').querySelectorAll('.dot')]; this.dots.unshift(this.dots.pop()); this.fill = $('track').querySelector('.rope'); this.acts(r); this.show('hud'); this.trackW = $('track').clientWidth - 34;
   },
+  // 「Coach says」 계기판: 위쪽 줄에는 헤엄친 거리 대신 열두 번의 결과가 하나씩 찬다
+  says(run) {
+    this.last = {}; this.q = null; for (const id of ['qbox', 'news', 'blots']) $(id).innerHTML = ''; this.bubOff(); this.diveB = null; for (const id of ['acts', 'sign', 'combo', 'rank']) $(id).classList.add('hide'); $('hud').classList.toggle('rows', run.lv > 6); $('hud').classList.add('says');
+    $('track').innerHTML = `<div class="marks">${'<i></i>'.repeat(SAYS_TUNE.n)}</div>`; this.dots = []; $('left').innerHTML = `${eTag('#says')}<b>Coach Says</b>`; this.show('hud'); this.saysTick(run);
+  },
+  saysTick(run) {
+    this.set('mark', run.marks.join() + run.i, () => { [...$('track').querySelectorAll('.marks i')].forEach((e, i) => { e.className = run.marks[i] || (i === run.i ? 'now' : ''); }); }); this.gulps(run.gulp); this.combo(run.combo); this.bubAt(.62);
+  },
+  gulps(n) { this.set('gulp', n, v => { const G = $('gulps'); G.innerHTML = [0, 1, 2].map(i => `<span class="${i < v ? 'on' : ''}">${ic('drop')}</span>`).join(''); G.classList.toggle('full', v >= 2); G.setAttribute('aria-label', `Water swallowed: ${v} of 3`); }); },
+  combo(n) { this.set('combo', n, v => { const C = $('combo'); C.classList.toggle('hide', v < 2); C.innerHTML = `<b>${v}</b> combo`; }); },
+  // 말풍선은 콩이를 따라다닌다
+  bubAt(up) { if (!this.bub) return; const p = View.screen('coach', up), F = this.free, e = this.bub.e; e.style.left = clamp(p && p.on ? p.x : F.w * .7, 90, F.w - 90) + 'px'; e.style.top = clamp(p && p.on ? p.y : F.y + 90, F.y + 74, F.y + F.h - 10) + 'px'; },
   set(k, v, f) { if (this.last[k] !== v) { this.last[k] = v; f(v); } },
   raceTick(r) {
     const m = r.me, meet = r.kind === 'meet', W = this.trackW; r.sw.forEach((s, i) => { const d = this.dots[i], x = Math.round(clamp(s.d / r.dist, 0, 1) * W) + 17; if (d && d._x !== x) { d._x = x; d.style.transform = `translateX(${x}px)`; } }); this.fill.style.setProperty('--k', clamp(m.d / r.dist, 0, 1).toFixed(3));
     this.set('rank', m.rank, v => { if (!meet) return; const R = $('rank'); R.textContent = ORD[v] || ''; R.classList.remove('hot'); void R.offsetWidth; R.classList.add('hot'); }); this.set('left', Math.max(0, Math.ceil(r.dist - m.d)), v => { $('left').innerHTML = `${meet ? '' : eTag(STROKES[m.stroke].pic)}<b>${v} m</b>`; });
-    this.set('gulp', m.gulp, v => { const G = $('gulps'); G.innerHTML = [0, 1, 2].map(i => `<span class="${i < v ? 'on' : ''}">${ic('drop')}</span>`).join(''); G.classList.toggle('full', v >= 2); G.setAttribute('aria-label', `Water swallowed: ${v} of 3`); }); this.set('combo', m.combo, v => { const C = $('combo'); C.classList.toggle('hide', v < 2); C.innerHTML = `<b>${v}</b> combo`; });
+    this.gulps(m.gulp); this.combo(m.combo);
     if (meet) {
       this.set('sign', r.ref.go + '|' + r.ref.warn, () => { const S = $('sign'); S.textContent = r.ref.go ? 'GO' : 'STOP'; S.className = 'sign' + (r.ref.go ? '' : ' stop') + (r.ref.warn ? ' soon' : ''); for (const b of $('acts').querySelectorAll('.atk')) b.classList.toggle('no', !r.ref.go); }); this.set('items', m.items.join(), () => this.acts(r)); const b = this.diveB; if (b) { b.style.setProperty('--k', m.air.toFixed(2)); this.set('dv', m.dive > 0, v => { b.classList.toggle('on', v); b.querySelector('span').firstChild.textContent = v ? 'Up' : 'Dive'; }); }
       const inc = m.incoming > 0 ? (r.fly.find(f => f.to === m) || {}).k : ''; this.set('inc', inc || '', k => { const old = $('qbox').querySelector('.warnbar'); if (old) old.remove(); if (k) $('qbox').insertAdjacentHTML('beforeend', `<div class="warnbar">${ART[k]}Answer or dive!</div>`); });
     }
-    this.set('ink', m.ink > 0, v => { if (!v) for (const s of $('blots').children) s.classList.add('off'); }); if (this.bub) { const p = View.screen('coach', 1.55), F = this.free; const e = this.bub.e; e.style.left = clamp(p && p.on ? p.x : F.w * .7, 90, F.w - 90) + 'px'; e.style.top = clamp(p && p.on ? p.y : F.y + 90, F.y + 74, F.y + F.h - 10) + 'px'; }
+    this.set('ink', m.ink > 0, v => { if (!v) for (const s of $('blots').children) s.classList.add('off'); }); this.bubAt(1.55);
   },
   acts(r) {
     const A = $('acts'), m = r.me; if (r.kind !== 'meet') { A.innerHTML = ''; this.diveB = null; return; } const n0 = this.nIt || 0;
@@ -3238,6 +3640,7 @@ const UI = {
 
   /* ---- 문제 카드 ---- */
   body(q) {
+    if (q.type === 'says') return `<button class="q-ear" id="qEar" aria-label="Listen again">${ic('ear')}</button><div class="q-txt wait" id="qShow">${q.rescue ? 'Help! Listen!' : esc(q.head)}</div>`;
     let h = ''; if (q.flag) h += `<img class="q-flag" src="${Flags.url(q.flag)}" alt="flag">`; if (q.color) h += capSvg(q.color); if (q.count) h += `<div class="q-count">${`<span>${pic(q.emo)}</span>`.repeat(q.count)}</div>`; else if (q.emo) h += `<div class="q-emo">${pic(q.emo)}</div>`;
     if (q.ear) h += `<button class="q-ear" id="qEar">${ic('ear')}Listen</button><div class="q-txt hide" id="qShow"></div>`; if (q.hint) h += `<div class="q-hint">${pic(q.hint)}</div>`;
     if (q.txt) h += q.letters ? `<div class="lets${q.txt.length > 7 ? ' many' : ''}">${[...q.txt].map(c => c === '_' ? '<span class="gap">?</span>' : `<span>${esc(c)}</span>`).join('')}</div>` : `<div class="q-txt${q.long ? ' long' : q.txt.length > 15 ? ' mid' : ''}${q.bubble ? ' bub' : ''}">${esc(q.txt).replace('___', '<span class="gap"></span>')}</div>`;
@@ -3247,7 +3650,7 @@ const UI = {
   ask(q, prog) {
     return new Promise(ok => {
       const n = q.opts.length, lab = q.item ? '🎁 Item' : q.rescue ? 'SOS' : prog || '', long = !!q.longOpt, S = Store.d.seen, k = 'q' + q.how, how = !(S[k] >= 2); if (how) S[k] = (S[k] || 0) + 1;      // 처음 두 번은 할 일(head)도 읽어 준다
-      $('qbox').innerHTML = `<div class="panel q${q.item ? ' item' : ''}${q.rescue ? ' rescue' : ''}${long ? ' tall' : ''}" id="qc"><div class="q-head">${lab ? `<span class="lab">${lab}</span>` : ''}<b><span class="e">${q.icon}</span>${q.rescue ? 'Swim up! ' : ''}${esc(q.head)}</b>${q.say && !q.ear && Quiz.hearing ? `<button class="sq" id="qSay" aria-label="Listen" style="width:40px;height:34px;border-width:2.5px;box-shadow:none">${ic('ear')}</button>` : ''}</div><div class="q-time" id="qTime"><i></i></div><div class="q-body">${this.body(q)}</div><div class="opts n${n}${q.pics ? ' pics' : ''}${q.opts.every(o => o.e && o.t) ? ' both' : ''}${long ? ' long' : ''}">${q.opts.map((o, i) => `<button class="opt" data-i="${i}"${o.t ? '' : ` aria-label="Picture ${i + 1}"`}><kbd>${i + 1}</kbd>${eTag(o.e)}${o.t ? `<span>${esc(o.t)}</span>` : ''}</button>`).join('')}</div></div>`; 
+      $('qbox').innerHTML = `<div class="panel q${q.item ? ' item' : ''}${q.rescue ? ' rescue' : ''}${long ? ' tall' : ''}${q.type === 'says' ? ' says' : ''}" id="qc"><div class="q-head">${lab ? `<span class="lab">${lab}</span>` : ''}<b><span class="e">${q.icon}</span>${q.rescue ? 'Swim up! ' : ''}${esc(q.head)}</b>${q.say && !q.ear && Quiz.hearing ? `<button class="sq" id="qSay" aria-label="Listen" style="width:40px;height:34px;border-width:2.5px;box-shadow:none">${ic('ear')}</button>` : ''}</div><div class="q-time" id="qTime"><i></i></div><div class="q-body">${this.body(q)}</div><div class="opts n${n}${q.pics ? ' pics' : ''}${q.opts.every(o => o.e && o.t) ? ' both' : ''}${long ? ' long' : ''}${q.rows ? ' rows' : ''}">${q.opts.map((o, i) => `<button class="opt" data-i="${i}"${o.t ? '' : ` aria-label="Picture ${i + 1}"`}><kbd>${i + 1}</kbd>${eTag(o.e)}${o.t ? `<span>${esc(o.t)}</span>` : ''}</button>`).join('')}</div></div>`; 
       const len = (q.long || q.ear || q.bubble || q.count ? (q.say || q.txt || '').length + (long ? q.opts.reduce((a, o) => a + (o.t || '').length, 0) * .5 : 0) : 4); this.q = { q, how, t: 0, ok, done: false, grace: clamp(len * .07, .4, 5.5) + (q.count ? q.count * .25 : 0) + (how ? 1.6 : 0) }; $('qc').querySelector('.opts').onclick = e => { const b = e.target.closest('.opt'); if (b) this.answer(+b.dataset.i); }; this.fit();
       for (const id of ['qEar', 'qSay']) if ($(id)) $(id).onclick = () => this.sayQ(); this.last.inc = undefined; this.tell(q.head + ' ' + (q.ear ? '' : q.txt || '')); this.sayQ(true);
     });
@@ -3257,14 +3660,19 @@ const UI = {
     const c = this.q, B = c && !c.done && $('qc').querySelector('.opts'); if (!B) return; const O = [...B.children], over = () => O.some(o => { const s = o.lastElementChild, p = getComputedStyle(o); return o.scrollWidth > o.clientWidth || s.offsetWidth > o.clientWidth - parseFloat(p.paddingLeft) - parseFloat(p.paddingRight) + 1; });
     for (const long of [!!c.q.longOpt, true]) { B.classList.toggle('long', long); for (const o of O) o.style.fontSize = ''; let z = parseFloat(getComputedStyle(O[0]).fontSize); while (z > 16 && over()) { z--; for (const o of O) o.style.fontSize = z + 'px'; } if (!over()) return; }
   },
-  sayQ(first) { const c = this.q; if (!c) return; const q = c.q, E = $('qEar'), say = (first && c.how ? q.head + ' ' : '') + (q.say || ''); if (!say) return; if (E) E.classList.add('talk'); Voice.say(say, { rate: first ? .84 : .7, end: () => { if (E) E.classList.remove('talk'); }, fail: () => { if (E) E.classList.remove('talk'); if (q.ear && this.q === c) this.showEar(q); } }); },
+  sayQ(first) {
+    const c = this.q; if (!c) return; const q = c.q, E = $('qEar'), bean = q.type === 'says', say = (first && c.how ? q.head + ' ' : '') + (q.say || ''); if (!say) return; if (E) E.classList.add('talk'); if (bean) Deck.talk = .4 + say.length * .07;
+    const off = () => { if (E) E.classList.remove('talk'); }; Voice.say(say, { rate: bean ? first ? q.fast ? 1.12 : .94 : .74 : first ? .84 : .7, pitch: bean ? WHO.bean.pitch : undefined, end: off, fail: () => { off(); if (q.ear && this.q === c) this.showEar(q); } });
+  },
+  // 글이 정해진 높이를 넘치면 들어갈 때까지 글자를 줄인다(글이 나올 때 카드가 커져서 단추가 움직이지 않게)
+  squeeze(e, box, H) { let z = parseFloat(getComputedStyle(e).fontSize); while (z > 14 && (box.scrollHeight > H + 1 || box.scrollWidth > box.clientWidth + 1)) e.style.fontSize = --z + 'px'; },
   // 소리가 안 나오는 기기: 듣기 문제를 글자나 그림으로 보여 준다
-  showEar(q) { const s = $('qShow'); if (!s) return; s.classList.remove('hide'); if (q.pics) s.textContent = q.say; else { s.className = 'q-emo'; s.innerHTML = pic(q.ex.e); } },
-  tickQ(dt) { const c = this.q; if (!c || c.done) return; c.t += dt; const u = Math.max(0, c.t - c.grace), T = $('qTime'); if (T) { T.firstChild.style.transform = `scaleX(${clamp(1 - u / TUNE.limit, 0, 1).toFixed(3)})`; T.className = 'q-time' + (u > TUNE.good[0] ? ' s' : u > TUNE.fast[0] ? ' g' : ''); } if (u > TUNE.limit) this.answer(-1); },
+  showEar(q) { const s = $('qShow'); if (!s) return; if (q.type === 'says') { const H = s.parentNode.clientHeight; s.className = 'q-txt'; s.textContent = q.line; this.squeeze(s, s, H); return; } s.classList.remove('hide'); if (q.pics) s.textContent = q.say; else { s.className = 'q-emo'; s.innerHTML = pic(q.ex.e); } },
+  tickQ(dt) { const c = this.q; if (!c || c.done) return; c.t += dt; const u = Math.max(0, c.t - c.grace), T = $('qTime'), max = c.q.limit || TUNE.limit; if (c.q.line && !c.shown && (c.q.hintAt < 0 || u > c.q.hintAt)) { c.shown = true; this.showEar(c.q); } if (T) { T.firstChild.style.transform = `scaleX(${clamp(1 - u / max, 0, 1).toFixed(3)})`; T.className = 'q-time' + (u > TUNE.good[0] ? ' s' : u > TUNE.fast[0] ? ' g' : ''); } if (u > max) this.answer(-1); },
   answer(i) { const c = this.q; if (!c || c.done || i >= c.q.opts.length || Main.hold) return; c.done = true; c.ok({ i, raw: c.t, sec: c.t < TUNE.hasty[0] ? c.t : Math.max(TUNE.hasty[0], c.t - c.grace) }); },
   mark(q, i, title) {
     const box = $('qc'); if (!box) return; const ok = i === q.a, O = box.querySelectorAll('.opt'), { en, e, note } = q.ex, t = en.length > 46 ? q.opts[q.a].t || en : en; box.querySelector('.opts').classList.add('done'); if (O[q.a]) O[q.a].classList.add('yes'); if (!ok && O[i]) O[i].classList.add('no');
-    box.insertAdjacentHTML('beforeend', `<div class="fb ${ok ? 'ok' : 'bad'}${Math.max(t.length, (note || '').length) > 20 ? ' tiny' : ''}"><b>${esc(title)}</b>${q.hint ? '' : eTag(e)}<span>${esc(t)}${note ? `<small>${esc(note)}</small>` : ''}</span></div>`); this.tell((ok ? 'Right! ' : 'Not quite. ') + en + (note ? '. ' + note : ''));
+    box.insertAdjacentHTML('beforeend', `<div class="fb ${ok ? 'ok' : 'bad'}${Math.max(t.length, (note || '').length) > 20 ? ' tiny' : ''}"><b>${esc(title)}</b>${q.hint || q.rows ? '' : eTag(e)}<span>${esc(t)}${note ? `<small>${esc(note)}</small>` : ''}</span></div>`); if (q.type === 'says') { const f = box.querySelector('.fb'); this.squeeze(f.lastChild, f, f.clientHeight); } this.tell((ok ? 'Right! ' : 'Not quite. ') + en + (note ? '. ' + note : ''));
   },
   closeQ() { const c = this.q; this.q = null; $('qbox').innerHTML = ''; if (c && !c.done) { c.done = true; c.ok(null); } },
 
@@ -3294,7 +3702,7 @@ const UI = {
   bean(kind) { const [t, e] = pick(BEAN_SAYS[kind]); return { html: `<div class="cheer">${pupFace(PUPS.bean, { cap: '#ff5a4e', happy: kind === 'win' || kind > 1 })}<p><b>${esc(t)}</b>${eTag(e)}</p></div>`, en: t }; },
   wordChips(L) { if (!L.length) return ''; const seen = new Set(), U = L.filter(x => !seen.has(x.ex.en) && seen.add(x.ex.en)); return `<h3>Tap to listen!</h3><div class="words">${U.sort((a, b) => a.ok - b.ok).slice(0, 12).map(x => speakBtn(x.ex.en, x.ex.e, x.ok ? '' : 'bad')).join('')}</div>`; },
   stats(L) { return `<div class="stats">${L.map(s => `<div><b>${s[1]}</b>${s[0]}</div>`).join('')}</div>`; },
-  resLesson(o) { const B = this.bean(o.stars); this.stage(`<div class="res-h"><div>${this.stars(o.stars)}<h2>${o.title}</h2></div><div class="stamp">PASS</div></div>${B.html}${this.stats(o.stats)}${this.gains(o.gain)}<div class="rowb"><button class="btn" data-v="again">${ic('again')}Again</button><button class="btn main" data-v="next">Next</button></div>${this.wordChips(o.words)}`); this.grow(); return B.en; },
+  resLesson(o) { const B = this.bean(o.stars); this.stage(`<div class="res-h"><div>${this.stars(o.stars)}<h2>${o.title}</h2></div><div class="stamp">PASS</div></div>${o.extra || ''}${B.html}${this.stats(o.stats)}${this.gains(o.gain)}<div class="rowb"><button class="btn" data-v="again">${ic('again')}Again</button><button class="btn main" data-v="next">Next</button></div>${this.wordChips(o.words)}`); this.grow(); return B.en; },
   resMeet(o) {
     const B = this.bean(o.rank === 1 ? 'win' : o.out || (o.pass ? 2 : 'lose')), head = o.out ? `${eTag('🟥')}<div><h2>Red Card!</h2><p>You are out!</p></div>` : `${o.rank <= 3 ? medalSvg(o.rank) : ''}<div><h2>${ORD[o.rank]} place!</h2><p>${o.rank <= 3 ? MEDAL[o.rank] + ' medal!' : 'Good race!'}</p>${o.newBest ? '<span class="lvb" style="background:var(--ok)">New best time!</span>' : ''}</div>`;
     this.stage(`<div class="res-h">${head}</div>${B.html}<div class="table">${o.rows.map(r => `<div class="${r.s.me ? 'me' : ''}"><b>${r.rank || '-'}</b><img src="${Flags.url(r.s.c)}" alt=""><span>${esc(r.s.me ? myName() : r.s.name)}</span><span>${r.out ? 'Out' : fmtSec(r.time)}</span></div>`).join('')}</div>${this.stats(o.stats)}${this.gains(o.gain)}<div class="rowb"><button class="btn${o.on ? '' : ' main'}" data-v="again">${ic('again')}Try again</button><button class="btn${o.on ? ' main' : ''}" data-v="next">${o.on ? 'Next' : 'Go home'}</button></div>${this.wordChips(o.words)}`); this.grow(); return B.en;
@@ -3330,7 +3738,7 @@ function loadFonts() {
 }
 
 const Main = {
-  t: 0, last: 0, speed: 1, hold: false, busy: false, race: null, run: null, dived: false, waits: [], tapV: null, itemAt: 0, diveAt: 0, crouch: false, keys: new Set(), log: [],
+  t: 0, last: 0, speed: 1, hold: false, busy: false, race: null, run: null, cs: null, moveN: 0, dived: false, waits: [], tapV: null, itemAt: 0, diveAt: 0, crouch: false, keys: new Set(), log: [],
 
   async boot() {
     Store.load(); UI.init(); this.size(); addEventListener('resize', () => this.size()); addEventListener('orientationchange', () => setTimeout(() => this.size(), 250));
@@ -3354,8 +3762,8 @@ const Main = {
   /* ---- 시계와 기다리기 ---- */
   loop(ts) {
     requestAnimationFrame(t => this.loop(t)); const d0 = clamp((ts - this.last) / 1000, 0, .1), dt = this.hold ? 0 : d0 * this.speed; this.last = ts; if (document.hidden || this.hold) return;
-    this.t += dt; if (this.crouch) View.mark = Math.min(1, View.mark + dt * 1.7); if (this.race) this.raceStep(this.race, dt); if (this.run) this.diveStep(this.run, dt); UI.tick(dt); this.check();
-    if (View.ok) View.frame(dt); else Flat.frame(this.t, this.race, this.run);
+    this.t += dt; if (this.crouch) View.mark = Math.min(1, View.mark + dt * 1.7); if (this.race) this.raceStep(this.race, dt); if (this.run) this.diveStep(this.run, dt); if (this.cs) this.saysStep(this.cs, dt); UI.tick(dt); this.check();
+    if (View.ok) View.frame(dt); else { Flat.frame(this.t, this.race, this.run); Flat.deck(Deck.flat(dt)); }
   },
   until(f) { return new Promise((ok, no) => this.waits.push({ f, ok, no })); },
   after(s) { const T = this.t + s; return this.until(() => this.t >= T); },
@@ -3364,13 +3772,13 @@ const Main = {
   check() { const W = this.waits; for (let i = 0; i < W.length; i++) { const w = W[i], v = w.f(); if (v) { W.splice(i--, 1); w.ok(v); } } },
   // 한 가지 활동을 시작부터 끝까지. 끝나거나 그만두면 첫 화면으로
   async play(fn) { if (this.busy) return; this.busy = true; this.guard(); UI.onShut = null; UI.shut(true); try { await fn(); } catch (e) { if (e !== QUIT) console.error(e); } this.busy = false; this.home(); },
-  quit() { this.hold = false; this.race = this.run = null; const W = this.waits; this.waits = []; for (const w of W) w.no(QUIT); UI.closeQ(); Voice.stop(); },
+  quit() { this.hold = false; this.race = this.run = this.cs = null; const W = this.waits; this.waits = []; for (const w of W) w.no(QUIT); UI.closeQ(); Voice.stop(); },
   pause() { if (!this.busy || this.hold || !(UI.cur === 'hud' || UI.cur === 'sea')) return; this.hold = true; Voice.stop(); Snd.duck = true; Snd.vol(); UI.pauseSheet(); },
   resume() { this.hold = false; Snd.duck = false; Snd.vol(); this.last = performance.now(); if (UI.q && !UI.q.done) UI.sayQ(); },
   // 안드로이드의 「뒤로」: 게임에서 나가 버리지 않고, 겹쳐 뜬 판을 닫거나 카드를 닫거나 잠깐 멈춘다. 첫 화면에서는 두 번 누르면 나간다
   guard() { if (self !== top) return; try { if (!history.state || !history.state.swim) history.pushState({ swim: 1 }, ''); } catch (e) { } },
   back() { const open = () => !$('sheet').classList.contains('hide'), x = UI.cur === 'stage' && $('stageBox').querySelector('[data-v=quit]'); if (open()) UI.shut(); else if (x) x.click(); else this.pause(); if (this.busy || open()) this.guard(); },
-  home() { Store.save(); this.race = this.run = null; this.dived = this.hold = this.crouch = false; this.waits = []; UI.closeQ(); UI.bubOff(); UI.goOn = false; for (const id of ['fx', 'cut', 'blots']) $(id).innerHTML = ''; Voice.stop(); Sea.stop(); View.lobby(); UI.lobby(); Snd.music('lobby'); Snd.ambient(.6, .12, 0); },
+  home() { Store.save(); this.race = this.run = this.cs = null; Deck.stop(); this.dived = this.hold = this.crouch = false; this.waits = []; UI.closeQ(); UI.bubOff(); UI.goOn = false; for (const id of ['fx', 'cut', 'blots']) $(id).innerHTML = ''; Voice.stop(); Sea.stop(); View.lobby(); UI.lobby(); Snd.music('lobby'); Snd.ambient(.6, .12, 0); },
 
   /* ---- 이야기 ---- */
   async tale(i, part) {
@@ -3474,6 +3882,51 @@ const Main = {
   meetOn() { return !!(this.race && this.race.kind === 'meet'); },
   item(i) { const r = this.race; if (!this.meetOn() || this.hold || r.state !== 'swim' || !r.me.items[i] || this.t < this.itemAt) return; this.itemAt = this.t + .4; if (!r.useItem(r.me, i) && r.me.items[i] && r.me.st !== 'swim') UI.news('Not now!'); },
   dive() { const r = this.race; if (!this.meetOn() || this.hold || r.state !== 'swim' || this.t < this.diveAt) return; this.diveAt = this.t + .4; if (!r.me.diveLv) return UI.news('Learn it in Diving Class!'); const was = r.me.dive > 0; if (!r.toggleDive() && !was) UI.news('Out of breath! Wait a little!'); },
+
+  /* ---- 「Coach says」: 듣고 움직이기 ---- */
+  async says() {
+    let sel = 0;
+    for (;;) {
+      this.cs = null; Deck.start(); Snd.ambient(.5, .2, 0); Snd.music('lobby'); UI.saysCard(sel); Voice.say('Coach says, let’s move!', WHO.bean); Deck.talk = 1.8; await this.tap(); const D = Store.d, k = UI.pack, key = 'says' + k;
+      D.seen.says = 1; const run = new SaysRun({ lv: k, stage: D.stage, fresh: !D.best[key], known: s => !!D.words[s] && D.words[s].ok > 0 }); this.log = []; Deck.who.me && (Deck.who.me.seq = null); this.moveN++;
+      UI.says(run); this.cs = run; Snd.music('race'); UI.big('Ready?'); Voice.say('Are you ready?', WHO.bean); Deck.talk = 1; await this.after(1.5); UI.big('Listen!'); Snd.whistle(); await this.after(.8); UI.bigOff();
+      while (run.state !== 'done') await this.command(run);
+      UI.closeQ(); UI.bubOff(); for (const w of ['me', 'mom', 'dad']) Deck.mood(w, 'win'); if (run.stars() > 1) Deck.mood('bean', 'clap'); Deck.cheer(60); Snd.cheer(1); UI.big('Good job!'); await this.after(1.9); UI.bigOff(); this.cs = null; D.n.plays++;
+      const n = run.stars(), more = n >= 2 && k === saysLv() && k < SAY_MAX; D.best[key] = Math.max(D.best[key] || 0, n); if (more) D.says = k + 1; const g = this.award(REWARD.says.xp[n - 1]); sel = 0; Snd.fanfare(); Snd.music('lobby');
+      Voice.say(UI.resLesson({ stars: n, title: 'Coach Says', stats: [['Right', `${run.nOk}/${SAYS_TUNE.n}`], ['Best combo', run.best], ['Splashes', run.nFall]], gain: g, words: this.log, extra: more ? `<p class="hi new"><span><b class="lvb" style="background:var(--ok)">Step ${k + 1} is open!</b> ${esc(SAY_PACKS[k + 1][0])}</span>${eTag(SAY_PACKS[k + 1][1])}</p>` : '' }), WHO.bean); const v = await this.tap(); await this.ups(g); if (v !== 'again') return; if (!more) sel = k;
+    }
+  },
+  // 몸짓을 시키고, 소리와 세는 숫자를 박자에 맞춘다. 돌려주는 값은 다 하는 데 걸리는 시간(초)
+  moves(w, seq, sp = 1) {
+    const id = ++this.moveN; Deck.act(w, seq, 0, sp); for (const b of Moves.beats(seq)) this.after(b.t / sp).then(() => { if (id !== this.moveN) return; Snd.act(b.id, b.i); if (w === 'me') Deck.beat(b.id, b.i); if (b.n && this.cs) UI.pop(String(b.i + 1), 'perfect', '', 0, w === 'me' ? 'me' : 'coach'); }, () => { });
+    return Moves.total(seq) / sp;
+  },
+  // 시키는 말 하나: 듣고 → 고르고 → 다 함께 움직인다
+  async command(run) {
+    const T = SAYS_TUNE, sos = run.state === 'fall', i = run.i; if (!sos && i === T.n - T.fast) { UI.big('Faster!'); Snd.whistle(); Voice.say('Faster!', { rate: 1.15, pitch: WHO.bean.pitch }); Deck.talk = .8; await this.after(1.1); UI.bigOff(); }
+    const q = run.question(), sp = q.fast ? 1.3 : q.act.length > 1 ? 1.15 : 1; for (const w of ['me', 'mom', 'dad']) Deck.mood(w, 'listen', 2.2); if (q.demo) this.after(1).then(() => { if (UI.q && UI.q.q === q) this.moves('bean', q.act); }, () => { });
+    this.helped = q.helpAt <= 0; const a = await UI.ask(q, ''); if (!a) throw QUIT; const late = a.i < 0, ok = a.i === q.a, mine = late ? null : q.opts[a.i].act;
+    run.answer(ok, late); if (!sos) { Quiz.record(q, ok); this.log.push({ ex: q.ex, ok }); Store.d.n[ok ? 'ok' : 'bad']++; } UI.mark(q, a.i, ok ? (a.sec < 2.5 ? 'Perfect!' : 'Great!') : late ? "Time's up!" : 'Oops!'); this.moveN++; Deck.stopActs(); for (const w of ['me', 'mom', 'dad']) Deck.mood(w, '');
+    const ev = run.ev.splice(0), has = t => ev.find(e => e.type === t); if (sos) return this.sos(run, q, ok, has('rescue'));
+    // 엄마는 늘 맞게, 아빠는 가끔 엉뚱하게
+    const mom = () => { Deck.act('mom', q.act, .12, sp); if (run.dad === 'back') { Deck.back('dad'); Snd.splash(.6); } else if (run.dad && run.dad !== 'fall') { Deck.act('dad', [[run.dad, 1]], .3, sp); this.after(1).then(() => UI.news('Oh, Dad! That is not it!'), () => { }); } else Deck.act('dad', q.act, .35, sp); };
+    if (ok) { Snd.right(run.combo); Voice.say(q.sayAfter, { rate: q.fast ? 1.1 : 1, pitch: 1.2 }); mom(); const sec = this.moves('me', q.act, sp); if (has('combo')) { Deck.cheer(); Snd.cheer(.6); UI.pop(run.combo + ' combo!', 'great', '', -40); } if (has('dry')) UI.news('You blew the water out!', 'good'); await this.after(Math.max(1.5, sec + .15)); }
+    else {
+      Snd.wrong(); mom(); if (mine) { const sec = this.moves('me', mine, sp); await this.after(Math.min(sec, 2.4)); if (run.state !== 'fall') { Snd.gulp(); UI.pop('Gulp!', 'bad'); Deck.mood('me', 'sad', 1.6); } } else Snd.aww();
+      // 콩이가 바르게 다시 보여 준다
+      Voice.say(q.sayAfter, { rate: .85, pitch: WHO.bean.pitch }); Deck.talk = 1; await this.after(this.moves('bean', q.act, Math.max(sp, 1.1)) + .3);
+    }
+    UI.closeQ(); Deck.stopActs(); if (run.dad === 'fall') { Deck.fall('dad'); await this.after(Deck.FALL); Snd.splash(1.1); UI.news('Splash! Dad fell in!', 'good'); await this.after(.6); }
+    if (run.state === 'fall') { Deck.mood('me', ''); Deck.fall('me'); UI.pop('Whoa!', 'bad'); await this.after(Deck.FALL); Snd.splash(1.3); Snd.sink(); Store.d.n.sink++; await this.after(.5); UI.pop('Help!', 'bad', 'Blub, blub…'); await this.after(1.1); }
+  },
+  // 물에 빠졌을 때: 맞히면 뛰어오르고, 거듭 못 맞히면 엄마가 건져 준다
+  async sos(run, q, ok, up) {
+    Voice.say(q.sayAfter, { rate: 1, pitch: 1.2 }); if (ok) Snd.right(1); else { Snd.wrong(); Snd.bubbles(8); } await this.after(ok ? .7 : 1.7); UI.closeQ(); if (!up) return;
+    Deck.back('me'); Snd.spout(); Snd.splash(.7); await this.after(Deck.BACK); UI.pop('Phew!', 'great', up.self ? 'You are up again!' : 'Mom helped you!'); if (run.i < SAYS_TUNE.n) await this.after(.9);
+  },
+  saysStep(run, dt) {
+    if (UI.cur === 'hud') UI.saysTick(run); const c = UI.q, q = c && c.q; if (q && !c.done && !this.helped && c.t - c.grace > q.helpAt) { this.helped = true; this.moves('bean', q.act); UI.coach('Like this!', '#ahead', 2); }
+  },
 
   /* ---- 잠수 교실 ---- */
   async diving(S) {

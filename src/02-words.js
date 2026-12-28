@@ -467,6 +467,57 @@ const COACH_WORDS = [
   ["Don't run by the pool!", '#norun', 4]
 ];
 
+/* ---- 「Coach says」 놀이(10-says.js)에서 시키는 말 ----
+   [이름, 시키는 말, 묶음, 함께 보기로 내지 않을 것들(그림이나 뜻이 비슷해서), 「세 번」처럼 횟수를 셀 때 쓰는 짧은 말]
+     이름: 3D 몸짓(07-moves.js)·소리(05-sound.js 의 act)·단추 그림(02-pics.js 의 '#do-이름')이 모두 이 이름을 쓴다
+     시키는 말: 소문자로 적는다. "Coach says, jump!", "Jump!", "Jump, then sit down!" 처럼 문장은 게임이 만든다
+     묶음: SAY_PACKS 의 번호. 레벨이 오르면 하나씩 열린다 */
+const MOVES = [
+  ['jump', 'jump', 1, 'hop frog', 'jump'],
+  ['clap', 'clap your hands', 1, '', 'clap'],
+  ['spin', 'spin around', 1, 'dance'],
+  ['sit', 'sit down', 1, ''],
+  ['wave', 'wave hello', 1, 'up'],
+  ['dance', 'dance', 1, 'spin monkey'],
+  ['sleep', 'go to sleep', 2, 'eyes'],
+  ['swim', 'swim', 2, 'paddle kick'],
+  ['up', 'put your hands up', 2, 'wave wide bird'],
+  ['wide', 'stretch your arms', 2, 'up bird'],
+  ['stomp', 'stomp your feet', 2, 'hop kick elephant', 'stomp'],
+  ['hop', 'hop on one foot', 2, 'jump stomp frog kick', 'hop'],
+  ['nose', 'touch your nose', 3, ''],
+  ['ears', 'touch your ears', 3, ''],
+  ['head', 'touch your head', 3, ''],
+  ['tummy', 'touch your tummy', 3, ''],
+  ['toes', 'touch your toes', 3, ''],
+  ['eyes', 'close your eyes', 3, 'sleep'],
+  ['mouth', 'open your mouth', 3, 'lion bubbles'],
+  ['tail', 'wag your tail', 5, ''],
+  ['kick', 'kick your legs', 5, 'stomp hop swim paddle', 'kick'],
+  ['bubbles', 'blow bubbles', 5, 'mouth breath'],
+  ['breath', 'hold your breath', 5, 'bubbles'],
+  ['paddle', 'do the doggy paddle', 5, 'swim kick'],
+  ['frog', 'jump like a frog', 6, 'jump hop'],
+  ['penguin', 'walk like a penguin', 6, ''],
+  ['crab', 'walk like a crab', 6, ''],
+  ['bird', 'fly like a bird', 6, 'wide up'],
+  ['elephant', 'walk like an elephant', 6, 'stomp'],
+  ['monkey', 'dance like a monkey', 6, 'dance'],
+  ['lion', 'roar like a lion', 6, 'mouth']
+];
+/* 묶음이 열릴 때 보여 주는 보기: [말, 그림, 몸짓(이름.횟수)]. 1~3·5·6 은 MOVES 의 묶음이고, 4 는 횟수, 7~9 는 이어서 시키기 */
+const SAY_PACKS = [null,
+  ['Jump! Clap your hands!', '#do-jump #do-clap'],
+  ['Stomp your feet! Go to sleep!', '#do-stomp #do-sleep'],
+  ['Touch your nose! Touch your toes!', '#do-nose #do-toes'],
+  ['Jump three times!', '#do-jump #n-3', 'jump.3'],
+  ['Wag your tail! Blow bubbles!', '#do-tail #do-bubbles'],
+  ['Walk like a penguin!', '#do-penguin'],
+  ['Clap your hands, then spin around!', '#do-clap #to #do-spin', 'clap.1 spin.1'],
+  ['Before you jump, clap your hands!', '#do-clap #to #do-jump', 'clap.1 jump.1'],
+  ['Jump, spin around, and sit down!', '#do-jump #do-spin #do-sit', 'jump.1 spin.1 sit.1']
+];
+
 /* 빈칸 채우기: [문장(___ 자리에 답), 답, 틀린 말들, 그림, 난이도] — 그림을 보면 답이 하나여야 한다 */
 const FILLS = [
   ['I ___ a swimmer.', 'am', ['is', 'are'], '#swimmer', 2],

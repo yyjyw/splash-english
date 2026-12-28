@@ -95,7 +95,7 @@ class Spray {
     this.m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uT: U.uT, uPx: { value: 600 }, uUnder: U.uUnder }, vertexShader: `attribute vec3 aV, aC; attribute vec4 aK; varying vec3 c; varying float al, kd; uniform float uT, uPx, uUnder;
       void main() { float a = uT - aK.x, L = aK.y; kd = aK.w; if (a < 0. || a > L) { gl_Position = vec4(9., 9., 9., 1.); gl_PointSize = 0.; return; } float u = a / L; vec3 p = position + aV * a;
         if (kd < .5) { p.y -= 4.6 * a * a; if (p.y < -.02 && aV.y > 0.) { gl_Position = vec4(9., 9., 9., 1.); gl_PointSize = 0.; return; } al = 1. - u * u; }
-        else if (kd < 1.5) { p.x += sin(a * 7. + position.z * 9.) * .05; al = min(1., (1. - u) * 3.); if (p.y > -.03) al = 0.; }
+        else if (kd < 1.5) { p.x += sin(a * 7. + position.z * 9.) * .05; al = min(1., (1. - u) * 3.); if (kd < 1.2 && p.y > -.03) al = 0.; }
         else if (kd < 2.5) { p.y -= .55 * a; p.x += sin(a * 2.6 + position.x * 7.) * .4; al = min(1., (1. - u) * 3.); }
         else { al = 1. - u; }
         c = aC; vec4 m = viewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * m; gl_PointSize = clamp(aK.z * uPx / max(.3, -m.z) * (kd > 2.5 ? 1. + u * 1.5 : 1.), 1., 90.); }`,
@@ -103,7 +103,7 @@ class Spray {
         if (kd > .5 && kd < 1.5) { float e = smoothstep(.30, .47, r); gl_FragColor = vec4(mix(c, vec3(1.), h), al * (e * .8 + .12 + h * .8)); return; } if (kd > 2.5) { gl_FragColor = vec4(c, al * smoothstep(.5, .1, r)); return; } gl_FragColor = vec4(mix(c, vec3(1.), h * .7), al * smoothstep(.5, .36, r)); }` });
     this.o = new THREE.Points(g, this.m); this.o.frustumCulled = false; this.o.renderOrder = 7; this.col = new THREE.Color();
   }
-  // kind: 0 물방울(떨어진다) 1 공기 방울(떠오른다) 2 꽃가루 3 연기·먹물
+  // kind: 0 물방울(떨어진다) 1 공기 방울(떠오르다가 물 밖에서 사라진다) 1.4 물 밖에 떠다니는 비눗방울 2 꽃가루 3 연기·먹물
   add(x, y, z, vx, vy, vz, life, size, color = '#ffffff', kind = 0) { const i = this.i = (this.i + 1) % this.n, c = this.col.set(color); this.p.set([x, y, z], i * 3); this.v.set([vx, vy, vz], i * 3); this.k.set([U.uT.value, life, size, kind], i * 4); this.c.set([c.r, c.g, c.b], i * 3); this.dirty = true; }
   burst(x, y, z, n, pow = 2, size = .09, color = '#f2fdff') { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, r = Math.random() * pow * .55; this.add(x + Math.cos(a) * .12, y, z + Math.sin(a) * .12, Math.cos(a) * r, pow * (.45 + Math.random() * .75), Math.sin(a) * r, .5 + pow * .22, size * (.5 + Math.random()), color, 0); } }
   bubbles(x, y, z, n, r = .3, size = .07) { for (let i = 0; i < n; i++) this.add(x + (Math.random() - .5) * r, y + (Math.random() - .5) * r, z + (Math.random() - .5) * r, 0, .5 + Math.random() * .7, 0, .8 + Math.random() * 1.6, size * (.4 + Math.random()), '#d9f8ff', 1); }

@@ -175,7 +175,7 @@ const View = {
   /* ---- 한 장면 그리기 ---- */
   frame(dt) {
     this.t += dt; if (!this.ok || !(this.mode === 'sea' ? Sea.scene : this.scene)) return; const t = this.t; World.tick(dt); this.fit(dt);
-    if (this.mode === 'race') this.raceFrame(dt, t); else if (this.mode === 'lobby') this.lobbyFrame(dt, t); else if (this.mode === 'podium') this.podiumFrame(dt, t); else if (this.mode === 'story') this.storyFrame(dt, t); else if (this.mode === 'sea') Sea.frame(dt, t);
+    if (this.mode === 'race') this.raceFrame(dt, t); else if (this.mode === 'lobby') this.lobbyFrame(dt, t); else if (this.mode === 'podium') this.podiumFrame(dt, t); else if (this.mode === 'story') this.storyFrame(dt, t); else if (this.mode === 'sea') Sea.frame(dt, t); else if (this.mode === 'deck') Deck.frame(dt, t);
     this.extra = this.extra.filter(e => { if (e.up && e.up(t, dt)) { this.drop(e.m); return false; } return true; });
     this.fx.flush(); this.lens(dt); this.R.render(this.mode === 'sea' ? Sea.scene : this.scene, this.cam); this.pace(dt);
   },

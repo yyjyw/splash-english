@@ -17,8 +17,31 @@ const measure = async () => {
   }
   return { n: seen.size, out: Object.entries(out).map(([k, v]) => `${k} ${v.length}개 — 보기: ${v.slice(0, 3).join(' / ')}`) };
 };
+// 첫 화면의 단추 넷과, 「Coach says」 의 시작 카드·계기판·문제
+const measureSays = async () => {
+  const wait = s => new Promise(r => setTimeout(r, s * 1000)), out = {}, add = (k, v) => { (out[k] = out[k] || []).push(v); }, box = e => e.getBoundingClientRect(), SC = { left: 0, top: 0, right: innerWidth, bottom: innerHeight }, inside = (a, b, d = 1) => a.left >= b.left - d && a.right <= b.right + d && a.top >= b.top - d && a.bottom <= b.bottom + d, hit = (a, b) => a.width && b.width && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1, spill = e => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1; let n = 0;
+  Main.hold = false; Main.quit(); while (UI.cur !== 'lobby') await wait(.05); await wait(.1); const M = [...document.querySelectorAll('#menu button')], C = box($('chap')); if (M.length !== 4) add('첫 화면 단추 수', M.length);
+  for (const b of M) { const r = box(b); if (!inside(r, SC)) add('첫 화면 단추가 화면 밖', `${b.dataset.k} ${r.top | 0}~${r.bottom | 0}`); if (spill(b)) add('첫 화면 단추의 글이 넘침', b.dataset.k); if (hit(r, C)) add('첫 화면 단추가 이야기 판과 겹침', b.dataset.k); if (r.height < 44) add('첫 화면 단추가 너무 낮음', b.dataset.k); }
+  Store.d.set.open = true; void Main.play(() => Main.says()); while (UI.cur !== 'stage') await wait(.05);
+  for (let k = 1; k < SAY_PACKS.length; k++) {
+    UI.saysCard(k); const S = $('stageBox').firstElementChild, R = box(S); if (S.scrollWidth > S.clientWidth + 1) add('시작 카드가 옆으로 넘침', k); if (!inside(R, SC)) add('시작 카드가 화면 밖', k); const g = box(S.querySelector('[data-v=go]')); if (!inside(g, R)) add('Go! 단추가 가려짐', `${k} ${g.bottom - R.bottom | 0}`);
+    for (const b of S.querySelectorAll('.packs button')) { const r = box(b); if (r.width < 40 || r.height < 40) add('묶음 단추가 너무 작음', `${r.width | 0}×${r.height | 0}`); if (spill(b) || !inside(r, { left: R.left + 8, right: R.right - 8, top: R.top, bottom: R.bottom })) add('묶음 단추가 넘침', b.dataset.p); } for (const b of S.querySelectorAll('[data-do]')) if (spill(b) || box(b).right > R.right) add('눌러 보는 말이 넘침', b.textContent);
+  }
+  Main.tapV = 'go'; while (UI.cur !== 'hud') await wait(.05); Main.hold = true; if (View.ok) View.R.render = () => { }; $('fx').innerHTML = '';
+  for (let lv = 1; lv < SAY_PACKS.length; lv++) for (let g = 0; g < 2; g++) {
+    const run = new SaysRun({ lv, stage: g, known: () => true }); UI.says(run); run.combo = 9; run.gulp = 3; UI.saysTick(run); const top = ['track', 'gulps', 'left', 'combo', 'btnPause'].map(id => [id, box($(id))]); for (const [id, r] of top) { if (!inside(r, SC)) add('계기판이 화면 밖', id); for (const [jd, q] of top) if (id < jd && hit(r, q)) add('계기판끼리 겹침', id + '·' + jd); } run.gulp = 0;
+    while (run.state !== 'done') {
+      const q = run.question(), key = q.line; n++; UI.ask(q, ''); const c = $('qc'), R = box(c), B = box(c.querySelector('.q-body')); if (!inside(R, SC)) add('문제 카드가 화면 밖', key); for (const [id, r] of top) if (hit(r, R)) add('문제 카드가 계기판을 덮음', id);
+      for (const o of c.querySelectorAll('.opt')) { const r = box(o); if (!inside(r, { left: R.left, right: R.right, top: B.top, bottom: R.bottom - 2 })) add('보기가 카드 밖', key); if (r.height < 44 || r.width < 44) add('보기가 너무 작음', `${r.width | 0}×${r.height | 0}`); const P = [...o.querySelectorAll('.px')].map(box); for (const p of P) if (!inside(p, r)) add('그림이 보기 밖으로 나감', key); if (P[0].width < 40) add('그림이 너무 작음', `${key} ${P[0].width | 0}`); if (q.rows) for (let i = 1; i < P.length; i++) if (hit(P[i - 1], P[i])) add('이어지는 그림이 겹침', key); }
+      for (const show of [false, true]) { if (show) UI.showEar(q); if (Math.abs(box(c).height - R.height) > 1) add('글이 나올 때 카드가 커짐', key); const r = document.createRange(); r.selectNodeContents($('qShow')); const t = box(r); if (!inside(t, { left: R.left, right: R.right - 6, top: B.top - 3, bottom: B.bottom + 3 })) add('시키는 말이 넘침', key + (show ? '' : ' (듣는 중)')); }
+      UI.mark(q, n % 2 ? q.a : (q.a + 1) % q.opts.length, n % 2 ? 'Perfect!' : 'Oops!'); const f = c.querySelector('.fb'), F = box(f); if (spill(f) || !inside(F, R)) add('정답 띠가 넘침', key); if (q.opts.length && hit(F, box(c.querySelector('.opt.yes')))) add('정답 띠가 보기를 덮음', key); UI.q = null; run.answer(true, false); run.ev.length = 0;
+    }
+    const f = UI.free; if (f.h < innerHeight * .31 || f.w < innerWidth * .4) add('강아지들이 설 자리가 좁음', `${f.w | 0}×${f.h | 0}`);
+  }
+  return { n, out: Object.entries(out).map(([k, v]) => `${k} ${v.length}개 — 보기: ${[...new Set(v)].slice(0, 3).join(' / ')}`) };
+};
 (async () => {
   const s = await serve(), b = await launch(), Q = SIZES.slice(); let bad = 0;
-  await Promise.all([1, 2, 3, 4].map(async () => { while (Q.length) { const [w, h] = Q.shift(), p = await open(b, s, { w, h, touch: w < 1024, store: { name: 'Bori', ch: 5, xp: 900, dive: 200, free: 300 } }), r = await p.evaluate(measure), E = r.out.concat(p.errs); if (E.length) bad++; console.log((E.length ? 'FAIL ' : 'PASS ') + w + '×' + h + ` (문제 ${r.n}개)` + E.map(e => '\n   ✗ ' + e).join('')); await p.context().close(); } }));
+  await Promise.all([1, 2, 3, 4].map(async () => { while (Q.length) { const [w, h] = Q.shift(), p = await open(b, s, { w, h, touch: w < 1024, store: { name: 'Bori', ch: 5, xp: 900, dive: 200, free: 300 } }), r = await p.evaluate(measure), y = await p.evaluate(measureSays), E = r.out.concat(y.out, p.errs); if (E.length) bad++; console.log((E.length ? 'FAIL ' : 'PASS ') + w + '×' + h + ` (문제 ${r.n}개, Coach says ${y.n}개)` + E.map(e => '\n   ✗ ' + e).join('')); await p.context().close(); } }));
   await b.close(); s.close(); console.log(bad ? `\n${bad}가지 화면에서 문제` : '\n모든 화면 통과'); process.exit(bad ? 1 : 0);
 })();
