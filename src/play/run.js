@@ -1,0 +1,78 @@
+// 한 판의 진행: 카메라, 답 문, 맞힘·틀림, 공기 방울, 연속 정답, 친구와 물건을 모두 여기서 맞물린다
+import * as T from 'three';
+import { thing } from '../world/things.js';
+import { LANE } from '../world/pool.js';
+import { CFG } from '../config.js';
+import { Swimmer } from './swimmer.js';
+import { Gate, full, pick } from './segs.js';
+const cl = (v, a, b) => Math.max(a, Math.min(b, v)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
+export const CHEER = ['Great!', 'Awesome!', 'Nice one!', 'Super!', 'Well done!', 'You got it!'], HOT = ['Splash-tastic!', 'Amazing!', 'Unstoppable!', 'Fin-tastic!'], NICE = ['Nice!', 'Yes!', 'Good listening!'];
+// ── 카메라: 선수를 뒤에서 따라가고, 잠수하면 물속으로 내려간다 ──
+export class Rig {
+  constructor(cam) { this.c = cam; this.p = new T.Vector3(0, 3, 8); this.l = new T.Vector3(); this.fov = 60; this.shake = 0; this.kick = 0; this.roll = 0; this.dip = 0; this.t = 0; }
+  chase(sw, dt, eng, snap) {
+    this.t += dt; const port = cl((1.25 - eng.w / eng.h) / .7, 0, 1), up = 2.55 + .75 * port, back = 4.35 + 1.35 * port, fov = 54 + 14 * port; this.dip = damp(this.dip, sw.mode === 'dive' ? 1 : sw.mode === 'sink' ? 2.0 : 0, 6, dt); this.kick = damp(this.kick, sw.boost > .3 ? 1 : 0, 5, dt); const y = up - this.dip * .95 + Math.max(0, sw.y) * .35, x = sw.x * .66, z = sw.z + back + this.kick * .35;
+    this.p.x = snap ? x : damp(this.p.x, x, 8, dt); this.p.y = snap ? y : damp(this.p.y, y, 7, dt); this.p.z = z; this.l.x = snap ? sw.x * .74 : damp(this.l.x, sw.x * .74, 9, dt); this.l.y = damp(this.l.y, .25 + .75 * port + Math.max(0, sw.y) * .25 - this.dip * .35, snap ? 99 : 7, dt); this.l.z = sw.z - 4.8; this.fov = fov + this.kick * 9; this.roll = damp(this.roll, -sw.vx * .008, 8, dt); this.put(dt);
+  }
+  put(dt) { const c = this.c, q = this.shake; this.shake = Math.max(0, this.shake - dt * 1.9); c.position.copy(this.p); if (q > 0) { c.position.x += Math.sin(this.t * 61) * q * .13; c.position.y += Math.sin(this.t * 73) * q * .10; } c.up.set(Math.sin(this.roll), Math.cos(this.roll), 0); c.lookAt(this.l); if (Math.abs(c.fov - this.fov) > .01) { c.fov = this.fov; c.updateProjectionMatrix(); } }
+}
+// ── 답이 걸린 문 세 개 ──
+export class Gates {
+  constructor(eng, bits) { this.b = bits; this.a = [0, 1, 2].map(i => { const m = thing('arch' + i); m.visible = false; m.position.x = (i - 1) * LANE; eng.scene.add(m); return m; }); this.on = false; this.sel = -1; }
+  put(z) { this.on = true; this.t = 0; this.st = 0; for (const m of this.a) { m.position.z = z; m.visible = true; m.scale.setScalar(.01); m.glow.set(0, 0, 0); } }
+  done(i, ok) { this.st = 1; this.t = 0; const p = this.a[i].position; if (ok) { this.a[i].glow.set(.9, .7, .15); for (const g of [1, -1]) this.b.confetti(p.x + g * .7, 1, p.z - 1.5, 26, 1.1); this.b.stars(p.x, 1.2, p.z - 2, 18); } }
+  update(dt, cam, h) { if (!this.on) return; this.t += dt; for (const [i, m] of this.a.entries()) { const s = this.st ? 1 : Math.min(1, this.t * 1.3); m.scale.setScalar(s * (this.sel === i && !this.st ? 1.07 + .03 * Math.sin(this.t * 9) : 1)); m.position.y = h(m.position.x, m.position.z) + .02; if (!this.st) { const g = this.sel === i ? .16 : 0; m.glow.x += (g - m.glow.x) * .2; m.glow.y = m.glow.x; m.glow.z = m.glow.x * .6; } if (m.position.z > cam.position.z + 1) m.visible = false; } if (!this.a.some(m => m.visible)) this.on = false; }
+}
+// ── 판 ──
+export class Run {
+  constructor(w, o) {
+    Object.assign(this, w); this.o = o; const s = this.sw = new Swimmer(o.actor, this.water, this.bits); s.style = o.style || 'free'; o.actor.play(s.style, 7, .01); o.actor.mood('normal'); this.rig = new Rig(this.eng.cam); this.cruise = o.speed || CFG.speed[0]; this.pace = o.pace || 1; this.v = 0; this.vx = 1; this.air = this.maxAir = o.air || CFG.air; this.shells = 0; this.combo = 0; this.best = 0; this.asked = 0; this.right = 0; this.first = 0; this.missed = []; this.log = []; this.t = 0; this.phase = 'ready'; this.dash = false; this.q = o.segs.slice(); this.total = o.segs.length; this.cur = null; this.sunk = 0; this.hud.reset(this); this.fin = thing('finish'); this.fin.visible = false; this.eng.scene.add(this.fin); this.side = 1;
+    const a = this.audio, land = () => { a.sfx('splash'); this.rig.shake = Math.max(this.rig.shake, .22); }; s.on = { side: () => a.sfx('swish'), jump: () => a.sfx('leap'), land, dive: () => a.sfx('dive'), surface: () => a.sfx('up'), stroke: g => a.sfx('stroke', g) };
+  }
+  input(k) {
+    if (this.phase !== 'go') return; const s = this.sw; if (this.want && this.want(k)) return; if (this.race?.input(k)) return;
+    if (k === 'left' || k === 'right') { s.side(k === 'left' ? -1 : 1); this.hud.used('side'); } else if (k === 'up') { s.jump(); this.hud.used('up'); } else if (k === 'dive') { s.dive(); this.hud.used('dive'); }
+    else if (k === 'tap' && this.cur?.need && !this.dash && this.cur.t > .6) { this.dash = true; s.boost = Math.max(s.boost, 1); this.audio.sfx('dash'); this.hud.used('tap'); }
+  }
+  go() { this.phase = 'go'; this.v = this.cruise * 1.4; this.sw.boost = .9; this.next(); }
+  next() { this.cur = this.q.shift() || null; this.vx = 1; this.dash = false; this.want = null; if (!this.cur) return; if (this.cur.q) this.asked++; this.cur.start(this); if (this.cur.q && this.asked === 1) this.asked = 1; this.hud.progress(1 - (this.q.length + 1) / (this.total + 1)); }
+  again() { if (this.phase === 'go') this.cur?.again?.(); }
+  // 친구가 물가에서 튜브를 타고 옆으로 따라온다
+  beside(name, mood) { this.side = -this.side; const f = this.friends.make({ c: name, ride: name === 'bean' ? 'duck' : 'ring2', pose: name === 'bean' ? 'sit' : 'float', mood, sc: 1.05 }, this.side * 2.1, this.sw.z - 26); f.side = this.side; f.ry = -this.side * .5; f.goal = { x: this.side * 1.95, d: 4.4 }; f.a.say(this.audio.dur('', name) || 2.6); return f; }
+  // 답: 맞으면 앞으로 튀어 나가고, 틀리면 물을 먹는다
+  answer(q, ok, tm, seg) {
+    const retry = !!seg.o.retry, s = this.sw; this.log.push({ q, ok, tm, retry }); this.hud.answer(q, ok, full(q)); this.dash = false;
+    if (ok) {
+      this.right++; if (!retry) this.first++; this.combo++; this.best = Math.max(this.best, this.combo); const fast = tm < CFG.quick, hot = this.combo >= 3, n = CFG.shellGood + Math.min(5, this.combo) + (fast ? 3 : 0); s.boost = 1.5; this.v = Math.max(this.v, this.cruise * 1.8); s.spin = .01; this.add(n); s.a.mood('happy'); this.mood = 1.6; this.audio.sfx('right', this.combo); this.hud.cheer(hot ? pick(HOT) : fast ? 'Quick!' : pick(CHEER), this.combo, n); this.audio.say(full(q), { who: q.fby || 'coach', after: .35, now: 1 }); this.rig.shake = .25; this.crowd = 1;
+    } else { this.combo = 0; this.v *= .45; this.gulp(1.35); this.audio.say(full(q), { who: q.fby || 'coach', after: .7, now: 1 }); if (!this.missed.includes(q)) this.missed.push(q); if (!retry && this.q.length) { const c = new seg.constructor(q, { retry: 1 }); this.q.splice(Math.min(2, this.q.length - 1), 0, c); } }
+    this.audio.hot?.(Math.min(1, this.combo / 3)); this.race?.answer(ok, tm); this.o.onAnswer?.(q, ok, tm, retry);
+  }
+  gulp(sec) { this.air--; this.sw.gulp(sec); this.rig.shake = 1; this.audio.sfx('wrong'); this.hud.air(this.air, this.maxAir); this.hud.oops(); if (this.air <= 0) this.sinking = .9; }
+  wrongItem(t) { this.combo = 0; this.v *= .6; this.gulp(.7); this.hud.cheer(t, 0, 0, 1); }
+  called(c, ok) { this.log.push({ q: c, ok, call: 1 }); if (ok) { this.audio.sfx('nice'); this.add(2); this.hud.cheer(pick(NICE), 0, 2); } else this.hud.cheer(c.no || 'Listen!', 0, 0, 1); }
+  // 영법 배우기에서 한 동작
+  pose(k) { const s = this.sw; if (k === 'left' || k === 'right') { s.reach = k === 'left' ? -1 : 1; s.a.t = k === 'left' ? 0 : Math.PI; this.bits.splash(s.x + s.reach * .5, s.z - .8, 16, 1.1, 0, -this.v * .6); this.water.poke(s.x + s.reach * .45, s.z - .8, .4, -.16, .9); } else if (k === 'up') s.jump(.8); else if (k === 'dive') s.dive(); else { s.boost = Math.max(s.boost, .9); this.bits.splash(s.x, s.z + .8, 22, 1.2, 0, -this.v * .5); this.water.poke(s.x, s.z + .8, .5, .2, 1.1); } }
+  stroke(ok, n) { if (ok / n >= .5 && this.o.learn) { this.sw.style = this.o.learn; this.sw.a.play(this.o.learn, 7, .3); this.hud.cheer(this.o.learnName || 'Freestyle!', 0, 10); this.add(10); this.audio.sfx('level'); this.sw.boost = 2; this.crowd = 2; } this.first += ok / n >= .7 ? 1 : 0; this.asked++; }
+  add(n) { this.shells = Math.max(0, this.shells + n); this.hud.shells(this.shells); }
+  finishAt(z) { this.fin.position.set(0, 0, z); this.fin.visible = true; }
+  finish() { this.phase = 'end'; this.t = 0; this.crowd = 3; for (let i = -2; i <= 2; i++) this.bits.confetti(i * 1.2, 2.5, this.sw.z - 5, 50, 1.4); this.audio.sfx('finish'); this.hud.cheer(this.race ? this.race.place() : 'Finish!', 0, 0); this.hud.progress(1); this.sw.a.mood('happy'); this.o.onFinish?.(this); }
+  // 조개·장애물에 닿았을 때
+  touch = {
+    get: i => { const p = i.k === 'pearl'; this.add(p ? 10 : 1); this.ring = this.t - (this.lt || -9) < 1.1 ? (this.ring || 0) + 1 : 0; this.lt = this.t; this.audio.sfx(p ? 'pearl' : 'shell', this.ring); this.bits.stars(i.x, i.y + .1, i.z - .3, p ? 16 : 4, p ? [1, .75, .95] : [1, .85, .3]); },
+    use: i => { const s = this.sw; if (i.k === 'ramp') { s.jump(1.62); s.boost = 1; this.v = this.cruise * 1.45; this.audio.sfx('ramp'); } else { s.boost = Math.max(s.boost, 1.1); this.v = this.cruise * 1.7; this.audio.sfx('dash'); } },
+    hit: i => { const s = this.sw; if (this.race?.shield()) return; this.rig.shake = .8; this.v *= .35; const n = Math.min(this.shells, CFG.bump); this.add(-n); this.audio.sfx('bump'); s.a.flash.value.set(1.2, .5, .4); s.a.mood('squeeze'); this.mood = .7; this.bits.splash(s.x, s.z - .5, 20, 1.1, .1, -2); for (let k = 0; k < n; k++) this.bits.stars(s.x, .5, s.z, 3); this.hud.cheer('Oops!', 0, 0, 1); this.race?.bump?.(i); },
+    clear: () => this.audio.sfx('clear'),
+  };
+  update(dt) {
+    this.t += dt; const s = this.sw, a = this.audio, cam = this.eng.cam; if (this.phase === 'go' && this.cur) { this.cur.update(dt); if (this.cur?.done && this.phase === 'go') this.next(); }
+    // 공기 방울이 다 떨어지면 꼬르륵 가라앉고, 코치가 건져 준다
+    if (this.sinking > 0 && (this.sinking -= dt) <= 0) { this.sinking = 0; this.phase = 'sink'; s.sink(); this.st = 0; this.sunk++; a.sfx('sink'); a.hush?.(); this.cur?.stop?.(); this.hud.banner(null); }
+    if (this.phase === 'sink') { this.st += dt; if (this.st > 1.5 && !this.up) { this.up = 1; a.sfx('rescue'); a.say('Hold on! I got you!', { who: 'ollie', now: 1 }); this.hud.cheer('Hold on!', 0, 0); } if (this.st > 2.7) { this.phase = 'go'; this.up = 0; this.air = this.maxAir; this.hud.air(this.air, this.maxAir); s.mode = 'swim'; s.jump(1.05); s.a.mood('wow'); this.mood = 1; s.boost = .8; this.v = this.cruise; const c = this.cur; if (c && !c.done && c.q && c.constructor !== undefined) { c.done = false; if (c.again && c.need) c.again(); else this.next(); } else if (c && !c.done) this.next(); } }
+    const tv = this.phase === 'go' ? this.cruise * this.vx * (s.boost > .3 ? 1.38 : 1) * (s.mode === 'gulp' ? .5 : 1) * (this.race?.drag ?? 1) : this.phase === 'end' ? Math.max(0, 5 - this.t * 2.2) : this.phase === 'sink' ? .6 : 0; this.v = damp(this.v, tv, this.v > tv ? 2.6 : 3.4, dt); s.update(dt, this.v); if (this.mood > 0 && (this.mood -= dt) <= 0) s.a.mood('normal');
+    this.field.update(dt, s, cam, this.touch); this.boards.update(dt, cam, s); this.race?.update(dt);
+    // 친구: 목표가 있으면 옆에서 따라오고, 헤어지면 그 자리에 남아 뒤로 지나간다
+    for (const f of this.friends.L.slice()) { if (f.goal) { f.x = damp(f.x, f.goal.x, 3, dt); f.z = s.z - damp(s.z - f.z, f.goal.d, 2.6, dt); } else if (f.bye) { f.v0 = (f.v0 ?? this.v * .55) * Math.exp(-dt * 1.4); f.z -= f.v0 * dt; if (f.z > cam.position.z + .6) this.friends.remove(f); } } this.friends.update(dt, cam);
+    this.gates.update(dt, cam, (x, z) => this.water.height(x, z)); this.rig.chase(s, dt, this.eng, this.t < dt * 1.5 && this.phase === 'ready'); this.cards.top = this.hud.bottom; this.cards.update(dt, this.cards.sel ?? -1, cam, this.v); this.track.update(s.z, this.v, dt); this.eng.focus.set(s.x * .5, 0, s.z - 2.5); this.eng.boost = damp(this.eng.boost, s.boost > .3 && this.phase === 'go' ? .5 : 0, 6, dt); this.crowd = damp(this.crowd || 0, 0, .8, dt); this.onCheer?.(.3 + this.crowd);
+  }
+  dispose() { this.cur?.stop?.(); this.eng.scene.remove(this.fin, this.sw.a.root); this.field.clear(); this.boards.clear(); this.friends.clear(); this.race?.dispose(); for (const u of this.cards.u) { u.st = 'off'; u.root.visible = false; } for (const m of this.gates.a) m.visible = false; this.gates.on = false; this.eng.boost = 0; }
+}

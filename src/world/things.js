@@ -1,0 +1,46 @@
+// 놀이에 쓰는 물건: 모델 묶음(things.bin)을 읽고, 같은 것을 여러 개 한 번에 그린다
+import * as T from 'three';
+import { share, LIT } from '../gfx/engine.js';
+import { BEND, LIGHT } from '../gfx/glsl.js';
+import { decode } from './static.js';
+const VERT = /* glsl */`
+${BEND} attribute vec4 aA, aB; uniform vec3 uLo; uniform float uSc; varying vec3 vP, vN, vMv, vC; varying vec2 vK;
+void main(){ mat4 M = modelMatrix;
+  #ifdef USE_INSTANCING
+  M = M * instanceMatrix;
+  #endif
+  vec4 w = M * vec4((position.xyz + 32767.) * uSc + uLo, 1.); vP = w.xyz; vN = normalize(mat3(M) * normal.xyz); vC = pow(aA.rgb, vec3(2.2)); vK = vec2(aB.w, min(1., aB.x * aB.x * 1.6));
+  #ifdef USE_INSTANCING_COLOR
+  vC *= instanceColor;
+  #endif
+  vec4 mv = viewMatrix * w; vMv = mv.xyz; gl_Position = projectionMatrix * bend(mv);
+  #ifdef FRONT
+  gl_Position.z = (.962 + (gl_Position.z / gl_Position.w - .9826) * 2.) * gl_Position.w;
+  #endif
+}`;
+const FRAG = /* glsl */`
+${LIGHT} uniform vec3 uTint, uGlow; uniform float uAlpha; varying vec3 vP, vN, vMv, vC; varying vec2 vK;
+  #ifdef BUBBLE
+  uniform sampler2D uDepth; uniform vec2 uRes, uNF;
+  #endif
+void main(){ vec3 N = normalize(vN), V = normalize(cameraPosition - vP); if (!gl_FrontFacing) N = -N;
+  #ifdef BUBBLE
+  float dz = texture2D(uDepth, gl_FragCoord.xy / uRes).r * 2. - 1.; if (2. * uNF.x * uNF.y / (uNF.y + uNF.x - dz * (uNF.y - uNF.x)) < -vMv.z - .02) discard;
+  float nv = max(dot(N, V), 0.), f = pow(1. - nv, 2.2); vec3 ir = .5 + .5 * cos(6.28 * (vec3(0., .33, .67) + nv * 1.3 + vP.y * .6 + uTime * .1)); vec3 c = mix(uTint, ir, .45) * (.35 + .9 * f) + skyCol(reflect(-V, N), .02) * (.10 + .5 * f); float a = clamp(.10 + .80 * f, 0., 1.) * uAlpha; vec3 H = normalize(V + uSun); float s = pow(max(dot(N, H), 0.), 120.); c += s * 2.; a = max(a, min(1., s)); gl_FragColor = vec4(fog(c, -vMv.z, V), a);
+  #else
+  vec3 alb = vC * uTint; float g = vK.x, metal = step(.75, g); vec3 c = lit(Look(alb, g * (1. - metal), mix(.45, .12, g), .35, .55, 0.), N, V, vP, vK.y);
+  if (metal > .5) { vec3 R = reflect(-V, N); float e = dot(skyCol(R, .12), vec3(.30, .45, .25)); c = alb * (vec3(1.12, .98, .78) * (e * .72 + .20 + .55 * max(dot(N, uSun), 0.)) * (.55 + .45 * vK.y)) + vec3(1., .86, .5) * pow(max(dot(N, normalize(V + uSun)), 0.), 40.) * .9; }
+  c += uGlow; gl_FragColor = vec4(fog(c, -vMv.z, V), uAlpha);
+  #endif
+}`;
+export const G = {};
+export const loadThings = () => Promise.all(['things', 'more'].map(n => bundle(`assets/world/${n}.bin`)));
+async function bundle(url) {
+  const b = await (await fetch(url)).arrayBuffer(), n = new DataView(b).getUint32(0, true), ix = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))); let o = 4 + n;
+  await Promise.all(ix.map(([k, l]) => { const p = b.slice(o, o + l); o += l; return new Response(new Blob([p]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer().then(q => { G[k] = decode(q); }); })); return G;
+}
+export function mat(k, o = {}) { const h = G[k].userData; return new T.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, side: o.two ? T.DoubleSide : T.FrontSide, transparent: !!o.bubble || o.alpha != null, depthWrite: !o.bubble, defines: { ...(o.bubble ? { BUBBLE: 1 } : {}), ...(o.front ? { FRONT: 1 } : {}) }, uniforms: { ...share(...LIT), ...(o.bubble ? share('uDepth', 'uRes', 'uNF') : {}), uLo: { value: new T.Vector3(...h.lo) }, uSc: { value: h.sc }, uTint: { value: new T.Vector3(...(o.tint || [1, 1, 1])) }, uGlow: { value: new T.Vector3() }, uAlpha: { value: o.alpha ?? 1 } } }); }
+export function thing(k, o = {}) { const m = new T.Mesh(G[k], mat(k, o)); m.frustumCulled = false; if (!o.bubble && !o.flat) m.layers.enable(1); m.glow = m.material.uniforms.uGlow.value; return m; }
+// 같은 물건 여러 개. 매 장면마다 put 으로 자리를 채운다
+const q = new T.Quaternion(), e = new T.Euler(), v = new T.Vector3(), s = new T.Vector3(), M = new T.Matrix4();
+export class Many { constructor(k, n, o = {}) { this.m = new T.InstancedMesh(G[k], mat(k, o), n); this.m.frustumCulled = false; this.m.instanceMatrix.setUsage(T.DynamicDrawUsage); this.cap = n; if (!o.flat && !o.bubble) this.m.layers.enable(1); this.n = 0; } begin() { this.n = 0; } put(x, y, z, rx = 0, ry = 0, rz = 0, sc = 1) { if (this.n >= this.cap) return; M.compose(v.set(x, y, z), q.setFromEuler(e.set(rx, ry, rz)), s.setScalar(sc)); this.m.setMatrixAt(this.n++, M); } end() { this.m.count = this.n; this.m.visible = this.n > 0; this.m.instanceMatrix.needsUpdate = true; } }

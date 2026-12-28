@@ -1,0 +1,36 @@
+// 놀이 화면 위 글씨와 표시(가장자리에만 두고 물길은 가리지 않는다)
+const el = (t, c, h = '') => { const e = document.createElement(t); if (c) e.className = c; e.innerHTML = h; return e; };
+export const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+export const rich = s => esc(s).replace(/\*(.+?)\*/g, '<b>$1</b>').replace('{}', '<i class="slot"></i>');
+const NAME = { coach: 'ollie' }, size = n => n < 34 ? 1 : n < 58 ? .88 : n < 84 ? .76 : .66, ARROW = { left: 'M15 4 7 12l8 8', right: 'M9 4l8 8-8 8', up: 'M4 15l8-8 8 8', dive: 'M4 9l8 8 8-8', tap: 'M12 5v14M5 12h14' };
+export class Hud {
+  constructor(root, app) {
+    this.app = app; const r = this.r = el('div', 'hud'); root.append(r);
+    r.innerHTML = `<div class="top"><button class="ic pause" aria-label="Pause"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="2"/><rect x="14" y="4" width="5" height="16" rx="2"/></svg></button><div class="air"></div><div class="bar"><i></i><span class="me"></span><span class="flag"></span></div><div class="purse"><img src="assets/pic/shell.webp" alt=""><b>0</b></div></div>
+      <div class="ban" role="button" aria-label="Listen again"><img class="who" alt=""><p></p><span class="ear"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 5V4L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.6 6a8.6 8.6 0 0 1 0 12" fill="none" stroke-width="2.2" stroke-linecap="round"/></svg></span><em class="fix">Let's fix it!</em></div>
+      <div class="row"></div><div class="yell"></div><div class="beat"><svg viewBox="0 0 100 100"><circle class="b0" cx="50" cy="50" r="30"/><circle class="b1" cx="50" cy="50" r="30"/></svg><i></i></div><div class="wet"></div><div class="hint"></div>`;
+    const q = s => r.querySelector(s); this.ban = q('.ban'); this.p = q('.ban p'); this.who = q('.who'); this.airs = q('.air'); this.bar = q('.bar'); this.me = q('.me'); this.fill = q('.bar i'); this.num = q('.purse b'); this.purse = q('.purse'); this.yell = q('.yell'); this.wet = q('.wet'); this.hint = q('.hint'); this.row = q('.row'); this.bt = q('.beat'); this.bi = q('.beat i'); this.b1 = q('.b1'); q('.pause').addEventListener('click', () => app.pause?.()); this.ban.addEventListener('click', () => app.again?.()); this.seen = {}; this.bottom = 140;
+  }
+  show(on) { this.r.classList.toggle('on', on); }
+  hero(n) { this.me.style.backgroundImage = `url(assets/pic/face_${n}.webp)`; }
+  reset(run) { this.air(run.maxAir, run.maxAir); this.num.textContent = '0'; this.progress(0); this.banner(null); this.yell.innerHTML = ''; this.order(null); this.build(null); this.beat(null); this.hint.className = 'hint'; }
+  air(n, m) { this.airs.innerHTML = Array.from({ length: m }, (_, i) => `<i class="${i < n ? '' : 'out'}"></i>`).join(''); }
+  shells(n) { this.num.textContent = n; this.purse.classList.remove('hop'); void this.purse.offsetWidth; this.purse.classList.add('hop'); }
+  progress(p) { this.me.style.left = this.fill.style.width = Math.max(3, Math.min(100, p * 100)) + '%'; }
+  measure() { const b = this.ban; if (b.classList.contains('on')) this.bottom = b.offsetTop + b.offsetHeight; }
+  banner(q, retry) { clearTimeout(this.ft); const b = this.ban; if (!q) { b.classList.remove('on'); return; } b.className = 'ban on' + (q.call ? ' call' : '') + (retry ? ' retry' : ''); this.p.innerHTML = rich(q.q); const w = q.by || 'coach'; this.who.src = `assets/pic/face_${NAME[w] || w}${q.mood ? '_' + q.mood : ''}.webp`; this.p.style.setProperty('--k', size(q.q.length)); b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; this.measure(); }
+  // 문제 다음에 조금 있다가 말풍선을 거둔다
+  fade(sec) { clearTimeout(this.ft); this.ft = setTimeout(() => this.ban.classList.remove('on'), sec * 1000); }
+  answer(q, ok, full) { const b = this.ban, a = esc(q.a || ''), f = esc(full); b.classList.remove('retry'); b.classList.add(ok ? 'yes' : 'no'); this.p.style.setProperty('--k', size(full.length)); this.p.innerHTML = a && f.includes(a) && f !== a ? f.replace(a, `<b class="ans">${a}</b>`) : `<b class="ans">${f}</b>`; this.measure(); }
+  // 주문 모으기: 모은 것만 그림으로 채워진다(무엇을 모을지는 글과 소리로 알아야 한다)
+  order(want, got, last) { this.row.className = 'row' + (want ? ' on' : ''); if (!want) { this.row.innerHTML = ''; return; } const n = Object.values(want).reduce((a, b) => a + b, 0), L = Object.entries(got).flatMap(([k, c]) => Array(c).fill(k)); this.row.innerHTML = Array.from({ length: n }, (_, i) => L[i] ? `<span class="${last && i === L.length - 1 ? 'new' : ''}"><img src="assets/pic/${L[i]}.webp" alt=""></span>` : '<span class="no"></span>').join(''); }
+  // 문장 만들기: 고른 낱말이 차례로 들어간다
+  build(W, i, miss) { this.row.className = 'row say' + (W ? ' on' : ''); if (!W) { this.row.innerHTML = ''; return; } this.row.innerHTML = W.map((w, j) => j < i ? `<b class="${j === i - 1 ? 'new' + (miss ? ' fixed' : '') : ''}">${esc(w)}</b>` : `<u style="width:${Math.max(1.6, w.length * .5)}em"${j === i ? ' class="now"' : ''}></u>`).join(' '); }
+  // 영법 배우기: 고리가 가운데로 줄어들 때 움직인다
+  beat(k, T, show) { const b = this.bt; if (!k) { b.className = 'beat'; return; } b.className = 'beat on'; this.bi.innerHTML = show ? `<svg viewBox="0 0 24 24"><path d="${ARROW[k]}"/></svg>` : '<b>?</b>'; const c = this.b1; c.style.animation = 'none'; void b.offsetWidth; c.style.animation = `ring ${T}s linear forwards`; }
+  beatEnd(g) { this.bt.classList.add(['miss', 'good', 'perfect'][g]); }
+  cheer(t, combo, n, bad) { const e = el('div', 'pop' + (bad ? ' bad' : combo >= 3 ? ' hot' : ''), `<span>${esc(t)}</span>${combo > 1 ? `<em>x${combo}</em>` : ''}${n ? `<small>+${n}</small>` : ''}`); this.yell.replaceChildren(e); setTimeout(() => e.remove(), 1500); }
+  oops() { this.wet.classList.remove('on'); void this.wet.offsetWidth; this.wet.classList.add('on'); }
+  used(k) { this.seen[k] = 1; if (this.hint.dataset.k === k) { this.hint.className = 'hint'; this.hint.dataset.k = ''; } }
+  tip(k, text) { if (this.seen[k] || this.hint.dataset.k === k) return; this.hint.dataset.k = k; this.hint.className = 'hint on ' + k; this.hint.innerHTML = `<i></i><b>${esc(text)}</b>`; clearTimeout(this.ht); this.ht = setTimeout(() => { if (this.hint.dataset.k === k) { this.hint.className = 'hint'; this.hint.dataset.k = ''; } }, 6500); }
+}
