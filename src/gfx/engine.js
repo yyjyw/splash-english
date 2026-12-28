@@ -36,11 +36,15 @@ export class Engine {
   }
   render(dt) {
     const r = this.r, q = TIERS[this.tier]; r.info.reset(); U.uTime.value += dt; for (const f of this.pre) f(dt, r); this.scene.updateMatrixWorld(); this.over.updateMatrixWorld(); this.cam.updateMatrixWorld(); this.near.value.set(this.cam.near, this.cam.far); U.uUnder.value += ((this.cam.position.y < -.05 ? 1 : 0) - U.uUnder.value) * Math.min(1, dt * 9);
-    if (q.shadow) { const c = this.shCam, s = this.shSize, f = this.focus; if (c.right !== s) { c.left = c.bottom = -s; c.right = c.top = s; c.updateProjectionMatrix(); } const t = s * 2 / 1024, g = v => Math.round(v / t) * t; c.position.copy(U.uSun.value).multiplyScalar(20).add(f); c.lookAt(f); c.updateMatrixWorld(); U.uShadowMat.value.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); r.setRenderTarget(this.sh); r.clear(); this.scene.overrideMaterial = this.shMat; r.render(this.scene, c); this.scene.overrideMaterial = null; }
+    // 그림자를 끄는 화질에서도 한 번은 그려 둔다(빈 그림자 판이 준비되지 않으면 아무것도 그려지지 않는 기기가 있다)
+    if (q.shadow || !this.sh0) { this.sh0 = 1; const c = this.shCam, s = this.shSize, f = this.focus; if (c.right !== s) { c.left = c.bottom = -s; c.right = c.top = s; c.updateProjectionMatrix(); } const t = s * 2 / 1024, g = v => Math.round(v / t) * t; c.position.copy(U.uSun.value).multiplyScalar(20).add(f); c.lookAt(f); c.updateMatrixWorld(); U.uShadowMat.value.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); r.setRenderTarget(this.sh); r.clear(); this.scene.overrideMaterial = this.shMat; r.render(this.scene, c); this.scene.overrideMaterial = null; }
     r.setRenderTarget(this.a); r.clear(); r.render(this.scene, this.cam); this.copy.run(r, this.b); r.setRenderTarget(this.b); r.render(this.over, this.cam);
     if (q.bloom) { let src = this.b.texture, w = this.W, h = this.H; this.mips.forEach((m, i) => { this.down.u.t.value = src; this.down.u.px.value.set(1 / w, 1 / h); this.down.u.first.value = i ? 0 : 1; this.down.run(r, m); src = m.texture; w = m.width; h = m.height; }); for (let i = this.mips.length - 1; i > 0; i--) { this.up.u.t.value = this.mips[i].texture; this.up.u.px.value.set(1 / this.mips[i].width, 1 / this.mips[i].height); this.up.run(r, this.mips[i - 1]); } }
     this.end.u.uBloom.value = q.bloom ? .42 : 0; this.end.u.uBoost.value = this.boost; this.end.u.uFade.value = this.fade; this.end.run(r, null);
   }
-  // 느린 기기면 화질을 스스로 한 단계씩 낮춘다
-  watch(dt) { if (!this.adapt || dt > .4) return; this.slow = this.slow * .97 + (dt > 1 / 43 ? .03 : 0); if (this.slow > .55 && this.tier > 0) { this.slow = 0; this.setTier(this.tier - 1); } }
+  // 느린 기기면 화질을 스스로 한 단계씩 낮춘다. 빠른 화면(120Hz)에서 내내 여유가 있으면 한 번 높인다
+  watch(dt, gap = dt) {
+    if (!this.adapt || dt > .4) return; this.slow = this.slow * .97 + (dt > 1 / 43 ? .03 : 0); this.good = gap < .0105 ? this.good + gap : Math.max(0, this.good - gap * 6);
+    if (this.slow > .55 && this.tier > 0) { this.slow = this.good = 0; this.fell = 1; this.setTier(this.tier - 1); } else if (this.good > 5 && !this.fell && this.tier < TIERS.length - 1) { this.good = 0; this.setTier(this.tier + 1); }
+  }
 }

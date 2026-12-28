@@ -12,11 +12,17 @@ for l in json.load(open(W + '/lines.json')):
     if t not in seen: seen.add(t); L.append((t, l))
 done = {}; out = f'{W}/check{k}.jsonl'
 if os.path.exists(out): done = {json.loads(x)['t']: 1 for x in open(out)}
-nm = lambda s: re.sub(r'[^a-z0-9 ]', '', s.lower().replace('-', ' ')).split()
+NUM = {'1.30': 'one thirty', '1:30': 'one thirty', '110': 'one ten', '1:10': 'one ten', '$2': 'two dollars', '100': 'one hundred', '30': 'thirty', '10': 'ten', '9': 'nine', '8': 'eight', '2': 'two', '3': 'three', '1st': 'first', '2nd': 'second', '3rd': 'third', '1': 'one', '5': 'five', '4': 'four', '7': 'seven', '130': 'one thirty', '830': 'eight thirty', '8:30': 'eight thirty'}
+nm = lambda s: re.sub(r'[^a-z0-9 ]', '', ' '.join(NUM.get(w.strip('.,!?'), w) for w in s.lower().replace('-', ' ').split())).split()
+sim = lambda a, b: difflib.SequenceMatcher(None, ' '.join(nm(a)), ' '.join(nm(b))).ratio()
+def hear(a, pre, post): s = R.create_stream(); s.accept_waveform(16000, np.concatenate([np.zeros(pre, 'float32'), a, np.zeros(post, 'float32')])); R.decode_stream(s); return s.result.text.strip()
 with open(out, 'a') as f:
     for t, l in L[k::n]:
         if t in done or not os.path.exists(f'{W}/cache/{t}.wav'): continue
-        a, sr = sf.read(f'{W}/cache/{t}.wav', dtype='float32'); d = len(a) / sr; a = resample_poly(a, 2, 3).astype('float32'); a = np.concatenate([np.zeros(6400, 'float32'), a, np.zeros(9600, 'float32')])
-        s = R.create_stream(); s.accept_waveform(16000, a); R.decode_stream(s); h = s.result.text.strip(); q = difflib.SequenceMatcher(None, ' '.join(nm(l['text'])), ' '.join(nm(h))).ratio()
+        a, sr = sf.read(f'{W}/cache/{t}.wav', dtype='float32'); d = len(a) / sr; a = resample_poly(a, 2, 3).astype('float32'); q = -1
+        for pre, post in [(6400, 9600), (16000, 16000), (3200, 32000)]:   # 받아쓰기가 헛도는 일이 있어 앞뒤 쉼을 바꿔 다시 듣는다
+            x = hear(a, pre, post); y = sim(l['text'], x)
+            if y > q: q, h = y, x
+            if q >= .85: break
         f.write(json.dumps({'t': t, 'who': l['who'], 'kind': l['kind'], 'text': l['text'], 'heard': h, 'q': round(q, 2), 'd': round(d, 2)}) + '\n'); f.flush()
 print('done')

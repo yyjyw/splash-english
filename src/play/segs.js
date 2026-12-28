@@ -3,7 +3,7 @@ import { LANE } from '../world/pool.js';
 import { CFG } from '../config.js';
 const R = Math.random, cl = (v, a, b) => Math.max(a, Math.min(b, v)); export const pick = a => a[Math.floor(R() * a.length)];
 export const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-import { full, words } from './words.js'; export { full, words };
+import { full, words } from './words.js'; import { bare } from '../audio/key.js'; export { full, words };
 // 읽고 생각할 시간: 문제를 읽어 주는 길이 + 보기마다 읽을 시간
 export const thinkTime = (r, q, texts) => cl((r.audio.dur(q.say || q.q, q.by) + .9 + texts.reduce((s, t) => s + .50 + words(t) * .30, 0)) * CFG.think * r.pace, 5.6, 16);
 const trail = (r, z0, z1) => { const n = Math.floor((z0 - z1) / 2.1); for (let i = 0; i < n; i++) r.field.add('shell', 1, z0 - i * 2.1, { x: Math.sin(i * .42 + z1) * LANE * .95 }); };
@@ -50,31 +50,36 @@ export class Watch extends Gate {
 
 // ── ③ 주문 모으기: 말한 것만, 말한 수만큼 ──
 export class Collect {
-  constructor(q, o = {}) { this.q = q; this.o = o; }
+  constructor(q, o = {}) { this.q = q; this.o = o; this.paid = 1; }   // paid: 틀릴 때마다 이미 물을 먹었으니 끝에 또 먹지 않는다
   start(r) { this.r = r; const q = this.q; this.got = {}; this.miss = 0; this.t = 0; this.rows = []; this.n = 0; this.left = Object.entries(q.want).flatMap(([k, n]) => Array(n).fill(k)); r.hud.banner(q, this.o.retry); r.hud.order(q.want, this.got); r.audio.say(q.say || q.q, { who: q.by || 'coach', now: 1 }); if (q.by && r.friends?.data?.[q.by]) this.f = r.beside(q.by); this.z = r.sw.z - Math.max(24, (r.audio.dur(q.q, q.by) * .75 + 1.4) * r.cruise * r.pace); this.gap = r.cruise * 2.05 * r.pace; for (let i = 0; i < 4; i++) this.row(); }
   // 한 줄: 아직 필요한 것 하나는 꼭 넣고, 나머지는 함정으로
   row() { const r = this.r, need = this.left.filter(k => (this.got[k] || 0) < this.q.want[k]); if (!need.length) return; const good = this.n % 5 === 4 ? null : pick(need), bad = shuffle(this.q.no), L = shuffle(good ? [good, bad[0], R() < .55 ? bad[1] || null : null] : [bad[0], null, bad[1] || null]); L.forEach((k, l) => { if (k) this.rows.push(r.boards.pic(k, l, this.z)); else r.field.add('shell', l, this.z); }); this.z -= this.gap; this.n++; }
   update(dt) {
-    const r = this.r, s = r.sw; this.t += dt; if (this.f) this.f.goal = { x: this.f.side * 1.95, d: 3.8 }; for (const i of this.rows) if (!i.done && Math.abs(i.z - s.z) < .7 && Math.abs(i.x - s.x) < .72 && s.y > -.6 && s.y < 1.1) { const k = i.code, w = this.q.want[k] || 0, g = this.got[k] || 0; if (g < w) { this.got[k] = g + 1; r.boards.mark(i, true); r.audio.sfx('collect', this.count()); r.hud.order(this.q.want, this.got, k); r.audio.say(this.q.names[k], { who: 'coach', opt: 1, now: 1 }); r.add(2); s.a.mood('happy'); r.mood = .6; } else { r.boards.mark(i, false); this.miss++; r.wrongItem(w ? 'Too many!' : 'Not that one!'); } }
-    this.rows = this.rows.filter(i => !i.gone); const all = Object.entries(this.q.want).every(([k, n]) => (this.got[k] || 0) >= n); if (all) { this.stop(); r.answer(this.q, this.miss === 0, .8, this); this.done = true; return; } if (s.z - this.z < this.gap * 3.2) this.row();
+    const r = this.r, s = r.sw; this.t += dt; if (this.f) this.f.goal = { x: this.f.side * 1.95, d: 3.8 }; for (const i of this.rows) if (!i.done && !i.kill && Math.abs(i.z - s.z) < .7 && Math.abs(i.x - s.x) < .72 && s.y > -.6 && s.y < 1.1) { const k = i.code, w = this.q.want[k] || 0, g = this.got[k] || 0; if (g < w) { this.got[k] = g + 1; r.boards.mark(i, true); r.audio.sfx('collect', this.count()); r.hud.order(this.q.want, this.got, k); this.open(); r.audio.say(this.q.names[k], { who: 'coach', opt: 1, now: 1 }); r.add(2); s.a.mood('happy'); r.mood = .6; } else { r.boards.mark(i, false); this.miss++; r.wrongItem(w ? 'Too many!' : 'Not that one!'); } }
+    this.rows = this.rows.filter(i => !i.gone); const all = Object.entries(this.q.want).every(([k, n]) => (this.got[k] || 0) >= n); if (all || this.miss >= 3 || this.n > 15) { this.stop(all ? 'yay' : 'no'); r.answer(this.q, all && !this.miss, .8, this); this.done = true; return; } if (s.z - this.z < this.gap * 3.2) this.row();
   }
   count() { return Object.values(this.got).reduce((a, b) => a + b, 0); }
+  // 다 모은 것이 앞에 남아서 어디로 가도 틀리는 줄이 생기면, 그 하나를 치워 길을 터 준다
+  open() { const by = {}; for (const i of this.rows) if (!i.done && !i.kill && i.z < this.r.sw.z - 1) (by[i.z] ??= []).push(i); for (const L of Object.values(by)) if (L.length > 2 && !L.some(i => (this.got[i.code] || 0) < (this.q.want[i.code] || 0))) (L.find(i => this.q.want[i.code]) || L[0]).kill = 1; }
+  // 가라앉았다가 건져 올린 다음: 모은 것은 그대로 두고 이어서 모은다
+  revive() { const r = this.r; this.rows = []; r.hud.banner(this.q, 1); r.hud.order(this.q.want, this.got); this.z = r.sw.z - 26; for (let i = 0; i < 4; i++) this.row(); this.again(); }
   again() { this.r.audio.say(this.q.q, { who: this.q.by || 'coach' }); }
-  stop() { for (const i of this.rows) if (!i.done) i.kill = 1; this.r.hud.order(null); if (this.f) { this.r.friends.react(this.f, 'yay'); this.f.goal = null; this.f.bye = 1; } }
+  stop(how = '') { for (const i of this.rows) if (!i.done) i.kill = 1; this.r.hud.order(null); if (this.f) { this.r.friends.react(this.f, how); this.f.goal = null; this.f.bye = 1; } }
 }
 
 // ── ④ 문장 만들기: 낱말 표지판을 차례대로 지난다 ──
 export class Build {
-  constructor(q, o = {}) { this.need = 1; this.q = q; this.o = o; this.W = q.s.match(/[^\s]+/g); }
+  constructor(q, o = {}) { this.paid = 1; this.need = 1; this.q = q; this.o = o; this.W = q.s.match(/[^\s]+/g); }
   start(r) { this.r = r; const q = this.q; this.i = 0; this.miss = 0; this.t = 0; r.hud.banner({ q: q.cue }, this.o.retry); r.hud.build(this.W, 0); r.audio.say(q.cue, { who: 'coach', now: 1 }); if (q.by && q.by !== r.o.hero && r.friends?.data?.[q.by]) this.f = r.beside(q.by, q.mood); this.each = 2.35 * r.pace * CFG.think; this.left = r.audio.dur(q.cue, 'coach') + 1.7; this.R = []; this.row(30); this.row(37); if (!r.hud.seen.build) { r.hud.seen.build = 1; r.hud.tip('side', 'Swim through the words in order!'); } }
-  row(d) { const n = this.i + this.R.length, w = this.W[n]; if (!w) return; const rest = shuffle([...new Set([...this.W.slice(n + 1), ...(this.q.x || [])])].filter(t => t !== w)), L = shuffle([w, rest[0] || 'the', rest[1] || (rest[0] === 'is' ? 'are' : 'is')]); this.R.push({ d, w, u: L.map((t, l) => this.r.boards.word(t, l, this.r.sw.z - d, { big: 1.16 })) }); }
+  row(d) { const n = this.i + this.R.length, w = this.W[n]; if (!w) return; const rest = shuffle([...new Set([...this.W.slice(n + 1, -1), ...(this.q.x || [])])].filter(t => t !== w)), L = shuffle([w, rest[0] || 'the', rest[1] || (rest[0] === 'is' ? 'are' : 'is')]); this.R.push({ d, w, u: L.map((t, l) => this.r.boards.word(t, l, this.r.sw.z - d, { big: 1.16 })) }); }
   update(dt) {
     const r = this.r, s = r.sw; this.t += dt; this.left -= dt * (r.dash ? 2.6 : 1); const c = this.R[0]; if (!c) return;
     // 지금 고를 줄은 앞에 떠 있다가 마지막 .5초에 다가온다. 다음 줄은 그 뒤에 흐리게 따라온다
     this.R.forEach((q, k) => { const T = k ? 9.2 : this.left > .5 ? 3.0 : Math.max(-.2, 3.0 * this.left / .5); q.d = k || this.left > .5 ? q.d + (T - q.d) * Math.min(1, dt * 3.4) : Math.min(q.d, T); for (const b of q.u) { b.z = s.z - q.d; b.glow = !k && b.lane === s.lane; } });
-    if (this.left <= 0) { const h = c.u[s.lane], ok = h.text === c.w; r.boards.mark(h, ok); c.u.forEach(b => { if (b !== h) { if (!ok && b.text === c.w) r.boards.mark(b, true); else b.kill = 1; } }); this.R.shift(); this.i++; this.left = this.each; r.dash = false; r.hud.build(this.W, this.i, !ok); r.audio.say(c.w, { who: 'coach', opt: 1, now: 1 }); if (ok) { r.audio.sfx('collect', this.i); r.add(1); s.boost = Math.max(s.boost, .35); } else { this.miss++; r.wrongItem('Oops!'); this.left += .8; } if (this.i >= this.W.length) { r.answer(Object.assign(Object.create(this.q), { f: this.q.s, fby: this.q.by, src: this.q }), this.miss === 0, .8, this); r.hud.build(null); this.bye(this.miss ? 'no' : 'yay'); this.done = true; return; } this.row(16); } if (this.f) this.f.goal = { x: this.f.side * 2.0, d: 5.2 };
+    if (this.left <= 0) { const h = c.u[s.lane], ok = h.text === c.w; r.boards.mark(h, ok); c.u.forEach(b => { if (b !== h) { if (!ok && b.text === c.w) r.boards.mark(b, true); else b.kill = 1; } }); this.R.shift(); this.i++; this.left = this.each; r.dash = false; r.hud.build(this.W, this.i, !ok); r.audio.say(bare(c.w), { who: 'coach', opt: 1, now: 1 }); if (ok) { r.audio.sfx('collect', this.i); r.add(1); s.boost = Math.max(s.boost, .35); } else { this.miss++; r.wrongItem('Oops!'); this.left += .8; } if (this.i >= this.W.length) { r.answer(Object.assign(Object.create(this.q), { f: this.q.s, fby: this.q.by, src: this.q }), this.miss === 0, .8, this); r.hud.build(null); this.bye(this.miss ? 'no' : 'yay'); this.done = true; return; } this.row(16); } if (this.f) this.f.goal = { x: this.f.side * 2.0, d: 5.2 };
   }
   again() { this.r.audio.say(this.q.cue, { who: 'coach' }); }
+  revive() { const r = this.r; this.R = []; this.left = 2.2; r.hud.banner({ q: this.q.cue }, 1); r.hud.build(this.W, this.i); this.row(26); this.row(33); this.again(); }
   bye(k) { const f = this.f; if (!f) return; this.r.friends.react(f, k); f.goal = null; f.bye = 1; this.f = null; }
   stop() { for (const c of this.R) for (const b of c.u) b.kill = 1; this.r.hud.build(null); this.bye(''); }
 }

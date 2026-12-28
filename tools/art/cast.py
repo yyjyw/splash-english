@@ -98,8 +98,7 @@ class Hero:
         for g in (1, -1): C = over(C, lin(s.pink), .5 * ellm(q, (.190 * g, .925, .19), (.052, .034, .07), .022))
         return s.smile(C, q)
     def smile(s, C, q, y=.932, w=.0055, up=.030, half=.066):
-        front = (q[:, 2] > .20) * 1.; x = np.linspace(0, 1, 9); pts = [(half * a, y - .028 + up * (2 * a - 1) ** 2 * (a > .5) - .004 * np.sin(np.pi * a) - .012 * np.sin(np.pi * min(1, a * 1.3))) for a in x]
-        m = line(q, [(0, y + .02), (0, y - .028)], w * .8); m = np.maximum(m, line(q, pts, w)); m = np.maximum(m, line(q, [(-a, b) for a, b in pts], w)); return over(C, lin(s.mouth), m * front)
+        s.lip = dict(y=y, w=w, up=up, half=half); return over(C, lin(s.mouth), line(q, [(0, y + .02), (0, y - .028)], w * .8) * (q[:, 2] > .20))   # 입꼬리 선은 make_cast 의 lips() 가 따로 만든다(표정에 따라 휜다)
     def paintear(s, C, q, n): return over(C, lin(s.dark), np.ones(len(q)))
     def paintbody(s, C, p, n, isin):
         x, y, z = p.T; L = lin(s.light); C = over(C, L, ellm(p, (0, .50, .16), (.118, .20, .10)) * ~isin('arm', 'fore', 'hand', 'head')); C = over(C, L, ss(.405, .409, np.abs(x)) * isin('fore', 'hand')); C = over(C, L, ss(.106, .102, y) * isin('shin', 'foot')); C = over(C, L, ss(.660, .664, y) * isin('tail')); return s.clothes(C, p, n, isin)
@@ -248,5 +247,5 @@ class Flap(Hero):
     def wear(s, p): x, y, z = p.T; return (y > .40) & (y < .725) & (np.abs(x) < .262)
     def clothes(s, C, p, n, isin): x, y, z = p.T; m = s.wear(p) & ~isin('fore', 'hand', 'head'); a = np.arctan2(x, z); C = over(C, lin(s.suit), m * 1.); C = over(C, lin(s.suit2), m * ss(.12, -.12, np.sin(a * 11 + .0) - .05)); return over(C, lin(s.suit2), m * ((y < .415)))
     def headonly(s, p): c = Clay(); c.ell(s.hp((0, 1.02, 0)), np.array((.272, .255, .255)) * s.hs, bone='h'); return c(p)
-    def nosef(s): c = Clay(); c.cone(s.hp((0, .952, .235)), s.hp((0, .938, .350)), .046 * s.hs, .010 * s.hs, k=0, flat=((0, 1, .1), .70)); return c
+    def nosef(s): c = Clay(); c.cone(s.hp((0, .962, .215)), s.hp((0, .938, .392)), .078 * s.hs, .013 * s.hs, k=0, flat=((0, 1, .14), .62)); c.cone(s.hp((0, .915, .220)), s.hp((0, .908, .330)), .054 * s.hs, .012 * s.hs, k=.004, flat=((0, 1, .05), .50)); return c   # 위 부리와 아래 부리
 CAST = dict(pip=Hero, bean=Bean, dad=Dad, miso=Miso, max=Max, ollie=Ollie, flap=Flap)

@@ -4,9 +4,10 @@ import { attacks } from '../../src/english/w1b.js';
 import { LINES, HELLO } from '../../src/english/lines.js';
 import { vkey, norm, parts, bare } from '../../src/audio/key.js';
 import { full } from '../../src/play/words.js';
+import { PERKS } from '../../src/core/save.js';
 const out = [], seen = new Set(), add = (pack, who, text, kind = 's') => { text = norm(text); if (!/[a-z0-9]/i.test(text)) return; who = who === 'coach' ? 'ollie' : who; const k = vkey(who, text), id = pack + k; if (seen.has(id)) return; seen.add(id); out.push({ k, who, text, pack, kind }); };
 const story = (pack, L) => L.forEach(s => { if (Array.isArray(s)) add(pack, s[0], s[1]); });
-for (const [w, L] of Object.entries(LINES)) L.forEach(t => add('common', w, t)); for (const [w, t] of Object.entries(HELLO)) add('common', w, t); calls.forEach(c => { add('common', 'coach', c.q); }); story('intro', prologue);
+for (const [w, L] of Object.entries(LINES)) L.forEach(t => add('common', w, t)); for (const [w, t] of Object.entries(HELLO)) add('common', w, t); calls.forEach(c => { add('common', 'coach', c.q); }); for (const p of Object.values(PERKS)) add('common', 'coach', p[1]); story('intro', prologue);
 for (const s of STAGES) {
   const p = s.id; add('common', 'coach', s.name); s.tip.forEach(([, t]) => add(p, 'coach', t)); if (intros[s.n]) story(p, intros[s.n]); if (outros[s.n]) story(p, outros[s.n]);
   for (const q of s.bank) { const by = q.by || 'coach', fb = q.fby || 'coach';
