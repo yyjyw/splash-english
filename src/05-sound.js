@@ -48,6 +48,7 @@ const Snd = {
   beep(f = 880, len = 0.42) { this.tone(f, len, { vol: 0.2, type: 'square', atk: 0.002 }); },
   ice() { this.hiss(0.35, { vol: 0.14, f: 5200, f2: 9000, q: 1.5, type: 'highpass' }); [1568, 2093, 2637, 3136, 3951].forEach((f, i) => this.tone(f, 0.55, { at: i * 0.045, vol: 0.055 })); this.tone(180, 0.12, { vol: 0.16, f2: 90, type: 'triangle' }); },
   crack() { for (let i = 0; i < 4; i++) this.hiss(0.05, { at: i * 0.045, vol: 0.34 - i * 0.05, f: 2600 + i * 700, q: 0.7, atk: 0.002 }); for (let i = 0; i < 9; i++) this.tone(rnd(1900, 4300), 0.13, { at: 0.05 + Math.random() * 0.3, vol: 0.045 }); },
+  poof() { this.hiss(0.22, { vol: 0.26, f: 700, f2: 2600, q: 0.6, atk: 0.004 }); this.tone(520, 0.16, { at: 0.03, vol: 0.12, f2: 1240 }); },
   tick() { this.tone(1250, 0.035, { vol: 0.09, type: 'square' }); },
   item() { [784, 988, 1175, 1568].forEach((f, i) => this.tone(f, 0.18, { at: i * 0.07, vol: 0.14, type: 'triangle' })); },
   toss() { this.tone(300, 0.35, { vol: 0.14, f2: 1300 }); },
@@ -59,14 +60,16 @@ const Snd = {
   dash() { this.hiss(0.7, { vol: 0.24, f: 400, f2: 3200, q: 1.2 }); this.tone(180, 0.6, { vol: 0.14, f2: 620, type: 'sawtooth' }); },
   dolphin() { for (let i = 0; i < 5; i++) this.tone(rnd(1500, 2100), 0.1, { at: i * 0.09, vol: 0.09, f2: rnd(2500, 3400) }); },
   claw() { for (let i = 0; i < 10; i++) this.tone(300 + i * 22, 0.06, { at: i * 0.09, vol: 0.08, type: 'square' }); },
-  /* 「Coach says」 몸짓의 소리: 이름은 MOVES 와 같고, i 는 몇 번째 박자인지 */
+  /* 「Coach says」 몸짓의 소리: 이름은 MOVES 와 같고, i 는 몇 번째 박자인지. 'spin~crab' 처럼 섞은 몸짓은 동작의 소리에 동물의 소리를 가끔 얹는다 */
   act(id, i = 0) {
+    const [d, like] = id.split('~'); if (like) { this.act(d, i); if (i % (like === 'lion' || like === 'elephant' ? 4 : 2) === 0) this.act(like, 0); return; }
     const t = (f, len, o) => this.tone(f, len, Object.assign({ vol: 0.14, type: 'triangle' }, o)), h = (len, o) => this.hiss(len, o), boing = f => t(f, 0.3, { vol: 0.18, f2: f * 2.6 }), boop = f => t(f, 0.14, { vol: 0.2, type: 'sine', f2: f * 1.5 });
     const A = {
       jump: () => { boing(260 + i % 2 * 40); t(120, 0.12, { at: 0.42, vol: 0.2, f2: 60 }); }, hop: () => boing(380 + i % 3 * 45), clap: () => { h(0.06, { vol: 0.5, f: 1700, q: 0.9, atk: 0.002 }); h(0.05, { vol: 0.25, f: 3200, q: 0.8, atk: 0.002, at: 0.012 }); },
       spin: () => h(0.5, { vol: 0.16, f: 500, f2: 2300, q: 1.4, atk: 0.12 }), sit: () => { t(420, 0.22, { f2: 150, vol: 0.18 }); h(0.1, { at: 0.2, vol: 0.2, f: 400, q: 0.6 }); }, wave: () => t([988, 1319, 1175][i % 3], 0.22, { type: 'sine' }), dance: () => { t([523, 659, 784, 659][i % 4], 0.2); t([262, 330, 392, 330][i % 4], 0.16, { vol: 0.1, type: 'square' }); },
       sleep: () => { t(95, 0.8, { type: 'sawtooth', vol: 0.09, f2: 70 }); t(620, 0.8, { at: 0.9, vol: 0.07, type: 'sine', f2: 1050 }); }, swim: () => h(0.32, { vol: 0.22, f: 1700, f2: 500, q: 0.6 }), up: () => { t(392, 0.3, { f2: 880 }); t(1047, 0.25, { at: 0.24, vol: 0.09 }); }, wide: () => t(170, 0.5, { f2: 330, vol: 0.2 }),
       stomp: () => { t(100, 0.16, { vol: 0.34, type: 'sine', f2: 45 }); h(0.08, { vol: 0.22, f: 260, q: 0.6, atk: 0.002 }); }, nose: () => { boop(760); boop(900); }, ears: () => { boop(560); t(700, 0.14, { at: 0.16, vol: 0.18, type: 'sine', f2: 1050 }); }, head: () => { for (const k of [0, 1]) t(480, 0.06, { at: k * 0.16, vol: 0.24, type: 'sine', f2: 380 }); }, tummy: () => { t(190, 0.3, { vol: 0.16, type: 'sine', f2: 260 }); t(210, 0.3, { at: 0.34, vol: 0.14, type: 'sine', f2: 150 }); },
+      walk: () => { t(i % 2 ? 150 : 175, 0.09, { vol: 0.2, type: 'sine', f2: 80 }); h(0.05, { vol: 0.12, f: 900, q: 0.8, atk: 0.002 }); }, robot: () => { t(880, 0.07, { vol: 0.08, type: 'square' }); t(660, 0.09, { at: 0.11, vol: 0.08, type: 'square', f2: 640 }); }, laugh: () => { for (let k = 0; k < 5; k++) t(620 - k * 28, 0.1, { at: k * 0.12, vol: 0.10, type: 'sine', f2: 820 - k * 30 }); },
       toes: () => t(880, 0.45, { f2: 220 }), eyes: () => { t(784, 0.4, { vol: 0.09, type: 'sine' }); t(523, 0.6, { at: 0.2, vol: 0.09, type: 'sine' }); }, mouth: () => { t(300, 0.7, { vol: 0.12, type: 'sawtooth', f2: 340, atk: 0.06 }); t(450, 0.7, { vol: 0.06, f2: 510, atk: 0.06 }); }, tail: () => { for (let k = 0; k < 6; k++) h(0.09, { at: k * 0.16, vol: 0.13, f: k % 2 ? 1500 : 1000, q: 1.2 }); },
       kick: () => h(0.16, { vol: 0.2, f: 1500, f2: 600, q: 0.6 }), paddle: () => h(0.18, { vol: 0.15, f: 1100, f2: 420, q: 0.6 }), bubbles: () => this.bubbles(3, 1.2), breath: () => { h(0.7, { vol: 0.16, f: 500, f2: 2200, q: 1.1, atk: 0.35 }); t(300, 0.5, { at: 1.1, vol: 0.05, type: 'sine', f2: 420 }); },
       frog: () => { for (const k of [0, 1]) t(170, 0.11, { at: k * 0.13, vol: 0.14, type: 'sawtooth', f2: 300 }); boing(230); }, penguin: () => t(i % 2 ? 330 : 262, 0.12, { vol: 0.16, type: 'square', f2: i % 2 ? 300 : 236 }), crab: () => { for (const k of [0, 1]) t(1500, 0.025, { at: k * 0.07, vol: 0.12, type: 'square' }); }, bird: () => t(2100, 0.13, { vol: 0.08, type: 'sine', f2: 3100 }),

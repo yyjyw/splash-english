@@ -1,7 +1,7 @@
 /* ===== 「Coach says」: 듣고 움직이기 =====
    콩이 코치가 영어로 시키면 내 강아지가 그대로 움직인다. 시키는 말과 묶음은 02-words.js 의 MOVES·SAY_PACKS. SaysRun 은 화면을 모르는 계산(Node 에서도 검사한다), Deck 은 3D 물가, 몸짓은 07-moves.js.
    놀이는 두 가지다. 연습(Practice)은 모든 말이 "Coach says, …" 로 시작한다. 속임수(Tricks!)에는 "Coach says" 가 빠진 말이 섞여 나오고, 그때는 가만히 있어야 맞다.
-   속아서 움직이면 옐로카드, 두 장이면 레드카드로 한 번 쉰다. 내가 코치 되기는 다음 단계에서 이 위에 얹는다. */
+   속아서 움직이면 옐로카드, 두 장이면 레드카드로 한 번 쉰다. 세 번째 놀이 「My Turn!」(내가 코치 되기)의 규칙은 10-turn.js 에 있고, 물가(Deck)는 함께 쓴다. */
 const SAYS_TUNE = {
   n: 12,                     // 한 판에 시키는 말의 수
   fast: 4,                   // 마지막 이만큼은 「Faster!」: 더 빨리 말하고 더 짧게 기다린다
@@ -34,8 +34,8 @@ for (const m of MOVES) if (m[4]) for (let n = 2; n < SAY_TIMES.length; n++) Word
 
 // 열린 묶음의 번호. 단계(Easy·Medium·Hard)를 올리면 그만큼은 바로 열린다
 const saysLv = () => Store.d.set.open ? SAY_MAX : clamp(Math.max(Store.d.says, SAYS_TUNE.start[Store.d.stage]), 1, SAY_MAX);
-// 시작 카드에서 처음에 골라 둘 놀이: 고른 적이 있으면 그것, 없으면 연습에서 별을 둘 넘게 받은 뒤부터 속임수
-const saysSly = () => Store.d.mode ? Store.d.mode > 1 : Object.keys(Store.d.best).some(k => /^says\d+$/.test(k) && Store.d.best[k] > 1);
+// 시작 카드에서 처음에 골라 둘 놀이(1 연습, 2 속임수, 3 내가 코치): 고른 적이 있으면 그것, 없으면 앞의 놀이에서 별을 둘 넘게 받은 다음 것
+const saysMode = () => { const won = key => Object.keys(Store.d.best).some(k => k.replace(/\d+$/, '') === key && Store.d.best[k] > 1); return clamp(Math.floor(Store.d.mode), 0, 3) || (won('trick') ? 3 : won('says') ? 2 : 1); };
 // 묶음마다 새로 배우는 동작(4 와 7~9 는 새 동작이 아니라 새 말투)
 const packMoves = k => MOVES.filter(m => m[2] === k);
 
@@ -137,19 +137,38 @@ class SaysRun {
 
 /* ---- 물가(3D) ----
    콩이는 뒤쪽 높은 의자 위에서 시키고, 나는 가운데 앞, 아빠와 엄마는 그 뒤 양옆에 선다. 가로로 넓은 화면에서는 의자를 낮춰 옆에 둔다(side).
-   몸짓은 차례(seq)로 받아 시간에 맞춰 보여 주고, 물에 빠지면(fall) 첨벙거리다가(wet) 다시 뛰어오른다(back). 속임수에 안 속으면 얼음(ice)이 되었다가 풀리고(thaw), 속으면 콩이가 카드(card)를 든다. */
+   몸짓은 차례(seq)로 받아 시간에 맞춰 보여 주고, 물에 빠지면(fall) 첨벙거리다가(wet) 다시 뛰어오른다(back). 속임수에 안 속으면 얼음(ice)이 되었다가 풀리고(thaw), 속으면 콩이가 카드(card)를 든다.
+   「My Turn!」(turn)에서는 내가 확성기를 들고 의자에 올라가고, 콩이는 내려와 식구들과 함께 선다. 부른 식구는 가운데 앞으로 나와(call) 동물 모자를 쓰고(hat) 시키는 대로 한다. */
 const Deck = {
   who: {}, SEAT: 2.10, FALL: .85, BACK: .9,
-  start() {
-    const V = View; this.who = {}; this.talk = 0; if (!V.ok) { for (const w of ['me', 'bean', 'dad', 'mom']) this.who[w] = { w, seq: null, T: 0, sp: 1, mood: '', st: '', ice: -1 }; return; } V.clear(); V.world('town'); V.mode = 'deck'; const X = this.X = -HALF_X - 2.5, Z = this.Z = 16.9 /* 파라솔과 파라솔 사이 */, chair = this.stool = this.chair(); V.scene.add(chair); V.extra.push({ m: chair });
+  start(turn) {
+    const V = View; this.who = {}; this.talk = 0; this.turn = !!turn; this.show = ''; this.zoom = this.near = 0; if (!V.ok) { for (const w of ['me', 'bean', 'dad', 'mom']) this.who[w] = { w, seq: null, T: 0, sp: 1, mood: '', st: '', ice: -1 }; return; } V.clear(); V.world('town'); V.mode = 'deck'; const X = this.X = -HALF_X - 2.5, Z = this.Z = 16.9 /* 파라솔과 파라솔 사이 */, chair = this.stool = this.chair(); V.scene.add(chair); V.extra.push({ m: chair });
     const add = (w, look, x, z, y, i, h) => { const f = new Swimmer3(look); V.scene.add(f.g); V.act.push({ fig: f, dispose: () => f.dispose() }); return this.who[w] = { w, f, g: f.g, S: V.idle(i), x, z, y, h, seq: null, T: 0, sp: 1, mood: '', moodT: 0, st: '', q: 0, wet: 0, face: null, ice: -1 }; };
     this.red = false; const card = this.cardM = mesh(paint(new THREE.BoxGeometry(.34, .48, .03), '#ffffff', .4), toyMat({ glow: .55 })); Ink.add(card); card.visible = false; V.scene.add(card); V.extra.push({ m: card });
-    const me = add('me', V.myLook(false, false), X + .55, Z, .22, 0, 1.5), bean = add('bean', castLook('bean'), X, Z, 0, 1, 1.0); add('dad', castLook('dad'), X - .55, Z + 1.30, .22, 2, 2.0); add('mom', castLook('mom'), X - .55, Z - 1.30, .22, 3, 1.5);
-    V.me = me; V.coach = bean; this.camL = 0; this.camZ = Z; bean.mood = 'boss'; V.snap = true;
+    const me = add('me', Object.assign(V.myLook(false, false), turn ? { wear: ['whistle'] } : {}), X + .55, Z, .22, 0, 1.5), bean = add('bean', castLook('bean'), X, Z, 0, 1, 1.0); add('dad', castLook('dad'), X - .55, Z + 1.30, .22, 2, 2.0); add('mom', castLook('mom'), X - .55, Z - 1.30, .22, 3, 1.5);
+    V.me = me; V.coach = bean; this.camL = 0; this.camZ = Z; bean.mood = turn ? '' : 'boss'; V.snap = true; if (!turn) return;
+    bean.x = X + .55; bean.y = .22; const G = this.mega = megaphone(); G.scale.setScalar(1.0); G.position.set(0, -.40, HZ - .085); G.rotation.x = Math.PI - .10; G.visible = false; Ink.add(G); me.f.head.add(G);
+  },
+  /* ---- 「My Turn!」 ----
+     부른 식구(cast)가 설 자리: 하나면 가운데 앞, 둘이면 앞에 나란히, 모두면 셋이 다 함께. 나머지는 뒤에서 구경한다 */
+  spots(cast) {
+    const X = this.X, Z = this.Z, back = { dad: [X - .55, Z + 1.30], mom: [X - .55, Z - 1.30] }; if (cast.length > 2) return { dad: [X - .20, Z + 1.18], mom: [X - .20, Z - 1.18], bean: [X + .55, Z] };
+    if (cast.length > 1) { const [a, b] = ['dad', 'bean', 'mom'].filter(w => cast.includes(w)), c = ['dad', 'mom', 'bean'].find(w => !cast.includes(w)); const k = c === 'dad' ? -.28 : .28; return { [a]: [X + .45, Z + k + .66], [b]: [X + .45, Z + k - .66], [c]: [X - .30, Z + (c === 'dad' ? 1.50 : -1.66)] }; }
+    const c = cast[0] || 'bean', out = { [c]: [X + .55, Z] }; for (const w of ['dad', 'mom', 'bean']) if (w !== c) out[w] = back[w] || back[c]; return out;      // 콩이는 불려 나간 식구의 자리에 선다
+  },
+  // 부른 식구는 앞으로, 앞에 있던 식구는 뒤로 폴짝 뛴다. 돌려주는 값은 걸리는 시간(초)
+  call(cast) { if (!View.ok) return 0; const S = this.spots(cast); let sec = 0; for (const w in S) { const c = this.who[w], [x, z] = S[w]; if (Math.hypot(c.x - x, c.z - z) < .02) continue; c.seq = null; c.go = { x: c.x, z: c.z, X: x, Z: z, q: cast.includes(w) ? 0 : -.10 }; sec = .62; } return sec; },
+  // 묻거나 말하는 식구: 말풍선이 따라다니고, 손가락을 흔들며 말한다
+  ask(w, sec) { const c = this.who[w]; if (!c) return; this.asker = w; if (View.ok) View.coach = c; this.mood(w, 'boss', sec); this.talk = Math.max(this.talk, sec); },
+  // 동물 모자를 씌우거나(kind) 벗긴다('')
+  hat(w, kind) {
+    const c = this.who[w]; if (!c || !View.ok || (c.f.hatId || '') === (kind || '')) return; Hats.wear(c.f, kind); c.g.updateMatrixWorld(true); const p = c.f.head.localToWorld(View.v.set(0, -.10, HZ)), x = p.x, y = p.y, z = p.z, r = Math.random;
+    for (let i = 0; i < 20; i++) { const a = r() * TAU, b = (r() - .5) * 2.6, q = .7 + r() * .9; View.fx.add(x + .12, y + b * .12, z + Math.sin(a) * .2, .25 + Math.cos(a) * q * .4, b * q * .7, Math.sin(a) * q * 1.2, .34 + r() * .24, .17 + r() * .14, i % 4 ? '#ffffff' : '#ffe58a', 3); }
   },
   // 3D 를 못 쓰는 기기: 지금 하는 동작을 그림으로 보여 준다(보여 줄 것이 바뀔 때만 새로 그린다)
   flat(dt) {
-    const me = this.who.me, b = this.who.bean; if (!me) return null; let id = null; this.talk = Math.max(0, this.talk - dt); for (const c of [me, b]) if (c.seq) { c.T += dt * c.sp; const m = c.T < 0 ? null : Moves.at(c.seq, c.T); if (c.T >= 0 && !m) c.seq = null; if (m) id = m[0] === 'card' ? '#foul-' + (this.red ? 'red' : 'yellow') : '#do-' + m[0]; }
+    const me = this.who.me, b = this.who.bean; if (!me) return null; let id = null; this.talk = Math.max(0, this.talk - dt); for (const c of this.turn ? Object.values(this.who) : [me, b]) if (c.seq) { c.T += dt * c.sp; const m = c.T < 0 ? null : Moves.at(c.seq, c.T); if (c.T >= 0 && !m) c.seq = null; if (m) id = m[0] === 'card' ? '#foul-' + (this.red ? 'red' : 'yellow') : '#do-' + m[0]; }
+    if (this.turn) return id && id.startsWith('#foul') ? id : this.who.dad.st ? '#who-dad #sink' : id && this.show || (this.talk ? '#who-' + (this.asker || 'bean') : '#me 📣');      // show 는 지금 시킨 말의 그림(누가 + 무엇을 + 어떻게)
     return me.st ? '#sink' : me.ice >= 0 ? '#ice' : id || (me.mood === 'bench' ? '#bench' : this.talk ? '#says' : '#me');
   },
   // 콩이의 높은 의자: 하얀 다리, 노란 사다리, 빨간 발판
@@ -170,14 +189,14 @@ const Deck = {
   thaw() {
     for (const w in this.who) { const c = this.who[w]; if (!(c.ice >= 0)) continue; c.ice = -1; if (!View.ok) continue; c.iceM.visible = false; c.f.still = 0; const fx = View.fx, r = Math.random, z = c.f.size; for (let i = 0; i < 26; i++) { const a = r() * TAU, q = .3 + r() * 1.5; fx.add(c.x + Math.cos(a) * .4 * z, c.y + r() * 1.7 * z, c.z + Math.sin(a) * .4 * z, Math.cos(a) * q, .5 + r() * 2.2, Math.sin(a) * q, .55 + r() * .35, .09 + r() * .10, i % 3 ? '#bfeeff' : '#ffffff', i % 2 ? 0 : 2); } }
   },
-  card(red) { this.red = red; if (this.cardM) this.cardM.material.uniforms.uTint.value.set(red ? '#f0212b' : '#ffd21f'); this.act('bean', [['card', 1]]); },
+  card(red) { this.red = red; if (this.cardM) this.cardM.material.uniforms.uTint.value.set(red ? '#f0212b' : '#ffd21f'); this.act(this.turn ? 'me' : 'bean', [['card', 1]]); },
   act(w, seq, delay = 0, sp = 1) { const c = this.who[w]; if (!c || c.st) return; c.seq = seq; c.T = -delay * sp; c.sp = sp; c.face = null; },
   mood(w, m, sec = 1e9) { const c = this.who[w]; if (c) { c.mood = m; c.moodT = sec; c.mt = 0; } },
   fall(w) { const c = this.who[w]; if (c && !c.st) { c.st = 'fall'; c.q = 0; c.seq = null; } },
   back(w) { const c = this.who[w]; if (c && c.st) { if (!View.ok) { c.st = ''; return; } c.st = 'back'; c.q = 0; const x = .85 - HALF_X; View.fx.burst(x, .05, c.z, 90, 4.4, .13); World.ripple(x, c.z, 1.3); } },
-  // 소리가 나는 때마다 몸짓에 어울리는 작은 효과
-  beat(id, i) {
-    const c = this.who.me, fx = View.fx, r = Math.random; if (!View.ok || !c || c.st) return; const p = c.g.position, x = p.x, y = .24, z = p.z;
+  // 소리가 나는 때마다 몸짓에 어울리는 작은 효과('spin~crab' 은 두 가지 모두)
+  beat(id, i, w = 'me') {
+    const c = this.who[w], fx = View.fx, r = Math.random; if (!View.ok || !c || c.st) return; const [d, like] = id.split('~'); if (like) { this.beat(d, i, w); if (i % (like === 'lion' ? 4 : 2) === 0) this.beat(like, i, w); return; } const p = c.g.position, x = p.x, y = c.y + .02, z = p.z;
     if (['jump', 'stomp', 'hop', 'frog', 'elephant'].includes(id)) { if (id === 'stomp' || id === 'elephant') View.bump = .05; for (let k = 0; k < 9; k++) { const a = r() * TAU; fx.add(x + Math.cos(a) * .2, y, z + Math.sin(a) * .3, Math.cos(a) * 1.1, .3 + r() * .5, Math.sin(a) * 1.3, .45, .10, '#ffffff', 3); } }
     if (id === 'clap') for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; fx.add(x + .52, p.y + .30, z, .4, Math.sin(a) * 1.5, Math.cos(a) * 1.5, .32, .09, '#ffd21f', 3); }
     if (id === 'bubbles') for (let k = 0; k < 3; k++) fx.add(x + .55, p.y + .52, z + (r() - .5) * .12, .5 + r() * .7, .5 + r() * .6, (r() - .5) * .9, 1.3 + r() * .9, .10 + r() * .13, '#c9f3ff', 1.4);
@@ -185,13 +204,16 @@ const Deck = {
     if (id === 'dance' || id === 'monkey') fx.add(x + .2, p.y + .95, z + (i % 2 ? .5 : -.5), 0, .9, (r() - .5) * .6, .9, .16, i % 2 ? '#ff7fc0' : '#ffd21f', 3);
     if (id === 'lion') for (let k = 0; k < 16; k++) { const a = k / 16 * TAU; fx.add(x + .6, p.y + .50, z, 1.6, Math.sin(a) * 1.3, Math.cos(a) * 1.3, .5, .15, '#ffb52e', 3); }
   },
-  stop() { this.who = {}; this.cardM = null; }, stopActs() { for (const w in this.who) this.who[w].seq = null; },
+  stop() { this.who = {}; this.cardM = this.mega = null; }, stopActs() { for (const w in this.who) this.who[w].seq = null; },
   cheer(n = 26) { if (View.ok) { View.fx.confetti(this.X + .6, 2.6, this.Z, n, 4.2); World.joy.value = 1; } },
   frame(dt, t) {
     const V = View, W = this.who, wx = .85 - HALF_X, fx = V.fx, r = Math.random; this.talk = Math.max(0, this.talk - dt);
-    const f = V.free, asp = f.w / f.h, sd = this.side = V.snap ? +(asp > 1.6) : ease(this.side || 0, asp > 1.6 ? 1 : 0, 4, dt), hi = lerp(1, .56, sd), bean = W.bean; this.stool.position.set(lerp(this.X - 1.45, this.X - .25, sd), .22, this.Z + sd * 2.62); this.stool.scale.set(1, hi, 1); bean.x = this.stool.position.x + .07; bean.z = this.stool.position.z; bean.y = .22 + this.SEAT * hi; this.cardM.visible = false;
+    const f = V.free, asp = f.w / f.h, sd = this.side = V.snap ? +(asp > 1.6) : ease(this.side || 0, asp > 1.6 ? 1 : 0, 4, dt), turn = this.turn, hi = turn ? lerp(.76, .40, sd) : lerp(1, .56, sd), top = turn ? W.me : W.bean; this.stool.position.set(lerp(this.X - 1.45, this.X - .25, sd), .22, this.Z + sd * 2.62); this.stool.scale.set(1, hi, 1); top.x = this.stool.position.x + .07; top.z = this.stool.position.z; top.y = .22 + this.SEAT * hi; this.cardM.visible = false;
     for (const w in W) {
-      const c = W[w], g = c.g, size = c.f.size, o = { t: t + c.z }; c.q += dt; c.moodT -= dt; if (c.moodT <= 0) { c.mood = w === 'bean' ? 'boss' : ''; c.moodT = 1e9; } c.mt = (c.mt || 0) + dt;
+      const c = W[w], g = c.g, size = c.f.size, o = { t: t + c.z }; c.q += dt; c.moodT -= dt; if (c.moodT <= 0) { c.mood = w === 'bean' && !turn ? 'boss' : ''; c.moodT = 1e9; } c.mt = (c.mt || 0) + dt; const yaw = Math.PI / 2 + (c === top ? .45 * sd : turn ? clamp(this.Z - c.z, -1.2, 1.2) * .13 : w === 'dad' ? -.16 : w === 'mom' ? .16 : 0);
+      if (c.go) {      // 자리를 옮기는 한 번의 뜀: 웅크렸다가 떠 있는 동안 옮겨 간다
+        const G = c.go, u = clamp((G.q += dt * 1.25) / .66, 0, 1), k = smooth(.2, .82, u); c.x = lerp(G.x, G.X, k); c.z = lerp(G.z, G.Z, k); c.f.pose(c.S, { t: o.t, mode: 'do', id: 'jump', T: .12 + Math.max(0, G.q), face: 1 }); g.rotation.set(0, yaw, 0); c.f.ground(c.y); g.position.x = c.x; g.position.z = c.z; if (u >= 1) { c.go = null; this.beat('stomp', 0, w); V.bump = .02; } continue;
+      }
       if (c.st === 'fall' || c.st === 'back') {
         const back = c.st === 'back', u = clamp(c.q / (back ? this.BACK : this.FALL), 0, 1), a = back ? 1 - u : u, k = back ? a : smooth(.22, 1, a), y0 = .22 + .79 * size, y = lerp(y0, -.62, k * k) + Math.sin(k * Math.PI) * (back ? 1.0 : .55); c.f.pose(c.S, { t: t * (back ? 1 : 1.2), mode: 'claw', face: back ? 1 : 3 });
         g.position.set(lerp(c.x, wx, k), y, c.z); g.quaternion.setFromAxisAngle(_Y, Math.PI / 2 + (back ? u * TAU : 0)); g.quaternion.multiply(_q1.setFromAxisAngle(_X, back ? 0 : k * .9 - Math.sin(clamp(u / .22, 0, 1) * Math.PI) * .25));
@@ -204,10 +226,12 @@ const Deck = {
       }
       let m = null; if (c.seq) { c.T += dt * c.sp; m = c.T < 0 ? null : Moves.at(c.seq, c.T); if (c.T >= 0 && !m) c.seq = null; }
       if (m) c.f.pose(c.S, Object.assign(o, { mode: 'do', id: m[0], n: m[1], T: m[2], face: c.face })); else if (c.mood === 'win' || c.mood === 'sad') c.f.pose(c.S, Object.assign(o, { mode: c.mood, face: c.face })); else if (c.mood) c.f.pose(c.S, Object.assign(o, { mode: 'do', id: w === 'bean' && c.mood === 'boss' && !this.talk ? 'fold' : c.mood, T: c.mt, loop: true, face: c.face })); else c.f.pose(c.S, Object.assign(o, { mode: 'stand', face: c.face }));
-      g.rotation.set(0, Math.PI / 2 + (w === 'dad' ? -.16 : w === 'mom' ? .16 : w === 'bean' ? .45 * sd : 0), 0); c.f.ground(c.y); g.position.x = c.x; g.position.z = c.z; if (m && m[0] === 'card') { g.updateMatrixWorld(true); const K = this.cardM, a = smooth(0, .22, c.T); K.position.copy(c.f.arm[1].fo.localToWorld(V.v.set(0, 0, L_FO + .06))); K.position.y += .17; K.position.x += .05; K.rotation.set(0, Math.PI / 2 + .45 * sd, Math.sin(t * 8) * .07); K.scale.setScalar(Math.max(.01, a)); K.visible = true; } if (c.wet > 0) { c.wet -= dt; if (r() < dt * 22) fx.add(c.x + (r() - .5) * .5, g.position.y + (r() - .3) * .8, c.z + (r() - .5) * .6, 0, .05, 0, .5, .07, '#d9f8ff', 0); }
+      g.rotation.set(0, yaw, 0); c.f.ground(c.y); g.position.x = c.x; g.position.z = c.z; if (m && m[0] === 'card') { g.updateMatrixWorld(true); const K = this.cardM, a = smooth(0, .22, c.T); K.position.copy(c.f.arm[1].fo.localToWorld(V.v.set(0, 0, L_FO + .06))); K.position.y += .17; K.position.x += .05; K.rotation.set(0, Math.PI / 2 + .45 * sd, Math.sin(t * 8) * .07); K.scale.setScalar(Math.max(.01, a)); K.visible = true; } if (c.wet > 0) { c.wet -= dt; if (r() < dt * 22) fx.add(c.x + (r() - .5) * .5, g.position.y + (r() - .3) * .8, c.z + (r() - .5) * .6, 0, .05, 0, .5, .07, '#d9f8ff', 0); }
     }
+    if (this.mega) this.mega.visible = W.me.mood === 'shout' && !W.me.seq;
     // 카메라: 물 위에서 네 식구를 정면으로. 내가 물에 빠지면 물가로 내려온다
-    const tv = Math.tan(lerp(.35, .24, sd)), D = Math.max(lerp(1.72, 1.45, sd) / tv, lerp(2.0, 2.75, sd) / (tv * asp)), drop = [W.me, W.dad].find((c, i) => (c.st === 'fall' && c.q > .3) || (c.st === 'wet' && (!i || c.q < 1.1))); this.camL = V.snap ? 0 : ease(this.camL, drop ? 1 : 0, 3.2, dt); if (drop) this.camZ = drop.z; V.rig.v = 2 * Math.atan(tv); V.bump = ease(V.bump || 0, 0, 9, dt);
-    const c = V.cam, k = this.camL, X = this.X, b = V.calm ? 0 : V.bump * Math.sin(t * 60); const mid = lerp(this.Z + sd * .45, this.camZ, k); c.position.set(lerp(X + D, wx + Math.max(1.13 / tv, 1.15 / (tv * asp)), k), lerp(lerp(2.25, 2.0, sd), 1.35, k) + b, mid + Math.sin(t * .3) * .10); c.lookAt(lerp(X, wx, k), lerp(lerp(1.74, 1.30, sd), .45, k) + b, mid); World.joy.value = ease(World.joy.value, .22, .8, dt);
+    const near = this.near = ease(this.near, this.zoom === 1 ? 1 : this.zoom === 2 ? .5 : 0, 3, dt);      // 「My Turn!」: 부른 식구가 몸짓을 하는 동안 그만큼 다가간다
+    const tv = Math.tan(lerp(.35, .24, sd)), D = Math.max((turn ? lerp(1.86, 1.70, sd) - near * lerp(.30, .12, sd) : lerp(1.72, 1.45, sd)) / tv, (lerp(2.0, 2.75, sd) - near * lerp(.52, 1.0, sd)) / (tv * asp)), drop = [W.me, W.dad].find((c, i) => (c.st === 'fall' && c.q > .3) || (c.st === 'wet' && (!i || c.q < 1.1))); this.camL = V.snap ? 0 : ease(this.camL, drop ? 1 : 0, 3.2, dt); if (drop) this.camZ = drop.z; V.rig.v = 2 * Math.atan(tv); V.bump = ease(V.bump || 0, 0, 9, dt);
+    const c = V.cam, k = this.camL, X = this.X, b = V.calm ? 0 : V.bump * Math.sin(t * 60); const mid = lerp(this.Z + sd * (.45 + near * .32), this.camZ, k); c.position.set(lerp(X + D, wx + Math.max(1.13 / tv, 1.15 / (tv * asp)), k), lerp(lerp(2.25, 2.0, sd), 1.35, k) + b, mid + Math.sin(t * .3) * .10); c.lookAt(lerp(X, wx, k), lerp(turn ? lerp(1.84, 1.54, sd) - near * lerp(.20, .03, sd) : lerp(1.74, 1.30, sd), .45, k) + b, mid); World.joy.value = ease(World.joy.value, .22, .8, dt);
   }
 };

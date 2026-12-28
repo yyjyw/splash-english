@@ -55,7 +55,7 @@ const Main = {
   async play(fn) { if (this.busy) return; this.busy = true; this.guard(); UI.onShut = null; UI.shut(true); try { await fn(); } catch (e) { if (e !== QUIT) console.error(e); } this.busy = false; this.home(); },
   quit() { this.hold = false; this.race = this.run = this.cs = null; const W = this.waits; this.waits = []; for (const w of W) w.no(QUIT); UI.closeQ(); Voice.stop(); },
   pause() { if (!this.busy || this.hold || !(UI.cur === 'hud' || UI.cur === 'sea')) return; this.hold = true; Voice.stop(); Snd.duck = true; Snd.vol(); UI.pauseSheet(); },
-  resume() { this.hold = false; Snd.duck = false; Snd.vol(); this.last = performance.now(); if (UI.q && !UI.q.done) UI.sayQ(); },
+  resume() { this.hold = false; Snd.duck = false; Snd.vol(); this.last = performance.now(); if (UI.q && !UI.q.done) UI.sayQ(); if (UI.bd && !UI.bd.done) UI.askTurn(); },
   // 안드로이드의 「뒤로」: 게임에서 나가 버리지 않고, 겹쳐 뜬 판을 닫거나 카드를 닫거나 잠깐 멈춘다. 첫 화면에서는 두 번 누르면 나간다
   guard() { if (self !== top) return; try { if (!history.state || !history.state.swim) history.pushState({ swim: 1 }, ''); } catch (e) { } },
   back() { const open = () => !$('sheet').classList.contains('hide'), x = UI.cur === 'stage' && $('stageBox').querySelector('[data-v=quit]'); if (open()) UI.shut(); else if (x) x.click(); else this.pause(); if (this.busy || open()) this.guard(); },
@@ -168,8 +168,8 @@ const Main = {
   async says() {
     let sel = 0;
     for (;;) {
-      this.cs = null; Deck.start(); Snd.ambient(.5, .2, 0); Snd.music('lobby'); UI.saysCard(sel); Voice.say('Coach says, let’s move!', WHO.bean); Deck.talk = 1.8; await this.tap(); const D = Store.d, k = UI.pack, trick = UI.sly, key = (trick ? 'trick' : 'says') + k; this.ruleOff();
-      D.seen.says = 1; if (trick && !D.seen.trick) { UI.ruleCard(); this.ruleTour(); await this.tap(); this.ruleOff(); D.seen.trick = 1; }
+      this.cs = null; this.deckFor(saysMode() > 2); Snd.ambient(.5, .2, 0); Snd.music('lobby'); UI.saysCard(sel); await this.tap(); const D = Store.d, k = UI.pack, trick = UI.mode === 2, key = (trick ? 'trick' : 'says') + k; this.ruleOff();
+      if (UI.mode > 2) { sel = await this.myTurn(k); if (sel < 0) return; continue; } D.seen.says = 1; if (trick && !D.seen.trick) { UI.ruleCard(); this.ruleTour(); await this.tap(); this.ruleOff(); D.seen.trick = 1; }
       const run = new SaysRun({ lv: k, stage: D.stage, trick, fresh: !D.best['says' + k] && !D.best['trick' + k], known: s => !!D.words[s] && D.words[s].ok > 0 }); this.log = [];
       UI.says(run); this.cs = run; Snd.music('race'); UI.big('Ready?'); Voice.say('Are you ready?', WHO.bean); Deck.talk = 1; await this.after(1.5); UI.big('Listen!'); Snd.whistle(); await this.after(.8); UI.bigOff();
       while (run.state !== 'done') await this.command(run);
@@ -178,10 +178,12 @@ const Main = {
       Voice.say(UI.resLesson({ stars: n, title: 'Coach Says', stats: [['Right', `${run.nOk}/${SAYS_TUNE.n}`], ...(trick ? [['Tricks', `${run.nIce}/${run.nTrick}`], ['Cards', run.nFool]] : [['Best combo', run.best], ['Splashes', run.nFall]])], gain: g, words: this.log, extra: more ? `<p class="hi new"><span><b class="lvb" style="background:var(--ok)">Step ${k + 1} is open!</b> ${esc(SAY_PACKS[k + 1][0])}</span>${eTag(SAY_PACKS[k + 1][1])}</p>` : '' }), WHO.bean); const v = await this.tap(); await this.ups(g); if (v !== 'again') return; if (!more) sel = k;
     }
   },
+  // 의자에 앉는 코치: 「My Turn!」 에서는 내 강아지, 나머지 놀이에서는 콩이
+  deckFor(mine) { Deck.start(mine); Voice.say(mine ? 'Today, you are the coach!' : 'Coach says, let’s move!', WHO.bean); Deck.talk = 1.8; },
   /* 속임수의 규칙을 몸으로 보여 준다: 1 이면 "Coach says, jump!" 에 다 함께 뛰고, 0 이면 "Jump!" 에 아빠만 뛰었다가 카드를 받는다.
      다른 것을 누르거나 놀이로 넘어가면(ruleOff) 하던 것을 멈춘다 */
   ruleN: 0,
-  ruleOff() { this.ruleN++; this.moveN++; Deck.stopActs(); Deck.thaw(); for (const w of ['me', 'mom', 'dad']) Deck.mood(w, ''); UI.ruleOn(-1); },
+  ruleOff() { this.ruleN++; this.moveN++; Deck.stopActs(); Deck.thaw(); for (const w of ['me', 'mom', 'dad', ...(Deck.turn ? ['bean'] : [])]) { Deck.mood(w, ''); Deck.hat(w, ''); } Deck.show = ''; Deck.zoom = 0; UI.bubOff(); UI.ruleOn(-1); },
   async showRule(go) {
     this.ruleOff(); const id = this.ruleN, J = [['jump', 1]], step = async s => { await this.after(s); if (id !== this.ruleN) throw QUIT; };
     try {
@@ -241,8 +243,59 @@ const Main = {
     Voice.say(q.sayAfter, { rate: 1, pitch: 1.2 }); if (ok) Snd.right(1); else { Snd.wrong(); Snd.bubbles(8); } await this.after(ok ? .7 : 1.7); UI.closeQ(); if (!up) return;
     Deck.back('me'); Snd.spout(); Snd.splash(.7); await this.after(Deck.BACK); UI.pop('Phew!', 'great', up.self ? 'You are up again!' : 'Mom helped you!'); if (run.i < SAYS_TUNE.n) await this.after(.9);
   },
+  /* ---- 「My Turn!」: 내가 코치 되기 ----
+     한 판을 한다. 돌려주는 값은 다음에 골라 둘 단계(0 이면 새로 열린 것), 그만하면 -1 */
+  async myTurn(k) {
+    const D = Store.d, key = 'turn' + k, W = D.words, ok = s => !!W[s] && W[s].ok > 0, run = new TurnRun({ lv: k, stage: D.stage, fresh: !D.best[key], known: w => { const d = TURN_DO.find(d => d[1] === w); return ok(w) || !!d && !!MOVE[d[0]] && ok(bigFirst(MOVE[d[0]].say) + '!'); } });      // 「Coach says」 에서 맞힌 동작은 아는 낱말로 친다
+    D.seen.says = D.seen.turn = 1; UI.mine(run); this.cs = run; UI.big('My Turn!'); Deck.mood('me', 'win', 2); this.word('bean', run.fresh ? 'You are the coach! Pick the words, and say it!' : 'You are the coach!'); await this.after(run.fresh ? 3 : 1.9); UI.bigOff();
+    while (run.state !== 'done') await this.myCall(run);
+    UI.closeQ(); UI.bubOff(); for (const w in Deck.who) Deck.mood(w, 'win'); Deck.cheer(60); Snd.cheer(1); UI.big('Great job, Coach!'); await this.after(2); UI.bigOff(); this.cs = null; D.n.plays++;
+    const n = run.stars(), more = n >= 2 && k === turnLv() && k < TURN_MAX, N = more && turnCards(TURN_STEPS[k + 1][0][0]); D.best[key] = Math.max(D.best[key] || 0, n); if (more) D.turn = k + 1; const g = this.award(REWARD.says.xp[n - 1] + REWARD.says.trick); Snd.fanfare(); Snd.music('lobby');
+    Voice.say(UI.resLesson({ stars: n, title: 'My Turn!', stats: [['Right', `${run.nOk}/${run.scored}`], ['New lines', run.said.length], ['Cards for Dad', run.dadCards]], gain: g, words: run.said.map(s => ({ ex: { en: s.en, e: s.e }, ok: s.ok })), extra: N ? `<p class="hi new"><span><b class="lvb" style="background:var(--ok)">Step ${k + 1} is open!</b> ${esc(turnLine(N))}</span>${eTag(turnArt(N))}</p>` : '' }), WHO.bean); const v = await this.tap(); await this.ups(g); return v !== 'again' ? -1 : more ? 0 : k;
+  },
+  // 식구 하나가 말한다: 제 목소리로, 말풍선(bub)과 함께. 소리의 끝을 기다릴 일이 있으면 cb 의 end·fail
+  word(w, text, bub, cb = {}, rate = 1) { const V = WHO[w], sec = .5 + text.length * .065 / rate; Deck.ask(w, sec); if (bub) UI.coach(bub[0], bub[1], Math.max(sec, 1.4)); Voice.say(text, Object.assign({ rate: V.rate * rate, pitch: V.pitch }, cb)); return sec; },
+  // 무엇을 시킬지 묻는 말. 콩이가 묻고, 콩이에게 시킬 차례에는 엄마가 묻는다
+  askTurn(run, first, cb) { const c = run.cur, w = c.goal && /bean/.test(c.goal[0].id) ? 'mom' : 'bean'; this.word(w, c.ask, c.goal ? ['Listen, Coach!', '👂'] : c.kind === 'trick' ? ['Trick Dad!', '😜'] : c.kind === 'end' ? ['Big finish!', '🎉'] : ['Say anything!', '💭'], cb, first ? .95 : .76); },
+  // 한 차례: 시킬 말을 듣고 → 카드로 문장을 만들고 → 외치면 → 식구들이 말한 그대로 한다. 틀렸으면 틀린 칸만 다시 고른다
+  async myCall(run) {
+    const c = run.deal(), all = !c.goal && c.kind !== 'free'; for (const w in Deck.who) Deck.mood(w, ''); if (all) Deck.call(['dad', 'mom', 'bean']);
+    for (;;) {
+      if (!await UI.board(run)) throw QUIT; UI.bubOff(); const r = run.say(), D = Store.d; UI.saying(r.line); if (r.fool) { await this.foolDad(r); break; }
+      await this.obey(r.C); const w = c.goal && /bean/.test(c.goal[0].id) ? 'mom' : 'bean';
+      if (r.ok) {
+        const yes = turnYes(r.C); Snd.right(run.nOk); UI.verdict(true, yes); this.word(w, yes); if (r.words.length && r.first) Quiz.record({ keep: r.words, ex: { en: r.line } }, true); if (c.goal) D.n[r.first ? 'ok' : 'bad']++; if (run.nOk > 1 && r.first && c.goal) { Deck.cheer(); Snd.cheer(.5); } await this.after(Math.max(1.9, .9 + yes.length * .06)); break;
+      }
+      // 무엇이 틀렸는지: 말한 것과 시키려던 것을 나란히 보여 주고, 그 칸만 다시 고른다
+      Snd.wrong(); for (const j of r.wrong) if (c.goal && c.goal[j].word) Quiz.record({ keep: [c.goal[j].word], ex: { en: r.line } }, false); UI.verdict(false, r.not, c.goal ? r.wrong.map(j => [r.C[j], c.goal[j], run.contrast(r.C[j], c.goal[j])]) : []); this.word(w, r.not, null, {}, .9); await this.after(Math.max(2, .9 + r.not.length * .07)); this.hats('');
+    }
+    for (const w in Deck.who) Deck.mood(w, ''); this.hats(''); Deck.show = '';
+  },
+  hats(kind, L = ['dad', 'mom', 'bean']) { let any = !kind; for (const w of L) { const c = Deck.who[w], had = c && c.f && c.f.hatId; if (!kind && !had) continue; Deck.hat(w, kind); any = true; if (!kind) Snd.poof(); } if (kind && any) Snd.poof(); },
+  // 내가 확성기로 외친다. 소리가 끝날 때까지(안 끝난다고 알려 주지 않는 기기에서는 말의 길이만큼) 기다린다
+  async shout(line) { let said = false; const t0 = this.t, end = () => { said = true; }; Deck.mood('me', 'shout'); Voice.say(line, { rate: .92, pitch: WHO.me.pitch, end, fail: end }); await this.until(() => this.t > t0 + (said ? 1.25 : 1.4 + line.length * .085)); Deck.mood('me', ''); },
+  /* 말한 그대로 하기: 외치면 → "OK, Coach!" → 앞으로 나와 동물 모자를 쓰고 → 몸짓. on 은 이어서 해도 되는지 보는 함수(시작 카드에서 다른 것을 누르면 QUIT 을 던진다) */
+  async obey(C, on = () => { }) {
+    const A = turnAct(C), L = A.cast, step = async s => { await this.after(s); on(); }, rest = Object.keys(Deck.who).filter(w => w !== 'me' && !L.includes(w)); for (const w of L) Deck.mood(w, 'listen', 9); await this.shout(turnLine(C)); on();
+    for (const w of L) { Deck.mood(w, ''); Deck.act(w, [['salute', 1]], 0, 1.5); } this.word(L[0], 'OK, Coach!', ['OK, Coach!', '👍']); await step(.62); const go = Deck.call(L); if (go) await step(go); if (A.hat) this.hats(A.hat, L); Deck.show = turnArt(C);
+    for (const w of rest) Deck.mood(w, 'laugh', 9); Deck.mood('me', 'clap', 9); Deck.zoom = UI.cur === 'hud' ? L.length : 0; await step(this.perform(A) + .1); Deck.zoom = 0; for (const w in Deck.who) Deck.mood(w, '');
+  },
+  // 시킨 몸짓을 하고, 소리와 세는 숫자를 박자에 맞춘다. 돌려주는 값은 걸리는 시간(초)
+  perform(A, L = A.cast) {
+    const id = ++this.moveN, D = Deck.who[L[0]]; L.forEach((w, j) => Deck.act(w, A.seq, .08 * j, A.sp));
+    for (const b of Moves.beats(A.seq)) this.after(b.t / A.sp).then(() => { if (id !== this.moveN) return; Snd.act(b.id, b.i); for (const w of L) Deck.beat(b.id, b.i, w); if (A.count) UI.pop(String(b.i + 1), 'perfect', '', 0, D && D.g ? D.g.position : 'me'); }, () => { }); return Moves.total(A.seq) / A.sp;
+  },
+  // 아빠 속이기: "Coach says" 없이 말하면 아빠만 움직인다. 내가 카드를 주고, 두 번째에는 레드카드라 물에 빠진다
+  async foolDad(r) {
+    const A = r.act, D = Deck.who.dad, at = D.g ? D.g.position : 'me'; for (const w of A.cast) Deck.mood(w, 'listen', 9); await this.shout(r.line); for (const w of A.cast) Deck.mood(w, ''); Deck.show = '#who-dad ' + r.C[1].e; const sec = this.perform(A, ['dad']); await this.after(.35); Snd.ice(); Deck.freeze(['mom', 'bean']); UI.pop('Freeze!', 'ice', '', 0, Deck.who.bean.g ? Deck.who.bean.g.position : 'coach');
+    await this.after(clamp(sec - .35, .8, 1.5)); this.moveN++; Deck.stopActs(); Deck.mood('dad', 'sad', 20); UI.giveCard(r.red); await this.tap(8, .25); UI.bar(`<i class="cd${r.red ? ' red' : ''}"></i><b>${r.red ? 'Red card! Splash!' : 'Yellow card!'}</b>`); Snd.whistle(r.red); Deck.card(r.red); this.word('dad', 'Oh, no!', ['Oh, no!', '😅']); Store.d.n.ok++; await this.after(1.3);
+    Deck.thaw(); Snd.crack(); Deck.mood('mom', 'laugh', 6); Deck.mood('bean', 'laugh', 6); Snd.act('laugh');
+    if (r.red) { Deck.mood('dad', ''); Deck.fall('dad'); await this.after(Deck.FALL); Snd.splash(1.2); UI.pop('Splash!', 'great', '', 0, at); await this.after(1.3); Deck.back('dad'); Snd.spout(); await this.after(Deck.BACK); } else { this.word('bean', 'Ha ha! You got him, Coach!', ['You got him!', '😜']); Deck.mood('bean', 'laugh', 3); await this.after(1.9); }
+  },
+  // 시작 카드의 보기를 눌렀을 때: 내 강아지가 말하고 식구들이 그대로 한다
+  async showLine(s) { this.ruleOff(); const id = this.ruleN, C = turnCards(s); try { await this.obey(C, () => { if (id !== this.ruleN) throw QUIT; }); this.hats(''); Deck.show = ''; } catch (e) { if (e !== QUIT) console.error(e); } },
   saysStep(run, dt) {
-    if (UI.cur === 'hud') UI.saysTick(run); const c = UI.q, q = c && c.q; if (!q || c.done) return; const u = c.t - c.grace; if (!this.helped && u > q.helpAt) { this.helped = true; this.moves('bean', q.act); UI.coach('Like this!', '#ahead', 2); }
+    if (run instanceof TurnRun) { if (UI.cur === 'hud') UI.mineTick(run); return; } if (UI.cur === 'hud') UI.saysTick(run); const c = UI.q, q = c && c.q; if (!q || c.done) return; const u = c.t - c.grace; if (!this.helped && u > q.helpAt) { this.helped = true; this.moves('bean', q.act); UI.coach('Like this!', '#ahead', 2); }
     if (q.dadAt && !this.dadGo && u > q.dadAt) { this.dadGo = true; Deck.act('dad', q.act, 0, q.fast ? 1.3 : 1); Snd.act(q.act[0][0], 0); }
   },
 

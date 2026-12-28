@@ -3,6 +3,7 @@
    낱말·이야기 자료의 그림 자리에 쓰는 법:  '🐶' 이모지 그대로   '#deep' 여기 있는 그림   '#cap-red' 그 색 수영 모자(COLORS, '#cap' 만 쓰면 주인공이 쓴 모자)   '#flag-kr' 국기   '#month-3' 3월, '#day-2' 월요일
    '#do-jump' 내 강아지의 몸짓(DO).   여러 개를 나란히 놓으려면 띄어 쓴다: '👕 💦'
    둘을 견주는 그림(big ↔ small)은 말하는 쪽만 색칠하고 다른 쪽은 흐리게 그린다. */
+const FAMILY_FACE = { dad: { cap: null }, mom: { cap: null, visor: true }, bean: { cap: '#ff5a4e' } };      // 얼굴 그림에 씌우는 것(3D 의 차림은 07-props.js 의 FAMILY)
 const PICS = (() => {
   let FUR = '#f8dfb0', EAR = '#e2a65c', ME = null;      // ME 가 있으면 cream 대신 지금 고른 강아지로 그린다(아래 mine)
   const K = '#17306b', RED = '#ff5a4e', SUN = '#ffd21f', SEA = '#58cdf3', LINE = 'stroke-linejoin="round" stroke-linecap="round"', ST = (w = 4, c = K) => `stroke="${c}" stroke-width="${w}" ${LINE}`;
@@ -136,6 +137,7 @@ const PICS = (() => {
     clap: () => doll({ l: 'M38 60Q26 74 44 72', r: 'M62 60Q74 74 56 72', m: 'happy', front: true }) + paw(45, 71, 7.5) + paw(55, 71, 7.5) + rays(50, 70, 27, 37, [180, 205, 155, 0, 25, -25]),
     spin: () => P('M14 74Q14 60 50 60T86 74', 'none', ST(6, GO)) + doll({ l: 'M39 60 14 56', r: 'M61 60 86 56', m: 'happy' }) + P('M14 74Q14 88 50 88 66 88 74 85', 'none', ST(10, '#fff')) + P('M14 74Q14 88 50 88 66 88 74 85', 'none', ST(6, GO)) + P('M70 75 86 80 74 93z', GO, ST(3, GO)),
     sit: () => floor(8, 84) + limb('M44 80Q30 78 24 88', 10) + limb('M56 80Q70 78 76 88', 10) + P('M37 60Q50 54 63 60L66 88Q50 93 34 88z', suit()) + limb('M39 64Q30 72 34 82') + limb('M61 64Q70 72 66 82') + `<ellipse cx="22" cy="86" rx="8" ry="9" fill="${FUR}" ${ST()}/><ellipse cx="78" cy="86" rx="8" ry="9" fill="${FUR}" ${ST()}/>` + head(50, 38, .95) + arrow(92, 22, 90, 32),
+    walk: () => floor(10, 72) + doll({ l: 'M39 60Q30 66 22 74', r: 'M61 60Q70 66 74 56', legs: ['M44 80 34 84 28 92', 'M56 80 66 84 74 91'], m: 'happy', rot: 3, x: -4 }) + P('M84 88h9l-5-6m5 6-5 6M4 66h8M2 78h7', 'none', ST(4.5, GO)),
     wave: () => doll({ r: 'M61 60Q80 54 82 34', m: 'happy' }) + paw(82, 32, 8) + P('M70 14Q82 8 93 15M96 26Q100 34 97 43', 'none', ST(4.5, GO)),
     dance: () => doll({ l: 'M39 60Q26 74 16 64', r: 'M61 60Q74 48 84 30', legs: ['M43 80 32 92', 'M57 80 62 82 72 90'], m: 'happy', rot: -8 }) + note(12, 34) + note(80, 74, .85),
     sleep: () => R(8, 60, 84, 30, 9, '#8fd6f7') + R(8, 50, 40, 22, 9, '#fff') + head(34, 50, .95, 'shut', RED, -14) + P('M50 62Q70 52 92 62V82Q92 90 84 90H50Q42 76 50 62z', '#5b8def') + P('M58 66q10 10 34 6', 'none', ST(3, '#fff')) + zz(84, 24),
@@ -164,6 +166,9 @@ const PICS = (() => {
     monkey: () => doll({ l: 'M39 60Q10 58 18 28 22 18 32 16', r: 'M61 60Q90 64 76 78 70 82 64 76', legs: ['M43 80 32 82 30 92', 'M57 80 68 82 70 92'], m: 'happy', front: true }) + moji('\u{1F435}', 86, 40, 28),
     lion: () => doll({ l: 'M39 60Q18 60 18 38', r: 'M61 60Q82 60 82 38', m: 'open' }) + P('M12 38 8 28M18 36V25M24 38 28 28M76 38 72 28M82 36V25M88 38 92 28', 'none', ST(4.5)) + moji('\u{1F981}', 84, 98, 32)
   };
+  /* ---- 식구들 얼굴('#who-dad' …): 「My Turn!」 의 누구에게 시킬지 고르는 카드. dadmom·dadbean 은 둘, all 은 모두 ---- */
+  const kin = (w, x, y, s) => { if (typeof pupFace !== 'function') return ''; const f = FAMILY_FACE[w]; return `<g transform="translate(${x} ${y}) scale(${s})">${pupFace(PUPS[w], { cap: f.cap, mood: 'happy' }).replace(/^<svg[^>]*>|<\/svg>$/g, '')}${f.visor ? P('M21 36Q50 13 79 36L77 26Q50 5 23 26z', '#fff', ST(3)) + P('M27 33Q50 17 73 33 50 45 27 33z', '#ff7fa8', ST(3)) : ''}</g>`; };
+  A.who = v => ({ dad: () => kin('dad', 0, -2, 1), mom: () => kin('mom', 0, 0, 1), bean: () => kin('bean', 0, 0, 1), dadmom: () => kin('dad', -8, -6, .70) + kin('mom', 38, 32, .66), dadbean: () => kin('dad', -8, -8, .74) + kin('bean', 44, 40, .58), all: () => kin('dad', -8, -10, .64) + kin('mom', 46, -8, .62) + kin('bean', 23, 44, .56) }[v] || (() => ''))();
   const mine = draw => { const f = FUR, e = EAR, c = CAPS[Store.d.cap] || CAPS[0], p = PUPS[Store.d.pup] || PUPS.cream; ME = { p, cap: c[1], suit: c[2] }; FUR = p.fur; EAR = p.dark; try { return draw(); } finally { ME = null; FUR = f; EAR = e; } };
   A.do = id => DO[id] ? mine(DO[id]) : ''; A.says = () => P('M6 8H94V66H46L26 86 28 66H6z', '#fff') + T('Jump!', 50, 46, 27, HOT) + `<g transform="translate(56 58) scale(.4)">${P('M10 30H78V48H60A24 24 0 1 1 24 46H10z', SUN, ST(9))}</g>`; A.DO = DO;
   // 속임수 놀이: 얼음이 된 내 강아지, 카드를 받고 앉아서 쉬는 내 강아지, 심판 카드('#foul-yellow', '#foul-red')

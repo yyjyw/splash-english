@@ -527,6 +527,54 @@ const SAY_TRICKS = [
   ['Mom says, ', 6, 'Mom is not the coach!']
 ];
 
+/* ---- 「My Turn!」 놀이(10-turn.js)의 낱말 카드: 내가 코치가 되어 식구들에게 시키는 말 ----
+   누가(TURN_WHO) + 무엇을(TURN_DO) + 어떻게(TURN_LIKE 동물 흉내, 또는 TURN_HOW 빠르게·몇 번) 를 하나씩 골라 "Dad, spin like a crab!" 같은 말을 만든다.
+   줄 끝의 숫자는 그 카드가 나오기 시작하는 단계(TURN_STEPS 의 번호) */
+const TURN_WHO = [      // [이름, 부르는 말, 단계, 움직이는 식구들(둘 이상이면 뒤의 동물도 "like crabs" 처럼 여럿으로 말한다)]
+  ['dad', 'Dad', 1, 'dad'],
+  ['mom', 'Mom', 1, 'mom'],
+  ['bean', 'Bean', 1, 'bean'],
+  ['dadmom', 'Mom and Dad', 5, 'mom dad'],
+  ['dadbean', 'Dad and Bean', 5, 'dad bean'],
+  ['all', 'Everyone', 5, 'dad mom bean']
+];
+const TURN_DO = [       // [이름(MOVES·Moves 와 같다), 말, 단계, 함께 내지 않을 것, 횟수를 셀 수 있으면 1("jump three times" 는 되고 "sleep three times" 는 어색하다)]
+  ['jump', 'jump', 1, '', 1],
+  ['spin', 'spin', 1, 'dance', 1],
+  ['walk', 'walk', 1, '', 0],
+  ['dance', 'dance', 2, 'spin', 0],
+  ['swim', 'swim', 2, '', 0],
+  ['clap', 'clap', 2, '', 1],
+  ['sleep', 'sleep', 3, '', 0],
+  ['wave', 'wave', 3, '', 1],
+  ['stomp', 'stomp', 3, 'walk', 1]
+];
+const TURN_LIKE = [     // [이름(낱말), 그림, 단계, 하나일 때 붙는 말]
+  ['crab', '🦀', 1, 'a'],
+  ['frog', '🐸', 1, 'a'],
+  ['monkey', '🐵', 1, 'a'],
+  ['penguin', '🐧', 2, 'a'],
+  ['lion', '🦁', 2, 'a'],
+  ['elephant', '🐘', 2, 'an'],
+  ['bird', '🐦', 3, 'a'],
+  ['robot', '🤖', 3, 'a']
+];
+const TURN_HOW = [      // [이름, 말, 그림, 단계]
+  ['fast', 'fast', '🚀', 4],
+  ['slow', 'slowly', '🐌', 4],
+  ['x2', 'two times', '#n-2', 4],
+  ['x3', 'three times', '#n-3', 4]
+];
+/* 단계마다: [보기로 보여 주는 말들(누가.무엇을.어떻게), 셋째 칸에 놓는 카드('like' 동물, 'how' 빠르게·몇 번), 부르는 사람이 여럿인지] */
+const TURN_STEPS = [null,
+  [['dad.spin.crab', 'mom.jump.frog', 'bean.walk.monkey'], 'like', false],
+  [['mom.swim.lion', 'bean.dance.penguin', 'dad.clap.elephant'], 'like', false],
+  [['bean.sleep.robot', 'dad.wave.bird', 'mom.stomp.elephant'], 'like', false],
+  [['dad.jump.x3', 'mom.spin.slow', 'bean.clap.fast'], 'how', false],
+  [['all.dance.monkey', 'dadmom.walk.penguin', 'dadbean.jump.frog'], 'like', true],
+  [['dadmom.spin.fast', 'all.sleep.lion', 'dad.stomp.x2'], 'like how', true]
+];
+
 /* 빈칸 채우기: [문장(___ 자리에 답), 답, 틀린 말들, 그림, 난이도] — 그림을 보면 답이 하나여야 한다 */
 const FILLS = [
   ['I ___ a swimmer.', 'am', ['is', 'are'], '#swimmer', 2],

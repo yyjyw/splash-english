@@ -79,10 +79,12 @@ const FAMILY = {      // 이야기에 나오는 식구들의 차림
   max: { pup: 'boston', suit: '#1d6bff', cap: '#ff5a4e', gog: false, flag: 'us' }, haru: { pup: 'shiba', suit: '#ff5a4e', cap: '#ffffff', gog: false, flag: 'jp' }
 };
 const castLook = who => { const o = Object.assign({}, FAMILY[who]); o.pup = PUPS[o.pup]; return o; };
+// 노란 확성기: 입 대는 쪽이 원점, 넓은 쪽이 +y
+const megaphone = () => mesh(merge([paint(put(new THREE.CylinderGeometry(.17, .05, .30, 18, 1, true), 0, .16, 0), '#ffd21f', .6), paint(put(new THREE.CylinderGeometry(.055, .055, .07, 12), 0, -.01, 0), '#ffffff', .5), paint(put(new THREE.TorusGeometry(.17, .014, 6, 20), 0, .31, 0, Math.PI / 2), '#ffffff', .5)]), toyMat({ side: THREE.DoubleSide }));
 class Coach3 {
   constructor() {
     const g = this.g = new THREE.Group(); this.boat = prop('duck'); this.boat.scale.setScalar(.84); g.add(this.boat); this.f = new Swimmer3(castLook('bean')); this.f.g.position.set(0, .50, -.20); g.add(this.f.g); this.s = { i: 3, q: 1, ph: 0, gulp: 0, stroke: 'free', slowT: 0, combo: 0, ink: 0, stun: 0, zap: 0, fins: 0 };
-    const m = this.mega = mesh(merge([paint(put(new THREE.CylinderGeometry(.17, .05, .30, 18, 1, true), 0, .16, 0), '#ffd21f', .6), paint(put(new THREE.CylinderGeometry(.055, .055, .07, 12), 0, -.01, 0), '#ffffff', .5), paint(put(new THREE.TorusGeometry(.17, .014, 6, 20), 0, .31, 0, Math.PI / 2), '#ffffff', .5)]), toyMat({ side: THREE.DoubleSide })); m.scale.setScalar(.80); g.add(m);
+    const m = this.mega = megaphone(); m.scale.setScalar(.80); g.add(m);
   }
   update(t, talk) { this.f.pose(this.s, { t, mode: 'sit', talk }); this.mega.position.set(.02, .90, .10); this.mega.rotation.set(1.25 + (talk ? Math.sin(t * 22) * .05 : .05), 0, 0); this.mega.visible = talk; }
 }

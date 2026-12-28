@@ -26,7 +26,7 @@ const isOpen = lv => Store.d.set.open || heroLv().n >= lv;
 /* 받는 점수 */
 const REWARD = {
   lesson: { xp: [40, 50, 60], sk: [50, 60, 70] },                       // 수업·잠수: 별 1·2·3개일 때 선수 점수, 영법 점수
-  says: { xp: [20, 30, 40], trick: 5 },                                 // 「Coach says」 한 판(영법 점수는 없다). 속임수 놀이는 trick 만큼 더 준다
+  says: { xp: [20, 30, 40], trick: 5 },                                 // 「Coach says」 한 판(영법 점수는 없다). 속임수 놀이와 내가 코치 되기는 trick 만큼 더 준다
   meet: { xp: [1, 0.75, 0.6, 0.4, 0.4, 0.4], out: 0.15, sk: [70, 60, 55, 45, 45, 45] },      // 대회 1~6등: 대회 점수(MEETS 의 xp)에 곱하는 값, 영법 점수
   medley: 0.6                                                           // 혼영은 영법 점수를 네 영법에 이만큼씩 나눠 준다
 };

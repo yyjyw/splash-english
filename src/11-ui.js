@@ -73,6 +73,7 @@ const UI = {
   key(e) {
     if (e.target.tagName === 'INPUT' || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return; const k = e.key.toLowerCase();
     if (k === 'escape') { if (!$('sheet').classList.contains('hide')) this.shut(); else Main.pause(); return; } if (!$('sheet').classList.contains('hide')) return;
+    if (this.cur === 'hud' && this.bd && !this.bd.done && !(k === 'enter' && e.target.tagName === 'BUTTON') && this.keyBoard(k, e)) return;
     if (this.cur === 'hud') { if (/^[1-4]$/.test(k)) { this.answer(+k - 1); e.preventDefault(); } else if (k === 'e') Main.item(0); else if (k === 'r') Main.item(1); else if (k === 'd') Main.dive(); else if (k === 's' && this.q) this.sayQ(); }
     if ((k === ' ' || k === 'enter') && (e.target.tagName !== 'BUTTON' || k === ' ' && this.goOn)) { if (this.goOn) { Main.tapV = 'go'; e.preventDefault(); } else if (this.cur === 'tale') { Main.tapV = 'next'; e.preventDefault(); } else if (this.cur === 'stage') { const b = $('stageBox').querySelector('.btn.main'); if (b) { b.click(); e.preventDefault(); } } }
   },
@@ -83,7 +84,7 @@ const UI = {
   measure() {
     const W = innerWidth, H = innerHeight, s = $(this.cur), t = s && s.querySelector('[data-top]'), d = s && s.querySelector('[data-dock]'); let x1 = W, y0 = 0, y1 = H;
     if (t) { const r = t.getBoundingClientRect(); if (r.height) y0 = r.bottom; } if (d) { const r = d.getBoundingClientRect(); if (r.height) { if (r.width < W * .62 && r.height > H * .55 && r.left > W * .3) x1 = r.left; else y1 = r.top; } }
-    if (this.cur === 'hud') { const A = $('acts').getBoundingClientRect(); if (!A.height) { if (y1 < H) y1 += 60; } else if (x1 < W) y1 = A.top + 12; } if (this.cur === 'title') { y0 = H * .27; y1 = H * .95; } if (y1 - y0 < 120) { y0 = 0; y1 = Math.max(120, y1); } View.setFree(0, y0, x1, y1 - y0); $('news').style.top = y0 + 4 + 'px'; $('news').style.right = $('cut').style.right = W - x1 + 'px'; this.free = { x: 0, y: y0, w: x1, h: y1 - y0 };
+    if (this.cur === 'hud') { const A = $('acts').getBoundingClientRect(); if (!A.height) { if (y1 < H && !$('hud').classList.contains('turn')) y1 += 60; } else if (x1 < W) y1 = A.top + 12; } if (this.cur === 'title') { y0 = H * .27; y1 = H * .95; } if (y1 - y0 < 120) { y0 = 0; y1 = Math.max(120, y1); } View.setFree(0, y0, x1, y1 - y0); $('news').style.top = y0 + 4 + 'px'; $('news').style.right = $('cut').style.right = W - x1 + 'px'; this.free = { x: 0, y: y0, w: x1, h: y1 - y0 };
   },
   ready() { const b = $('btnStart'); b.disabled = false; b.innerHTML = ic('play') + (Store.d.name || Store.d.ch ? 'Continue' : 'Start'); },
   tell(s) { $('live').textContent = s; },
@@ -108,7 +109,7 @@ const UI = {
       h = `${eTag(ok ? S.art : '🔒')}<span class="n">${i ? 'Chapter ' + i : 'The Story'}</span><h2>${esc(S.en)}</h2><p>${ok ? esc(S.goal || 'Open the Swim School!') : `Opens at level ${S.lv}. Take a class to level up!`}</p>${beads}<div class="rowb"><button class="btn main" data-a="${ok ? 'go' : 'train'}">${ok ? ic('play') + 'Play the story' : ic('class') + 'Practice ' + T.en}</button>${i > 0 ? `<button class="sq" data-a="map" aria-label="See the story again" style="height:54px;width:54px">${ic('book')}</button>` : ''}</div>`;
     }
     box.innerHTML = h; box.onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; if (b.dataset.a === 'go') Main.play(() => Main.chapter()); if (b.dataset.a === 'train') { const T = Main.train(); Main.play(() => T.id === 'dive' ? Main.diving() : Main.lesson(T.id)); } if (b.dataset.a === 'map') this.mapSheet(); };
-    const M = $('menu'), dv = isOpen(DIVE.lv), mt = isOpen(MEETS[0].lv); M.innerHTML = [['class', 'Lessons', 'Learn to swim', true], ['dive', 'Diving', dv ? 'Spell words' : 'Level ' + DIVE.lv, dv], ['medal', 'Races', mt ? 'Win a medal' : 'Level ' + MEETS[0].lv, mt], ['says', 'Coach Says', 'Listen and move', true]].map(([k, t, sub, ok]) => `<button data-k="${k}">${ic(ok ? k : 'lock')}<span>${t}</span><small>${sub}</small>${k === 'says' && !(Store.d.seen.says && Store.d.seen.trick) ? '<i class="new">NEW</i>' : ''}</button>`).join('');
+    const M = $('menu'), dv = isOpen(DIVE.lv), mt = isOpen(MEETS[0].lv); M.innerHTML = [['class', 'Lessons', 'Learn to swim', true], ['dive', 'Diving', dv ? 'Spell words' : 'Level ' + DIVE.lv, dv], ['medal', 'Races', mt ? 'Win a medal' : 'Level ' + MEETS[0].lv, mt], ['says', 'Coach Says', 'Listen and move', true]].map(([k, t, sub, ok]) => `<button data-k="${k}">${ic(ok ? k : 'lock')}<span>${t}</span><small>${sub}</small>${k === 'says' && !(Store.d.seen.says && Store.d.seen.trick && Store.d.seen.turn) ? '<i class="new">NEW</i>' : ''}</button>`).join('');
     M.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.k === 'class') this.classSheet(); if (b.dataset.k === 'medal') this.meetSheet(); if (b.dataset.k === 'says') Main.play(() => Main.says()); if (b.dataset.k === 'dive') dv ? Main.play(() => Main.diving()) : this.note(`Diving opens at level ${DIVE.lv}. Take a class to level up!`); }; this.show('lobby');
   },
 
@@ -163,14 +164,15 @@ const UI = {
   tips(L) { return `<div class="tips">${L.map(([t, e, sub]) => `<button data-say="${esc(sub ? t + '. ' + sub : t)}">${ic('ear')}<span><b>${esc(t)}</b>${esc(sub || '')}</span>${eTag(e)}</button>`).join('')}</div>`; },
   lessonCard(id) { const s = STROKES[id]; this.stage(`${this.top(s.en, s.pic, skillLv(id).n)}<p>${s.fun}</p>${this.tips(s.tips)}<button class="btn main big wide" data-v="go">Go!</button>`); },
   diveCard(run, story) { const mouse = matchMedia('(hover: hover) and (pointer: fine)').matches; this.stage(`${this.top(story ? 'Find the Whistle!' : 'Diving Class', story ? '#whistle' : DIVE.pic, skillLv('dive').n)}<p>${DIVE.fun}</p>${this.tips([['Move', mouse ? '🖱️' : '👆', mouse ? 'Use the mouse or the arrow keys.' : 'Drag your finger to swim.'], ['Spell', '🔤', 'Catch the letters in order.'], ['Breathe', '#breathe', 'No air? Catch an AIR bubble!']])}<button class="btn main big wide" data-v="go">Dive!</button>`); },
-  // 「Coach says」: 연습인지 속임수인지와 묶음을 고르고, 나올 말을 눌러 들어 본다(누르면 강아지도 움직인다)
+  // 「Coach says」: 놀이(연습·속임수·내가 코치)와 묶음을 고르고, 나올 말을 눌러 들어 본다(누르면 강아지도 움직인다. 「My Turn!」 에서는 식구들이 말한 대로 한다)
   saysCard(sel) {
-    const top = saysLv(), k = this.pack = clamp(sel || top, 1, top), sly = this.sly = saysSly(), key = sly ? 'trick' : 'says', L = packMoves(k), E = L.length ? L.map(m => [bigFirst(m[1]) + '!', '#do-' + m[0], m[0] + '.1']) : [[SAY_PACKS[k][0], SAY_PACKS[k][1], SAY_PACKS[k][2]]];
-    const packs = SAY_PACKS.slice(1).map((p, i) => { const n = i + 1, ok = n <= top, st = Store.d.best[key + n] || 0; return `<button data-p="${n}" aria-pressed="${n === k}" aria-label="Step ${n}${ok ? `, ${st} of 3 stars` : ', locked'}" ${ok ? '' : 'disabled'}>${ok ? n : ic('lock')}<small>${[1, 2, 3].map(j => `<i class="${j <= st ? 'on' : ''}">${ok ? ic('star') : ''}</i>`).join('')}</small></button>`; }).join('');
-    const mode = [['Practice', '👂'], ['Tricks!', '😜']].map(([t, e], i) => `<button data-m="${i + 1}" aria-pressed="${sly === !!i}">${eTag(e)}${t}${i && !Store.d.seen.trick ? '<i class="new">NEW</i>' : ''}</button>`).join('');
-    const b = this.stage(`${this.top('Coach Says', '#says')}<div class="modes">${mode}</div>${sly ? this.rules() : '<p>Listen, tap, and move with your puppy!</p>'}<div class="packs">${packs}</div><button class="btn main big wide" data-v="go">Go!</button><h3>Tap and try!</h3><div class="words">${E.map(([en, e, act]) => speakBtn(en, e).replace('<button ', `<button data-do="${act}" `)).join('')}</div>`, 'panel card slim'), f = b.onclick;
+    const mode = this.mode = saysMode(), mine = mode === 3, top = mine ? turnLv() : saysLv(), k = this.pack = clamp(sel || top, 1, top), key = ['', 'says', 'trick', 'turn'][mode], L = packMoves(k), E = mine ? TURN_STEPS[k][0].map(s => { const C = turnCards(s); return [turnLine(C), turnArt(C), s]; }) : L.length ? L.map(m => [bigFirst(m[1]) + '!', '#do-' + m[0], m[0] + '.1']) : [[SAY_PACKS[k][0], SAY_PACKS[k][1], SAY_PACKS[k][2]]];
+    const packs = (mine ? TURN_STEPS : SAY_PACKS).slice(1).map((p, i) => { const n = i + 1, ok = n <= top, st = Store.d.best[key + n] || 0; return `<button data-p="${n}" aria-pressed="${n === k}" aria-label="Step ${n}${ok ? `, ${st} of 3 stars` : ', locked'}" ${ok ? '' : 'disabled'}>${ok ? n : ic('lock')}<small>${[1, 2, 3].map(j => `<i class="${j <= st ? 'on' : ''}">${ok ? ic('star') : ''}</i>`).join('')}</small></button>`; }).join('');
+    const modes = [['Practice', '👂', 'says'], ['Tricks!', '😜', 'trick'], ['My Turn!', '📣', 'turn']].map(([t, e, s], i) => `<button data-m="${i + 1}" aria-pressed="${mode === i + 1}">${eTag(e)}${t}${i && !Store.d.seen[s] ? '<i class="new">NEW</i>' : ''}</button>`).join('');
+    const chip = ([en, e, act]) => mine ? speakBtn(en, e).replace(/ data-say="[^"]*"/, ` data-line="${act}"`) : speakBtn(en, e).replace('<button ', `<button data-do="${act}" `);      // 「My Turn!」 의 보기는 내 강아지가 확성기로 말한다(Main.showLine)
+    const b = this.stage(`${this.top('Coach Says', '#says')}<div class="modes">${modes}</div>${mode === 2 ? this.rules() : `<p>${mine ? 'YOU are the coach! Say it, and your family does it!' : 'Listen, tap, and move with your puppy!'}</p>`}<div class="packs${mine ? ' six' : ''}">${packs}</div><button class="btn main big wide" data-v="go">Go!</button><h3>Tap and try!</h3><div class="words">${E.map(chip).join('')}</div>`, 'panel card slim'), f = b.onclick;
     const c = b.firstChild, y = c.querySelector('.packs [aria-pressed=true]').getBoundingClientRect().bottom + 9 - c.querySelector('[data-v=go]').getBoundingClientRect().top; if (y > 0) c.scrollTop = y;      // 낮은 화면: 고른 묶음이 「Go!」에 가리지 않게
-    b.onclick = e => { const p = e.target.closest('[data-p]'), d = e.target.closest('[data-do]'), m = e.target.closest('[data-m]'), r = e.target.closest('[data-rule]'); if (m || p || d) Main.ruleOff(); if (m) { if (+m.dataset.m - 1 !== +sly) { Store.d.mode = +m.dataset.m; Store.save(); this.saysCard(k); this.turn--; } } else if (r) Main.showRule(+r.dataset.rule); else if (p) { if (+p.dataset.p !== k) { this.saysCard(+p.dataset.p); this.turn--; } } else if (d) Main.moves('me', d.dataset.do.split(' ').map(x => { const [id, n] = x.split('.'); return [id, +n]; })); else f(e); };
+    b.onclick = e => { const p = e.target.closest('[data-p]'), d = e.target.closest('[data-do]'), m = e.target.closest('[data-m]'), r = e.target.closest('[data-rule]'), l = e.target.closest('[data-line]'); if (m || p || d) Main.ruleOff(); if (l) Main.showLine(l.dataset.line); else if (m) { const n = +m.dataset.m; if (n !== mode) { Store.d.mode = n; Store.save(); if ((n === 3) !== mine) Main.deckFor(n === 3); this.saysCard((n === 3) !== mine ? 0 : k); this.turn--; } } else if (r) Main.showRule(+r.dataset.rule); else if (p) { if (+p.dataset.p !== k) { this.saysCard(+p.dataset.p); this.turn--; } } else if (d) Main.moves('me', d.dataset.do.split(' ').map(x => { const [id, n] = x.split('.'); return [id, +n]; })); else f(e); };
   },
   // 속임수의 규칙 두 줄: 누르면 콩이가 말하고 식구들이 몸으로 보여 준다
   rules() { return `<div class="rule">${[[1, 'Coach says, jump!', 'Move!', '#do-jump'], [0, 'Jump!', 'Freeze!', '#ice']].map(([k, t, d, e]) => `<button data-rule="${k}" class="${k ? 'go' : 'ice'}">${eTag(e)}<span>“${t}”<b>${d}</b></span></button>`).join('')}</div>`; },
@@ -183,13 +185,13 @@ const UI = {
 
   /* ---- 경기 계기판 ---- */
   race(r) {
-    const meet = r.kind === 'meet'; $('hud').classList.remove('says', 'rows'); this.last = {}; this.q = null; $('qbox').innerHTML = ''; $('news').innerHTML = ''; $('blots').innerHTML = ''; this.bubOff(); $('acts').classList.toggle('hide', !meet); $('sign').classList.toggle('hide', !meet); $('combo').classList.add('hide');
+    const meet = r.kind === 'meet'; $('hud').classList.remove('says', 'rows', 'turn'); this.last = {}; this.q = null; $('qbox').innerHTML = ''; $('news').innerHTML = ''; $('blots').innerHTML = ''; this.bubOff(); $('acts').classList.toggle('hide', !meet); $('sign').classList.toggle('hide', !meet); $('combo').classList.add('hide');
     const R = $('rank'); R.classList.toggle('hide', !meet); R.textContent = ''; $('track').innerHTML = `<div class="rope aqua" style="--k:0"><i></i></div>` + r.sw.map(s => s.me ? '' : `<span class="dot" style="background:${(View.ok && View.act[s.i] ? View.act[s.i].col : CAPS[(s.i + 1) % 8][1])}"></span>`).join('') + `<span class="dot me">${myFace({ gog: true })}</span>`;
     this.dots = [...$('track').querySelectorAll('.dot')]; this.dots.unshift(this.dots.pop()); this.fill = $('track').querySelector('.rope'); this.acts(r); this.show('hud'); this.trackW = $('track').clientWidth - 34;
   },
   // 「Coach says」 계기판: 위쪽 줄에는 헤엄친 거리 대신 열두 번의 결과가 하나씩 찬다. 속임수에서는 이름 대신 받은 카드가 보인다
   says(run) {
-    this.last = {}; this.q = null; for (const id of ['qbox', 'news', 'blots']) $(id).innerHTML = ''; this.bubOff(); this.diveB = null; for (const id of ['acts', 'sign', 'combo', 'rank']) $(id).classList.add('hide'); $('hud').classList.toggle('rows', run.lv > 6); $('hud').classList.add('says');
+    this.last = {}; this.q = null; for (const id of ['qbox', 'news', 'blots']) $(id).innerHTML = ''; this.bubOff(); this.diveB = null; for (const id of ['acts', 'sign', 'combo', 'rank']) $(id).classList.add('hide'); $('hud').classList.toggle('rows', run.lv > 6); $('hud').classList.remove('turn'); $('hud').classList.add('says');
     $('track').innerHTML = `<div class="marks">${'<i></i>'.repeat(SAYS_TUNE.n)}</div>`; this.dots = []; if (!run.trick) $('left').innerHTML = `${eTag('#says')}<b>Coach Says</b>`; this.show('hud'); this.saysTick(run);
   },
   saysTick(run) {
@@ -199,7 +201,7 @@ const UI = {
   gulps(n) { this.set('gulp', n, v => { const G = $('gulps'); G.innerHTML = [0, 1, 2].map(i => `<span class="${i < v ? 'on' : ''}">${ic('drop')}</span>`).join(''); G.classList.toggle('full', v >= 2); G.setAttribute('aria-label', `Water swallowed: ${v} of 3`); }); },
   combo(n) { this.set('combo', n, v => { const C = $('combo'); C.classList.toggle('hide', v < 2); C.innerHTML = `<b>${v}</b> combo`; }); },
   // 말풍선은 콩이를 따라다닌다
-  bubAt(up) { if (!this.bub) return; const p = View.screen('coach', up), F = this.free, e = this.bub.e; e.style.left = clamp(p && p.on ? p.x : F.w * .7, 90, F.w - 90) + 'px'; e.style.top = clamp(p && p.on ? p.y : F.y + 90, F.y + 74, F.y + F.h - 10) + 'px'; },
+  bubAt(up) { if (!this.bub) return; const p = View.screen('coach', up), F = this.free, e = this.bub.e; const { w, h } = this.bub, m = w / 2 + 6; e.style.left = clamp(p && p.on ? p.x : F.w * .7, m, Math.max(m, F.w - m)) + 'px'; e.style.top = clamp(p && p.on ? p.y : F.y + 90, F.y + h + 2, Math.max(F.y + h + 2, F.y + F.h - 10)) + 'px'; },
   set(k, v, f) { if (this.last[k] !== v) { this.last[k] = v; f(v); } },
   raceTick(r) {
     const m = r.me, meet = r.kind === 'meet', W = this.trackW; r.sw.forEach((s, i) => { const d = this.dots[i], x = Math.round(clamp(s.d / r.dist, 0, 1) * W) + 17; if (d && d._x !== x) { d._x = x; d.style.transform = `translateX(${x}px)`; } }); this.fill.style.setProperty('--k', clamp(m.d / r.dist, 0, 1).toFixed(3));
@@ -257,19 +259,19 @@ const UI = {
   },
   // 레드카드로 쉬는 차례: 고르는 단추 대신, 콩이가 시키는 말과 그림을 보여 준다
   rest(r) { $('qbox').innerHTML = `<div class="panel q says rest" id="qc"><div class="q-body">${eTag('#bench')}<b>Sit out one turn!</b></div><div class="look">${eTag(r.e)}<span>${esc(r.line)}</span></div></div>`; this.tell('Sit out one turn! ' + r.line); },
-  closeQ() { const c = this.q; this.q = null; $('qbox').innerHTML = ''; if (c && !c.done) { c.done = true; c.ok(null); } },
+  closeQ() { this.closeBoard(); const c = this.q; this.q = null; $('qbox').innerHTML = ''; if (c && !c.done) { c.done = true; c.ok(null); } },
 
   /* ---- 뜨는 것들 ---- */
   pop(t, cls = '', sub, dy = 0, at = 'me') { const p = View.screen(at, 1.1), F = this.free, e = document.createElement('div'); e.className = 'pop ' + cls; e.innerHTML = esc(t) + (sub ? `<small>${esc(sub)}</small>` : ''); e.style.left = clamp(p && p.on ? p.x : F.w / 2, 110, F.w - 110) + 'px'; e.style.top = clamp((p && p.on ? p.y : F.y + F.h * .4) + dy, F.y + 40, F.y + F.h - 30) + 'px'; $('fx').appendChild(e); setTimeout(() => e.remove(), 1500); },
   news(html, cls = '', ms = 2600) { const N = $('news'), e = document.createElement('div'); e.className = cls; e.innerHTML = html; N.appendChild(e); while (N.children.length > 2) N.firstChild.remove(); setTimeout(() => e.remove(), ms); },
-  coach(en, e, sec = 2.8) { this.bubOff(); const b = document.createElement('div'); b.className = 'bub3'; b.innerHTML = `<b>${esc(en)}</b>${eTag(e)}`; b.style.left = '-400px'; $('fx').appendChild(b); this.bub = { e: b, t: sec }; View.talk = Math.min(sec, 1.8); },
+  coach(en, e, sec = 2.8) { this.bubOff(); const b = document.createElement('div'); b.className = 'bub3' + ($('hud').classList.contains('turn') ? ' row' : ''); b.innerHTML = `<b>${esc(en)}</b>${eTag(e)}`; b.style.left = '-400px'; $('fx').appendChild(b); this.bub = { e: b, t: sec, w: b.offsetWidth, h: b.offsetHeight }; View.talk = Math.min(sec, 1.8); },
   bubOff() { if (this.bub) { this.bub.e.remove(); this.bub = null; } },
   big(t, sub) { this.bigOff(); const e = document.createElement('div'); e.className = 'big3'; e.id = 'big3'; e.innerHTML = esc(t) + (sub ? `<small>${esc(sub)}</small>` : ''); e.style.top = this.free.y + this.free.h * (this.cur === 'hud' ? .20 : .07) + 'px'; e.style.right = innerWidth - this.free.w + 'px'; e.style.fontSize = Math.min(84, this.free.w * .92 / (Math.max(5, t.length) * .56)) + 'px'; $('fx').appendChild(e); },
   bigOff() { const e = $('big3'); if (e) e.remove(); },
   foul(red, why) { const [t, e] = FOULS[why]; $('cut').innerHTML = `<div class="foul ${red ? 'red' : ''}"><i></i><p><b>${red ? 'Red Card!' : 'Yellow Card!'}</b>${esc(t)}${eTag(e)}</p></div>`; setTimeout(() => { $('cut').innerHTML = ''; }, 2100); },
   // 먹물 자국: 손으로 누르면 지워진다
   blots(n = 6) { const B = $('blots'), d = $('hud').querySelector('.dock').getBoundingClientRect(); let h = ''; for (let i = 0; i < n; i++) { const w = 130 + Math.random() * 110, x = d.left + (i + .5) / n * d.width - w / 2 + (Math.random() - .5) * 40, y = d.top + d.height * .22 + Math.random() * d.height * .62 - w / 2; h += `<svg viewBox="0 0 100 100" style="left:${x}px;top:${y}px;width:${w}px;height:${w}px;transform:rotate(${Math.random() * 360}deg)"><path d="M50 14c9 0 11 9 19 7 9-2 15 4 13 12-2 7 9 10 9 19s-11 9-10 18c1 8-7 14-15 11-8-2-9 9-18 9s-9-11-17-9c-9 3-16-4-14-12 2-9-9-9-9-18s11-11 9-19c-2-7 5-13 12-10 8 2 11-8 21-8z" fill="#3a1a5c"/><circle cx="12" cy="16" r="6" fill="#3a1a5c"/><circle cx="88" cy="84" r="5" fill="#3a1a5c"/><circle cx="40" cy="38" r="6" fill="#7b4fb0"/></svg>`; } B.innerHTML = h; B.onclick = e => { const s = e.target.closest('svg'); if (s) { s.classList.add('off'); Snd.tap(); } }; },
-  tick(dt) { this.tickQ(dt); if (this.bub && (this.bub.t -= dt) <= 0) this.bubOff(); },
+  tick(dt) { this.tickQ(dt); this.tickBoard(dt); if (this.bub && (this.bub.t -= dt) <= 0) this.bubOff(); },
 
   /* ---- 바다 계기판 ---- */
   sea(run) { this.last = {}; this.show('sea'); this.seaTick(run); this.measure(); },
