@@ -4,7 +4,7 @@ import { share, LIT } from '../gfx/engine.js';
 import { BEND, LIGHT } from '../gfx/glsl.js';
 import { decode } from './static.js';
 const VERT = /* glsl */`
-${BEND} attribute vec4 aA, aB; uniform vec3 uLo; uniform float uSc; varying vec3 vP, vN, vMv, vC; varying vec2 vK;
+${BEND} attribute vec4 aA, aB; uniform vec3 uLo; uniform float uSc, uFront; varying vec3 vP, vN, vMv, vC; varying vec2 vK;
 void main(){ mat4 M = modelMatrix;
   #ifdef USE_INSTANCING
   M = M * instanceMatrix;
@@ -15,7 +15,7 @@ void main(){ mat4 M = modelMatrix;
   #endif
   vec4 mv = viewMatrix * w; vMv = mv.xyz; gl_Position = projectionMatrix * bend(mv);
   #ifdef FRONT
-  gl_Position.z = (.962 + (gl_Position.z / gl_Position.w - .9826) * 2.) * gl_Position.w;
+  gl_Position.z = (uFront + (gl_Position.z / gl_Position.w - .9826) * 2.) * gl_Position.w;
   #endif
 }`;
 const FRAG = /* glsl */`

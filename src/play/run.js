@@ -26,14 +26,16 @@ export class Gates {
 // ── 판 ──
 export class Run {
   constructor(w, o) {
-    Object.assign(this, w); this.o = o; const s = this.sw = new Swimmer(o.actor, this.water, this.bits); s.style = o.style || 'free'; o.actor.play(s.style, 7, .01); o.actor.mood('normal'); this.rig = new Rig(this.eng.cam); this.cruise = o.speed || CFG.speed[0]; this.pace = o.pace || 1; this.v = 0; this.vx = 1; this.air = this.maxAir = o.air || CFG.air; this.shells = 0; this.combo = 0; this.best = 0; this.asked = 0; this.right = 0; this.first = 0; this.missed = []; this.log = []; this.t = 0; this.phase = 'ready'; this.dash = false; this.q = o.segs.slice(); this.total = o.segs.length; this.cur = null; this.sunk = 0; this.hud.reset(this); this.fin = thing('finish'); this.fin.visible = false; this.eng.scene.add(this.fin); this.side = 1;
+    Object.assign(this, w); this.o = o; const s = this.sw = new Swimmer(o.actor, this.water, this.bits); s.style = o.style || 'free'; o.actor.play(s.style, 7, .01); o.actor.mood('normal'); this.rig = new Rig(this.eng.cam); this.cruise = o.speed || CFG.speed[0]; this.pace = o.pace || 1; this.v = 0; this.vx = 1; this.air = this.maxAir = o.air || CFG.air; this.shells = 0; this.combo = 0; this.best = 0; this.asked = 0; this.right = 0; this.first = 0; this.missed = []; this.log = []; this.t = 0; this.phase = 'ready'; this.dash = false; this.q = o.segs.slice(); this.total = o.segs.length; this.cur = null; this.sunk = 0; this.hud.reset(this); this.perk = o.perk || {}; this.fin = thing('finish'); this.fin.visible = false; this.eng.scene.add(this.fin); this.side = 1;
     const a = this.audio, land = () => { a.sfx('splash'); this.rig.shake = Math.max(this.rig.shake, .22); }; s.on = { side: () => a.sfx('swish'), jump: () => a.sfx('leap'), land, dive: () => a.sfx('dive'), surface: () => a.sfx('up'), stroke: g => a.sfx('stroke', g) };
   }
   input(k) {
-    if (this.phase !== 'go') return; const s = this.sw; if (this.want && this.want(k)) return; if (this.race?.input(k)) return;
-    if (k === 'left' || k === 'right') { s.side(k === 'left' ? -1 : 1); this.hud.used('side'); } else if (k === 'up') { s.jump(); this.hud.used('up'); } else if (k === 'dive') { s.dive(); this.hud.used('dive'); }
+    if (this.phase === 'watch') { if (k === 'tap') this.theater?.tap(); return; } if (this.phase !== 'go') return; const s = this.sw; if (this.race?.input(k)) return; if (this.want && this.want(k)) return;
+    if (k === 'left' || k === 'right') { if (s.side(k === 'left' ? -1 : 1)) this.cur?.saw?.('side'); this.hud.used('side'); } else if (k === 'up') { s.jump(); this.hud.used('up'); this.cur?.saw?.('up'); } else if (k === 'dive') { s.dive(); this.hud.used('dive'); this.cur?.saw?.('dive'); }
     else if (k === 'tap' && this.cur?.need && !this.dash && this.cur.t > .6) { this.dash = true; s.boost = Math.max(s.boost, 1); this.audio.sfx('dash'); this.hud.used('tap'); }
   }
+  // 시작 신호. 시합이면 심판이 "제자리에, 준비, 출발!"을 외친다
+  begin(done) { this.phase = 'ready'; this.cd = this.race ? 4.2 : 2.3; this.cn = 9; this.t = 0; this.onGo = done; if (this.race) { this.audio.say('On your marks! Get set!', { who: 'flap', now: 1 }); } else this.audio.say('Ready? Set?', { who: 'coach', now: 1 }); }
   go() { this.phase = 'go'; this.v = this.cruise * 1.4; this.sw.boost = .9; this.next(); }
   next() { this.cur = this.q.shift() || null; this.vx = 1; this.dash = false; this.want = null; if (!this.cur) return; if (this.cur.q) this.asked++; this.cur.start(this); if (this.cur.q && this.asked === 1) this.asked = 1; this.hud.progress(1 - (this.q.length + 1) / (this.total + 1)); }
   again() { if (this.phase === 'go') this.cur?.again?.(); }
@@ -41,30 +43,33 @@ export class Run {
   beside(name, mood) { this.side = -this.side; const f = this.friends.make({ c: name, ride: name === 'bean' ? 'duck' : 'ring2', pose: name === 'bean' ? 'sit' : 'float', mood, sc: 1.05 }, this.side * 2.1, this.sw.z - 26); f.side = this.side; f.ry = -this.side * .5; f.goal = { x: this.side * 1.95, d: 4.4 }; f.a.say(this.audio.dur('', name) || 2.6); return f; }
   // 답: 맞으면 앞으로 튀어 나가고, 틀리면 물을 먹는다
   answer(q, ok, tm, seg) {
-    const retry = !!seg.o.retry, s = this.sw; this.log.push({ q, ok, tm, retry }); this.hud.answer(q, ok, full(q)); this.dash = false;
+    const retry = !!seg.o.retry, s = this.sw; this.log.push({ q: q.src || q, ok, tm, retry }); this.hud.answer(q, ok, full(q)); this.dash = false;
     if (ok) {
       this.right++; if (!retry) this.first++; this.combo++; this.best = Math.max(this.best, this.combo); const fast = tm < CFG.quick, hot = this.combo >= 3, n = CFG.shellGood + Math.min(5, this.combo) + (fast ? 3 : 0); s.boost = 1.5; this.v = Math.max(this.v, this.cruise * 1.8); s.spin = .01; this.add(n); s.a.mood('happy'); this.mood = 1.6; this.audio.sfx('right', this.combo); this.hud.cheer(hot ? pick(HOT) : fast ? 'Quick!' : pick(CHEER), this.combo, n); this.audio.say(full(q), { who: q.fby || 'coach', after: .35, now: 1 }); this.rig.shake = .25; this.crowd = 1;
-    } else { this.combo = 0; this.v *= .45; this.gulp(1.35); this.audio.say(full(q), { who: q.fby || 'coach', after: .7, now: 1 }); if (!this.missed.includes(q)) this.missed.push(q); if (!retry && this.q.length) { const c = new seg.constructor(q, { retry: 1 }); this.q.splice(Math.min(2, this.q.length - 1), 0, c); } }
-    this.audio.hot?.(Math.min(1, this.combo / 3)); this.race?.answer(ok, tm); this.o.onAnswer?.(q, ok, tm, retry);
+    } else { this.combo = 0; this.v *= .45; this.gulp(1.35); this.audio.say(full(q), { who: q.fby || 'coach', after: .7, now: 1 }); const src = q.src || q; if (!this.missed.includes(src)) this.missed.push(src); if (!retry && this.q.length) { const c = new seg.constructor(src, { retry: 1 }); this.q.splice(Math.min(2, this.q.length - 1), 0, c); } }
+    this.audio.hot?.(Math.min(1, this.combo / 3)); this.race?.answer(ok, tm); this.o.onAnswer?.(q.src || q, ok, tm, retry);
   }
   gulp(sec) { this.air--; this.sw.gulp(sec); this.rig.shake = 1; this.audio.sfx('wrong'); this.hud.air(this.air, this.maxAir); this.hud.oops(); if (this.air <= 0) this.sinking = .9; }
   wrongItem(t) { this.combo = 0; this.v *= .6; this.gulp(.7); this.hud.cheer(t, 0, 0, 1); }
   called(c, ok) { this.log.push({ q: c, ok, call: 1 }); if (ok) { this.audio.sfx('nice'); this.add(2); this.hud.cheer(pick(NICE), 0, 2); } else this.hud.cheer(c.no || 'Listen!', 0, 0, 1); }
   // 영법 배우기에서 한 동작
   pose(k) { const s = this.sw; if (k === 'left' || k === 'right') { s.reach = k === 'left' ? -1 : 1; s.a.t = k === 'left' ? 0 : Math.PI; this.bits.splash(s.x + s.reach * .5, s.z - .8, 16, 1.1, 0, -this.v * .6); this.water.poke(s.x + s.reach * .45, s.z - .8, .4, -.16, .9); } else if (k === 'up') s.jump(.8); else if (k === 'dive') s.dive(); else { s.boost = Math.max(s.boost, .9); this.bits.splash(s.x, s.z + .8, 22, 1.2, 0, -this.v * .5); this.water.poke(s.x, s.z + .8, .5, .2, 1.1); } }
-  stroke(ok, n) { if (ok / n >= .5 && this.o.learn) { this.sw.style = this.o.learn; this.sw.a.play(this.o.learn, 7, .3); this.hud.cheer(this.o.learnName || 'Freestyle!', 0, 10); this.add(10); this.audio.sfx('level'); this.sw.boost = 2; this.crowd = 2; } this.first += ok / n >= .7 ? 1 : 0; this.asked++; }
+  stroke(ok, n, last) { if (ok / n >= .5 && this.o.learn && last) { this.sw.style = this.o.learn; this.sw.a.play(this.o.learn, 7, .3); this.hud.cheer(this.o.learnName || 'Freestyle!', 0, 10); this.add(10); this.audio.sfx('level'); this.sw.boost = 2; this.crowd = 2; } else if (ok / n >= .7) { this.hud.cheer('Great swimming!', 0, 5); this.add(5); } this.first += ok / n >= .7 ? 1 : 0; this.asked++; }
   add(n) { this.shells = Math.max(0, this.shells + n); this.hud.shells(this.shells); }
   finishAt(z) { this.fin.position.set(0, 0, z); this.fin.visible = true; }
   finish() { this.phase = 'end'; this.t = 0; this.crowd = 3; for (let i = -2; i <= 2; i++) this.bits.confetti(i * 1.2, 2.5, this.sw.z - 5, 50, 1.4); this.audio.sfx('finish'); this.hud.cheer(this.race ? this.race.place() : 'Finish!', 0, 0); this.hud.progress(1); this.sw.a.mood('happy'); this.o.onFinish?.(this); }
   // 조개·장애물에 닿았을 때
   touch = {
-    get: i => { const p = i.k === 'pearl'; this.add(p ? 10 : 1); this.ring = this.t - (this.lt || -9) < 1.1 ? (this.ring || 0) + 1 : 0; this.lt = this.t; this.audio.sfx(p ? 'pearl' : 'shell', this.ring); this.bits.stars(i.x, i.y + .1, i.z - .3, p ? 16 : 4, p ? [1, .75, .95] : [1, .85, .3]); },
+    get: i => { const p = i.k === 'pearl'; this.add(p ? 10 : 1); this.ring = this.t - (this.lt || -9) < 1.1 ? (this.ring || 0) + 1 : 0; this.lt = this.t; this.audio.sfx(p ? 'pearl' : 'shell', this.ring); this.cur?.saw?.('shell'); this.bits.stars(i.x, i.y + .1, i.z - .3, p ? 16 : 4, p ? [1, .75, .95] : [1, .85, .3]); },
     use: i => { const s = this.sw; if (i.k === 'ramp') { s.jump(1.62); s.boost = 1; this.v = this.cruise * 1.45; this.audio.sfx('ramp'); } else { s.boost = Math.max(s.boost, 1.1); this.v = this.cruise * 1.7; this.audio.sfx('dash'); } },
     hit: i => { const s = this.sw; if (this.race?.shield()) return; this.rig.shake = .8; this.v *= .35; const n = Math.min(this.shells, CFG.bump); this.add(-n); this.audio.sfx('bump'); s.a.flash.value.set(1.2, .5, .4); s.a.mood('squeeze'); this.mood = .7; this.bits.splash(s.x, s.z - .5, 20, 1.1, .1, -2); for (let k = 0; k < n; k++) this.bits.stars(s.x, .5, s.z, 3); this.hud.cheer('Oops!', 0, 0, 1); this.race?.bump?.(i); },
     clear: () => this.audio.sfx('clear'),
   };
+  // 짧은 장면을 보러 무대로(장면이 끝나면 다시 물길로 돌아온다)
+  watch(scene, done) { this.phase = 'watch'; this.field.clear(); this.boards.clear(); this.friends.clear(); this.sw.a.root.visible = false; this.race?.P.forEach(p => { p.a.root.visible = false; }); this.hud.show(false); const t = this.theater; t.open(this.sw.z - 9); t.run(scene, () => { const back = () => { t.close(); this.sw.a.root.visible = true; this.race?.P.forEach(p => { p.a.root.visible = true; }); this.hud.show(true); this.phase = 'go'; this.t = 0; this.rig.chase(this.sw, .016, this.eng, 1); done?.(); }; this.wipe ? this.wipe(back) : back(); }); }
   update(dt) {
-    this.t += dt; const s = this.sw, a = this.audio, cam = this.eng.cam; if (this.phase === 'go' && this.cur) { this.cur.update(dt); if (this.cur?.done && this.phase === 'go') this.next(); }
+    if (this.phase === 'watch') { this.theater.update(dt); return; }
+    this.t += dt; const s = this.sw, a = this.audio, cam = this.eng.cam; if (this.phase === 'ready' && this.cd > 0) { this.cd -= dt; const n = this.race ? Math.ceil(this.cd) : 0; if (n !== this.cn && n > 0 && n < 4) { this.cn = n; this.hud.cheer(String(n), 0, 0); a.sfx('count'); } if (this.cd <= 0) { this.hud.cheer(this.race ? 'Go!' : 'Swim!', 0, 0); a.sfx('whistle'); a.say(this.race ? 'Go!' : 'Swim!', { who: this.race ? 'flap' : 'coach', now: 1 }); this.go(); this.onGo?.(); } } if (this.phase === 'go' && this.cur) { this.cur.update(dt); if (this.cur?.done && this.phase === 'go') this.next(); }
     // 공기 방울이 다 떨어지면 꼬르륵 가라앉고, 코치가 건져 준다
     if (this.sinking > 0 && (this.sinking -= dt) <= 0) { this.sinking = 0; this.phase = 'sink'; s.sink(); this.st = 0; this.sunk++; a.sfx('sink'); a.hush?.(); this.cur?.stop?.(); this.hud.banner(null); }
     if (this.phase === 'sink') { this.st += dt; if (this.st > 1.5 && !this.up) { this.up = 1; a.sfx('rescue'); a.say('Hold on! I got you!', { who: 'ollie', now: 1 }); this.hud.cheer('Hold on!', 0, 0); } if (this.st > 2.7) { this.phase = 'go'; this.up = 0; this.air = this.maxAir; this.hud.air(this.air, this.maxAir); s.mode = 'swim'; s.jump(1.05); s.a.mood('wow'); this.mood = 1; s.boost = .8; this.v = this.cruise; const c = this.cur; if (c && !c.done && c.q && c.constructor !== undefined) { c.done = false; if (c.again && c.need) c.again(); else this.next(); } else if (c && !c.done) this.next(); } }

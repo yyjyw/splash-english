@@ -7,7 +7,7 @@ ${BEND}
 #include <common>
 #include <morphtarget_pars_vertex>
 #include <skinning_pars_vertex>
-varying vec3 vP, vN, vMv; varying vec2 vU; varying vec3 vC; uniform float uPuff;
+varying vec3 vP, vN, vMv; varying vec2 vU; varying vec3 vC; uniform float uPuff, uFront;
 #ifdef LM
 attribute vec2 uv1; varying vec2 vU1;
 #endif
@@ -29,7 +29,7 @@ void main(){
   #endif
   vec4 w = M * vec4(transformed, 1.); vN = normalize(mat3(M) * objectNormal); vP = w.xyz; vec4 mv = viewMatrix * w; vMv = mv.xyz; gl_Position = projectionMatrix * bend(mv);
   #ifdef FRONT
-  gl_Position.z = (.962 + (gl_Position.z / gl_Position.w - .9826) * 2.) * gl_Position.w;
+  gl_Position.z = (uFront + (gl_Position.z / gl_Position.w - .9826) * 2.) * gl_Position.w;
   #endif
   #ifdef VC
   vC = color.rgb;

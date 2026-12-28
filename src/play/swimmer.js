@@ -13,7 +13,7 @@ export class Swimmer {
   sink() { this.mode = 'sink'; this.t = 0; this.a.play('sink', 2.4, .3).mood('sad'); }
   rest() { this.a.play(this.style, 0, .22).mood('normal'); this.mode = 'swim'; }
   update(dt, v) {
-    this.v = v; this.t += dt; const a = this.a, tx = (this.lane - 1) * LANE, k = 9.5, ax = (tx - this.x) * k * k - this.vx * 2 * k * .92; this.vx += ax * dt; this.x += this.vx * dt; this.z -= v * dt; const h = this.w.on ? this.w.height(this.x, this.z) : 0, sz = a.size; let base = h + .035 * sz;
+    this.v = v; this.t += dt; const a = this.a, tx = (this.lane - 1) * LANE + (this.off || 0), k = 9.5, ax = (tx - this.x) * k * k - this.vx * 2 * k * .92; this.vx += ax * dt; this.x += this.vx * dt; this.z -= v * dt; const h = this.w.on ? this.w.height(this.x, this.z) : 0, sz = a.size; let base = h + .035 * sz;
     if (this.mode === 'swim') this.y = damp(this.y, base, 12, dt);
     else if (this.mode === 'jump') { this.vy -= 14.5 * dt; this.y += this.vy * dt; if (this.y < base - .05 && this.vy < 0) { this.y = base - .1; this.b.splash(this.x, this.z - .4, 24, 1.15, 0, -v * .7); this.w.poke(this.x, this.z - .3, .6, .22, 1.3); this.on.land?.(); const n = this.next; this.next = null; this.rest(); if (n === 'dive') this.dive(); else if (n === 'jump') this.jump(); } }
     else if (this.mode === 'dive') { const T = .98, u = Math.min(1, this.t / T), d = Math.sin(Math.min(1, u * 3.4) * Math.PI / 2) * (u > .70 ? Math.cos((u - .70) / .30 * Math.PI / 2) : 1); this.y = base - 1.06 * d; if (R() < dt * 26) this.b.bubbles(this.x, this.y + .1, this.z - .3, 2, .35); if (u >= 1) { this.b.splash(this.x, this.z - .3, 14, .9, 0, -v * .7); this.w.poke(this.x, this.z - .3, .5, -.14, 1); this.on.surface?.(); this.rest(); } }

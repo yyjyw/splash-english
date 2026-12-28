@@ -4,9 +4,9 @@ import { TONE } from './glsl.js';
 const v3 = (r, g, b) => ({ value: new T.Vector3(r, g, b) }), num = v => ({ value: v });
 // 모든 재질이 같은 객체를 나눠 쓰므로 여기 값만 바꾸면 세상의 빛이 한꺼번에 바뀐다
 export const U = { uTime: num(0), uBend: { value: new T.Vector2(0, .0016) }, uSun: { value: new T.Vector3(-.42, .80, .30).normalize() }, uSunCol: v3(1.10, .97, .78), uZenith: v3(.10, .36, .92), uHorizon: v3(.62, .88, 1.05), uGround: v3(.16, .46, .52), uAmbUp: v3(.34, .44, .60), uAmbDn: v3(.20, .33, .34),
-  uFoam: num(null), uShadow: num(null), uShadowMat: { value: new T.Matrix4() }, uShadowOn: num(1), uCausAmt: num(1.25), uFogK: num(.0075), uFogCol: v3(.66, .88, 1.02), uDeep: v3(.02, .30, .46), uUnder: num(0), uDepth: num(null), uRes: { value: new T.Vector2() }, uNF: { value: new T.Vector2(.1, 400) } };
+  uFoam: num(null), uShadow: num(null), uShadowMat: { value: new T.Matrix4() }, uShadowOn: num(1), uCausAmt: num(1.25), uFogK: num(.0075), uFogCol: v3(.66, .88, 1.02), uDeep: v3(.02, .30, .46), uUnder: num(0), uFront: num(.962), uDepth: num(null), uRes: { value: new T.Vector2() }, uNF: { value: new T.Vector2(.1, 400) } };
 export const share = (...names) => Object.fromEntries(names.map(n => [n, U[n]]));
-export const LIT = ['uTime', 'uBend', 'uSun', 'uSunCol', 'uZenith', 'uHorizon', 'uGround', 'uAmbUp', 'uAmbDn', 'uFoam', 'uShadow', 'uShadowMat', 'uShadowOn', 'uCausAmt', 'uFogK', 'uFogCol', 'uDeep', 'uUnder'];
+export const LIT = ['uTime', 'uBend', 'uSun', 'uSunCol', 'uZenith', 'uHorizon', 'uGround', 'uAmbUp', 'uAmbDn', 'uFoam', 'uShadow', 'uShadowMat', 'uShadowOn', 'uCausAmt', 'uFogK', 'uFogCol', 'uDeep', 'uUnder', 'uFront'];
 const FULL = 'varying vec2 vUv; void main(){ vUv = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }';
 const quadGeo = new T.BufferGeometry(); quadGeo.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
 class Pass { constructor(frag, uniforms, o = {}) { this.u = uniforms; this.m = new T.ShaderMaterial({ vertexShader: FULL, fragmentShader: frag, uniforms, depthTest: false, depthWrite: false, toneMapped: false, ...o }); this.q = new T.Mesh(quadGeo, this.m); this.q.frustumCulled = false; this.s = new T.Scene(); this.s.add(this.q); this.c = new T.Camera(); } run(r, target) { r.setRenderTarget(target); r.render(this.s, this.c); } }
@@ -32,7 +32,7 @@ export class Engine {
   setTier(i) { this.tier = Math.max(0, Math.min(TIERS.length - 1, i)); const q = TIERS[this.tier]; this.a.samples = q.ms; this.a.dispose(); U.uShadowOn.value = q.shadow; this.size(this.w, this.h, true); }
   size(w, h, force) {
     if (!force && w === this.w && h === this.h) return; this.w = w; this.h = h; const px = Math.min(TIERS[this.tier].px, window.devicePixelRatio || 1), W = Math.max(2, Math.round(w * px)), H = Math.max(2, Math.round(h * px)); this.r.setPixelRatio(1); this.r.setSize(W, H, false); this.a.setSize(W, H); this.b.setSize(W, H); this.W = W; this.H = H;
-    let a = W, b = H; for (const m of this.mips) { a = Math.max(2, a >> 1); b = Math.max(2, b >> 1); m.setSize(a, b); } this.res.value.set(W, H); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.end.u.uAsp.value = w / h;
+    let a = W, b = H; for (const m of this.mips) { a = Math.max(2, a >> 1); b = Math.max(2, b >> 1); m.setSize(a, b); } this.res.value.set(W, H); U.uFront.value = w > h ? .925 : .962; this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.end.u.uAsp.value = w / h;
   }
   render(dt) {
     const r = this.r, q = TIERS[this.tier]; r.info.reset(); U.uTime.value += dt; for (const f of this.pre) f(dt, r); this.scene.updateMatrixWorld(); this.over.updateMatrixWorld(); this.cam.updateMatrixWorld(); this.near.value.set(this.cam.near, this.cam.far); U.uUnder.value += ((this.cam.position.y < -.05 ? 1 : 0) - U.uUnder.value) * Math.min(1, dt * 9);

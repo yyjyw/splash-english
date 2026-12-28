@@ -148,3 +148,8 @@ export const calls = [
   { d: 4, q: "It's too high to jump over. Go under it!", do: 'dive', no: 'Under!' }, { d: 4, q: "It's too low to dive under. Go over it!", do: 'jump', no: 'Over!' }, { d: 4, q: 'You can go anywhere except the left lane.', not: 0, no: 'Not left!' }, { d: 4, q: 'Every lane is blocked except the right one.', lane: 2, k: 'duck', no: 'Right!' },
   { d: 5, q: 'Neither the left nor the right is safe.', lane: 1, no: 'The middle!' }, { d: 5, q: 'The only lane without crabs is on your left.', lane: 0, no: 'Left!' },
 ];
+// 시합에서 맥스의 장난
+export const attacks = [
+  { d: 1, pre: 'Banana time!', q: 'Watch out! Banana on the left!', not: 0, k: 'banana', no: 'Not left!' }, { d: 1, pre: 'Catch this!', q: 'Banana on the right!', not: 2, k: 'banana', no: 'Not right!' }, { d: 2, pre: 'Banana time!', q: "Don't stay in the middle!", not: 1, k: 'banana', no: 'Not the middle!' },
+  { d: 3, pre: 'Catch this!', q: 'Bananas on both sides! Swim between them!', lane: 1, k: 'banana', no: 'The middle!' }, { d: 3, pre: 'Banana time!', q: 'Only the right side is clear!', lane: 2, k: 'banana', no: 'Right!' }, { d: 4, pre: 'Catch this!', q: 'Stay away from the left and the middle!', lane: 2, k: 'banana', no: 'Right!' },
+];
