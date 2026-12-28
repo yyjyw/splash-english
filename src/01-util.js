@@ -32,7 +32,7 @@ const Store = {
     return {
       v: 1, name: '', cap: 0, pup: 'cream', stage: 0, ch: 0,
       xp: 0, free: 0, back: 0, breast: 0, fly: 0, dive: 0,      // 선수 경험치, 영법별 점수
-      says: 1,                                                  // 「Coach says」 놀이에서 열린 묶음(SAY_PACKS)
+      says: 1, mode: 0,                                         // 「Coach says」 놀이에서 열린 묶음(SAY_PACKS), 마지막에 고른 놀이(0 아직 없음, 1 연습, 2 속임수)
       medals: {}, best: {}, lose: {}, words: {}, seen: {},
       set: { sfx: true, bgm: true, voice: true, open: false },
       n: { plays: 0, ok: 0, bad: 0, sink: 0, yellow: 0, red: 0, hit: 0 }

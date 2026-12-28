@@ -517,6 +517,15 @@ const SAY_PACKS = [null,
   ['Before you jump, clap your hands!', '#do-clap #to #do-jump', 'clap.1 jump.1'],
   ['Jump, spin around, and sit down!', '#do-jump #do-spin #do-sit', 'jump.1 spin.1 sit.1']
 ];
+/* 속임수 놀이(Tricks!)에서 "Coach says" 대신 앞에 붙이는 말: [붙이는 말, 나오기 시작하는 묶음, 알아챘을 때 콩이가 하는 말]
+   아무것도 붙이지 않은 "Jump!" 는 1번 묶음부터 늘 나온다. "Coach says" 가 아니면 모두 속임수라서 가만히 있어야 맞다 */
+const SAY_TRICKS = [
+  ['Now, ', 2],
+  ['Dad says, ', 3, 'Dad is not the coach!'],
+  ['Please ', 4],
+  ['Quick, ', 5],
+  ['Mom says, ', 6, 'Mom is not the coach!']
+];
 
 /* 빈칸 채우기: [문장(___ 자리에 답), 답, 틀린 말들, 그림, 난이도] — 그림을 보면 답이 하나여야 한다 */
 const FILLS = [

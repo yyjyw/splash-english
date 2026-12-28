@@ -40,7 +40,7 @@ part('이야기: 등장인물·표정·갈 곳', () => {
     if (S.go && S.go[0] === 'lesson') ok(STROKES[S.go[1]] && STROKES[S.go[1]].lv <= S.lv, S.id + ' 영법'); if (S.go && S.go[0] === 'meet') ok(MEET[S.go[1]] && MEET[S.go[1]].lv <= S.lv, S.id + ' 대회');
     for (const l of S.before.concat(S.after)) { ok(WHO[l[0]], S.id + ' 모르는 인물 ' + l[0]); ok(l[1] && l[2] && drawn(l[2]), S.id + ' 대사와 그림 ' + l); ok(l[3] === undefined || (l[3] >= 0 && l[3] <= 5), S.id + ' 표정 ' + l); ok(acts.includes(l[4] || ''), S.id + ' 몸짓 ' + l); ok(l[1].length <= 62, S.id + ' 대사가 너무 김 ' + l[1]); }
   });
-  for (const k of [1, 2, 3, 'win', 'lose', ...Object.keys(FOULS)]) ok(BEAN_SAYS[k] && BEAN_SAYS[k].every(x => x[0] && x[1] && drawn(x[1])), '콩이의 한마디 ' + k);
+  for (const k of [1, 2, 3, 'win', 'lose', ...Object.keys(FOULS).filter(k => !['trick', 'out'].includes(k) /* 이 둘은 대회가 아니라 「Coach says」 의 카드 */)]) ok(BEAN_SAYS[k] && BEAN_SAYS[k].every(x => x[0] && x[1] && drawn(x[1])), '콩이의 한마디 ' + k);
 });
 
 part('선수 명단: 생김새·국기·자기소개', () => {
@@ -115,12 +115,41 @@ part('「Coach says」: 말과 정답이 맞고, 끝까지 가는지', () => {
   Store.d = Store.fix({}); const q = { keep: ['Jump!', 'Sit down!'], ex: { en: 'Jump, then sit down!' } }, h = Quiz.heat; Quiz.record(q, false); ok(!Object.keys(Store.d.words).length, '차례를 틀림'); Quiz.record(q, true); ok(Store.d.words['Jump!'].ok === 1 && Store.d.words['Sit down!'].ok === 1 && !Store.d.words[q.ex.en] && Quiz.heat === h, '낱말장'); Store.d = D;
 });
 
+part('「Coach says」 속임수: 들킬 단서가 없고, 카드와 쉬기가 맞는지', () => {
+  const { SaysRun, SAYS_TUNE: T, SAY_TRICKS, SAY_MAX, MOVE, rand, chance } = X, sum = { trick: 0, demo: 0, red: 0, move: 0, dad: 0, dadRed: 0, plain: 0 }, used = new Set();
+  for (const [t, lv, why] of SAY_TRICKS) ok(/^[A-Z][a-z ]+,? $/.test(t) && !/^Coach/.test(t) && lv >= 1 && lv <= SAY_MAX && (!why || /^[A-Z].+!$/.test(why)), '앞에 붙이는 말 ' + t);
+  for (let lv = 1; lv <= SAY_MAX; lv++) for (let stage = 0; stage < 3; stage++) for (let g = 0; g < 48; g++) {
+    const acc = [1, .8, .5, 0][g % 4], known = g % 8 < 4, r = new SaysRun({ lv, stage, trick: true, fresh: !known, known: () => known }), heard = new Set(), at = lv + '묶음 '; let k = 0, tricks = 0, row = 0, rests = 0, out = false, lost = 0, red = 0, dadRed = -1, dadN = 0;
+    while (r.state !== 'done' && k++ < 90) {
+      const i = r.i, fall = r.state === 'fall';
+      if (r.out) {      // 레드카드 다음 차례: 쉬고, 카드는 모두 돌려준다
+        ok(out && r.cards === T.cards && !fall, at + '쉴 때가 아님'); const n0 = [...r.tricks].filter(j => j >= i).length, e = r.rest(), n1 = [...r.tricks].filter(j => j > i).length; if (n1 < n0) lost++; ok(!r.out && !r.cards && r.marks[i] === 'out' && r.i === i + 1 && /^Coach says, .+!$/.test(e.line) && drawn(e.e) && MOVE[e.act[0][0]], at + '쉬는 차례'); for (const x of e.act) heard.add(x[0]); rests++; row = 0; out = false; continue;
+      }
+      ok(!out, at + '레드카드를 받고도 쉬지 않음'); const q = r.question(), key = at + '「' + q.say + '」', one = q.act.length === 1 && q.act[0][1] === 1; ok(q.line === (fall ? q.line : q.say) && q.teach === q.line, key + ' 글과 말'); ok(q.opts.every(o => o.act && drawn(o.e)) && q.opts.length >= 3, key + ' 보기');
+      const T0 = (T.limit[i < 4 ? 0 : i >= T.n - T.fast ? 2 : 1] + (q.act.length - 1) * T.more + (fall ? 4 : 0)) * T.stage[stage]; ok(Math.abs(q.limit - T0) < 1e-9 && (fall || q.how === 'trick' && q.head === 'Move or freeze?'), key + ' 진짜와 속임수가 달라 보임');
+      if (q.trick) {
+        tricks++; sum.trick++; row++; ok(i > 0 && !fall, key + ' 첫 말은 진짜'); ok(row <= 2, key + ' 속임수가 세 번 잇달아 나옴'); ok(q.a === -1 && q.opts[q.bait].act === q.act && !q.helpAt && !q.again, key + ' 속임수의 보기'); ok(!/^Coach says/.test(q.say) && /^[A-Z]/.test(q.say) && q.say.endsWith('!'), key + ' 속임수의 말');
+        const by = SAY_TRICKS.find(t => q.say.startsWith(t[0]) && t === q.by); if (by) { used.add(by[0]); ok(by[1] <= lv, key + ' 아직 나올 때가 아닌 말'); } else sum.plain++; ok(q.say === X.bigFirst((by ? by[0] : '') + q.ex.en[0].toLowerCase() + q.ex.en.slice(1)), key + ' 앞에 붙은 말');
+        ok(q.wait > 2 && q.wait < q.limit * .75 && (!q.dadAt || q.dadAt > .5 && q.dadAt < q.wait), key + ' 기다리는 시간 ' + q.wait); if (one && !known) ok(heard.has(q.act[0][0]), key + ' 처음 듣는 말로 속임'); if (q.demo) sum.demo++; if (dadRed === i) ok(!q.dadAt, key + ' 쉬는 아빠가 움직임');
+        const froze = rand() < acc, dad = !!q.dadAt && (froze || chance(.5)), c0 = r.cards; r.answer(froze, false, dad); ok(r.marks[i] === (froze ? 'ice' : 'fool') && r.i === i + 1, key + ' 표시'); if (dad) { sum.dad++; dadN++; const x = dadN % T.cards === 0; ok(r.dad === (x ? 'red' : 'yellow'), key + ' 아빠의 카드'); if (x) { sum.dadRed++; dadRed = r.i; ok(r.dadOut === r.i, key + ' 아빠가 쉴 차례'); } } else ok(!r.dad, key + ' 가만히 있던 아빠의 카드');
+        const ev = r.ev.splice(0).find(e => e.type === 'card'); ok(froze ? !ev && r.cards === c0 : ev && r.cards === c0 + 1 && ev.red === (c0 + 1 === T.cards), key + ' 내 카드'); if (ev && ev.red) { red++; sum.red++; out = i + 1 < T.n; } else ok(!r.out, key + ' 옐로카드 한 장에는 쉬지 않는다');
+      } else {
+        if (!fall) { row = 0; sum.move++; } for (const a of q.act) heard.add(a[0]); ok(/^Coach says, /.test(q.say) && q.opts[q.a].act === q.act && !q.dadAt && !q.wait, key + ' 진짜 말'); const good = rand() < Math.max(acc, .3), c0 = r.cards; r.answer(good, !good && chance(.3)); ok(r.cards === c0 && !r.dad, key + ' 진짜 말에는 카드가 없다'); r.ev.length = 0;
+      }
+    }
+    ok(r.state === 'done' && r.marks.length === T.n && r.marks.every(Boolean), at + '한 판 ' + r.state); ok(tricks === T.tricks - lost && tricks === r.nTrick && r.nIce + r.nFool === tricks && r.nRed === red, at + `속임수 ${tricks}번(밀려난 것 ${lost})`); ok(r.nOk + r.nBad + r.nLate + r.nFool + rests === T.n, at + '차례의 합'); if (acc === 1 && !r.nBad && !r.nLate) ok(r.stars() === 3 && !red, '다 맞히면 별 셋'); if (!acc) ok(r.stars() < 3 && red >= 1, '다 속으면 레드카드');
+  }
+  ok(used.size === SAY_TRICKS.length && sum.plain > sum.trick * .4 && sum.dad > sum.trick * .3 && sum.dadRed > 20 && sum.demo > 20 && sum.demo < sum.trick * .3, '골고루 나오는지 ' + JSON.stringify(sum) + [...used]);
+  // 처음에 골라 둘 놀이: 연습에서 별을 둘 받기 전에는 연습, 그다음부터 속임수, 고른 적이 있으면 그것
+  const D = Store.d, sly = o => { Store.d = Store.fix(o); return X.saysSly(); }; ok(!sly({}) && !sly({ best: { says1: 1 } }) && sly({ best: { says1: 2 } }) && !sly({ best: { 'town.free': 30 } }) && !sly({ best: { says3: 3 }, mode: 1 }) && sly({ mode: 2 }) && Store.fix({ mode: 'x' }).mode === 0, '처음에 골라 둘 놀이'); Store.d = D; ok(X.REWARD.says.xp.every((x, i) => x + X.REWARD.says.trick < X.REWARD.lesson.xp[i]), '점수는 수업보다 적게');
+});
+
 part('화면 글씨: 한글이 없고, 쓰는 그림이 모두 있는지', () => {
   const src = path.join(__dirname, '..', 'src'), bare = t => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1').replace(/<!--[\s\S]*?-->/g, '');      // 설명글(주석)은 화면에 안 나오니 뺀다
   for (const f of fs.readdirSync(src)) bare(fs.readFileSync(path.join(src, f), 'utf8')).split('\n').forEach(t => ok(!HAN.test(t), `${f} 에 한글: ${t.trim().slice(0, 120)}`));
   ok(!HAN.test(fs.readFileSync(path.join(src, '..', 'manifest.webmanifest'), 'utf8')), 'manifest 에 한글');
   const look = (v, at) => { if (typeof v === 'string') { for (const t of v.split(' ')) if (/^#[a-z]+(-\w+)?$/.test(t) && !/^#[0-9a-f]{6}$/i.test(t)) ok(drawn(t), at + ' 없는 그림 ' + t); } else if (v && typeof v === 'object') for (const k in v) look(v[k], at + '.' + k); };
-  for (const k of ['WORDS', 'OPPOSITES', 'FILLS', 'REPLIES', 'ORDERS', 'SILLY', 'SWIM_WORDS', 'COACH_WORDS', 'SEQS', 'STROKES', 'DIVE', 'ITEMS', 'FOULS', 'RIVALS', 'STORY', 'BEAN_SAYS', 'HOW', 'STAGES', 'SAY_PACKS']) look(X[k], k);
+  for (const k of ['WORDS', 'OPPOSITES', 'FILLS', 'REPLIES', 'ORDERS', 'SILLY', 'SWIM_WORDS', 'COACH_WORDS', 'SEQS', 'STROKES', 'DIVE', 'ITEMS', 'FOULS', 'RIVALS', 'STORY', 'BEAN_SAYS', 'HOW', 'STAGES', 'SAY_PACKS', 'SAY_TRICKS']) look(X[k], k);
 });
 
 part('저장: 망가진 값이 들어와도 버티는지', () => {

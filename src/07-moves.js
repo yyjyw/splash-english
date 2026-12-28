@@ -39,10 +39,12 @@ const Moves = (() => {
     elephant: { each: .55, n: 4, at: .6, f(b, u, i, T) { const w = T * PI / .55, q = S(T * 3.6); b.pitch = 1.34; b.yaw = -.42; hand(b, 1, .02 + .22 * q, -.60, .22 + .26 * q, .2, .3, -1); hand(b, 0, -.150, -.50, .25, 1, -.1, -.5); b.arm = [1.18, 1.40]; b.lean = .10 * S(w); legs(b, [.24 + .5 * Math.max(0, S(w)), .14, .1 + .9 * Math.max(0, S(w)), 0], [.24 + .5 * Math.max(0, -S(w)), .14, .1 + .9 * Math.max(0, -S(w)), 0]); b.head = [.1, .2, 0]; } },
     monkey: { each: .5, n: 4, at: .3, f(b, u, i, T) { const w = T * PI * 2, q = S(T * 26) * .02; squat(b, .55, .34); b.lean = .17 * S(w); b.x = .14 * S(w); b.hop = Math.abs(S(w)) * .12; hand(b, 1, .00 + q, -.12, .74 + q, 1, -.1, .1); hand(b, 0, .03 + q, -.16, -.14 + q, 1.2, .3, .2); b.arm = [1, 1.70]; b.toe = .5; b.head = [0, 0, -.16 * S(w)]; b.face = 1; } },
     lion: { each: 1.6, n: 1, at: .1, f(b, u, i, T) { const q = S(T * 10) * .04; squat(b, .30, .30); b.pitch = 1.38; hands(b, .27, -.36 - q, .34 + q, 1, -.1, -.6); b.arm = 1.08; b.z = .10 * S(PI * u); b.head = [.12 + S(T * 18) * .03, S(T * 6) * .10, 0]; b.face = 7; } },
-    /* 시키는 말에는 없는 것: 귀 기울여 듣기, 코치의 지휘, 물에 빠지기 */
+    /* 시키는 말에는 없는 것: 귀 기울여 듣기, 코치의 지휘와 팔짱, 카드 들기, 카드를 받고 앉아서 쉬기 */
     listen: { each: 2, n: 1, at: 2, f(b, u, i, T) { hand(b, 1, .235, -.06, .39, 1, -.1, -.4); hand(b, 0, .13, -.10, -.33, 1, .5, .1); b.head = [.02, .12, .16 + S(T * 3) * .02]; b.lean = -.05; } },
     boss: { each: 2, n: 1, at: 2, f(b, u, i, T) { const w = S(T * 9); hips(b); hand(b, 1, .12 + w * .05, -.44, .20 + w * .08, 1, 0, -.5); b.head = [.02 + w * .04, S(T * 2.1) * .16, S(T * 1.7) * .08]; b.hop = Math.max(0, w) * .02; b.face = w > .1 ? 1 : 5; } },
-    fold: { each: 2, n: 1, at: 2, f(b, u, i, T) { hands(b, -.10, -.27, -.13, 1, .1, -.5); b.head = [.0, S(T * 1.6) * .20, S(T * 1.2) * .08]; b.lean = S(T * 1.6) * .03; b.face = 5; } }
+    fold: { each: 2, n: 1, at: 2, f(b, u, i, T) { hands(b, -.10, -.27, -.13, 1, .1, -.5); b.head = [.0, S(T * 1.6) * .20, S(T * 1.2) * .08]; b.lean = S(T * 1.6) * .03; b.face = 5; } },
+    card: { each: 2.2, n: 1, at: .05, f(b, u, i, T) { hips(b); hand(b, 1, .13, -.10, .62, 1, -.1, -.1); b.arm = [1, 1.35]; b.head = [.02, S(T * 5) * .08, 0]; b.lean = -.05; b.hop = Math.max(0, S(T * 9)) * .02 * (1 - u); b.face = 5; } },
+    bench: { each: 2, n: 1, at: 2, f(b, u, i, T) { chair(b); hands(b, -.09, -.29, -.15, 1, .1, -.5); b.head = [-.20 + S(T * 1.7) * .03, S(T * .9) * .22, .05]; b.chP = -.06; b.wag = .4; b.face = 4; } }
   };
   const has = id => !!D[id], reps = (id, n) => n > 1 ? n : D[id].n, len = (id, n) => D[id].each * reps(id, n) + .30;
   return {

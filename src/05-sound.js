@@ -46,6 +46,8 @@ const Snd = {
   spout() { this.hiss(0.9, { vol: 0.3, f: 700, f2: 2600, q: 0.8 }); this.tone(330, 0.5, { vol: 0.12, f2: 990, at: 0.1 }); },
   whistle(long) { const L = long ? 0.75 : 0.28; for (const at of long ? [0, 0.85] : [0]) for (let i = 0; i < L / 0.045; i++) this.tone(2350 + (i % 2) * 190, 0.06, { at: at + i * 0.045, vol: 0.1, type: 'square' }); },
   beep(f = 880, len = 0.42) { this.tone(f, len, { vol: 0.2, type: 'square', atk: 0.002 }); },
+  ice() { this.hiss(0.35, { vol: 0.14, f: 5200, f2: 9000, q: 1.5, type: 'highpass' }); [1568, 2093, 2637, 3136, 3951].forEach((f, i) => this.tone(f, 0.55, { at: i * 0.045, vol: 0.055 })); this.tone(180, 0.12, { vol: 0.16, f2: 90, type: 'triangle' }); },
+  crack() { for (let i = 0; i < 4; i++) this.hiss(0.05, { at: i * 0.045, vol: 0.34 - i * 0.05, f: 2600 + i * 700, q: 0.7, atk: 0.002 }); for (let i = 0; i < 9; i++) this.tone(rnd(1900, 4300), 0.13, { at: 0.05 + Math.random() * 0.3, vol: 0.045 }); },
   tick() { this.tone(1250, 0.035, { vol: 0.09, type: 'square' }); },
   item() { [784, 988, 1175, 1568].forEach((f, i) => this.tone(f, 0.18, { at: i * 0.07, vol: 0.14, type: 'triangle' })); },
   toss() { this.tone(300, 0.35, { vol: 0.14, f2: 1300 }); },

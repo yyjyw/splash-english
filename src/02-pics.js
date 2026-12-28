@@ -166,6 +166,12 @@ const PICS = (() => {
   };
   const mine = draw => { const f = FUR, e = EAR, c = CAPS[Store.d.cap] || CAPS[0], p = PUPS[Store.d.pup] || PUPS.cream; ME = { p, cap: c[1], suit: c[2] }; FUR = p.fur; EAR = p.dark; try { return draw(); } finally { ME = null; FUR = f; EAR = e; } };
   A.do = id => DO[id] ? mine(DO[id]) : ''; A.says = () => P('M6 8H94V66H46L26 86 28 66H6z', '#fff') + T('Jump!', 50, 46, 27, HOT) + `<g transform="translate(56 58) scale(.4)">${P('M10 30H78V48H60A24 24 0 1 1 24 46H10z', SUN, ST(9))}</g>`; A.DO = DO;
+  // 속임수 놀이: 얼음이 된 내 강아지, 카드를 받고 앉아서 쉬는 내 강아지, 심판 카드('#foul-yellow', '#foul-red')
+  const foul = (x, y, s, c, rot = 0) => at(x, y, s, rot) + R(-21, -30, 42, 60, 7, c, ST(5)) + P('M-12-20v18', 'none', ST(5, 'rgba(255,255,255,.75)')) + '</g>';
+  A.ice = () => mine(() => doll({ m: 'happy', z: .82, y: -5 })) + P('M16 14 30 6H74L88 16 90 86 80 96H24L11 88z', 'rgba(140,220,255,.50)', ST(5)) + P('M24 26 22 54M33 20v9M80 70 78 84', 'none', ST(5.5, 'rgba(255,255,255,.95)')) + P('M14 18Q13 7 25 7 31 0 43 4 55-1 64 5 80 1 87 12 92 22 83 22 77 30 71 21 63 27 57 19 46 27 39 19 27 27 23 20 16 24 14 18z', '#fff', ST(4.5));
+  A.bench = () => mine(() => floor(8, 84) + limb('M44 80Q30 78 24 88', 10) + limb('M56 80Q70 78 76 88', 10) + P('M37 60Q50 54 63 60L66 88Q50 93 34 88z', suit()) + limb('M39 64Q30 78 58 75') + limb('M61 64Q70 78 42 73') + `<ellipse cx="22" cy="86" rx="8" ry="9" fill="${FUR}" ${ST()}/><ellipse cx="78" cy="86" rx="8" ry="9" fill="${FUR}" ${ST()}/>` + head(46, 38, .95, 'hard')) + foul(84, 24, .55, '#f0212b', 12);
+  A.nosay = () => P('M6 8H94V66H46L26 86 28 66H6z', '#fff') + T('Jump!', 50, 46, 27, HOT) + P('M62 62 88 88M88 62 62 88', 'none', ST(18)) + P('M62 62 88 88M88 62 62 88', 'none', ST(9, '#f0212b'));
+  A.foul = v => foul(50, 50, 1.38, v === 'red' ? '#f0212b' : SUN, 8);
   A.n = v => C(50, 50, 44, SUN, ST(7)) + T(v, 50, 73, 66); A.to = () => P('M8 40H54V20L94 50 54 80V60H8z', '#19c9a3', ST(6));      // 횟수와 차례
   return A;
 })();
