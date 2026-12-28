@@ -24,7 +24,7 @@ export class Race {
   use() {
     const k = this.item, r = this.r, s = r.sw; if (!k || r.phase !== 'go') return; this.item = null; r.hud.item(null); r.hud.used('item'); r.audio.say(ITEMS[k].name + '!', { who: 'coach', opt: 1 });
     if (k === 'turbo') { s.boost = 2.4; r.v = r.cruise * 2; r.audio.sfx('dash'); for (const p of this.P) p.goal -= 1.5; }
-    else if (k === 'ring') { if (!this.shieldM) { this.shieldM = thing('float'); r.eng.scene.add(this.shieldM); } this.shieldM.visible = true; this.ring = 12; r.audio.sfx('item'); r.hud.cheer('Safe!', 0, 0); }
+    else if (k === 'ring') r.guard(12);
     else if (k === 'wave') { this.wv = { t: 0, z: s.z }; r.audio.sfx('wave'); r.rig.shake = .5; r.hud.cheer('Big wave!', 0, 0); }
     else { const t = this.target(); if (!t) return; const m = thing(k === 'bubble' ? 'bubble' : 'banana', k === 'bubble' ? { bubble: true, tint: [.8, 1, 1.1] } : {}); (k === 'bubble' ? r.eng.over : r.eng.scene).add(m); this.fly.push({ k, m, p: t, t: 0, x: s.x, y: .8, z: s.z - .6 }); r.audio.sfx('throw'); }
   }
@@ -32,7 +32,6 @@ export class Race {
   target() { const L = this.P.filter(p => p.st === 'ok'), A = L.filter(p => this.dist(p) > -.5).sort((a, b) => this.dist(a) - this.dist(b)); return A[0] || L.sort((a, b) => Math.abs(this.dist(a)) - Math.abs(this.dist(b)))[0]; }
   stun(p, k, sec) { const r = this.r; p.st = k; p.tm = sec; p.goal = cl(p.goal - 2.5, p.K.lo, p.K.hi); if (k === 'bubble') { p.bub = thing('bubble', { bubble: true, tint: [.8, 1, 1.1] }); r.eng.over.add(p.bub); p.a.play('sink', 6, .2).mood('wow'); r.audio.sfx('trap'); } else if (k === 'slip') { p.a.mood('squeeze'); p.sw.gulp(sec); r.audio.sfx('slip'); } r.bits.stars(p.sw.x, .7, p.sw.z, 14); }
   free(p) { if (p.bub) { this.r.eng.over.remove(p.bub); p.bub = null; this.r.bits.bubbles(p.sw.x, .4, p.sw.z, 8, .8); this.r.audio.sfx('pop'); } p.st = 'ok'; p.sw.rest(); p.a.mood(p.n === 'max' ? 'angry' : 'normal'); }
-  shield() { if (!(this.ring > 0)) return false; this.ring = 0; this.shieldM.visible = false; this.r.audio.sfx('pop'); this.r.hud.cheer('Safe!', 0, 0); this.r.bits.stars(this.r.sw.x, .4, this.r.sw.z, 18); return true; }
   // 심판: 첫 반칙은 옐로카드, 두 번째는 레드카드(잠깐 퇴장)
   foul(text) {
     const r = this.r; this.yellow++; const red = this.yellow >= 2; r.audio.sfx('whistle'); r.hud.card(red ? 'red' : 'yellow', text); r.audio.say(text, { who: 'flap', now: 1 }); r.audio.say(red ? 'Red card! Take a time-out!' : 'Yellow card! Be careful!', { who: 'flap', after: .15 }); r.sw.a.mood('sad'); r.mood = 2; r.combo = 0;
@@ -41,8 +40,7 @@ export class Race {
   cardRival(p) { p.st = 'card'; p.tm = 1.6; p.sw.a.mood('angry'); p.goal = cl(p.goal - 2, p.K.lo, p.K.hi); this.r.audio.sfx('whistle'); }
   place() { return this.rank === 1 ? '1st place!' : ORD[this.rank - 1] + ' place!'; }
   update(dt) {
-    const r = this.r, s = r.sw, F = r.field; this.t += dt; if (this.ring > 0) { this.ring -= dt; if (this.ring <= 0) this.shieldM.visible = false; const k = this.ring < 2 ? .6 + .4 * Math.sin(this.t * 14) : 1; this.shieldM.position.set(s.x, s.y + .06, s.z - .05); this.shieldM.rotation.y += dt * 3; this.shieldM.scale.setScalar(1.12 * Math.max(.1, k)); this.shieldM.glow.set(.25, .22, .08); }
-    // 큰 파도: 앞으로 번지며 상대를 밀어낸다
+    const r = this.r, s = r.sw, F = r.field; this.t += dt;     // 큰 파도: 앞으로 번지며 상대를 밀어낸다
     if (this.wv) { const w = this.wv; w.t += dt; const q = w.z - w.t * 17; if ((w.last ?? 99) - q > .8 || w.last === undefined) { w.last = q; for (let i = -2; i <= 2; i++) r.water.poke(i * .62, q, .55, .34, .42); } if (R() < dt * 60) r.bits.splash((R() - .5) * 4.4, q, 5, 1.2); for (const p of this.P) if (p.st === 'ok' && Math.abs(p.sw.z - q) < 1 && !p.wet) { p.wet = 1; this.stun(p, 'slip', 1.3); } if (w.t > 1.4) { this.wv = null; for (const p of this.P) p.wet = 0; } }
     for (const f of this.fly) { f.t += dt; const T = .75, k = Math.min(1, f.t / T), p = f.p.sw; const x = f.x + (p.x - f.x) * k, z = f.z + (p.z - f.z) * k, y = .7 * (1 - k) + .35 * k + Math.sin(k * Math.PI) * 1.5; f.m.position.set(x, y, z); f.m.rotation.set(f.t * 9, f.t * 6, 0); f.m.scale.setScalar(f.k === 'bubble' ? .6 + k * .7 : 1.5); if (k >= 1) { f.end = 1; (f.k === 'bubble' ? r.eng.over : r.eng.scene).remove(f.m); this.stun(f.p, f.k === 'bubble' ? 'bubble' : 'slip', f.k === 'bubble' ? 2.3 : 1.6); r.hud.cheer('Got ' + (f.p.n === 'max' || f.p.n === 'dad' ? 'him!' : 'her!'), 0, 0); } } if (this.fly.some(f => f.end)) this.fly = this.fly.filter(f => !f.end);
     let ahead = 0; const live = r.phase !== 'ready';
@@ -59,7 +57,7 @@ export class Race {
     if (live && r.phase !== 'end') { const n = ahead + 1; if (n !== this.rank) { const up = n < this.rank; this.rank = n; r.hud.place(n, up); if (up) r.audio.sfx('pass'); if (this.t - this.told > 9 && !r.audio.busy && r.cur && !r.cur.q) { this.told = this.t; r.audio.say(`You are in ${ORDW[n - 1]} place!`, { who: 'flap', opt: 1 }); } } else if (!this.shown) { this.shown = 1; r.hud.place(n); } r.hud.pack(this.P.map(p => this.dist(p))); if (this.item) { this.gt += dt; if (this.gt > 3 && !r.hud.seen.item) r.hud.tip('item', 'Tap the item to use it!'); } }
     if (r.phase === 'out') { r.outT -= dt; const n = Math.ceil(r.outT - .4); if (n !== this.lastN && n > 0 && n <= 3) { this.lastN = n; r.hud.cheer(String(n), 0, 0); r.audio.sfx('count'); } if (r.outT <= 0) { r.phase = 'go'; s.a.swimTo = 1; s.rest(); s.boost = .9; r.hud.card(null); r.hud.cheer('Go!', 0, 0); } }
   }
-  dispose() { for (const p of this.P) { if (p.bub) this.r.eng.over.remove(p.bub); this.r.eng.scene.remove(p.a.root); p.a.wantGog('up'); this.r.friends.free[p.n].push(p.a); } for (const f of this.fly) (f.k === 'bubble' ? this.r.eng.over : this.r.eng.scene).remove(f.m); if (this.shieldM) this.r.eng.scene.remove(this.shieldM); this.r.hud.racers(null); this.r.hud.item(null); this.r.hud.card(null); }
+  dispose() { for (const p of this.P) { if (p.bub) this.r.eng.over.remove(p.bub); this.r.eng.scene.remove(p.a.root); p.a.wantGog('up'); this.r.friends.free[p.n].push(p.a); } for (const f of this.fly) (f.k === 'bubble' ? this.r.eng.over : this.r.eng.scene).remove(f.m); this.r.hud.racers(null); this.r.hud.item(null); this.r.hud.card(null); }
 }
 
 // ── 규칙 구역: 표지판의 말을 지키며 지나간다 ──

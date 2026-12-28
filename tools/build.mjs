@@ -1,0 +1,7 @@
+// 게임 묶기: node tools/build.mjs [esbuild 가 있는 node_modules 폴더]
+// src/ 의 조각을 play/game.js · play/game.css · index.html · sw.js 로 만든다(이 네 파일은 손으로 고치지 않는다)
+import { createRequire } from 'node:module'; import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'; import { createHash } from 'node:crypto'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), nm = path.resolve(process.argv[2] || path.join(root, 'node_modules')), esbuild = createRequire(path.join(nm, 'x.js'))('esbuild'), P = f => path.join(root, f);
+const js = await esbuild.build({ entryPoints: [P('src/main.js')], bundle: true, minify: true, format: 'iife', target: ['es2021', 'chrome96', 'safari15.4'], write: false, nodePaths: [nm], legalComments: 'none', charset: 'utf8', banner: { js: '/* Splash English. Uses three.js (MIT) */' } });
+const css = await esbuild.transform(readFileSync(P('src/ui/style.css'), 'utf8') + readFileSync(P('src/ui/screens.css'), 'utf8'), { loader: 'css', minify: true, target: ['chrome96', 'safari15.4'] }), J = js.outputFiles[0].text, v = createHash('sha1').update(J).update(css.code).digest('hex').slice(0, 10);
+mkdirSync(P('play'), { recursive: true }); writeFileSync(P('play/game.js'), J); writeFileSync(P('play/game.css'), css.code); for (const f of ['index.html', 'sw.js']) writeFileSync(P(f), readFileSync(P('src/' + f), 'utf8').replaceAll('VERSION', v)); console.log('built', v, (J.length / 1024).toFixed(0) + ' KB js', (css.code.length / 1024).toFixed(0) + ' KB css');

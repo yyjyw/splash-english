@@ -10,6 +10,9 @@ import { Gate, Pick, Collect, Build, Calls, Strokes, Play, Finish } from './play
 import { Race, Rule } from './play/race.js';
 import { Watch } from './play/segs.js';
 import { botStep } from './play/bot.js';
+import { StageMap } from './play/map.js';
+import { Title, Locker } from './play/scenes.js';
+import { STAGES } from './english/course.js';
 import { Hud } from './ui/hud.js';
 import { AudioStub } from './audio/stub.js';
 import * as W1A from './english/w1a.js';
@@ -27,7 +30,9 @@ const P = new URLSearchParams(location.search), num = (k, d) => P.has(k) ? +P.ge
   const wrong = (P.get('wrong') || '').split(',').map(Number); let bt = 0; const bot = dt => { if (!P.has('bot')) return; bt += dt; if (bt < .3) return; bt = 0; botStep(run, wrong, num('think', 2)); };
   if (P.has('race')) run.race = new Race(run, (P.get('race') || 'max,miso,dad').split(',')); if (P.has('item')) { run.race.give(P.get('item')); } if (P.has('foul')) { run.race.yellow = +P.get('foul'); setTimeout(() => 0); run.foulAt = 1; } app.item = () => run.input('item');
   if (P.has('begin')) run.begin(); else run.go();
-  if (P.get('scene')) { const [k, n] = P.get('scene').split(':'); hud.show(false); hud.story(true); run.dispose(); th.open(-30); th.run(k === 'gag' ? gags[n] : k === 'intro' ? intros[n] : k === 'outro' ? outros[n] : prologue, () => { window.ended = 1; }); }
-  let last = 0; const step = (dt, draw) => { if (th.on) th.update(dt); else { bot(dt); run.update(dt); if (run.foulAt && run.t > run.foulAt) { run.foulAt = 0; run.race.foul('You jumped!'); } if (P.has('use') && run.t > +P.get('use') && run.race?.item) run.input('item'); } if (draw) E.render(dt); else { U.uTime.value += dt; E.scene.updateMatrixWorld(); for (const f of E.pre) f(dt, E.r); } }; window.sim = (sec, dt = 1 / 30) => { for (let t = 0; t < sec; t += dt) step(dt, t + dt >= sec); };
+  if (P.get('scene') && /^(map|title|locker)/.test(P.get('scene'))) { hud.show(false); run.dispose(); } else if (P.get('scene')) { const [k, n] = P.get('scene').split(':'); hud.show(false); hud.story(true); run.dispose(); th.open(-30); th.run(k === 'gag' ? gags[n] : k === 'intro' ? intros[n] : k === 'outro' ? outros[n] : prologue, () => { window.ended = 1; }); }
+  let sc = null; if (P.get('scene') === 'map') { th.close?.(); hud.show(false); hud.story(false); sc = new StageMap(w); const st = [[3, 2, 1], [3, 3], [2], [1], [3], [], [], [], [], []], cu = num('cur', 5); await sc.show({ stages: STAGES.map((s, i) => ({ n: s.n, open: i <= cu, stars: i < cu ? st[i] : [] })), cur: cu }); sc.open(cu, hero); if (P.has('at')) sc.z = sc.zt = +P.get('at'); }
+  if (P.get('scene') === 'title') { th.close?.(); hud.show(false); hud.story(false); sc = new Title(w); sc.open(); } if (P.get('scene') === 'locker') { th.close?.(); hud.show(false); hud.story(false); sc = new Locker(w); sc.open(); sc.put(hero, P.get('cap')); }
+  let last = 0; const step = (dt, draw) => { if (sc) sc.update(dt); else if (th.on) th.update(dt); else { bot(dt); run.update(dt); if (run.foulAt && run.t > run.foulAt) { run.foulAt = 0; run.race.foul('You jumped!'); } if (P.has('use') && run.t > +P.get('use') && run.race?.item) run.input('item'); } if (draw) E.render(dt); else { U.uTime.value += dt; E.scene.updateMatrixWorld(); for (const f of E.pre) f(dt, E.r); } }; window.sim = (sec, dt = 1 / 30) => { for (let t = 0; t < sec; t += dt) step(dt, t + dt >= sec); };
   if (P.has('live')) { const f = t => { step(Math.min(.05, (t - last) / 1000 || .016), true); last = t; requestAnimationFrame(f); }; requestAnimationFrame(f); } else sim(num('sec', 3)); window.ready = true;
 })().catch(e => { console.error(e.stack || e); window.ready = 'error ' + e.message; });

@@ -1,18 +1,11 @@
-// Splash English: 오프라인에서도 열리게 하는 서비스 워커. 같은 주소(…github.io)에 다른 게임이 있어도 그 저장 칸은 건드리지 않는다.
-// 온라인이면 항상 새 파일을 받아 오고(받은 것은 저장), 오프라인이면 저장해 둔 것을 쓴다.
-const CACHE = 'swim-english-v2', MINE = /^swim-english-/;
-const FILES = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'three.min.js'];
-const FONTS = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'];      // 글꼴은 바뀌지 않으니 한 번 받은 것을 계속 쓴다
+// 인터넷이 끊겨도 열리게 하는 서비스 워커. 온라인이면 늘 새 파일을 받고(받은 것은 저장), 아니면 저장해 둔 것을 쓴다.
+// 같은 주소(…github.io)에 다른 게임이 있어도 그 저장 칸은 건드리지 않는다.
+const CACHE = 'swim-english-c4f4c6409d', MINE = /^swim-english-/, FILES = ['./', 'manifest.webmanifest', 'icon-192.png', 'play/game.js?v=c4f4c6409d', 'play/game.css?v=c4f4c6409d'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => MINE.test(k) && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
-  const req = e.request, home = new URL(req.url).origin; if (req.method !== 'GET') return;
-  const keep = res => { if (res.ok) { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(req, copy))); } return res; }, open = () => caches.open(CACHE);
-  if (FONTS.includes(home)) { e.respondWith(open().then(c => c.match(req)).then(r => r || fetch(req).then(keep))); return; }
-  if (home !== location.origin) return;
-  const saved = () => open().then(c => c.match(req, { ignoreSearch: true }).then(r => r || (req.mode === 'navigate' ? c.match('./') : undefined)));
-  const net = fetch(req).then(keep);
-  // 와이파이가 끊긴 게 아니라 느리기만 할 때: 3초 안에 안 오면 저장해 둔 것으로 열고, 새 파일은 뒤에서 받아 다음에 쓴다
-  const slow = new Promise(ok => setTimeout(ok, 3000)).then(saved).then(r => r || net);
-  e.respondWith(Promise.race([net, slow]).catch(() => saved().then(r => r || Response.error())));
+  const q = e.request; if (q.method !== 'GET' || new URL(q.url).origin !== location.origin) return; const open = () => caches.open(CACHE), keep = r => { if (r.ok && r.status === 200) { const c = r.clone(); e.waitUntil(open().then(k => k.put(q, c))); } return r; };
+  // 이름에 판 번호(?v=)가 붙은 파일은 바뀌지 않으니 저장해 둔 것을 바로 쓴다
+  if (q.url.includes('?v=')) { e.respondWith(open().then(c => c.match(q)).then(r => r || fetch(q).then(keep))); return; }
+  e.respondWith(fetch(q).then(keep).catch(() => open().then(c => c.match(q, { ignoreSearch: true })).then(r => r || (q.mode === 'navigate' ? open().then(c => c.match('./')) : null)).then(r => r || Response.error())));
 });
