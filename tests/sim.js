@@ -2,7 +2,7 @@
 // acc·sec 대신 { a 진짜 영어 실력(1~5), read 글자 하나를 읽는 시간(초) }를 주면, 게임이 내는 문제를 실제로 받아 읽고 푼다. 문제의 난이도는 게임에서처럼 답에 따라 저절로 바뀐다(Store.d 가 있어야 한다)
 module.exports = X => {
   const { Race, MEET, TUNE, Quiz, Store, rnd, chance, pickRivals, clamp } = X;
-  const chars = q => (q.ear ? q.say : q.txt || '').length + q.opts.reduce((a, o) => a + (o.t || '').length, 0) * (q.longOpt ? .8 : .5);
+  const chars = q => (q.ear ? q.say : (q.txt || '') + (q.ask || '')).length + q.opts.reduce((a, o) => a + (o.t || '').length, 0) * (q.longOpt ? .8 : .5);
   // 실력이 a 인 아이가 문제 q 를 맞히는지. 같은 난이도라도 문제마다 조금씩 쉽거나 어렵다
   run.knows = (a, q) => chance(Quiz.hope(a, (q.rescue ? 1 : q.tier + (q.item ? .5 : 0)) + rnd(-.8, .8), q.opts.length));
   function run(meetId, legs, p, log) {

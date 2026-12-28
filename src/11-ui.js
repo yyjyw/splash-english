@@ -49,7 +49,7 @@ const ORD = ['', '1st', '2nd', '3rd', '4th', '5th', '6th'], MEDAL = ['', 'Gold',
 const myName = () => Store.d.name || NO_NAME;
 const eTag = e => e ? `<span class="e">${pic(e)}</span>` : '';
 // 누르면 읽어 주는 낱말 단추
-const speakBtn = (en, e, cls = '') => `<button data-say="${esc(en.replace(/ [↔–] /g, ', ').replace(/ — /g, ' '))}" class="${cls}">${eTag(e)}<b>${esc(en)}</b></button>`;
+const speakBtn = (en, e, cls = '') => `<button data-say="${esc(en.replace(/ [↔–] /g, ', ').replace(/ — /g, ' '))}" class="${cls}${en.length > 18 ? ' ln' : ''}">${eTag(e)}<b>${esc(en)}</b></button>`;
 
 const UI = {
   cur: 'title', turn: 0 /* 화면이나 판이 바뀐 횟수 */, q: null, dots: [], last: {}, bub: null,
@@ -229,6 +229,7 @@ const UI = {
   /* ---- 문제 카드 ---- */
   body(q) {
     if (q.type === 'says') return `<button class="q-ear" id="qEar" aria-label="Listen again">${ic('ear')}</button><div class="q-txt wait" id="qShow">${q.rescue ? 'Help! Listen!' : esc(q.head)}</div>`;
+    if (q.type === 'read') return `<div class="q-txt long"><span class="q-hint">${pic(q.hint)}</span>${esc(q.txt)}<b class="ask">${esc(q.ask)}</b></div>`;      // 짧은 이야기: 그림은 글 옆에, 물음은 따로 한 줄
     let h = ''; if (q.flag) h += `<img class="q-flag" src="${Flags.url(q.flag)}" alt="flag">`; if (q.color) h += capSvg(q.color); if (q.count) h += `<div class="q-count">${`<span>${pic(q.emo)}</span>`.repeat(q.count)}</div>`; else if (q.emo) h += `<div class="q-emo">${pic(q.emo)}</div>`;
     if (q.ear) h += `<button class="q-ear" id="qEar">${ic('ear')}Listen</button><div class="q-txt hide" id="qShow"></div>`; if (q.hint) h += `<div class="q-hint">${pic(q.hint)}</div>`;
     if (q.txt) h += q.letters ? `<div class="lets${q.txt.length > 7 ? ' many' : ''}">${[...q.txt].map(c => c === '_' ? '<span class="gap">?</span>' : `<span>${esc(c)}</span>`).join('')}</div>` : `<div class="q-txt${q.long ? ' long' : q.txt.length > 15 ? ' mid' : ''}${q.bubble ? ' bub' : ''}">${esc(q.txt).replace('___', '<span class="gap"></span>')}</div>`;
@@ -238,9 +239,9 @@ const UI = {
   ask(q, prog) {
     return new Promise(ok => {
       const n = q.opts.length, lab = q.item ? '🎁 Item' : q.rescue ? 'SOS' : prog || '', long = !!q.longOpt, S = Store.d.seen, k = 'q' + q.how, how = !(S[k] >= 2); if (how) S[k] = (S[k] || 0) + 1;      // 처음 두 번은 할 일(head)도 읽어 준다
-      $('qbox').innerHTML = `<div class="panel q${q.item ? ' item' : ''}${q.rescue ? ' rescue' : ''}${long ? ' tall' : ''}${q.type === 'says' ? ' says' : ''}" id="qc"><div class="q-head">${lab ? `<span class="lab">${lab}</span>` : ''}<b><span class="e">${q.icon}</span>${q.rescue ? 'Swim up! ' : ''}${esc(q.head)}</b>${q.say && !q.ear && Quiz.hearing ? `<button class="sq" id="qSay" aria-label="Listen" style="width:40px;height:34px;border-width:2.5px;box-shadow:none">${ic('ear')}</button>` : ''}</div><div class="q-time" id="qTime"><i></i></div><div class="q-body">${this.body(q)}</div><div class="opts n${n}${q.pics ? ' pics' : ''}${q.opts.every(o => o.e && o.t) ? ' both' : ''}${long ? ' long' : ''}${q.rows ? ' rows' : ''}">${q.opts.map((o, i) => `<button class="opt" data-i="${i}"${o.t ? '' : ` aria-label="Picture ${i + 1}"`}><kbd>${i + 1}</kbd>${eTag(o.e)}${o.t ? `<span>${esc(o.t)}</span>` : ''}</button>`).join('')}</div></div>`; 
+      $('qbox').innerHTML = `<div class="panel q${q.item ? ' item' : ''}${q.rescue ? ' rescue' : ''}${long ? ' tall' : ''}${q.type === 'says' ? ' says' : q.type === 'read' ? ' read' : q.type === 'scene' ? ' scene' : ''}" id="qc"><div class="q-head">${lab ? `<span class="lab">${lab}</span>` : ''}<b><span class="e">${q.icon}</span>${q.rescue ? 'Swim up! ' : ''}${esc(q.head)}</b>${q.say && !q.ear && Quiz.hearing ? `<button class="sq" id="qSay" aria-label="Listen" style="width:40px;height:34px;border-width:2.5px;box-shadow:none">${ic('ear')}</button>` : ''}</div><div class="q-time" id="qTime"><i></i></div><div class="q-body">${this.body(q)}</div><div class="opts n${n}${q.pics ? ' pics' : ''}${q.opts.every(o => o.e && o.t) ? ' both' : ''}${long ? ' long' : ''}${q.rows ? ' rows' : ''}">${q.opts.map((o, i) => `<button class="opt" data-i="${i}"${o.t ? '' : ` aria-label="Picture ${i + 1}"`}><kbd>${i + 1}</kbd>${eTag(o.e)}${o.t ? `<span>${esc(o.t)}</span>` : ''}</button>`).join('')}</div></div>`; 
       this.q = { q, how, t: 0, ok, done: false, grace: Quiz.readTime(q) + (how ? 1.6 : 0) }; $('qc').querySelector('.opts').onclick = e => { const b = e.target.closest('.opt'); if (b) this.answer(+b.dataset.i); }; this.fit();
-      for (const id of ['qEar', 'qSay']) if ($(id)) $(id).onclick = () => this.sayQ(); this.last.inc = undefined; this.tell(q.head + ' ' + (q.ear ? '' : q.txt || '')); this.sayQ(true);
+      for (const id of ['qEar', 'qSay']) if ($(id)) $(id).onclick = () => this.sayQ(); this.last.inc = undefined; this.tell(q.head + ' ' + (q.ear ? '' : [q.txt, q.ask].filter(Boolean).join(' '))); this.sayQ(true);
     });
   },
   // 긴 낱말이 단추를 넘치면 보기의 글자를 다 함께 줄이고, 너무 작아지면 한 줄에 하나씩 놓는다
@@ -255,7 +256,7 @@ const UI = {
   // 글이 정해진 높이를 넘치면 들어갈 때까지 글자를 줄인다(글이 나올 때 카드가 커져서 단추가 움직이지 않게)
   squeeze(e, box, H, min = 14) { let z = parseFloat(getComputedStyle(e).fontSize); while (z > min && (box.scrollHeight > H + 1 || box.scrollWidth > box.clientWidth + 1)) e.style.fontSize = --z + 'px'; },
   // 소리가 안 나오는 기기: 듣기 문제를 글자나 그림으로 보여 준다
-  showEar(q) { const s = $('qShow'); if (!s) return; if (q.type === 'says') { const H = s.parentNode.clientHeight; s.className = 'q-txt'; s.textContent = q.line; this.squeeze(s, s, H, 13); return; } s.classList.remove('hide'); if (q.pics) s.textContent = q.say; else { s.className = 'q-emo'; s.innerHTML = pic(q.ex.e); } },
+  showEar(q) { const s = $('qShow'); if (!s) return; if (q.type === 'says') { const H = s.parentNode.clientHeight; s.className = 'q-txt'; s.textContent = q.line; this.squeeze(s, s, H, 13); return; } s.className = 'q-txt' + (q.long || q.type === 'scene' || q.say.length > 26 ? ' long' : ''); if (q.pics) s.textContent = q.say; else { s.className = 'q-emo'; s.innerHTML = pic(q.ex.e); } },
   tickQ(dt) { const c = this.q; if (!c || c.done) return; c.t += dt; const u = Math.max(0, c.t - c.grace), T = $('qTime'), max = c.q.limit || TUNE.limit; if (c.q.line && !c.shown && (c.q.hintAt < 0 || u > c.q.hintAt)) { c.shown = true; this.showEar(c.q); } if (T) { T.firstChild.style.transform = `scaleX(${clamp(1 - u / max, 0, 1).toFixed(3)})`; T.className = 'q-time' + (u > TUNE.good[0] ? ' s' : u > TUNE.fast[0] ? ' g' : ''); } if (u > (c.q.trick ? Math.min(max, Math.max(c.q.wait, c.more || 0)) : max)) this.answer(-1); },
   // 「Coach says」에서는 말이 시작되자마자 누른 것은 앞 화면에서 이어 누른 것으로 보고 세지 않는다
   answer(i) { const c = this.q; if (!c || c.done || i >= c.q.opts.length || Main.hold || (i >= 0 && c.q.type === 'says' && c.t < SAYS_TUNE.early)) return; c.done = true; c.ok({ i, raw: c.t, sec: c.t < TUNE.hasty[0] ? c.t : Math.max(TUNE.hasty[0], c.t - c.grace) }); },

@@ -14,9 +14,28 @@ part('영어 문제: 보기·정답·풀이가 온전한지', () => {
     ok(q.opts.every(o => o.t || o.e), id + ' 빈 보기'); ok(q.head && q.icon && q.how && q.ex && q.ex.en, id + ' 풀이 없음'); ok(q.ex.e || q.ex.note, id + ' 뜻을 알려 줄 그림이나 풀이 없음'); ok(WordBook.art[q.ex.en] && drawn(WordBook.art[q.ex.en]), id + ' 낱말장에 붙일 그림이 없음: ' + q.ex.en + ' (02-words.js 의 MORE_ART 에 넣는다)'); ok([q.emo, q.hint, q.ex.e, ...q.opts.map(o => o.e)].every(drawn), id + ' 없는 그림 ' + JSON.stringify(q)); ok(!HAN.test(JSON.stringify(q)), id + ' 한글이 있음 ' + JSON.stringify(q)); ok(!/undefined|NaN|null/.test(JSON.stringify(q)), id + ' 깨진 글자 ' + JSON.stringify(q)); ok(q.say || q.sayAfter, id + ' 읽어 줄 말 없음'); ok(q.emo || q.hint || q.txt || q.ear || q.flag || q.color || q.count, id + ' 보여 줄 것 없음'); if (q.ear) ok(q.pics || q.ex.e, id + ' 소리가 안 나올 때 보여 줄 그림 없음');
     ok(q.opts.every(o => (o.t || '').length <= 44) && (q.txt || '').length <= 100, id + ' 너무 긴 글'); if (q.flag) ok(codes.includes(q.flag), id + ' 국기'); if (q.letters) ok((q.txt.match(/_/g) || []).length === 1 && q.txt.replace('_', q.opts[q.a].t) === q.ex.en, id + ' 글자 채우기'); if (q.pics) ok(q.opts.every(o => o.e), id + ' 그림 보기');
   }
-  for (const t of ['pic', 'word', 'hear', 'first', 'spell', 'count', 'color', 'opp', 'fill', 'rhyme', 'odd', 'reply', 'order', 'seq', 'swim', 'coach', 'flag', 'riddle', 'silly']) ok(types[t] > 5, '문제 종류 ' + t + ' 가 안 나옴');
-  Quiz.hearing = false; for (let i = 0; i < 1500; i++) ok(!Quiz.make({ tier: 1 + i % 5 }).ear, '소리가 없는데 듣기 문제가 나옴'); Quiz.hearing = true;
+  for (const t of ['pic', 'word', 'hear', 'first', 'spell', 'count', 'color', 'opp', 'fill', 'rhyme', 'odd', 'reply', 'order', 'read', 'scene', 'seq', 'swim', 'coach', 'flag', 'riddle', 'silly']) ok(types[t] > 5, '문제 종류 ' + t + ' 가 안 나옴');
+  Quiz.hearing = false; for (let i = 0; i < 1500; i++) ok(!Quiz.make({ tier: 1 + i % 5, lesson: i % 2 }).ear, '소리가 없는데 듣기 문제가 나옴'); Quiz.hearing = true;
   for (const c of 'abcdefghijklmnopqrstuvwxyz') ok((Quiz.LETTERS[c] || '').length >= 2 && !Quiz.LETTERS[c].includes(c), '헷갈리는 글자 ' + c);
+});
+
+part('문장 문제: 묶음마다 겹치지 않고, 어려운 단계일수록 많이 나오는지', () => {
+  const { FILLS, REPLIES, ORDERS, READS, SCENES, RIDDLES, SILLY } = X, B = { FILLS: [FILLS, 4], REPLIES: [REPLIES, 4], ORDERS: [ORDERS, 3], READS: [READS, 5], SCENES: [SCENES, 3], RIDDLES: [RIDDLES, 4], SILLY: [SILLY, 4] }, tok = e => e.split(' ').length;
+  for (const k in B) {
+    const [L, i] = B[k], head = L.map(r => r[0].toLowerCase().replace(/[^a-z0-9_]+/g, ' ').trim()); ok(new Set(head).size === L.length, k + ' 에 같은 문제: ' + head.filter((h, j) => head.indexOf(h) !== j)); ok(L.every((r, j) => r[i] >= 1 && r[i] <= 5 && r[i] % 1 === 0 && (!j || r[i] >= L[j - 1][i] || k === 'RIDDLES')), k + ' 의 난이도(쉬운 것부터)');
+    for (const t of [3, 4, 5]) { const n = L.filter(r => r[i] === t).length; ok(n >= (k === 'SILLY' ? 8 : 12), `${k} 의 난이도 ${t} 가 ${n}개뿐`); }
+  }
+  for (const [txt, yes, no] of FILLS) ok(txt.split('___').length === 2 && !no.includes(yes), '빈칸은 하나: ' + txt);
+  // 틀린 문장도 맞는 문장과 똑같은 낱말로만 이루어져야 한다(어순만 다르게)
+  const bag = x => x.toLowerCase().replace(/[^a-z' ]/g, '').split(' ').sort().join(' '); for (const [yes, no] of ORDERS) ok(no.every(x => x !== yes && bag(x) === bag(yes) && x.slice(-1) === yes.slice(-1)), '낱말이나 끝의 점이 다름: ' + yes);
+  for (const [txt, ask, yes, no, e, , full] of READS) { ok(/[.!”]$/.test(txt) && /\?$/.test(ask) && /[.!”]$/.test(full), '이야기와 물음의 끝: ' + txt); ok(txt.length + ask.length <= 108 && ask.length <= 32 && full.length <= 46, `너무 긴 이야기 ${txt.length + ask.length} ${full.length}: ` + txt); ok(tok(e) <= 3, '이야기 옆의 그림은 셋까지: ' + txt); ok(no.length === 2 && !no.includes(yes), '보기: ' + txt); }
+  for (const [en, yes, no] of SCENES) { const all = [yes, ...no]; ok(en.length <= 68 && /[.!?]$/.test(en), '들려줄 문장: ' + en); ok(all.every(e => drawn(e) && [...e.replace(/[ \u200d\ufe0f\u20e3]/g, '')].length <= 32), '없는 그림: ' + en); ok(all.every(e => tok(e) === 1) || all.every(e => tok(e) <= 6), '그림의 수: ' + en); ok(new Set(all).size === 3, '같은 그림: ' + en); }
+  // 하나쯤 쉬운 문제만 섞이고, 그보다 쉬운 것은 나오지 않는다
+  for (const k in B) for (let i = 0; i < 400; i++) { const [L, j] = B[k], t = 3 + i % 3, r = Quiz.one(L, j, t); ok(r[j] === t || r[j] === t - 1, `${k} ${t} 에서 난이도 ${r[j]} 가 나옴`); }
+  const SEN = ['fill', 'reply', 'order', 'read', 'scene'], ONE = ['pic', 'word', 'hear', 'first', 'count', 'color', 'odd'], D0 = Store.d; Store.d = Store.fix({}); Quiz.recent = [];
+  const mix = [1, 2, 3, 4, 5].map(t => { let a = 0, b = 0; const N = 3000; for (let i = 0; i < N; i++) { const q = Quiz.make({ tier: t, lesson: i % 2 }); if (SEN.includes(q.type) || q.how === 'clue' || q.how === 'shout') a++; else if (ONE.includes(q.type)) b++; } return [a / N, b / N]; }), p = v => (v * 100).toFixed(0) + '%';
+  ok(mix.every((m, i) => !i || (m[0] > mix[i - 1][0] && m[1] < mix[i - 1][1])), '단계마다 문장 문제는 늘고 낱말 하나짜리는 준다 ' + mix.map(m => m.map(p))); ok(mix[2][0] > .45 && mix[3][0] > .65 && mix[4][0] > .8, '문장 문제의 비율 ' + mix.map(m => p(m[0]))); ok(mix[4][1] < .03, '가장 높은 단계의 낱말 하나짜리 ' + p(mix[4][1]));
+  Store.d = D0; Quiz.recent = [];
 });
 
 part('난이도: 어떤 실력의 아이도 제자리를 찾고, 열에 여덟쯤 맞히는지', () => {
@@ -46,7 +65,7 @@ part('난이도: 고르는 문제, 읽는 시간, 예전 저장값', () => {
   for (let x = 1; x <= 5.01; x += .5) { const L = Array.from({ length: 4000 }, () => Quiz.rollTier(x)), m = avg(L), near = L.filter(t => Math.abs(t - x) < 1).length / L.length; ok(L.every(t => t >= 1 && t <= 5 && t % 1 === 0), '난이도의 범위'); ok(Math.abs(m - x) < .25, `실력 ${x} 의 문제 난이도 평균 ${m.toFixed(2)}`); ok(near > .6, `실력 ${x} 와 가까운 문제 ${(near * 100).toFixed(0)}%`); }
   // 실력이 다르면 문제도 정말 달라야 한다: 읽을 글이 길어지고, 문장으로 된 문제가 늘어난다
   { const read = [1, 2, 3, 4, 5].map(t => avg(Array.from({ length: 1500 }, () => { const q = Quiz.make({ tier: t, lesson: true }); return (q.say || q.txt || '').length + avg(q.opts.map(o => (o.t || '').length)); }))); ok(read.every((v, i) => !i || v > read[i - 1] * 1.05), '난이도마다 읽을 글의 길이 ' + read.map(v => v.toFixed(0))); }
-  for (let t = 1; t <= 5; t++) for (let i = 0; i < 600; i++) { const q = Quiz.make({ tier: t, kind: i % 4 ? 'normal' : 'item', world: true }), s = Quiz.readTime(q); ok(s >= .4 && s <= 8 && q.push >= 1 && q.push < 2.1, q.key + ` 읽는 시간 ${s} 빠르기 ${q.push}`); ok(q.tier >= 1 && q.tier <= 5, q.key + ' 난이도 ' + q.tier); }
+  for (let t = 1; t <= 5; t++) for (let i = 0; i < 600; i++) { const q = Quiz.make({ tier: t, kind: i % 4 ? 'normal' : 'item', world: true }), s = Quiz.readTime(q); ok(s >= .4 && s <= 8 && q.push >= 1 && q.push < 2.2, q.key + ` 읽는 시간 ${s} 빠르기 ${q.push}`); ok(q.tier >= 1 && q.tier <= 5, q.key + ' 난이도 ' + q.tier); }
   // 바로 앞에 나온 문제가 다시 나오지 않는지(틀린 낱말은 일부러 다시 낸다)
   for (let t = 1; t <= 5; t++) { Store.d = Store.fix({}); Quiz.recent = []; const L = []; let same = 0; for (let i = 0; i < 400; i++) { const q = Quiz.make({ tier: t, lesson: true }); if (L.slice(-20).includes(q.key)) same++; L.push(q.key); } ok(same < 6, `난이도 ${t}: 스무 문제 안에 되풀이 ${same}번`); }
   // 단계(stage)와 선수 레벨로 난이도를 정하던 예전 저장값은 그때 풀던 난이도에서 이어 간다

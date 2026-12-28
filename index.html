@@ -170,6 +170,10 @@ b, h1, h2, h3 { font-weight: 600; } h2, .bub3 b { text-wrap: balance; }
 .q-txt.bub { position: relative; padding: 9px 18px; border-radius: 20px; background: #ffe6f1; border: 2.5px solid var(--pink); font-size: 25px; } .q-txt.bub.long { font-size: 21px; }
 .q-txt.bub::after { content: ''; position: absolute; left: 26px; bottom: -11px; border: 9px solid transparent; border-top-color: var(--pink); border-bottom: 0; }
 .q-txt .gap { display: inline-block; min-width: 2.6em; height: 1em; border-bottom: 4px solid var(--red); vertical-align: -.1em; }
+/* 짧은 이야기: 그림은 글 옆에 띄우고, 물음은 따로 한 줄 */
+.q.read .q-txt { flex: 1 1 100%; display: flow-root; font-size: 20px; line-height: 1.24; text-align: left; } .read .q-hint { float: right; margin: -1px 0 3px 10px; font-size: 30px; } .read .ask { display: block; margin-top: 5px; color: var(--deep); font-weight: 700; }
+@media (min-width: 380px) and (min-height: 760px) { .q.read .q-txt { font-size: 22.5px; } .read .q-hint { font-size: 34px; } }
+.q-ear + .q-txt.long { flex: 1 1 0; min-width: 0; font-size: 19px; text-align: left; }
 .q-flag { width: 118px; border: 3px solid var(--ink); border-radius: 10px; }
 .q-cap { width: 108px; }
 .q-count { display: flex; flex-wrap: wrap; justify-content: center; max-width: 330px; font: 34px/1.15 var(--emo); gap: 1px 5px; }
@@ -179,6 +183,8 @@ b, h1, h2, h3 { font-weight: 600; } h2, .bub3 b { text-wrap: balance; }
 .opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .opts.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .opts.long { grid-template-columns: minmax(0, 1fr); gap: 7px; }
 .opt { position: relative; display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 56px; padding: 4px 10px; border: 3px solid var(--ink); border-radius: 17px; background: var(--foam); box-shadow: 0 4px 0 var(--ink); font-family: var(--en); font-weight: 600; font-size: 22px; line-height: 1.12; overflow-wrap: normal; }
+/* 문장 듣고 그림 고르기에서 그림이 여러 개일 때: 한 줄에 하나씩 */
+.opts.rows { grid-template-columns: minmax(0, 1fr); gap: 7px; } .opts.rows .opt { min-height: 50px; } .opts.rows .opt .e { font-size: 30px; } .opts.rows .sp { font-size: 1em; }
 .opt:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
 .opt .e { font: 38px/1.1 var(--emo); } .pics .opt { min-height: 76px; } .pics .opt .e { font-size: 50px; white-space: nowrap; }
 /* 그림과 낱말이 함께 있는 보기는 위아래로 쌓는다 */
@@ -289,6 +295,8 @@ b, h1, h2, h3 { font-weight: 600; } h2, .bub3 b { text-wrap: balance; }
 .cheer { display: flex; align-items: center; gap: 9px; } .cheer svg { width: 48px; height: 48px; flex: none; } .cheer p { position: relative; padding: 6px 14px; border-radius: 15px; background: #ffe6f1; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 9px; } .cheer b { font-size: 19px; line-height: 1.15; } .cheer .e { font-size: 24px; white-space: nowrap; }
 .table { display: grid; gap: 3px; font-size: 16px; line-height: 1.2; } .table div { display: grid; grid-template-columns: 34px 30px 1fr auto; gap: 8px; align-items: center; padding: 3px 11px; border-radius: 10px; background: var(--foam); } .table div.me { background: #fff3b8; outline: 2.5px solid var(--ink); } .table img { width: 28px; border-radius: 4px; border: 1.5px solid var(--ink); } .table span { font-weight: 600; }
 .words { display: flex; flex-wrap: wrap; gap: 6px; } .words button { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 3px 12px; border: 2.5px solid var(--line); border-radius: 13px; background: #fff; text-align: left; } .words b { font-size: 17.5px; line-height: 1.12; } .words .bad { border-color: #ffb3ae; background: #fff1f0; } .words .e { font-size: 24px; white-space: nowrap; }
+/* 긴 문장: 그림 옆에 글이 들어갈 자리가 좁으면 글을 아래로 내린다 */
+.words .ln { flex-wrap: wrap; } .words .ln b { flex: 1 1 140px; }
 h3 { font-size: 16px; color: var(--ink2); }
 
 /* ---- 바다 계기판 ---- */
@@ -324,6 +332,7 @@ h3 { font-size: 16px; color: var(--ink2); }
   .chap p { margin-bottom: 6px; } .beads { margin: 5px 0 8px; } .chap { padding: 9px 14px 12px; } .chap h2 { font-size: 21px; } .menu button { padding: 5px 4px 6px; }
   #title { padding: 2.5vh 16px 3vh; } .tag { margin-top: 5px; padding: 3px 14px; font-size: 15px; } .logo { font-size: 22vh; } .logo small { display: inline-block; font-size: .8em; margin: 0 0 0 .25em; }
   .q-emo { font-size: 54px; } .q-emo:only-child, .tall .q-emo:only-child { font-size: 62px; } .q-hint, .tall .q-hint:not(:only-child) { flex-basis: auto; font-size: 30px; padding: 0 6px; } .q-hint:only-child { font-size: 42px; } .card { padding: 9px 14px 11px; gap: 7px; } .card h2 { font-size: 23px; } .legs .e { font-size: 44px; } .res-h > .e { font-size: 38px; } .tips .e { font-size: 26px; } .chap > .e { font-size: 38px; } .tips { gap: 4px; } .tips > * { min-height: 0; padding: 2px 11px; font-size: 13.5px; line-height: 1.15; } .tips b { font-size: 17px; } .btn.big { min-height: 52px; font-size: 21px; border-radius: 19px; } .q-body { min-height: 50px; } .opt { min-height: 44px; } .pics .opt { min-height: 54px; } .pics .opt .e { font-size: 38px; } .both .opt { padding: 3px 6px 4px; } .both .opt .e { font-size: 30px; } .opts.long .opt { min-height: 38px; font-size: 16px; } .q-txt.mid { font-size: 22px; } .q-txt.long { font-size: 19px; }
+  .q-ear + .q-txt.long { font-size: 17px; line-height: 1.2; } .q.read .q-txt { font-size: 18.5px; } .read .q-hint { font-size: 27px; } .scene .q-ear { display: flex; align-items: center; gap: 9px; width: auto; padding: 4px 18px 4px 12px; border-radius: 17px; font-size: 17px; } .scene .q-ear .ic { width: 32px; height: 32px; } .opts.rows .opt { min-height: 44px; } .opts.rows .opt .e { font-size: 26px; }
   .say { min-height: 0; } #sheet { place-items: stretch center; padding-top: 0; } .sheet { border-radius: 0; border-top: 0; }
   #tale .dock { top: auto; left: var(--sl); right: var(--sr); width: auto; max-width: 720px; margin: 0 auto; display: block; } #tale .top { right: var(--sr); } .say .t { font-size: 22px; } .say .p { margin-top: 3px; font-size: 28px; } .say { padding: 19px 18px 10px; }
   #sea .top { right: var(--sr); }
@@ -335,7 +344,7 @@ h3 { font-size: 16px; color: var(--ink2); }
 @media (min-width: 900px) and (min-height: 561px) {
   :root { --qh: 236px; } body { font-size: 18px; }
   .top { max-width: 1100px; margin: 0 auto; } .qdock, #hud .dock { max-width: 880px; }
-  .q { display: grid; grid-template-columns: 1fr 1.25fr; grid-template-rows: auto auto 1fr; gap: 9px 20px; padding: 14px 20px 18px; } .q-head, .q-time { grid-column: 1 / -1; } .q .opts { align-content: center; } .q-emo { font-size: 104px; } .q-emo:only-child { font-size: 128px; } .q-txt { font-size: 42px; } .q-txt.mid { font-size: 32px; } .q-txt.long { font-size: 27px; } .q-hint { font-size: 60px; } .q-hint:only-child { font-size: 76px; }
+  .q { display: grid; grid-template-columns: 1fr 1.25fr; grid-template-rows: auto auto 1fr; gap: 9px 20px; padding: 14px 20px 18px; } .q-head, .q-time { grid-column: 1 / -1; } .q .opts { align-content: center; } .q-emo { font-size: 104px; } .q-emo:only-child { font-size: 128px; } .q-txt { font-size: 42px; } .q-txt.mid { font-size: 32px; } .q-txt.long { font-size: 27px; } .q.read .q-txt { font-size: 24px; } .read .q-hint { font-size: 38px; } .q-hint { font-size: 60px; } .q-hint:only-child { font-size: 76px; }
   .opt { min-height: 64px; font-size: 24px; } .fb { left: 20px; right: 20px; top: 13px; }
   .home { grid-template-columns: 1.25fr 1fr; align-items: stretch; } #lobby .dock { max-width: 900px; } .menu { grid-template-columns: 1fr; } .menu button { grid-template-columns: 40px 1fr auto; justify-items: start; align-items: center; padding: 8px 18px; font-size: 21px; gap: 10px; }
   .board { grid-template-columns: 250px minmax(0, 1fr); gap: 11px 16px; padding: 14px 16px 17px; } .board .b-top { flex-wrap: wrap; align-content: center; } .board .tiles { flex: 1 0 100%; order: 3; } .board .b-ask { flex: 1 0 100%; order: 3; } .btn.b-say { grid-column: 1 / -1; height: 66px; } .b-say b { font-size: 27px; } .wc { min-height: 54px; font-size: 22px; gap: 9px; } .said { --z: 30px; }
@@ -1016,6 +1025,7 @@ const ALIKE = [
   ['desert', 'cactus'], ['desert', 'sun'], ['desert', 'mountain'], ['volcano', 'fire'], ['candy', 'chocolate'], ['sandwich', 'hamburger'], ['sandwich', 'hot dog'],
   // 수영 낱말과 코치의 말
   ['swimmer', 'champion', 'teammate', 'swim'], ['swimmer', 'swim', 'freestyle', 'race'], ['swim', 'backstroke', 'race'], ['swim', 'breaststroke', 'race'], ['swim', 'butterfly', 'race'], ['pool', 'water', 'lane', 'swim', 'shower'], ['goggles', 'swim cap', 'swimsuit', 'fins'], ['medal', 'champion', 'world record'],
+  ['life jacket', 'kickboard', 'fins', 'swimsuit'], ['relay', 'race', 'teammate', 'swimmer'], ['diving board', 'starting block'], ['referee', 'coach', 'whistle', 'lifeguard'], ['snorkel', 'goggles'], ['locker', 'shower'],
   ['race', 'lane', 'finish line', 'starting block', 'champion'], ['stopwatch', 'world record', 'race'], ['splash', 'bubble', 'water', 'pool', 'shower'], ['coach', 'whistle'], ['swimmer', 'goggles', 'swim cap', 'coach'], ['warm-up', 'swimmer', 'lifeguard'],
   ['Go!', 'Keep going!', 'Faster!'], ['Stop!', "Don't run by the pool!", 'Watch out!', 'Slow down!'], ['Breathe!', 'Hold your breath!', 'Blow bubbles!'], ['Arms up!', 'Stretch your arms!'], ['Turn around!', 'Try again!'], ['Good job!', 'Never give up!'], ['Kick!', 'Faster!', 'Keep going!']
 ];
@@ -1074,10 +1084,20 @@ const OPPOSITES = [
   ['easy', 'difficult', '#easy', '#hard', 4],
   ['safe', 'dangerous', '#safe', '#danger', 4],
   ['thick', 'thin', '#thick', '#thin', 4],
+  ['same', 'different', '👟 👟', '👟 🧤', 4],
+  ['awake', 'asleep', '😃 ☀️', '😴 🌙', 4],
+  ['inside', 'outside', '🏠 🛏️', '🌳 ☀️', 4],
+  ['true', 'false', '✅', '❌', 4],
   ['remember', 'forget', '🤔 💡', '🤔 ❓', 5],
   ['ask', 'answer', '🙋 ❓', '🗣️ 💡', 5],
   ['buy', 'sell', '🛒 💵', '🏪 💰', 5],
-  ['above', 'below', '#above', '#below', 5]
+  ['above', 'below', '#above', '#below', 5],
+  ['arrive', 'leave', '🚌 ➡️ 🏫', '🏫 ➡️ 🚌', 5],
+  ['polite', 'rude', '🙏 😊', '😝', 5],
+  ['brave', 'afraid', '🦁 💪', '😨', 5],
+  ['expensive', 'cheap', '💎 💰💰', '🍬 💵', 5],
+  ['appear', 'disappear', '🎩 🐰', '🎩 💨', 5],
+  ['careful', 'careless', '🚶 👀', '🏃 💥', 5]
 ];
 
 /* 소리가 비슷하게 끝나는 말(라임): [낱말, 맞는 짝, 틀린 말들, 난이도] */
@@ -1121,7 +1141,7 @@ const SWIM_WORDS = [
   ['race', '#race', 'Who is the fastest? Ready, set, go!', 2],
   ['kickboard', '#board', 'Hold it with your hands and kick!', 3],
   ['fins', '#fins', 'They look like duck feet. You wear them to swim fast.', 3],
-  ['lane', '#lane', 'The pool has eight of them. Each swimmer gets one.', 3],
+  ['lane', '#lane', 'Ropes make these in the pool. Each swimmer stays in one.', 3],
   ['whistle', '#whistle', 'The coach blows it. Tweet!', 3],
   ['lifeguard', '#guard', 'This person keeps swimmers safe.', 3],
   ['shower', '🚿', 'Wash here before you swim!', 3],
@@ -1136,7 +1156,14 @@ const SWIM_WORDS = [
   ['champion', '🏆', 'This person is number one!', 4],
   ['world record', '#record', 'It is the best time in the world.', 4],
   ['teammate', '#team', 'A friend on your team.', 4],
-  ['warm-up', '#warmup', 'Do this before you swim. Stretch, stretch!', 4]
+  ['warm-up', '#warmup', 'Do this before you swim. Stretch, stretch!', 4],
+  ['diving board', '#diving', 'You bounce on the end of it and jump into deep water.', 5],
+  ['relay', '#team', 'Four swimmers take turns in this race.', 5],
+  ['referee', '#foul-yellow', 'This person shows you a card if you break a rule.', 5],
+  ['snorkel', '🤿', 'You can breathe through it while your face is in the water.', 5],
+  ['life jacket', '🦺', 'Wear it on a boat. It keeps you up if you fall in.', 5],
+  ['sunscreen', '🧴', 'Forget to put it on, and your nose will turn red!', 5],
+  ['locker', '🔐', 'Leave your clothes in it while you are swimming.', 5]
 ];
 
 /* 코치의 말: [영어, 그림, 난이도] */
@@ -1302,6 +1329,21 @@ const FILLS = [
   ["I'm ___. Can I have some water?", 'thirsty', ['hungry', 'sleepy'], '🥵 💧', 3],
   ['Take a deep ___.', 'breath', ['bread', 'brush'], '#breathe', 3],
   ['My hair is ___ after swimming.', 'wet', ['dry', 'loud'], '👧 💦', 3],
+  ['My dad ___ swim. He sinks!', "can't", ['can', 'is'], '👨 #sink', 3],
+  ['The penguin is ___ the two bears.', 'between', ['under', 'in'], '🐻 🐧 🐻', 3],
+  ["It's cold. ___ on your coat!", 'Put', ['Take', 'Go'], '🥶 🧥', 3],
+  ['There ___ a shark in my bathtub!', 'is', ['are', 'am'], '🦈 🛁', 3],
+  ['How ___ is the pool? Two meters.', 'deep', ['many', 'old'], '#deep', 3],
+  ['Coach Bean ___ a loud whistle.', 'has', ['have', 'is'], '#coach #whistle', 3],
+  ['Ducks can swim, and they ___ also fly.', 'can', ['are', 'is'], '🦆 ☁️', 3],
+  ['My cat ___ not like baths.', 'does', ['do', 'are'], '🐱 🛁 👎', 3],
+  ["It's raining. Open your ___!", 'umbrella', ['sunglasses', 'kite'], '🌧️ ❗', 3],
+  ['Help! Dad is ___!', 'sinking', ['sink', 'sinks'], '👨 #sink', 3],
+  ['___ hat is this? It is my hat.', 'Whose', ['Who', 'Where'], '👒 ❓', 3],
+  ['I brush my teeth ___ breakfast.', 'after', ['under', 'on'], '🍳 ➡️ 🦷', 3],
+  ['A spider has eight ___.', 'legs', ['leg', 'wings'], '🕷️', 3],
+  ['We ___ to school by bus.', 'go', ['goes', 'going'], '🚌 🏫', 3],
+  ['Many frogs are green, but this frog ___ blue!', 'is', ['are', 'am'], '🐸 🔵', 3],
   ["He ___ like cold water.", "doesn't", ["don't", "isn't"], '🥶 👎', 4],
   ['Yesterday I ___ to the pool.', 'went', ['go', 'goes'], '📅 #pool', 4],
   ['A whale is ___ than a shark.', 'bigger', ['big', 'biggest'], '🐳 🦈', 4],
@@ -1314,6 +1356,30 @@ const FILLS = [
   ['I swim ___ Sundays.', 'on', ['in', 'at'], '#day-1 🏊', 4],
   ['What are you ___ to do tomorrow?', 'going', ['go', 'went'], '🤔 📅', 4],
   ['How ___ is this towel? Ten dollars.', 'much', ['many', 'old'], '#towel 💵', 4],
+  ['The shark ___ my sandwich!', 'ate', ['eat', 'eating'], '🦈 🥪', 4],
+  ['Dad ___ asleep on the float.', 'fell', ['fall', 'falling'], '👨 😴 #float', 4],
+  ['This pool is ___ than my bathtub.', 'deeper', ['deep', 'deepest'], '#pool 🛁', 4],
+  ['Whose goggles are these? They are ___.', 'mine', ['my', 'me'], '🥽 🙋', 4],
+  ['There ___ a crab in my shoe yesterday!', 'was', ['is', 'were'], '🦀 👟', 4],
+  ['It was raining, ___ we took an umbrella.', 'so', ['or', 'because'], '🌧️ ☂️', 4],
+  ['Be quiet! The baby is ___.', 'sleeping', ['sleep', 'slept'], '🤫 👶', 4],
+  ['The penguin put on ___ new boots.', 'its', ["it's", 'it'], '🐧 👢', 4],
+  ['We ___ going to eat pizza after the race.', 'are', ['is', 'do'], '🏁 ➡️ 🍕', 4],
+  ['I drank ___ much pool water. Burp!', 'too', ['to', 'two'], '💧 🤢', 4],
+  ['Monkeys are good at ___ trees.', 'climbing', ['climb', 'climbs'], '🐒 🌳', 4],
+  ['A snail is ___ than a turtle.', 'slower', ['slow', 'slowest'], '🐌 🐢', 4],
+  ['___ did you put my socks?', 'Where', ['Who', 'Whose'], '🧦 ❓', 4],
+  ['I have to ___ my wet hair.', 'dry', ['drying', 'dries'], '👧 💦', 4],
+  ['Mom was a champion ___ she was young.', 'when', ['what', 'who'], '👩 🥇', 4],
+  ['Dad ate the ___ cookie. Now there are no cookies.', 'last', ['first', 'next'], '👨 🍪', 4],
+  ['The bus was late, so we ___ to the pool.', 'walked', ['walk', 'walking'], '🚌 ⏰ 🚶', 4],
+  ['The water is so cold. I ___ want to go in.', "don't", ["doesn't", 'am not'], '🥶 🏊', 4],
+  ['My sister and I love swimming. ___ go every day.', 'We', ['They', 'She'], '👧 👧 🏊', 4],
+  ["The ducks are hungry. Let's feed ___.", 'them', ['they', 'it'], '🦆 🦆 🌽', 4],
+  ['The ice cream was ___, so I ate it fast.', 'melting', ['melt', 'melts'], '🍦 ☀️', 4],
+  ['Swimming ___ my favorite sport.', 'is', ['are', 'am'], '🏊 ❤️', 4],
+  ['I can float ___ than Dad.', 'longer', ['long', 'longest'], '#float ⏱️', 4],
+  ['We ___ a whale last summer. It was huge!', 'saw', ['see', 'seen'], '🐳 😮', 4],
   ['She ___ ten laps yesterday.', 'swam', ['swim', 'swims'], '🏊‍♀️ 📅', 5],
   ['I enjoy ___.', 'swimming', ['swim', 'to swim'], '🏊 😄', 5],
   ['Have you ever ___ with dolphins?', 'swum', ['swam', 'swim'], '🏊 🐬', 5],
@@ -1321,7 +1387,39 @@ const FILLS = [
   ['I want ___ a world champion.', 'to be', ['be', 'being'], '🏆 🌍', 5],
   ['The water was ___ cold that I screamed.', 'so', ['very', 'too'], '🥶 😱', 5],
   ['The boy ___ is diving is my brother.', 'who', ['which', 'what'], '#diving', 5],
-  ['The race was ___ by a turtle!', 'won', ['win', 'wins'], '🐢 🥇', 5]
+  ['The race was ___ by a turtle!', 'won', ['win', 'wins'], '🐢 🥇', 5],
+  ['The duck is ___ heavy that the boat is sinking!', 'so', ['very', 'too'], '🦆 ⛵ #sink', 5],
+  ['This is the boat ___ my dad made.', 'that', ['who', 'what'], '⛵ 👨 🔨', 5],
+  ['I have ___ seen a cat in a swim cap.', 'never', ['ever', 'yet'], '🐱 #cap-red', 5],
+  ['The cake ___ eaten by a hungry duck.', 'was', ['did', 'has'], '🎂 🦆', 5],
+  ['If I were a fish, I ___ never need a towel.', 'would', ['am', 'have'], '🐟 #towel', 5],
+  ['Dad is ___ tired to swim one more lap.', 'too', ['so', 'very'], '👨 😫', 5],
+  ['I have had this towel ___ three years.', 'for', ['since', 'from'], '#towel 📅', 5],
+  ['You can swim, ___ you?', "can't", ["don't", "aren't"], '🏊 ❓', 5],
+  ['That whale is as ___ as a bus!', 'long', ['longer', 'longest'], '🐳 🚌', 5],
+  ['I was ___ when the shark smiled at me.', 'surprised', ['surprising', 'surprise'], '🦈 😁', 5],
+  ['Mom told me ___ on the wet floor.', 'not to run', ["don't run", 'not running'], '👩 #norun', 5],
+  ['Do you know ___?', 'where Dad is', ['where is Dad', 'Dad is where'], '👨 ❓', 5],
+  ['Mr. Otter ___ me how to float on my back.', 'taught', ['teach', 'teached'], '🦦 #back', 5],
+  ['I have already ___ my goggles twice.', 'lost', ['lose', 'losing'], '🥽 ❓', 5],
+  ['___ she was tired, she kept swimming.', 'Although', ['Because', 'So'], '😫 🏊‍♀️', 5],
+  ['The bigger the splash, the ___ we laugh.', 'louder', ['loud', 'loudest'], '💦 😆', 5],
+  ['I used ___ afraid of deep water.', 'to be', ['be', 'being'], '#deep 😨', 5],
+  ['Only one of the puppies ___ a snorkel.', 'has', ['have', 'having'], '🐶 🤿', 5],
+  ["It's a secret. Don't tell ___!", 'anyone', ['no one', 'nobody'], '🤫', 5],
+  ['Neither my dad ___ my cat can swim.', 'nor', ['and', 'but'], '👨 🐱 #sink', 5],
+  ['What would you do ___ you met a mermaid?', 'if', ['so', 'but'], '🧜‍♀️ ❓', 5],
+  ['It took me a week ___ how to float.', 'to learn', ['learn', 'learned'], '📅 #float', 5],
+  ['The puppy ___ cap is red won the race.', 'whose', ['who', 'which'], '🐶 #cap-red 🥇', 5],
+  ['Mom makes me ___ my teeth every night.', 'brush', ['to brush', 'brushing'], '👩 🦷', 5],
+  ['The medal that Mom won ___ made of gold.', 'is', ['are', 'has'], '👩 🥇', 5],
+  ['I have been swimming ___ I was four.', 'since', ['for', 'during'], '🏊 4️⃣', 5],
+  ["I'd rather swim ___ do my homework.", 'than', ['then', 'that'], '🏊 📚', 5],
+  ['A giraffe has a ___ longer neck than a horse.', 'much', ['very', 'many'], '🦒 🐴', 5],
+  ['Nobody ___ where the whistle is.', 'knows', ['know', 'knowing'], '#whistle ❓', 5],
+  ['How long does it ___ to swim one lap?', 'take', ['takes', 'taking'], '🏊 ⏱️', 5],
+  ["Let's wait inside ___ the rain stops.", 'until', ['during', 'from'], '🌧️ ⏳', 5],
+  ["You'd better ___ a coat. It's snowing!", 'wear', ['wearing', 'to wear'], '❄️ 🧥', 5]
 ];
 
 /* 알맞은 대답: [들은 말, 맞는 대답, 틀린 대답들, 그림, 난이도] */
@@ -1341,29 +1439,225 @@ const REPLIES = [
   ['Is this your towel?', 'Yes, it is.', ['Yes, I do.', 'Yes, I can.'], '#towel ❓', 3],
   ['Can you help me?', 'Sure!', ["You're welcome.", "I'm from Busan."], '🙏', 3],
   ['Are you okay?', "Yes, I'm okay.", ['Yes, I can.', 'Yes, it is.'], '🤕 ❓', 3],
+  ['Whose towel is this?', "It's mine.", ["It's Monday.", "It's raining."], '#towel ❓', 3],
+  ["Let's play in the pool!", 'Good idea!', ['Good night!', "It's my name."], '#pool 🎉', 3],
+  ['May I sit here?', 'Sure, go ahead.', ['It is a chair.', "I'm ten."], '🪑 ❓', 3],
+  ['Who is that girl?', "She's my sister.", ["She's sleepy.", "It's my bag."], '👧 ❓', 3],
+  ['How much is this ice cream?', "It's two dollars.", ["It's two o'clock.", "It's very cold."], '🍦 💵', 3],
+  ['Where is my whistle?', "It's under the chair.", ["It's very loud.", "It's three o'clock."], '#whistle ❓', 3],
+  ['Would you like some cake?', 'Yes, please.', ['Yes, I am.', "You're welcome."], '🍰 ❓', 3],
+  ["I can't find my goggles!", "Look! They're on your head.", ['Look! They are hungry.', 'Yes, I can see you.'], '🥽 ❓', 3],
+  ['How do you go to school?', 'By bus.', ['At eight.', 'In my bag.'], '🏫 ❓', 3],
   ['What are you doing?', "I'm swimming.", ["I'm a student.", "I'm ten."], '🏊 ❓', 4],
   ['What do you want to be?', 'I want to be a swimmer.', ['I want some water.', 'I am swimming.'], '💭 ❓', 4],
   ['Which do you like better, cats or dogs?', 'I like dogs better.', ['Yes, I do.', 'They are dogs.'], '🐱 🐶', 4],
+  ['Why are you all wet?', 'I fell into the pool.', ['At the pool.', 'In the morning.'], '💦 ❓', 4],
+  ['What did you eat for lunch?', 'I ate noodles.', ['I eat at noon.', 'I will eat pizza.'], '🍽️ ❓', 4],
+  ["What's wrong?", 'I have a headache.', ['I have a brother.', "That's right."], '🤕 ❓', 4],
+  ['When does the race start?', 'At ten thirty.', ['At the town pool.', 'For ten minutes.'], '#race ⏰', 4],
+  ['Who won the race?', 'The turtle did!', ['The turtle is.', "It's a long race."], '🏁 ❓', 4],
+  ['I lost the race.', "Don't worry. Try again!", ['Congratulations!', "You're welcome."], '😢 🏁', 4],
+  ['I won a gold medal!', 'Congratulations!', ["That's too bad.", 'No, thank you.'], '🥇 🎉', 4],
+  ['Could you close the door, please?', 'Of course.', ['Yes, it was.', "It's a door."], '🚪 🙏', 4],
+  ['What are you going to do this weekend?', "I'm going to go camping.", ['I went camping.', 'I was camping.'], '⛺ 📅', 4],
+  ['How was the movie?', 'It was really funny.', ['It was yesterday.', 'I like popcorn.'], '🎬 ❓', 4],
+  ["It's raining! What should we do?", "Let's stay inside.", ['It was sunny.', "No, we shouldn't."], '🌧️ ❓', 4],
+  ['Which is faster, a snail or a shark?', 'A shark is.', ['Yes, it is.', 'They are faster.'], '🐌 🦈', 4],
+  ['Did you brush your teeth?', 'Not yet, Mom.', ['Yes, I do.', "No, I'm not."], '🦷 ❓', 4],
+  ["I'm afraid of deep water.", "Don't worry. I'll help you.", ["You're welcome.", 'Yes, please.'], '#deep 😨', 4],
+  ['Excuse me. Where is the bathroom?', 'Go straight and turn left.', ['Take a bath.', "It's very clean."], '🚻 ❓', 4],
+  ['How do you spell “whale”?', 'W-H-A-L-E.', ['It lives in the sea.', 'Very loudly.'], '🐳 ✏️', 4],
   ['How often do you swim?', 'Twice a week.', ['At the pool.', 'With my dad.'], '🏊 📅', 5],
-  ['What did you do yesterday?', 'I went to the beach.', ['I will go to the beach.', 'I go to the beach.'], '🏖️ ❓', 5]
+  ['What did you do yesterday?', 'I went to the beach.', ['I will go to the beach.', 'I go to the beach.'], '🏖️ ❓', 5],
+  ['Have you ever been to Jeju Island?', 'Yes, twice.', ['Yes, I do.', "No, I wasn't."], '🏝️ ❓', 5],
+  ['How long have you been swimming?', 'For three years.', ['Three meters.', 'Last Sunday.'], '🏊 ⏳', 5],
+  ['What would you do if you met a shark?', "I'd swim away fast!", ['I swam away fast.', 'It was a big shark.'], '🦈 😱', 5],
+  ["It's hot. Would you mind opening the window?", 'Not at all.', ['Yes, I am.', "It's a window."], '🥵 💨', 5],
+  ["I haven't seen Dad today. Have you?", "No, I haven't.", ["No, I don't.", 'Yes, I am.'], '👨 ❓', 5],
+  ["You look tired. What's the matter?", "I couldn't sleep last night.", ['I always sleep well.', "I'm looking at you."], '🥱 ❓', 5],
+  ["I've never tried ice skating.", "Me neither. Let's try it!", ['Me, too. I do it every day!', 'Yes, it was ice.'], '⛸️ ❓', 5],
+  ['Would you rather be a bird or a fish?', "I'd rather be a fish.", ['Yes, I would.', 'A fish can swim.'], '🐦 🐟', 5],
+  ['How far is it to the beach?', "It's about two kilometers.", ["It's about two o'clock.", "It's about the sea."], '🏖️ ❓', 5],
+  ["I've finished my homework, Mom!", 'Great! Now you can play.', ['Great! Start it now.', 'Yes, I finish it.'], '📚 ✅', 5],
+  ['What were you doing when it started to rain?', 'I was walking my dog.', ['I will walk my dog.', 'It rained a lot.'], '🌧️ ❓', 5],
+  ['If you could fly, where would you go?', "I'd go to the moon!", ['I went to the moon.', 'By airplane.'], '🦸 ❓', 5],
+  ['Why did the race start so late?', 'Because Dad lost his cap.', ['At three thirty.', 'So the race was late.'], '#race ⏰', 5],
+  ["Don't you like swimming?", 'Yes, I do. I love it!', ['No, I do. I love it!', "Yes, I don't."], '🏊 ❓', 5],
+  ["You didn't eat my cookie, did you?", "No, I didn't!", ["Yes, I didn't!", 'No, I did!'], '🍪 ❓', 5],
+  ['What time should we meet?', "How about three o'clock?", ['We met at three.', 'About three meters.'], '⏰ 🤝', 5],
+  ['Do you know how deep it is?', "Yes. It's two meters deep.", ["Yes. It's two years old.", 'Yes. I know you.'], '#deep ❓', 5],
+  ['Can you tell me where the pool is?', "Sure. It's next to the school.", ["Sure. It's very cold.", 'Sure. The pool is.'], '#pool ❓', 5]
 ];
 
 /* 어순: [맞는 문장, 틀린 문장들, 그림, 난이도] */
 const ORDERS = [
   ['I can swim fast.', ['I swim can fast.', 'Fast I swim can.'], '🏊 💨', 3],
-  ['She is my coach.', ['She my is coach.', 'My coach she is my.'], '#coach', 3],
+  ['She is my coach.', ['She my is coach.', 'She is coach my.'], '#coach', 3],
   ["Let's go swimming!", ["Let's swimming go!", "Go let's swimming!"], '🏊 🎉', 3],
   ['I like red apples.', ['I red apples like.', 'I red like apples.'], '🍎 ❤️', 3],
   ['What is your name?', ['What your is name?', 'Your what name is?'], '🐶 ❓', 3],
+  ['Ducks can swim and fly.', ['Ducks swim can and fly.', 'Can ducks and swim fly.'], '🦆 🌊 ☁️', 3],
+  ['This is my new cap.', ['This my is new cap.', 'This is new my cap.'], '#cap-blue ✨', 3],
+  ['The cat is under the table.', ['The cat under is the table.', 'The is cat under the table.'], '#under', 3],
+  ['Dad has a big nose.', ['Dad has a nose big.', 'Dad a big nose has.'], '👨 👃', 3],
+  ['Are you ready to swim?', ['You are ready swim to?', 'Are ready you to swim?'], '🏊 ❓', 3],
+  ["I don't like cold water.", ["I like don't cold water.", "I don't cold water like."], '🥶 💧 👎', 3],
+  ['There are three frogs.', ['There three frogs are.', 'Three there are frogs.'], '🐸 🐸 🐸', 3],
+  ['The dog is eating my sock!', ['The dog eating is my sock!', 'The dog is my sock eating!'], '🐶 🧦', 3],
+  ['What do you see?', ['What you do see?', 'What see do you?'], '👀 ❓', 3],
+  ['Please open the door.', ['Please the door open.', 'Open please door the.'], '🚪 🙏', 3],
+  ['It is time for bed.', ['It time is for bed.', 'It is for time bed.'], '🛏️ ⏰', 3],
+  ['She can jump very high.', ['She jump can very high.', 'She can very high jump.'], '👧 ⬆️', 3],
   ['The water is very cold.', ['The water very is cold.', 'Very the water cold is.'], '💧 🥶', 4],
   ['Do you have a towel?', ['You do have towel a?', 'Have do you a towel?'], '#towel ❓', 4],
   ['Where is the swimming pool?', ['Where the swimming pool is?', 'The where is swimming pool?'], '#pool ❓', 4],
   ['My brother has a big dog.', ['My brother has a dog big.', 'My has brother a big dog.'], '👦 🐕', 4],
   ['I want to be a swimmer.', ['I want be to a swimmer.', 'I to want be a swimmer.'], '💭 #swimmer', 4],
+  ['I saw a whale in my dream.', ['I a whale saw in my dream.', 'I saw in dream my a whale.'], '🐳 💭', 4],
+  ['My dog is bigger than my cat.', ['My dog bigger is than my cat.', 'My dog is than bigger my cat.'], '🐶 🐱', 4],
+  ['What time does the pool open?', ['What time the pool does open?', 'What does time the pool open?'], '#pool ⏰', 4],
+  ['We went to the beach yesterday.', ['We to the beach went yesterday.', 'We went beach to the yesterday.'], '🏖️ 📅', 4],
+  ['Can you show me your medal?', ['Can you me show your medal?', 'Can show you me your medal?'], '🥇 👀', 4],
+  ['I always wear a swim cap.', ['I wear always a swim cap.', 'I a swim cap always wear.'], '#cap-red 👍', 4],
+  ['There is a frog in my bag!', ['There a frog is in my bag!', 'There is in my bag frog a!'], '🐸 🎒', 4],
+  ['How many fish did you catch?', ['How many fish you did catch?', 'How many did you fish catch?'], '🎣 ❓', 4],
+  ['Do not feed the hungry shark!', ['Do not the hungry shark feed!', 'Feed do not the hungry shark!'], '🦈 ❌', 4],
+  ['Mom is going to make pancakes.', ['Mom going is to make pancakes.', 'Mom is to going make pancakes.'], '👩 🥞', 4],
+  ['Why is the baby laughing?', ['Why the baby is laughing?', 'Why laughing is the baby?'], '👶 😆', 4],
+  ['Bean never wakes up late.', ['Bean wakes never up late.', 'Never Bean wakes up late.'], '⏰ #coach', 4],
+  ['She put the towel in her bag.', ['She the towel put in her bag.', 'She put in the towel her bag.'], '#towel 👜', 4],
+  ['You should drink more water.', ['You drink should more water.', 'You should more water drink.'], '💧 👍', 4],
+  ['My mom is a very good swimmer.', ['My mom is a good very swimmer.', 'My mom a very good swimmer is.'], '👩 🏊‍♀️', 4],
   ['How fast can a dolphin swim?', ['How can a dolphin fast swim?', 'How fast a dolphin can swim?'], '🐬 💨', 5],
-  ['He gave me a gold medal.', ['He gave a gold medal me.', 'He me gave a gold medal.'], '🎁 🥇', 5]
+  ['He gave me a gold medal.', ['He gave a gold medal me.', 'He me gave a gold medal.'], '🎁 🥇', 5],
+  ['Tell me what you want to eat.', ['Tell me what want you to eat.', 'Tell what me you want to eat.'], '🍽️ ❓', 5],
+  ['I know where the whistle is.', ['I know where is the whistle.', 'I know the whistle is where.'], '#whistle 💡', 5],
+  ['This is the best day of my life!', ['This is the day best of my life!', 'This the best is day of my life!'], '☀️ 🎉', 5],
+  ['It was so dark that I could not see.', ['It was dark so that I not could see.', 'It was so that dark I could not see.'], '🌑 👀', 5],
+  ['The soup is too hot to eat.', ['The soup is hot too to eat.', 'The soup too hot is to eat.'], '🍲 🔥', 5],
+  ['I have never seen a blue dog.', ['I have seen never a blue dog.', 'Never I have a blue dog seen.'], '🐶 🔵', 5],
+  ['He is not as strong as a bear.', ['He is as not strong as a bear.', 'He is not strong as as a bear.'], '💪 🐻', 5],
+  ['The man who lives next door is a cook.', ['The man lives who next door is a cook.', 'The man who next door lives is a cook.'], '🏠 👨‍🍳', 5],
+  ['If you are late, the bus will leave.', ['If you late are, the bus will leave.', 'If you are late, the bus leave will.'], '⏰ 🚌', 5],
+  ['Mom asked me to wash the dishes.', ['Mom asked to me wash the dishes.', 'Mom me asked to wash the dishes.'], '👩 🍽️', 5],
+  ['The cookies were eaten by a mouse.', ['The cookies eaten were by a mouse.', 'The cookies were by eaten a mouse.'], '🍪 🐭', 5],
+  ['I do not know how to whistle.', ['I do not know to how whistle.', 'I know not how do to whistle.'], '#whistle ❓', 5],
+  ['How long does it take to get there?', ['How long it does take to get there?', 'How long does take it to get there?'], '🚗 ⏳', 5],
+  ['I wish I could breathe underwater.', ['I wish could I breathe underwater.', 'I wish I breathe could underwater.'], '🌊 💭', 5],
+  ['She is the girl who won the race.', ['She is the girl won who the race.', 'She is who the girl won the race.'], '👧 🥇', 5],
+  ['Let me know when you get home.', ['Let know me when you get home.', 'Let me know when get you home.'], '🏠 📱', 5],
+  ['The more I practice, the faster I swim.', ['The more I practice, I swim the faster.', 'The I practice more, the I swim faster.'], '🏊 💨', 5],
+  ["I'm looking forward to the race.", ["I'm looking the race forward to.", "I'm forward looking to the race."], '🏁 😄', 5]
 ];
 
+/* 짧은 이야기를 읽고(듣고) 물음에 답하기: [이야기, 물음, 답, [틀린 답 둘], 그림, 난이도, 답을 넣은 온전한 문장]
+   틀린 답은 되도록 이야기에 나온 말로 쓴다. 낱말 하나만 알아보고는 맞힐 수 없게 하려는 것이다. 이야기와 물음을 더해 108자까지 */
+const READS = [
+  ['Haru has five fish. Two fish swim away.', 'How many fish are left?', 'Three', ['Five', 'Two'], '🐟 ❓', 3, 'Three fish are left.'],
+  ['The cat is on the bed. The dog is under the bed.', 'Who is on the bed?', 'The cat', ['The dog', 'The mouse'], '🛏️ ❓', 3, 'The cat is on the bed.'],
+  ['Dad has a red cap. Mom has a blue cap.', 'Whose cap is blue?', "Mom's", ["Dad's", "Bean's"], '#cap-red #cap-blue', 3, "Mom's cap is blue."],
+  ['Today is Monday. Swim class is tomorrow.', 'When is swim class?', 'On Tuesday', ['On Monday', 'On Sunday'], '📅 🏊', 3, 'Swim class is on Tuesday.'],
+  ["My pet is green. It can jump, but it can't bark.", 'What is my pet?', 'A frog', ['A dog', 'A turtle'], '🟢 ❓', 3, 'My pet is a frog.'],
+  ['Bean is hungry. There is no pizza, but there are noodles.', 'What can Bean eat?', 'Noodles', ['Pizza', 'Cake'], '🍽️ ❓', 3, 'Bean can eat noodles.'],
+  ['The snail leaves at one. The rabbit leaves at two.', 'Who leaves first?', 'The snail', ['The rabbit', 'The turtle'], '🐌 🐰 ⏰', 3, 'The snail leaves first.'],
+  ["Dad wants to swim, but he can't find his goggles.", 'What does Dad need?', 'His goggles', ['His bed', 'A spoon'], '👨 🏊 ❓', 3, 'Dad needs his goggles.'],
+  ["There are six ducks. One duck can't swim.", 'How many ducks can swim?', 'Five', ['Six', 'One'], '🦆 🌊 ❓', 3, 'Five ducks can swim.'],
+  ['The baby is sleeping. Dad starts to sing.', 'What does Mom say?', '“Shh! Be quiet!”', ['“Sing louder!”', '“Good morning!”'], '👶 😴 🎤', 3, 'Mom says, “Shh! Be quiet!”'],
+  ['It is very hot. My ice cream is in the sun.', 'What will happen?', 'It will melt.', ['It will sing.', 'It will freeze.'], '🍦 ☀️', 3, 'The ice cream will melt.'],
+  ['Dad has big shoes. Bean has small shoes. I see a tiny shoe.', 'Whose shoe is it?', "Bean's", ["Dad's", "The fish's"], '👟 ❓', 3, "It is Bean's shoe."],
+  ['Bean looked in her bag for her whistle, but it was around her neck!', 'Where was the whistle?', 'Around her neck', ['In her bag', 'In the pool'], '#whistle ❓', 4, "The whistle was around Bean's neck."],
+  ['Mom is taller than Dad. Bean is shorter than Dad.', 'Who is the tallest?', 'Mom', ['Dad', 'Bean'], '📏 ❓', 4, 'Mom is the tallest.'],
+  ['The pool opens at nine. It is only eight now.', 'Can we swim now?', "No. It isn't open yet.", ['Yes. It is open now.', 'No. It closed at eight.'], '#pool 🕗', 4, "The pool isn't open yet."],
+  ['Max swam two laps in the morning and three laps at night.', 'How many laps did Max swim?', 'Five', ['Two', 'Three'], '🏊 ☀️ 🌙', 4, 'Max swam five laps.'],
+  ['The turtle came in third. The rabbit came in fourth.', 'Who was faster?', 'The turtle', ['The rabbit', 'The snail'], '🐢 🐰 🏁', 4, 'The turtle was faster.'],
+  ['Yesterday was Sunday. Today Dad has to go to work. Poor Dad!', 'What day is it today?', 'Monday', ['Sunday', 'Saturday'], '📅 👨 😫', 4, 'It is Monday today.'],
+  ['Haru bought a hat for five dollars and socks for two dollars.', 'How much did Haru spend?', 'Seven dollars', ['Five dollars', 'Three dollars'], '👒 🧦 💵', 4, 'Haru spent seven dollars.'],
+  ["A seagull took Dad's sandwich, so Dad ate Mom's lunch.", 'What did the seagull take?', "Dad's sandwich", ["Mom's lunch", "Dad's shoe"], '🐦 🥪', 4, "The seagull took Dad's sandwich."],
+  ['Mr. Otter had ten shells. He gave four to Bean.', 'How many does he have now?', 'Six', ['Four', 'Ten'], '🦦 🐚', 4, 'He has six shells now.'],
+  ['Nobody could find Dad. Then they heard snoring under the towels.', 'Where was Dad?', 'Under the towels', ['In the pool', 'At work'], '👨 ❓', 4, 'Dad was under the towels.'],
+  ['Bean said, “No running!” Dad ran anyway, and he slipped.', 'Why did Dad fall?', 'Because he ran.', ['Because he swam.', 'Because he was late.'], '👨 #norun', 4, 'Dad fell because he ran.'],
+  ['The frog can jump two meters. The rabbit can jump three meters.', 'Who can jump farther?', 'The rabbit', ['The frog', 'The snail'], '🐸 🐰', 4, 'The rabbit can jump farther.'],
+  ["I have a spelling test tomorrow, so I can't play today.", 'What will I do today?', 'Study spelling', ['Play outside', 'Take the test'], '✏️ 📚', 4, 'I will study spelling today.'],
+  ['Mom likes tea. Dad likes milk. Bean likes what Dad likes.', 'What does Bean like?', 'Milk', ['Tea', 'Juice'], '🍵 🥛 ❓', 4, 'Bean likes milk.'],
+  ['Dad swam after Mom. Bean swam before Mom.', 'Who swam first?', 'Bean', ['Mom', 'Dad'], '🏊 ❓', 4, 'Bean swam first.'],
+  ['I wore two coats, but I was still cold. There was snow on my nose!', 'What season was it?', 'Winter', ['Summer', 'Spring'], '🧥 🧥 🥶', 4, 'It was winter.'],
+  ['If Dad wins, we will eat cake. If Mom wins, we will eat noodles. Mom won!', 'What will we eat?', 'Noodles', ['Cake', 'Pizza'], '🍽️ ❓', 5, 'We will eat noodles.'],
+  ['Five puppies came to class. Everyone except Max had a towel.', 'How many towels were there?', 'Four', ['Five', 'One'], '🐶 #towel', 5, 'There were four towels.'],
+  ['Dad practiced hard, but on race day his cap was over his eyes.', 'Why did he swim the wrong way?', "He couldn't see.", ['He was too fast.', "He didn't practice."], '👨 🏊 🔄', 5, "Dad couldn't see because of his cap."],
+  ['The sign says, “No food in the pool.” Dad is floating with a hot dog.', 'Is Dad following the rule?', "No, he isn't.", ['Yes, he is.', "No, he doesn't."], '👨 🌭 #pool', 5, "Dad isn't following the rule."],
+  ['“I am not sleepy at all,” said Bean. Two minutes later, she was snoring.', 'Was Bean sleepy?', 'Yes, she was.', ["No, she wasn't.", 'Yes, she did.'], '#coach 😴', 5, 'Bean was very sleepy.'],
+  ['Max yelled, “Cookie!” Haru said, “Cookie, please.” Mom gave it to the polite one.', 'Who got the cookie?', 'Haru', ['Max', 'Mom'], '🍪 ❓', 5, 'Haru got the cookie.'],
+  ['Mom hid the cookies behind the broccoli because Dad never looks there.', 'Does Dad like broccoli?', "No, he doesn't.", ['Yes, he does.', "No, he isn't."], '🍪 🥦', 5, "Dad doesn't like broccoli."],
+  ['“Close your mouth underwater!” said Bean. But Dad laughed.', 'What happened to Dad?', 'He drank pool water.', ['He won the race.', 'He grew a tail.'], '👨 😆 🌊', 5, 'Dad drank a lot of pool water.'],
+  ['The octopus has a spoon in every arm except one.', 'How many spoons does it have?', 'Seven', ['Eight', 'One'], '🐙 🥄', 5, 'The octopus has seven spoons.'],
+  ['My umbrella broke, so I put a big leaf on my head. I still got wet!', 'What was the weather like?', 'It was raining.', ['It was sunny.', 'It was hot.'], '🍃 ❓', 5, 'It was raining that day.'],
+  ['Nobody clapped when the shark won. Everyone had already run away!', 'Why was it so quiet?', 'Nobody was there.', ['Everyone was asleep.', 'The shark lost.'], '🦈 🏆 🤫', 5, 'It was quiet because nobody was there.'],
+  ['“I can float for a minute!” said Dad. He sank after five seconds.', 'Was Dad right?', "No, he wasn't.", ['Yes, he was.', "No, he didn't."], '👨 #float ⏱️', 5, "Dad couldn't float for a minute."],
+  ['Red makes rain, and blue makes snow. I want to build a snowman.', 'Which button should I press?', 'The blue one', ['The red one', 'Neither one'], '🔴 🔵 ⛄', 5, 'I should press the blue button.'],
+  ["Dad kicked and kicked, but he didn't move. He was still holding the wall!", 'What should Dad do?', 'Let go of the wall', ['Kick harder', 'Take a shower'], '👨 #kick 🧱', 5, 'Dad should let go of the wall.'],
+  ['The bus left at three. Dad got to the bus stop at ten past three.', 'What happened?', 'Dad missed the bus.', ['Dad drove the bus.', 'Dad was early.'], '🚌 👨 ⏰', 5, 'Dad was late, so he missed the bus.'],
+  ['It snowed all night. In the morning, the car looked like a big white cake.', 'What was on the car?', 'Snow', ['A cake', 'Sugar'], '🚗 ❓', 5, 'There was snow on the car.'],
+  ['Haru has as many shells as Mom and Dad together. They have three each.', 'How many shells does Haru have?', 'Six', ['Three', 'Nine'], '🐚 ❓', 5, 'Haru has six shells.'],
+  ['The rabbit was winning, but it stopped to wave. Then the turtle passed it.', 'Who is in front now?', 'The turtle', ['The rabbit', 'Nobody'], '🐢 🐰 🏁', 5, 'The turtle is in front now.']
+];
+/* 문장을 끝까지 듣고 그림 고르기: [들려줄 문장, 맞는 그림, [틀린 그림 둘], 난이도]
+   틀린 그림은 문장의 반쪽만 맞게 한다. 그림이 여러 개면(띄어 쓰면) 한 줄에 하나씩 놓이고, 붙여 쓴 것은 한 덩어리로 보인다. ➡️ 는 '그다음에', 길 찾기에서는 '오른쪽' */
+const SCENES = [
+  ["It has wings, but it can't fly.", '🐧', ['🦅', '🐰'], 3],
+  ['You wear them on your hands, not on your feet.', '🧤', ['🧦', '👓'], 3],
+  ['It has four legs, but it is not an animal.', '🪑', ['🐴', '🚲'], 3],
+  ['You can eat it, and it is very cold.', '🍦', ['⛄', '🍕'], 3],
+  ['It is small, and it carries its house.', '🐌', ['🐭', '🏠'], 3],
+  ['It lives in the sea, but it is not a fish.', '🦀', ['🐟', '🐱'], 3],
+  ['You open it when it rains.', '☂️', ['🚪', '🎁'], 3],
+  ['It comes after seven and before nine.', '8️⃣', ['7️⃣', '9️⃣'], 3],
+  ['There are three cats and one dog.', '🐱 🐱 🐱 🐶', ['🐱 🐶 🐶 🐶', '🐱 🐱 🐶 🐶'], 3],
+  ['Dad wants two hot dogs and one glass of milk.', '🌭 🌭 🥛', ['🌭 🥛 🥛', '🌭 🌭 🌭'], 3],
+  ['It is raining, but the girl is happy.', '🌧️ 👧 😊', ['🌧️ 👧 😢', '☀️ 👧 😊'], 3],
+  ['First, wash your hands. Then, eat.', '🧼 ➡️ 🍽️', ['🍽️ ➡️ 🧼', '🧼 ➡️ 😴'], 3],
+  ['Turn left, and then go straight.', '⬅️ ⬆️', ['⬆️ ⬅️', '➡️ ⬆️'], 3],
+  ["I like milk, but I don't like carrots.", '🥛😋 🥕🤢', ['🥛🤢 🥕😋', '🥛😋 🥕😋'], 3],
+  ["I have a cat, but I don't have a dog.", '🐱✅ 🐶❌', ['🐱❌ 🐶✅', '🐱✅ 🐶✅'], 3],
+  ['Mom is wearing a red cap, and Dad is wearing a blue cap.', '👩 #cap-red 👨 #cap-blue', ['👩 #cap-blue 👨 #cap-red', '👩 #cap-red 👨 #cap-red'], 3],
+  ['It sleeps in the day and flies at night.', '🦇', ['🦅', '🐻'], 4],
+  ['It is bigger than a dog but smaller than an elephant.', '🐴', ['🐭', '🐳'], 4],
+  ['It is bigger than six but smaller than eight.', '7️⃣', ['5️⃣', '9️⃣'], 4],
+  ['It is half past three.', '🕞', ['🕒', '🕡'], 4],
+  ['This person grows fruit and vegetables.', '👨‍🌾', ['👨‍🍳', '👨‍⚕️'], 4],
+  ['You use it to see things that are very far away.', '🔭', ['🔨', '🕯️'], 4],
+  ['I ate breakfast, and then I brushed my teeth.', '🍳 ➡️ 🦷', ['🦷 ➡️ 🍳', '🍳 ➡️ 🛁'], 4],
+  ['We ate pizza before we swam.', '🍕 ➡️ 🏊', ['🏊 ➡️ 🍕', '🏊 ➡️ 🍦'], 4],
+  ['After we swam, we took a nap.', '🏊 ➡️ 😴', ['😴 ➡️ 🏊', '🏊 ➡️ 📖'], 4],
+  ['We went to the beach by train, not by car.', '🚂 ➡️ 🏖️', ['🚗 ➡️ 🏖️', '🚂 ➡️ ⛰️'], 4],
+  ['It was sunny in the morning, but it rained in the afternoon.', '☀️ ➡️ 🌧️', ['🌧️ ➡️ ☀️', '☀️ ➡️ ❄️'], 4],
+  ['The baby was crying, but now the baby is laughing.', '😭 ➡️ 😆', ['😆 ➡️ 😭', '😭 ➡️ 😴'], 4],
+  ['Put on your socks before you put on your shoes.', '🧦 ➡️ 👟', ['👟 ➡️ 🧦', '🧦 ➡️ 🧤'], 4],
+  ['I was so hungry that I ate four donuts.', '🍩 🍩 🍩 🍩', ['🍩 🍩', '🍪 🍪 🍪 🍪'], 4],
+  ["The mouse ate one of my three apples. What's left?", '🍎 🍎', ['🍎', '🍎 🍎 🍎'], 4],
+  ['The turtle won, and the rabbit came in second.', '🥇🐢 🥈🐰', ['🥇🐰 🥈🐢', '🥇🐢 🥈🦆'], 4],
+  ['The frog came in last.', '🥇🐶 🥈🐱 🥉🐸', ['🥇🐸 🥈🐶 🥉🐱', '🥇🐱 🥈🐸 🥉🐶'], 4],
+  ['The shop sells shoes and hats, but no socks.', '👟✅ 👒✅ 🧦❌', ['👟✅ 👒❌ 🧦✅', '👟✅ 👒✅ 🧦✅'], 4],
+  ['I wanted a dog, but I got a fish.', '💭🐶 ➡️ 🎁🐟', ['💭🐟 ➡️ 🎁🐶', '💭🐶 ➡️ 🎁🐶'], 4],
+  ['Go straight, turn right, and then turn left.', '⬆️ ➡️ ⬅️', ['⬆️ ⬅️ ➡️', '➡️ ⬆️ ⬅️'], 4],
+  ["Two of these can fly. Find the one that can't.", '🐧', ['🦇', '🐝'], 5],
+  ['It is neither a fruit nor a vegetable.', '🍞', ['🍎', '🥕'], 5],
+  ["I'd rather have noodles than pizza.", '🍜', ['🍕', '🍔'], 5],
+  ['It used to crawl, but now it has beautiful wings.', '🦋', ['🐛', '🐦'], 5],
+  ['The one who ate the cake has no arms and no legs.', '🐍', ['🐵', '🐙'], 5],
+  ["It isn't the biggest, but it isn't the smallest, either.", '🐶', ['🐭', '🐘'], 5],
+  ['If it is sunny, we will swim. If not, we will read. Look, rain!', '📖', ['🏊', '🎬'], 5],
+  ['The duck was faster than the dog but slower than the rabbit.', '🥇🐰 🥈🦆 🥉🐶', ['🥇🦆 🥈🐶 🥉🐰', '🥇🐶 🥈🦆 🥉🐰'], 5],
+  ['I brushed my teeth after I washed my face but before I went to bed.', '🧼 ➡️ 🦷 ➡️ 🛏️', ['🦷 ➡️ 🧼 ➡️ 🛏️', '🧼 ➡️ 🛏️ ➡️ 🦷'], 5],
+  ['The last thing I did before bed was read a book.', '🦷 ➡️ 📖 ➡️ 🛏️', ['📖 ➡️ 🦷 ➡️ 🛏️', '🦷 ➡️ 🛏️ ➡️ 📖'], 5],
+  ['Everyone except the cat likes the bath.', '🐶😊 🐱😡 🦆😊', ['🐶😊 🐱😊 🦆😊', '🐶😡 🐱😊 🦆😡'], 5],
+  ['All but one of the animals were asleep.', '🐶😴 🐱😃 🦆😴', ['🐶😴 🐱😴 🦆😴', '🐶😃 🐱😴 🦆😃'], 5],
+  ['Neither the pig nor the cow wants a bath.', '🐷❌ 🐮❌', ['🐷✅ 🐮❌', '🐷✅ 🐮✅'], 5],
+  ["One of my three balloons popped, and one flew away. What's left?", '🎈', ['🎈 🎈', '🎈 🎈 🎈'], 5],
+  ['Dad ordered a hamburger, but he got a salad instead.', '💭🍔 ➡️ 🍽️🥗', ['💭🥗 ➡️ 🍽️🍔', '💭🍔 ➡️ 🍽️🍔'], 5],
+  ['Go straight, turn right, and turn right again.', '⬆️ ➡️ ➡️', ['⬆️ ➡️ ⬅️', '➡️ ⬆️ ➡️'], 5],
+  ['By the time we got to the beach, it had started to rain.', '🏖️ 🌧️', ['🏖️ ☀️', '🏠 🌧️'], 5],
+  ['I sold my old bike and bought a guitar.', '🚲 ➡️ 💰 ➡️ 🎸', ['🎸 ➡️ 💰 ➡️ 🚲', '🚲 ➡️ 💰 ➡️ 🎹'], 5]
+];
 /* 수수께끼(아이템 문제): [문제, 답, 틀린 답들, 풀이(쉬운 영어), 난이도]   낱말 앞의 그림은 낱말 은행에서 저절로 붙는다 */
 const RIDDLES = [
   ['I say, “Moo!” I give you milk.', 'cow', ['pig', 'duck'], 'Cows say “moo”!', 1],
@@ -1379,8 +1673,8 @@ const RIDDLES = [
   ['I have long ears. Hop, hop, hop!', 'rabbit', ['cow', 'bee'], 'Rabbits go hop, hop!', 1],
   ['I am hot. I shine in the day.', 'sun', ['moon', 'star'], 'Good morning, sun!', 1],
   ['I say, “Buzz!” I make honey.', 'bee', ['ant', 'dog'], 'Bees make honey!', 1],
-  ["I can swim, but I can't fly.", 'penguin', ['duck', 'bee'], 'Penguins are great swimmers!', 2],
   ['I am a red fruit. I start with A.', 'apple', ['banana', 'lemon'], 'A is for apple!', 1],
+  ["I can swim, but I can't fly.", 'penguin', ['duck', 'bee'], 'Penguins are great swimmers!', 2],
   ['I have eight arms. I live in the sea.', 'octopus', ['crab', 'whale'], 'Count them! Eight arms!', 2],
   ['I have a very long neck.', 'giraffe', ['pig', 'bear'], 'What a long neck!', 2],
   ['I am slow. I have a hard shell.', 'turtle', ['rabbit', 'dog'], 'Slow, slow turtle!', 2],
@@ -1412,6 +1706,18 @@ const RIDDLES = [
   ['Which letter is full of water?', 'C', ['D', 'F'], 'C sounds like “sea”! 🌊', 3],
   ['Which letter asks a question?', 'Y', ['H', 'R'], 'Y sounds like “why”! ❓', 3],
   ['I fly at night. I sleep upside down.', 'bat', ['eagle', 'butterfly'], 'Good night, bat!', 3],
+  ['I have a black mask. I look for snacks at night.', 'raccoon', ['owl', 'zebra'], 'A little snack robber!', 3],
+  ['I have a pocket on my tummy. My baby rides in it.', 'kangaroo', ['camel', 'horse'], 'Hop, hop! Hold on, baby!', 3],
+  ['I have a carrot nose. I hate summer!', 'snowman', ['rabbit', 'clown'], 'Too hot! Bye-bye, snowman!', 3],
+  ['I say everything you say. Hello! Hello!', 'parrot', ['owl', 'peacock'], 'Stop that! …Stop that!', 3],
+  ['I am small and round. My back is covered in needles.', 'hedgehog', ['hamster', 'sheep'], 'No hugs, please! Ouch!', 3],
+  ['You sleep in me when you go camping.', 'tent', ['castle', 'hospital'], 'Zip! Good night, campers!', 3],
+  ['I sleep all day in a tree. I eat leaves.', 'koala', ['monkey', 'lion'], 'Wake up! It is lunchtime!', 3],
+  ['I open my big tail, and everyone says, “Wow!”', 'peacock', ['eagle', 'duck'], 'What a beautiful tail!', 3],
+  ['I am red and loud. I run to every fire.', 'fire truck', ['taxi', 'tractor'], 'Wee-oo! Wee-oo!', 3],
+  ['Which fruit has an apple in its name?', 'pineapple', ['peach', 'pear'], 'Pine + apple! 🍍', 3],
+  ['Which snack has corn in its name?', 'popcorn', ['cookie', 'candy'], 'Pop + corn! 🍿', 3],
+  ['Which vegetable has an egg in its name?', 'eggplant', ['potato', 'carrot'], 'Egg + plant! 🍆', 3],
   ['I get wet when I dry you.', 'a towel', ['the sun', 'a fan'], 'You get dry. The towel gets wet!', 4],
   ["What has teeth but can't bite?", 'a comb', ['a shark', 'a dog'], 'A comb has teeth, too!', 4],
   ["What has a neck but no head?", 'a bottle', ['a giraffe', 'a duck'], 'A bottle has a neck, too! 🍾', 4],
@@ -1419,11 +1725,43 @@ const RIDDLES = [
   ['How many months have 28 days?', 'all 12', ['only 1', 'only 2'], 'Every month has 28 days!', 4],
   ['What goes up but never comes down?', 'your age', ['a ball', 'an elevator'], 'You get older every year! 🎂', 4],
   ["What is a cat's favorite color?", 'purr-ple', ['b-meow', 'ye-low'], 'Purr + purple! 🐱💜', 4],
+  ['Look! A log in the river! Wait… it has teeth!', 'crocodile', ['otter', 'squid'], 'That is not a log! Run!', 4],
+  ["I hold my friend's hand when I sleep on the water.", 'otter', ['shark', 'lobster'], 'So they never float away!', 4],
+  ['I look like an octopus, but I am long like an arrow.', 'squid', ['crab', 'whale'], 'Zoom! A sea arrow!', 4],
+  ['I wear fire on my head. Blow, and it is gone!', 'candle', ['magnet', 'snowman'], 'Make a wish! Whoo!', 4],
+  ['I look like a mountain, but sometimes I get angry. Boom!', 'volcano', ['desert', 'castle'], 'Hot, hot, hot! Run!', 4],
+  ['I drink a lot of water, but I am never thirsty. Squeeze me!', 'sponge', ['magnet', 'candle'], 'Squeeze! Here comes the water!', 4],
+  ['I pull paper clips to me, but I have no hands.', 'magnet', ['hammer', 'sponge'], 'Come here, paper clips! Click!', 4],
+  ['I go to space for work. I float at my office!', 'astronaut', ['farmer', 'cook'], 'No chair? No problem!', 4],
+  ['I ring, but I am not a bell. Everyone says hello to me.', 'phone', ['bell', 'door'], 'Ring, ring! Hello?', 4],
+  ['I have many, many arms. Birds sit on them all day.', 'tree', ['octopus', 'cloud'], "Branches are a tree's arms!", 4],
+  ['I keep your money safe, but I never spend it.', 'bank', ['factory', 'stadium'], 'Shh! The money is sleeping!', 4],
+  ['Which animal has an ant in its name?', 'elephant', ['tiger', 'horse'], 'Eleph-ANT! 🐜', 4],
+  ['Which animal has a key in its name?', 'monkey', ['camel', 'rabbit'], 'Mon-KEY! 🔑', 4],
+  ['Which fruit has an ear in its name?', 'pear', ['lemon', 'cherry'], 'P-EAR! 👂', 4],
+  ['Which job has an arm in its name?', 'farmer', ['cook', 'doctor'], 'F-ARM-er! 💪', 4],
+  ['Which stroke does a sleepy puppy like?', 'backstroke', ['butterfly', 'freestyle'], 'Lie on your back… No sleeping!', 4],
+  ['Which day comes two days after Monday?', 'Wednesday', ['Tuesday', 'Thursday'], 'Monday, Tuesday, Wednesday!', 4],
   ['What do you call a sleeping dinosaur?', 'a dino-snore', ['a dino-store', 'a dino-star'], 'Zzz… It snores! 🦕💤', 5],
   ["What has one eye but can't see?", 'a needle', ['a pirate', 'a cat'], 'A needle has an eye, too! 🪡', 5],
   ['What gets bigger the more you take away?', 'a hole', ['a cake', 'a book'], 'Dig, dig! It gets bigger! 🕳️', 5],
   ["What is always coming but never arrives?", 'tomorrow', ['a bus', 'winter'], 'When it comes, it is today!', 5],
-  ['What word is always spelled wrong?', 'wrong', ['right', 'never'], 'W-R-O-N-G spells “wrong”!', 5]
+  ['What word is always spelled wrong?', 'wrong', ['right', 'never'], 'W-R-O-N-G spells “wrong”!', 5],
+  ['You see me first, and then you hear the boom.', 'lightning', ['rainbow', 'snow'], 'Flash first! Boom later!', 5],
+  ['I have two sharp legs. I walk on paper and say, “Snip!”', 'scissors', ['spider', 'pencil'], 'Snip, snip, snip!', 5],
+  ['I was a little yellow seed. Then I got hot and jumped!', 'popcorn', ['banana', 'cheese'], 'Pop! Pop! Pop!', 5],
+  ['I know a thousand words, but I never say one.', 'book', ['parrot', 'teacher'], 'Shh! Just open me!', 5],
+  ['I am heavy. I hold the ship so it cannot leave.', 'anchor', ['wave', 'island'], 'Stay, ship! Good ship!', 5],
+  ['I do a flip in the pan, and then you eat me.', 'pancake', ['salad', 'ice cream'], 'Flip! Catch! Yum!', 5],
+  ['I follow you on sunny days, but I go away at night.', 'your shadow', ['your dog', 'the moon'], 'It copies everything you do!', 5],
+  ['Which food has tea in its name?', 'steak', ['salad', 'bread'], 'S-TEA-K! 🍵', 5],
+  ['You can wear me. There is a car in my name!', 'scarf', ['boots', 'watch'], 'S-CAR-F! 🚗', 5],
+  ['Which instrument has a pet in its name?', 'trumpet', ['violin', 'guitar'], 'Trum-PET! 🐶', 5],
+  ['I am on the wall. There is a lock in my name!', 'clock', ['calendar', 'door'], 'C-LOCK! 🔒', 5],
+  ['Which month has the longest name?', 'September', ['May', 'February'], 'S-E-P-T-E-M-B-E-R! Nine letters!', 5],
+  ['If yesterday was Friday, what day is tomorrow?', 'Sunday', ['Saturday', 'Monday'], 'Friday, Saturday, Sunday!', 5],
+  ['Which animal is the hardest to find in the snow?', 'a polar bear', ['a flamingo', 'a crow'], 'White on white! Where is it?', 5],
+  ['A mom duck has five babies. How many legs are there?', 'twelve', ['ten', 'six'], 'Six ducks! Two legs each!', 5]
 ];
 
 /* 위의 낱말 은행에 없는 답의 그림: [답, 그림] — 낱말장(My Words)에서 뜻을 알려 준다 */
@@ -1448,7 +1786,9 @@ const MORE_ART = [
   ['a needle', '🪡'],
   ['a hole', '🕳️'],
   ['tomorrow', '🌙 ➡️ ☀️'],
-  ['wrong', '❌']
+  ['wrong', '❌'],
+  ['your shadow', '👤 ☀️'],
+  ['a polar bear', '🐻‍❄️']
 ];
 
 /* 엉뚱한 질문: [질문, 맞는 대답, 틀린 대답들, 그림, 난이도] */
@@ -1464,9 +1804,32 @@ const SILLY = [
   ['Does a snake have legs?', "No, it doesn't.", ['Yes, it does.', "No, it isn't."], '🐍 🦵', 3],
   ['Do fish live in water?', 'Yes, they do.', ["No, they don't.", 'Yes, they are.'], '🐟 🌊', 3],
   ['Can you swim in a pizza?', "No, I can't!", ['Yes, I can!', "No, I'm not!"], '🏊 🍕', 3],
+  ['Do birds have teeth?', "No, they don't.", ['Yes, they do.', "No, it isn't."], '🐦 🦷', 3],
+  ['Are tomatoes square?', "No, they aren't.", ['Yes, they are.', "No, they don't."], '🍅 🟥', 3],
+  ['Does a car eat noodles?', "No, it doesn't.", ['Yes, it does.', "No, it isn't."], '🚗 🍜', 3],
+  ['Are elephants heavy?', 'Yes, they are.', ["No, they aren't.", 'Yes, they do.'], '🐘 #heavy', 3],
+  ['Can a penguin read a newspaper?', "No, it can't.", ['Yes, it can.', "No, it isn't."], '🐧 📰', 3],
+  ['Do whales climb trees?', "No, they don't.", ['Yes, they do.', "No, they aren't."], '🐳 🌳', 3],
   ['Does a week have seven days?', 'Yes, it does.', ["No, it doesn't.", 'Yes, it is.'], '📅 7️⃣', 4],
   ['Was your grandma a dinosaur?', "No, she wasn't!", ['Yes, she was!', "No, she isn't!"], '👵 🦕', 4],
-  ['Did a penguin eat your homework?', "No, it didn't.", ['Yes, it did.', "No, it wasn't."], '🐧 📚', 5]
+  ['Did dinosaurs ride bikes?', "No, they didn't.", ['Yes, they did.', "No, they aren't."], '🦕 🚲', 4],
+  ['Were you born yesterday?', "No, I wasn't.", ['Yes, I was.', "No, I didn't."], '👶 📅', 4],
+  ['Is a mouse bigger than a bus?', "No, it isn't.", ['Yes, it is.', "No, it doesn't."], '🐭 🚌', 4],
+  ['Is winter colder than summer?', 'Yes, it is.', ["No, it isn't.", 'Yes, it does.'], '❄️ ☀️', 4],
+  ['Can you hear a snail sing?', "No, I can't.", ['Yes, I can.', "No, I'm not."], '🐌 🎤', 4],
+  ['Does the moon wear pajamas?', "No, it doesn't.", ['Yes, it does.', "No, it isn't."], '🌙 👕', 4],
+  ['Did the sun come up this morning?', 'Yes, it did.', ["No, it didn't.", 'Yes, it was.'], '🌅 ❓', 4],
+  ['Are there twelve months in a year?', 'Yes, there are.', ["No, there aren't.", 'Yes, they are.'], '📅 ❓', 4],
+  ['Did a penguin eat your homework?', "No, it didn't.", ['Yes, it did.', "No, it wasn't."], '🐧 📚', 5],
+  ['Will pigs fly to school tomorrow?', "No, they won't.", ['Yes, they will.', "No, they don't."], '🐷 ☁️ 🏫', 5],
+  ['Have you ever ridden a whale to school?', "No, I haven't.", ['Yes, I have.', "No, I don't."], '🐳 🏫', 5],
+  ['Would a fish wear boots?', "No, it wouldn't.", ['Yes, it would.', "No, it wasn't."], '🐟 👢', 5],
+  ['Has the moon ever been to your house?', "No, it hasn't.", ['Yes, it has.', "No, it isn't."], '🌙 🏠', 5],
+  ['If you mix red and white, do you get pink?', 'Yes, you do.', ["No, you don't.", 'Yes, you are.'], '🔴 ⚪ ❓', 5],
+  ['Were there cars before dinosaurs?', "No, there weren't.", ['Yes, there were.', "No, they didn't."], '🚗 🦕', 5],
+  ['Was your breakfast cooked by a cat?', "No, it wasn't.", ['Yes, it was.', "No, it didn't."], '🍳 🐱', 5],
+  ['Is it dangerous to swim with a hungry shark?', 'Yes, it is.', ["No, it isn't.", 'Yes, it does.'], '🏊 🦈', 5],
+  ['Could a mouse carry an elephant?', "No, it couldn't.", ['Yes, it could.', "No, it didn't."], '🐭 🐘', 5]
 ];
 
 /* ===== 문제 만들기 =====
@@ -1476,7 +1839,7 @@ const WordBook = (() => {
   const all = [], by = {}, art = {};
   for (const cat in WORDS) for (const [en, e, lv] of WORDS[cat][1]) { const w = { en, e, lv, cat }; all.push(w); if (!by[en]) { by[en] = w; art[en] = e; } }
   for (const [en, e] of SWIM_WORDS.concat(COACH_WORDS, MORE_ART)) art[en] = art[en] || e; NUMS.forEach((en, i) => { art[en] = [...'' + i].map(d => d + '\uFE0F\u20E3').join(''); }); for (const [en] of COLORS) art[en] = art[en] || '#cap-' + en; for (const [a, b, ea, eb] of OPPOSITES) { art[a + ' ↔ ' + b] = ea + ' ' + eb; art[b + ' ↔ ' + a] = eb + ' ' + ea; }
-  for (const [t, a, , e] of FILLS) art[t.replace('___', a)] = e; for (const [q, a, , e] of REPLIES.concat(SILLY)) art[q + ' — ' + a] = e; for (const [t, , e] of ORDERS) art[t] = e; for (const [a, b] of RHYMES) art[a + ' – ' + b] = [art[a], art[b]].filter(Boolean).join(' '); for (const [, e, L] of SEQS) L.forEach((t, i) => { art[t] = e + '-' + (i + 1); });
+  for (const [t, a, , e] of FILLS) art[t.replace('___', a)] = e; for (const [q, a, , e] of REPLIES.concat(SILLY)) art[q + ' — ' + a] = e; for (const [t, , e] of ORDERS) art[t] = e; for (const r of READS) art[r[6]] = r[4]; for (const [t, e] of SCENES) art[t] = e; for (const [a, b] of RHYMES) art[a + ' – ' + b] = [art[a], art[b]].filter(Boolean).join(' '); for (const [, e, L] of SEQS) L.forEach((t, i) => { art[t] = e + '-' + (i + 1); });
   const near = {};
   for (const g of ALIKE) for (const a of g) for (const b of g) if (a !== b) (near[a] = near[a] || new Set()).add(b);
   return { all, by, art, alike: (a, b) => a === b || !!(near[a] && near[a].has(b)) };      // art: 낱말장에서 그림을 찾을 때 쓴다
@@ -1495,7 +1858,7 @@ const HOW = {
   pic: ['🔤', 'Find the word!'], word: ['🖼️', 'Find the picture!'], hear: ['👂', 'Listen and find!'], first: ['🔤', 'Find the first letter!'], spell: ['✏️', 'Find the missing letter!'],
   count: ['🔢', 'Count them!'], color: ['🎨', 'Look at the swim cap!'], opp: ['🔄', 'Find the opposite!'], rhyme: ['🎵', 'Find the rhyme!'], odd: ['🔍', 'Find the odd one out!'], seq: ['➡️', 'What comes next?'],
   swim: ['🏊', 'Find the swim word!'], clue: ['❓', 'What is it?'], coach: ['📣', 'Listen to the coach!'], shout: ['📣', 'What does the coach say?'], fill: ['✏️', 'Fill in the blank!'], reply: ['💬', 'Pick the best answer!'],
-  order: ['✅', 'Find the right sentence!'], flag: ['🌏', 'Look at the flag!'], riddle: ['🕵️', 'Who am I?'], joke: ['🤔', 'Riddle time!'], silly: ['🤪', 'Silly question!']
+  order: ['✅', 'Find the right sentence!'], read: ['📖', 'Read and think!'], scene: ['👂', 'Listen to the end!'], flag: ['🌏', 'Look at the flag!'], riddle: ['🕵️', 'Who am I?'], joke: ['🤔', 'Riddle time!'], silly: ['🤪', 'Silly question!']
 };
 
 const Quiz = {
@@ -1519,12 +1882,13 @@ const Quiz = {
     const n = engLv(); return n > D.engTop ? D.engTop = n : 0;
   },
 
+  /* 난이도마다 문제 종류가 나오는 비율. 3 부터는 문장으로 된 문제(fill, reply, order, read, scene)가 많아지고, 5 에서는 낱말 하나만 알면 되는 문제가 거의 없다 */
   TYPES: {
     1: { pic: 30, word: 22, hear: 20, first: 12, count: 8, color: 10, coach: 4, swim: 3 },
     2: { pic: 18, word: 10, hear: 16, spell: 14, opp: 10, fill: 12, rhyme: 6, odd: 8, reply: 6, coach: 6, swim: 7, count: 3, color: 3 },
-    3: { pic: 10, hear: 13, spell: 12, opp: 12, fill: 16, rhyme: 5, odd: 7, reply: 10, order: 7, coach: 6, swim: 9, seq: 6 },
-    4: { pic: 4, hear: 9, spell: 8, opp: 13, fill: 22, rhyme: 3, odd: 4, reply: 13, order: 11, coach: 5, swim: 9, seq: 7 },
-    5: { hear: 8, spell: 8, opp: 12, fill: 26, odd: 3, reply: 14, order: 14, coach: 3, swim: 7, seq: 6 }
+    3: { pic: 5, hear: 7, spell: 9, opp: 9, fill: 18, rhyme: 4, odd: 4, reply: 11, order: 9, coach: 5, swim: 7, seq: 4, read: 8, scene: 10 },
+    4: { hear: 3, spell: 5, opp: 8, fill: 22, odd: 2, reply: 14, order: 12, coach: 3, swim: 6, seq: 4, read: 13, scene: 13 },
+    5: { spell: 4, opp: 6, fill: 23, reply: 15, order: 14, swim: 4, seq: 2, read: 16, scene: 15 }
   },
 
   // kind: 'normal' 보통, 'item' 아이템이 걸린 재미 문제, 'rescue' 가라앉았을 때의 쉬운 문제. world 이면 국기 문제도 섞는다
@@ -1539,12 +1903,12 @@ const Quiz = {
   draw(tier, kind, world, lesson) {
     if (kind === 'item') return this[chance(0.72) ? '_riddle' : '_silly'](this.rollTier(tier));
     if (kind === 'rescue') return this[pick(['_pic', '_word', '_coach'])](1);
-    const weak = chance(0.2) && this.weakWord();
+    const weak = chance(tier < 3.5 ? 0.2 : 0.08) && this.weakWord();      // 어려운 단계에서는 낱말 하나짜리 되풀이를 줄인다
     if (weak) return Object.assign(this[pick(this.hearing ? ['_pic', '_word', '_hear'] : ['_pic', '_word'])](clamp(Math.round(tier), 1, 3), weak), { weak: true });
     const t = this.rollTier(tier), W = Object.assign({}, this.TYPES[t]);
-    if (!this.hearing) delete W.hear;
+    if (!this.hearing) { delete W.hear; delete W.scene; }
     if (world) W.flag = 9;
-    if (lesson) { W.swim *= 1.8; W.coach *= 1.8; }
+    if (lesson) for (const k of ['swim', 'coach']) if (W[k]) W[k] *= 1.8;
     return this['_' + weighted(Object.entries(W))](t);
   },
 
@@ -1554,7 +1918,7 @@ const Quiz = {
   record(q, ok, late) {
     if (!Store.d || !q.ex) return 0;
     // keep: 「Coach says」의 긴 말은 통째로가 아니라 그 안의 동작들을 적는다. 차례를 틀린 것은 낱말을 모르는 것이 아니라서 틀렸다고 적지 않는다
-    const W = Store.d.words; for (const k of q.keep ? (ok || q.keep.length < 2 ? q.keep : []) : [q.ex.en]) { if (k.length > 60) continue; const w = W[k] = W[k] || { ok: 0, bad: 0, t: 0 }; ok ? w.ok++ : w.bad++; w.t = Date.now(); }
+    const W = Store.d.words; for (const k of q.keep ? (ok || q.keep.length < 2 ? q.keep : []) : [q.ex.en]) { if (k.length > 75) continue; const w = W[k] = W[k] || { ok: 0, bad: 0, t: 0 }; ok ? w.ok++ : w.bad++; w.t = Date.now(); }
     const ks = Object.keys(W); if (ks.length > 400) { ks.sort((a, b) => W[a].t - W[b].t); for (const x of ks.slice(0, ks.length - 400)) delete W[x]; }
     return q.keep ? 0 : this.learn(q, ok, late);      // 「Coach says」 의 말은 실력을 고쳐 잡는 데 쓰지 않는다(난이도가 묶음으로 따로 정해진다)
   },
@@ -1571,10 +1935,10 @@ const Quiz = {
     return out;
   },
   nOpt(t) { return t >= 2 ? 3 : 2; },
-  // 목록에서 하나를 고른다: 난이도(k 번째 칸)가 t 인 것을 먼저, 가끔은 그보다 쉬운 것도
-  one(L, k, t) { const A = L.filter(x => x[k] <= t), H = A.filter(x => x[k] === t); return pick(H.length && chance(.7) ? H : A); },
+  // 목록에서 하나를 고른다: 난이도(k 번째 칸)가 t 인 것을 먼저, 가끔은 하나 쉬운 것도. 더 쉬운 것은 다시 나오지 않는다
+  one(L, k, t) { const H = L.filter(x => x[k] === t), A = L.filter(x => x[k] === t || x[k] === t - 1); return pick(H.length && chance(.7) ? H : A.length ? A : L); },
   // 글이 길면 읽는 시간(초)을 따로 준다. 이만큼은 빠르기를 재지 않고(11-ui.js 의 ask), 맞히면 그만큼 더 세게 나간다(make 의 push)
-  readTime(q) { const len = q.long || q.ear || q.bubble || q.count ? (q.say || q.txt || '').length + (q.longOpt ? q.opts.reduce((a, o) => a + (o.t || '').length, 0) * .5 : 0) : 4; return clamp(len * .07, .4, 5.5) + (q.count ? q.count * .25 : 0); },
+  readTime(q) { const len = q.long || q.ear || q.bubble || q.count ? (q.say || q.txt || '').length + (q.longOpt ? q.opts.reduce((a, o) => a + (o.t || '').length, 0) * .5 : 0) : 4; return clamp(len * .07, .4, 7) + (q.count ? q.count * .25 : 0); },
   exOf(w) { return { en: w.en, e: w.e }; },
 
   /* ---- 문제 종류 ---- */
@@ -1614,10 +1978,11 @@ const Quiz = {
     const L = COLORS.filter(c => c[2] <= t), c = pick(L), bad = (a, b) => COLOR_ALIKE.some(g => g.includes(a) && g.includes(b)), q = { type: 'color', key: 'color:' + c[0], tier: t, color: c[1], txt: 'What color is it?', say: 'What color is it?', sayAfter: c[0], ex: { en: c[0], e: '#cap-' + c[0] } };
     return this.put(q, { t: c[0] }, shuffle(L.filter(x => x !== c && !bad(x[0], c[0]))).slice(0, 2).map(x => ({ t: x[0] })));
   },
-  OPP_ALIKE: [['small', 'short', 'low', 'thin', 'weak', 'shallow', 'light'], ['big', 'tall', 'long', 'high', 'thick', 'strong', 'deep', 'heavy'], ['down', 'low', 'below', 'sink'], ['up', 'high', 'above', 'float'], ['last', 'finish', 'late'], ['first', 'start', 'early', 'new'], ['day', 'light'], ['night', 'late'], ['push', 'start'], ['fast', 'early'], ['slow', 'late', 'quiet'], ['off', 'closed'], ['on', 'open'], ['quiet', 'low'], ['loud', 'high']],
-  OPP_SKIP: { light: ['day', 'night'] },      // 뜻이 둘인 말(light 가벼운/밝은)에서는 다른 뜻으로도 맞는 보기를 빼 둔다
+  OPP_ALIKE: [['small', 'short', 'low', 'thin', 'weak', 'shallow', 'light'], ['big', 'tall', 'long', 'high', 'thick', 'strong', 'deep', 'heavy'], ['down', 'low', 'below', 'sink'], ['up', 'high', 'above', 'float'], ['last', 'finish', 'late'], ['first', 'start', 'early', 'new'], ['day', 'light'], ['night', 'late'], ['push', 'start'], ['fast', 'early'], ['slow', 'late', 'quiet'], ['off', 'closed'], ['on', 'open'], ['quiet', 'low'], ['loud', 'high'],
+    ['afraid', 'weak', 'sad'], ['brave', 'strong', 'happy'], ['rude', 'loud', 'dirty', 'dangerous'], ['polite', 'quiet', 'clean'], ['outside', 'open', 'off'], ['inside', 'closed', 'on'], ['careless', 'dangerous', 'fast'], ['careful', 'safe', 'slow'], ['leave', 'start', 'disappear', 'lose'], ['arrive', 'finish', 'appear', 'win'], ['asleep', 'night', 'quiet', 'closed'], ['awake', 'day', 'loud', 'open', 'early'], ['different', 'new'], ['false', 'closed', 'off'], ['true', 'open', 'on', 'right']],
+  OPP_SKIP: { light: ['day', 'night'], right: ['false'], arrive: ['left'], high: ['deep'], deep: ['high'] },      // 뜻이 둘인 말(light 가벼운/밝은, right 오른쪽/맞는)에서는 다른 뜻으로도 맞는 보기를 빼 둔다
   _opp(t) {
-    const L = OPPOSITES.filter(o => o[4] <= Math.max(2, t)), hard = L.filter(o => o[4] === t), o = pick(hard.length && chance(0.6) ? hard : L), rev = !o[5] && chance(0.5), [a, b, ea, eb] = rev ? [o[1], o[0], o[3], o[2]] : o;
+    const L = OPPOSITES.filter(o => o[4] <= Math.max(2, t)), o = this.one(L, 4, Math.max(2, t)), rev = !o[5] && chance(0.5), [a, b, ea, eb] = rev ? [o[1], o[0], o[3], o[2]] : o;
     const q = { type: 'opp', key: 'opp:' + a, tier: t, emo: ea, txt: a + ' ↔ ?', say: a, sayAfter: b, ex: { en: a + ' ↔ ' + b, e: ea + ' ' + eb } }, near = (x, y) => this.OPP_ALIKE.some(g => g.includes(x) && g.includes(y));
     const pool = []; for (const x of L) for (const w of [x[0], x[1]]) if (!x.slice(0, 2).includes(a) && !x.slice(0, 2).includes(b) && !near(w, b) && !(this.OPP_SKIP[a] || []).includes(w) && !pool.includes(w)) pool.push(w);
     return this.put(q, { t: b }, shuffle(pool).slice(0, this.nOpt(t)).map(x => ({ t: x })));
@@ -1634,8 +1999,8 @@ const Quiz = {
   },
   // 수영 낱말: 그림 보고 낱말, 낱말 보고 그림, (3단계부터) 영어 설명 듣고 낱말
   _swim(t) {
-    const w = pick(SWIM_WORDS.filter(w => w[3] <= t)), [en, e, clue] = w, o = shuffle(SWIM_WORDS.filter(x => x[0] !== en && x[1] !== e && x[3] <= Math.max(2, t + 1) && !WordBook.alike(x[0], en))).slice(0, 2), q = { type: 'swim', key: 'swim:' + en, tier: t, ex: { en, e } };
-    if (t >= 3 && clue && chance(0.5)) return this.put(Object.assign(q, { how: 'clue', txt: clue, say: clue, sayAfter: en, long: true }), { t: en }, o.map(x => ({ t: x[0] })));
+    const w = pick(SWIM_WORDS.filter(w => w[3] <= t && w[3] > t - 3)), [en, e, clue] = w, o = shuffle(SWIM_WORDS.filter(x => x[0] !== en && x[1] !== e && x[3] <= Math.max(2, t + 1) && !WordBook.alike(x[0], en))).slice(0, 2), q = { type: 'swim', key: 'swim:' + en, tier: t, ex: { en, e } };
+    if (t >= 3 && clue && chance(t > 4 ? 1 : 0.5)) return this.put(Object.assign(q, { how: 'clue', txt: clue, say: clue, sayAfter: en, long: true }), { t: en }, o.map(x => ({ t: x[0] })));
     if (chance(0.5)) return this.put(Object.assign(q, { how: 'word', txt: en, say: en, pics: true }), { e }, o.map(x => ({ e: x[1] })));
     return this.put(Object.assign(q, { emo: e, sayAfter: en }), { t: en }, o.map(x => ({ t: x[0] })));
   },
@@ -1648,11 +2013,15 @@ const Quiz = {
   _fill(t) { const f = this.one(FILLS, 4, Math.max(2, t)), full = f[0].replace('___', f[1]), q = { type: 'fill', key: 'fill:' + f[0], tier: t, hint: f[3], txt: f[0], sayAfter: full, long: true, ex: { en: full, e: f[3] } }; return this.put(q, { t: f[1] }, f[2].map(x => ({ t: x }))); },
   _reply(t) { const r = this.one(REPLIES, 4, Math.max(2, t)), q = { type: 'reply', key: 'reply:' + r[0], tier: t, hint: r[3], txt: r[0], bubble: true, say: r[0], sayAfter: r[1], long: true, longOpt: true, ex: { en: r[0] + ' — ' + r[1], e: r[3] } }; return this.put(q, { t: r[1] }, r[2].map(x => ({ t: x }))); },
   _order(t) { const o = this.one(ORDERS, 3, Math.max(3, t)), q = { type: 'order', key: 'order:' + o[0], tier: t, hint: o[2], sayAfter: o[0], long: true, longOpt: true, ex: { en: o[0], e: o[2] } }; return this.put(q, { t: o[0] }, o[1].map(x => ({ t: x }))); },
+  // 짧은 이야기와 물음. 풀이에는 답만이 아니라 온전한 문장을 보여 주고 읽어 준다
+  _read(t) { const [txt, ask, yes, no, e, , full] = this.one(READS, 5, Math.max(3, t)), q = { type: 'read', key: 'read:' + txt, tier: t, hint: e, txt, ask, say: txt.replace(/[“”]/g, '') + ' ' + ask, sayAfter: full.replace(/[“”]/g, ''), long: true, longOpt: [yes, ...no].some(x => x.length > 15), ex: { en: full, e } }; return this.put(q, { t: yes }, no.map(x => ({ t: x }))); },
+  // 문장을 끝까지 듣고 그림 고르기. 그림이 여러 개인 문제(rows)는 한 줄에 하나씩 놓는다
+  _scene(t) { const [en, yes, no] = this.one(SCENES, 3, Math.max(3, t)), q = { type: 'scene', key: 'scene:' + en, tier: t, ear: true, say: en, pics: true, rows: [yes, ...no].some(x => x.includes(' ')), ex: { en, e: yes } }; return this.put(q, { e: yes }, no.map(x => ({ e: x }))); },
   _flag() { const c = pick(COUNTRIES), o = shuffle(COUNTRIES.filter(x => x !== c)).slice(0, 2); return this.put({ type: 'flag', key: 'flag:' + c[0], flag: c[0], txt: 'Which country is this?', say: 'Which country is this?', sayAfter: c[1], ex: { en: c[1], e: '#flag-' + c[0] } }, { t: c[1] }, o.map(x => ({ t: x[1] }))); },
   optWord(en) { const w = WordBook.by[en.toLowerCase()]; return w ? { t: en, e: w.e } : { t: en }; },
   _riddle(t) {
     const r = this.one(RIDDLES, 4, t), all = [r[1]].concat(r[2]), pics = all.every(x => WordBook.by[x]);      // 셋 다 그림이 있을 때만 그림을 붙인다(답이 드러나지 않게)
-    const q = { type: 'riddle', key: 'riddle:' + r[0], tier: t, how: /^(What|Which|How)/.test(r[0]) ? 'joke' : 'riddle', txt: r[0], say: r[0].replace(/[“”]/g, ''), sayAfter: r[1], long: true, ex: { en: r[1], e: (WordBook.by[r[1]] || {}).e || '', note: r[3] } };
+    const q = { type: 'riddle', key: 'riddle:' + r[0], tier: t, how: /\?$/.test(r[0]) ? 'joke' : 'riddle', txt: r[0], say: r[0].replace(/[“”]/g, ''), sayAfter: r[1], long: true, ex: { en: r[1], e: (WordBook.by[r[1]] || {}).e || '', note: r[3] } };
     const f = x => pics ? this.optWord(x) : { t: x }; return this.put(q, f(r[1]), r[2].map(f));
   },
   _silly(t) { const s = this.one(SILLY, 4, t), q = { type: 'silly', key: 'silly:' + s[0], tier: t, hint: s[3], txt: s[0], say: s[0].replace(/[“”]/g, ''), sayAfter: s[1], long: true, longOpt: true, ex: { en: s[0] + ' — ' + s[1], e: s[3], note: /^Yes/.test(s[1]) ? 'Of course!' : 'No way!' } }; return this.put(q, { t: s[1] }, s[2].map(x => ({ t: x }))); }
@@ -1702,7 +2071,7 @@ const TUNE = {
   boost: 0.95, boostTau: 1.75,              // 정답 한 번에 붙는 속도와 사그라드는 시간(초)
   fast: [2.8, 1], good: [6, 0.84], slow: 0.68,      // 2.8초 안 Perfect, 6초 안 Great, 그 뒤 Good
   combo: 0.07,                              // 연속 정답 하나마다 더 붙는 비율(6개까지)
-  push: [0.05, 0.12],                       // 대회에서 문제의 난이도가 하나 오를 때마다, 읽을 시간이 1초 늘 때마다 더 붙는 비율(어려운 문제를 푸는 아이가 느려지지 않게)
+  push: [0.05, 0.15],                       // 대회에서 문제의 난이도가 하나 오를 때마다, 읽을 시간이 1초 늘 때마다 더 붙는 비율(어려운 문제를 푸는 아이가 느려지지 않게)
   wrong: [1.3, 0.42],                       // 틀리면 이 시간(초) 동안 이 비율로 느려진다
   gulps: 3,                                 // 물을 이만큼 먹으면 가라앉는다
   itemEvery: 3,                             // 몇 문제마다 아이템 문제가 나오나
@@ -3930,7 +4299,7 @@ const ORD = ['', '1st', '2nd', '3rd', '4th', '5th', '6th'], MEDAL = ['', 'Gold',
 const myName = () => Store.d.name || NO_NAME;
 const eTag = e => e ? `<span class="e">${pic(e)}</span>` : '';
 // 누르면 읽어 주는 낱말 단추
-const speakBtn = (en, e, cls = '') => `<button data-say="${esc(en.replace(/ [↔–] /g, ', ').replace(/ — /g, ' '))}" class="${cls}">${eTag(e)}<b>${esc(en)}</b></button>`;
+const speakBtn = (en, e, cls = '') => `<button data-say="${esc(en.replace(/ [↔–] /g, ', ').replace(/ — /g, ' '))}" class="${cls}${en.length > 18 ? ' ln' : ''}">${eTag(e)}<b>${esc(en)}</b></button>`;
 
 const UI = {
   cur: 'title', turn: 0 /* 화면이나 판이 바뀐 횟수 */, q: null, dots: [], last: {}, bub: null,
@@ -4110,6 +4479,7 @@ const UI = {
   /* ---- 문제 카드 ---- */
   body(q) {
     if (q.type === 'says') return `<button class="q-ear" id="qEar" aria-label="Listen again">${ic('ear')}</button><div class="q-txt wait" id="qShow">${q.rescue ? 'Help! Listen!' : esc(q.head)}</div>`;
+    if (q.type === 'read') return `<div class="q-txt long"><span class="q-hint">${pic(q.hint)}</span>${esc(q.txt)}<b class="ask">${esc(q.ask)}</b></div>`;      // 짧은 이야기: 그림은 글 옆에, 물음은 따로 한 줄
     let h = ''; if (q.flag) h += `<img class="q-flag" src="${Flags.url(q.flag)}" alt="flag">`; if (q.color) h += capSvg(q.color); if (q.count) h += `<div class="q-count">${`<span>${pic(q.emo)}</span>`.repeat(q.count)}</div>`; else if (q.emo) h += `<div class="q-emo">${pic(q.emo)}</div>`;
     if (q.ear) h += `<button class="q-ear" id="qEar">${ic('ear')}Listen</button><div class="q-txt hide" id="qShow"></div>`; if (q.hint) h += `<div class="q-hint">${pic(q.hint)}</div>`;
     if (q.txt) h += q.letters ? `<div class="lets${q.txt.length > 7 ? ' many' : ''}">${[...q.txt].map(c => c === '_' ? '<span class="gap">?</span>' : `<span>${esc(c)}</span>`).join('')}</div>` : `<div class="q-txt${q.long ? ' long' : q.txt.length > 15 ? ' mid' : ''}${q.bubble ? ' bub' : ''}">${esc(q.txt).replace('___', '<span class="gap"></span>')}</div>`;
@@ -4119,9 +4489,9 @@ const UI = {
   ask(q, prog) {
     return new Promise(ok => {
       const n = q.opts.length, lab = q.item ? '🎁 Item' : q.rescue ? 'SOS' : prog || '', long = !!q.longOpt, S = Store.d.seen, k = 'q' + q.how, how = !(S[k] >= 2); if (how) S[k] = (S[k] || 0) + 1;      // 처음 두 번은 할 일(head)도 읽어 준다
-      $('qbox').innerHTML = `<div class="panel q${q.item ? ' item' : ''}${q.rescue ? ' rescue' : ''}${long ? ' tall' : ''}${q.type === 'says' ? ' says' : ''}" id="qc"><div class="q-head">${lab ? `<span class="lab">${lab}</span>` : ''}<b><span class="e">${q.icon}</span>${q.rescue ? 'Swim up! ' : ''}${esc(q.head)}</b>${q.say && !q.ear && Quiz.hearing ? `<button class="sq" id="qSay" aria-label="Listen" style="width:40px;height:34px;border-width:2.5px;box-shadow:none">${ic('ear')}</button>` : ''}</div><div class="q-time" id="qTime"><i></i></div><div class="q-body">${this.body(q)}</div><div class="opts n${n}${q.pics ? ' pics' : ''}${q.opts.every(o => o.e && o.t) ? ' both' : ''}${long ? ' long' : ''}${q.rows ? ' rows' : ''}">${q.opts.map((o, i) => `<button class="opt" data-i="${i}"${o.t ? '' : ` aria-label="Picture ${i + 1}"`}><kbd>${i + 1}</kbd>${eTag(o.e)}${o.t ? `<span>${esc(o.t)}</span>` : ''}</button>`).join('')}</div></div>`; 
+      $('qbox').innerHTML = `<div class="panel q${q.item ? ' item' : ''}${q.rescue ? ' rescue' : ''}${long ? ' tall' : ''}${q.type === 'says' ? ' says' : q.type === 'read' ? ' read' : q.type === 'scene' ? ' scene' : ''}" id="qc"><div class="q-head">${lab ? `<span class="lab">${lab}</span>` : ''}<b><span class="e">${q.icon}</span>${q.rescue ? 'Swim up! ' : ''}${esc(q.head)}</b>${q.say && !q.ear && Quiz.hearing ? `<button class="sq" id="qSay" aria-label="Listen" style="width:40px;height:34px;border-width:2.5px;box-shadow:none">${ic('ear')}</button>` : ''}</div><div class="q-time" id="qTime"><i></i></div><div class="q-body">${this.body(q)}</div><div class="opts n${n}${q.pics ? ' pics' : ''}${q.opts.every(o => o.e && o.t) ? ' both' : ''}${long ? ' long' : ''}${q.rows ? ' rows' : ''}">${q.opts.map((o, i) => `<button class="opt" data-i="${i}"${o.t ? '' : ` aria-label="Picture ${i + 1}"`}><kbd>${i + 1}</kbd>${eTag(o.e)}${o.t ? `<span>${esc(o.t)}</span>` : ''}</button>`).join('')}</div></div>`; 
       this.q = { q, how, t: 0, ok, done: false, grace: Quiz.readTime(q) + (how ? 1.6 : 0) }; $('qc').querySelector('.opts').onclick = e => { const b = e.target.closest('.opt'); if (b) this.answer(+b.dataset.i); }; this.fit();
-      for (const id of ['qEar', 'qSay']) if ($(id)) $(id).onclick = () => this.sayQ(); this.last.inc = undefined; this.tell(q.head + ' ' + (q.ear ? '' : q.txt || '')); this.sayQ(true);
+      for (const id of ['qEar', 'qSay']) if ($(id)) $(id).onclick = () => this.sayQ(); this.last.inc = undefined; this.tell(q.head + ' ' + (q.ear ? '' : [q.txt, q.ask].filter(Boolean).join(' '))); this.sayQ(true);
     });
   },
   // 긴 낱말이 단추를 넘치면 보기의 글자를 다 함께 줄이고, 너무 작아지면 한 줄에 하나씩 놓는다
@@ -4136,7 +4506,7 @@ const UI = {
   // 글이 정해진 높이를 넘치면 들어갈 때까지 글자를 줄인다(글이 나올 때 카드가 커져서 단추가 움직이지 않게)
   squeeze(e, box, H, min = 14) { let z = parseFloat(getComputedStyle(e).fontSize); while (z > min && (box.scrollHeight > H + 1 || box.scrollWidth > box.clientWidth + 1)) e.style.fontSize = --z + 'px'; },
   // 소리가 안 나오는 기기: 듣기 문제를 글자나 그림으로 보여 준다
-  showEar(q) { const s = $('qShow'); if (!s) return; if (q.type === 'says') { const H = s.parentNode.clientHeight; s.className = 'q-txt'; s.textContent = q.line; this.squeeze(s, s, H, 13); return; } s.classList.remove('hide'); if (q.pics) s.textContent = q.say; else { s.className = 'q-emo'; s.innerHTML = pic(q.ex.e); } },
+  showEar(q) { const s = $('qShow'); if (!s) return; if (q.type === 'says') { const H = s.parentNode.clientHeight; s.className = 'q-txt'; s.textContent = q.line; this.squeeze(s, s, H, 13); return; } s.className = 'q-txt' + (q.long || q.type === 'scene' || q.say.length > 26 ? ' long' : ''); if (q.pics) s.textContent = q.say; else { s.className = 'q-emo'; s.innerHTML = pic(q.ex.e); } },
   tickQ(dt) { const c = this.q; if (!c || c.done) return; c.t += dt; const u = Math.max(0, c.t - c.grace), T = $('qTime'), max = c.q.limit || TUNE.limit; if (c.q.line && !c.shown && (c.q.hintAt < 0 || u > c.q.hintAt)) { c.shown = true; this.showEar(c.q); } if (T) { T.firstChild.style.transform = `scaleX(${clamp(1 - u / max, 0, 1).toFixed(3)})`; T.className = 'q-time' + (u > TUNE.good[0] ? ' s' : u > TUNE.fast[0] ? ' g' : ''); } if (u > (c.q.trick ? Math.min(max, Math.max(c.q.wait, c.more || 0)) : max)) this.answer(-1); },
   // 「Coach says」에서는 말이 시작되자마자 누른 것은 앞 화면에서 이어 누른 것으로 보고 세지 않는다
   answer(i) { const c = this.q; if (!c || c.done || i >= c.q.opts.length || Main.hold || (i >= 0 && c.q.type === 'says' && c.t < SAYS_TUNE.early)) return; c.done = true; c.ok({ i, raw: c.t, sec: c.t < TUNE.hasty[0] ? c.t : Math.max(TUNE.hasty[0], c.t - c.grace) }); },
