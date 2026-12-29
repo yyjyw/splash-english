@@ -1,1 +1,0 @@
-export class AudioStub { constructor() { this.busy = false; this.log = []; } say(t) { this.log.push(t); } dur(t) { return .5 + (t || '').split(' ').length * .32; } sfx() {} music() {} hot() {} hush() {} update() {} }

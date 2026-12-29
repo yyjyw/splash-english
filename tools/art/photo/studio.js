@@ -1,8 +1,9 @@
-// 개발용 사진관: 등장인물 얼굴·물건 그림을 게임과 같은 빛으로 찍는다(검은 바탕·흰 바탕 두 장 → 투명 그림)
+// 사진관: 등장인물 얼굴·물건 그림을 게임과 같은 빛으로 찍는다(검은 바탕·흰 바탕 두 장 → 투명 그림)
+// 묶기: esbuild tools/art/photo/studio.js --bundle --minify --format=iife --outfile=build/photo.js
 import * as T from 'three';
-import { Engine, U } from './gfx/engine.js';
-import { Actor, loadCast, tex } from './cast/actor.js';
-import { loadThings, thing } from './world/things.js';
+import { Engine, U } from '../../../src/gfx/engine.js';
+import { Actor, loadCast, tex } from '../../../src/cast/actor.js';
+import { loadThings, thing } from '../../../src/world/things.js';
 const P = new URLSearchParams(location.search), num = (k, d) => P.has(k) ? +P.get(k) : d;
 (async () => {
   const E = new Engine(document.getElementById('c')); E.adapt = false; E.setTier(3); E.size(innerWidth, innerHeight); U.uFoam.value = await tex('assets/tex/foam.webp'); U.uCausAmt.value = 0; U.uFogK.value = 0; U.uBend.value.set(0, 0); await loadThings();

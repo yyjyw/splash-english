@@ -1,4 +1,4 @@
-// 월드 1 「Sunny Swim School」 1~5단계
+// 월드 1 「Splash School」 1~5단계
 import { G, P, C, B, who } from './make.js';
 // ───────── 1-1  Get Ready!  무엇에 쓰는 물건일까 ─────────
 export const s1 = [

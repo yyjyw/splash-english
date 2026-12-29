@@ -1,67 +1,104 @@
 # Splash English
 
-영어 문제를 맞히면 수영이 느는 어린이 영어 게임(웹앱, 처음 이름은 「어푸어푸 잉글리시」). 개헤엄밖에 못 하는 강아지가 꼬마 코치 콩이의 「수영학교」에서 네 가지 영법과 잠수를 배우고, 동네 대회부터 세계 대회까지 나간다.
+헤엄치면서 영어를 배우는 3D 어린이 게임(초등 1학년부터). 강아지 핍이 물 위에 떠 있는 말을 듣고 읽고 고르며 Splash School 을 헤엄쳐 나간다.
 
-**게임 화면에는 영어만 나온다.** 뜻은 우리말 대신 그림과 소리로 알려 준다. 한글이 보일 수 있는 곳은 어린이가 직접 적은 이름뿐이다.
-
-## 실행
-
-- `index.html` 을 브라우저로 연다. 인터넷 주소는 <https://yyjyw.github.io/splash-english/> 이고, `main` 에 올리면 몇 분 뒤 저절로 바뀐다.
-- 3D 화면은 같은 폴더의 `three.min.js` 가 그린다(없으면 인터넷에서 받고, 그것도 안 되면 간단한 그림으로 끝까지 할 수 있다).
-- 홈 화면에 설치하면 앱처럼 전체 화면으로 열리고 오프라인에서도 된다. 영어 음성은 기기에 있는 음성을 쓴다. 음성이 없는 기기에서는 듣기 문제가 나오지 않고, 「Coach Says」는 글자로 보여 준다.
+- 하는 곳: <https://yyjyw.github.io/splash-english/> (`main` 에 올리면 1~2분 뒤 저절로 바뀐다)
+- 홈 화면에 추가하면 앱처럼 전체 화면으로 열리고, 한 번 놀아 본 단계는 인터넷이 없어도 된다.
+- **게임 화면에는 영어만 나온다.** 뜻은 그림과 목소리와 몸짓으로 알려 준다.
+- 광고도, 계정도, 밖으로 보내는 정보도 없다. 기록은 그 기기에만 남는다.
 
 ## 놀이 방법
 
-- **이야기**: 10장. 한 장이 끝날 때마다 새 영법이나 대회가 열린다. 대사마다 뜻을 돕는 그림이 붙고, 위쪽 소리 단추로 다시 들을 수 있다. 다 본 이야기는 다시 볼 수 있다.
-- **영어 단계(English level)**: 문제의 난이도가 아이의 실력에 저절로 맞춰진다. 맞히면 조금 어려워지고 틀리면 쉬워져서, 열에 여덟쯤 맞히는 자리에 머문다. 처음 12문제 동안은 크게 움직여 제자리를 빨리 찾고, 이어서 맞히면 더 크게 오른다.
-  - 단계는 Easy → Medium → Hard → Expert → Master 다섯이다. 새 단계에 처음 이르면 "English level 3!" 이라고 알려 주고, 내려갈 때는 말없이 내려간다. 입학할 때 고르는 단계는 시작하는 자리일 뿐이다.
-  - 단계가 오르면 문제의 모습도 달라진다. Easy 와 Medium 은 그림과 낱말이 많고, Hard 부터는 문장이 중심이다(문장 문제가 Hard 에서 절반, Master 에서 열에 여덟 넘게).
-  - Hard 부터는 두 가지가 더 나온다. **Read and think!** 는 두세 문장짜리 이야기를 읽고 물음에 답하고, **Listen to the end!** 는 문장을 끝까지 듣고 맞는 그림을 고른다. 틀린 그림도 문장의 절반에는 맞아서, 앞부분만 듣고는 고를 수 없다.
-  - 어려운 문제는 읽을 글이 길다. 그래서 대회에서는 어렵고 긴 문제를 맞힐수록 더 빨라진다.
-  - 구조 문제, 다시 나온 틀린 낱말, 자리를 비웠을 때(잇달아 답이 없을 때)는 세지 않는다. 「Coach Says」와 잠수는 단계를 바꾸지 않는다.
-- **영법 교실(Lessons)**: 문제를 빨리 맞힐수록 빨라지고, 별과 점수를 받아 영법 레벨이 오른다. 레벨이 오르면 허우적대던 자세가 눈에 띄게 좋아진다. 3번 틀리면 물을 먹다가 가라앉고, 구조 문제를 맞혀야 다시 떠오른다. 잇달아 3번 맞히면 먹은 물을 한 모금 뱉는다.
-- **잠수 교실(Diving)**: 바닷속에서 글자 방울을 차례로 모아 낱말을 완성한다. 배우고 나면 대회에서 잠수로 공격을 피할 수 있다.
-- **대회(Races)**: 동네 → 전국 → 아시아 → 세계 선수권 → 그랜드 파이널(혼영). 3문제마다 나오는 수수께끼·엉뚱한 질문을 맞히면 아이템을 얻는다(물풍선, 해파리, 문어 먹물, 오리, 방패, 오리발, 돌고래).
-- **코치가 시켜요(Coach Says)**: 콩이가 "Coach says, jump!" 처럼 영어로 시키면, 듣고 알맞은 그림을 눌러 강아지를 움직인다. 엄마 아빠도 함께 움직이는데, 아빠는 가끔 엉뚱한 동작을 한다. 시작 카드에서 연습(Practice), 속임수(Tricks!), 내가 코치 되기(My Turn!)를 고른다.
-  - **속임수(Tricks!)**: 한 판에 네 번, "Coach says" 가 빠진 말이 섞여 나온다. "Jump!" 라고만 하거나 "Dad says, jump!" 라고 하면 아무것도 누르지 말고 버텨야 한다. 버티면 강아지가 얼음이 되고, 속아서 누르면 옐로카드, 두 장이면 레드카드로 한 번 쉰다. 아빠도 자주 속아서 카드를 받는다. 처음 할 때는 규칙을 몸으로 보여 준다.
-  - 소리가 먼저 나오고 글자는 조금 뒤에 나온다. 처음 하는 말은 글자도 바로 나오고 콩이가 몸으로 보여 준다.
-  - 묶음은 9개다. 몸 움직이기 1·2 → 몸 만지기 → 횟수("Jump three times!") → 물놀이 → 동물 흉내 → 이어서("Jump, then sit down!") → 앞뒤("Before you jump, clap your hands!") → 세 가지 잇달아. 별을 두 개 이상 받으면 다음 묶음이 열린다.
-  - 한 판에 12번. 마지막 4번은 더 빨라진다. 틀리면 물을 먹고, 세 번이면 풀장에 빠진다. 구조 신호("Kick your legs!")를 알아들으면 다시 올라온다. 늦게 고른 것은 물을 먹지 않고, 틀린 말은 조금 뒤에 한 번 더 나온다.
-  - **내가 코치 되기(My Turn!)**: 이번에는 내 강아지가 코치 의자에 올라간다. 콩이가 "Can Dad spin like a crab?" 하고 물으면, 낱말 카드를 「누가 + 무엇을 + 어떻게」로 골라 "Dad, spin like a crab!" 이라는 문장을 만들고 외친다. 식구들은 말한 그대로 한다. 틀리게 말하면 틀린 대로 하고("Not a frog. A crab!"), 틀린 칸만 다시 고른다. 시간 제한은 없고, 오래 기다리면 다시 물어보며 답을 반짝여 준다.
-    - 한 판에 8번. 그 가운데 두 번은 "Coach says" 를 빼고 말해 아빠를 속이는 차례다. 속은 아빠에게 내가 직접 카드를 준다(옐로 → 레드 → 풍덩). 두 번은 주사위로 카드를 바꿔 가며 마음대로 말해 보는 차례라 틀리는 일이 없다.
-    - 단계는 6개다. 동물 흉내 1·2·3 → 빠르게·몇 번(fast, slowly, two times) → 여럿에게(Everyone, like penguins) → 모두 섞기. 별을 두 개 이상 받으면 다음 단계가 열린다.
-- **심판 펭귄**: GO 팻말일 때만 공격할 수 있다. STOP 일 때 던지거나, 신호보다 먼저 뛰거나, 마구 찍으면 옐로카드. 두 장이면 레드카드로 퇴장당한다.
-- 전화기의 「뒤로」를 누르면 게임이 꺼지지 않고 잠깐 멈추거나 열린 판이 닫힌다. 첫 화면에서는 게임에서 나간다.
-- 무엇을 하는 문제인지(Find the word! 등)는 같은 종류가 처음 나온 두 번 동안 소리로도 읽어 준다.
-- 설정(Settings)에서 지금 영어 단계를 보고 눌러서 바꿀 수 있고, Open everything 으로 모든 교실과 대회를 한꺼번에 열 수 있다. 틀린 낱말은 낱말장(My Words)에 모이고 나중에 다시 나온다.
+핍은 저절로 앞으로 헤엄친다. 손가락으로 민다.
+
+| 손짓 | 하는 일 |
+|---|---|
+| ← → 밀기 | 레인 바꾸기. 고른 답이 있는 레인으로 헤엄쳐 들어간다 |
+| ↑ 밀기 | 물 위로 뛰어오르기(통나무 넘기) |
+| ↓ 밀기 | 잠수하기(줄 아래로 지나가기, 물속 조개 줍기) |
+| 톡 누르기 | 대시! 답을 일찍 정하면 톡 눌러 먼저 달려간다("Quick!" 덤) |
+
+컴퓨터에서는 화살표 키와 스페이스바를 쓴다.
+
+- **공기 방울 3개.** 틀리면 물을 먹고 하나가 터진다. 다 터지면 가라앉고, 올리브 코치가 튜브를 타고 건지러 온다. 구조 문제를 맞히면 다시 올라와 이어서 헤엄친다. 틀린 문제는 조금 뒤에 한 번 더 나온다.
+- **별 3개.** 한 번에 맞힌 비율로 받는다. 한 단계를 깨면 다음 단계가, 별 3개를 받으면 같은 단계의 은메달·금메달 판이 열린다. 은·금 판은 더 빠르고 문제도 어렵다. 월드 1 에서 모을 수 있는 별은 90개(10단계 × 3메달 × 3개).
+- **난이도는 아이에게 맞춰진다.** 처음에 영어 수준(1·2·3)을 고르면 거기서 시작하고, 맞히면 어려운 문제가, 틀리면 쉬운 문제가 온다. 문제마다 난이도가 1~5 로 매겨져 있다.
+- **시합(School Cup).** 맞히면 상대가 처지고 아이템(Turbo fins, Bubble trap, Banana peel, Big wave, Magic ring)을 받는다. 둥근 단추를 눌러 쓴다. 심판 플랩의 규칙("No jumping!")을 어기면 옐로카드, 두 장이면 레드카드로 퇴장당한다. 1등을 하면 너구리 맥스가 친구가 된다.
+- **조개**로 친구(미소·빈·아빠·올리브·플랩)와 수영 모자를 산다. 친구마다 잘하는 것이 다르다.
+- **Fix-It** 은 틀린 문장만 모아 다시 푸는 판, **My Book** 은 배운 문장을 다시 듣는 책, **For grown-ups**(설정 안)는 얼마나 했고 무엇을 틀렸는지 보여 주는 어른용 화면이다.
+
+## 월드 1 「Splash School」
+
+| 단계 | 배우는 것 | 놀이 |
+|---|---|---|
+| 1 Get Ready! | 물건의 쓰임(You wear goggles to see underwater.) | 답 카드 |
+| 2 Who Is It? | 생김새와 하고 있는 일(She is wearing a red cap.) | 물 위의 친구 찾기 |
+| 3 Snack Rush | 공손하게 주문하기(I'd like two hot dogs, please.) | 주문을 듣고 모으기 |
+| 4 Say It Right | 낱말 순서(Can I borrow your goggles?) | 문장 만들기 |
+| 5 Free Swim! | 몸 움직이기(Kick your legs.) — 자유형을 배운다 | 구령에 맞춰 젓기 |
+| 6 What Happened? | 지난 일(Bean lost her duck.) | 짧은 장면을 보고 답하기 |
+| 7 Where Is Bean? | 자리(She is between two balls.) | 숨은 친구 찾기 |
+| 8 Why? Because! | 까닭(…because it's hot today.) | 답 카드 |
+| 9 Chat Relay | 대화 이어 가기(Yes, I'd love to.) | 대답 고르기 |
+| 10 School Cup | 모두 섞어서 | 맥스와 시합 |
+
+월드 2~6 은 아직 "Coming soon" 이다.
 
 ## 고치기
 
-`src/` 안의 파일을 고친 뒤 `python build.py` 를 실행하면 `index.html` 이 다시 만들어진다. 새 낱말이나 문장을 넣을 때는 우리말 뜻 대신 그림을 적는다. 이모지를 그대로 쓰거나, 이모지로 나타내기 어려우면 `src/02-pics.js` 에 있는 그림 이름(`#kick`, `#under`)을 쓴다.
+`src/` 의 파일을 고친 뒤 아래 「묶기」를 하면 게임에 들어간다. `play/`, `index.html`, `sw.js` 는 저절로 만들어지니 손으로 고치지 않는다.
 
 | 고칠 것 | 파일 |
 |---|---|
-| 낱말(한 줄이 한 문제, 끝의 숫자가 난이도) | `src/02-words.js` 의 `WORDS` |
-| 문장 문제: 빈칸 `FILLS`, 대답 `REPLIES`, 어순 `ORDERS`, 짧은 이야기 `READS`, 듣고 그림 고르기 `SCENES`, 수수께끼 `RIDDLES`, 엉뚱한 질문 `SILLY`(적는 법은 묶음마다 위에 있다) | `src/02-words.js` |
-| 이모지로 나타내기 어려운 그림 | `src/02-pics.js` |
-| 이야기와 대사 | `src/04-story.js` |
-| 영어 단계(`STAGES`)와 오르내리는 빠르기(`ENG_TUNE`), 점수, 아이템, 카드, 대회, 상대 선수, 강아지 색 | `src/04-data.js` |
-| 문제 종류와 나오는 비율, 답 하나로 실력을 고쳐 잡는 계산(`learn`) | `src/03-quiz.js` |
-| 경기 규칙 / 잠수 규칙 | `src/06-race.js` / `src/10-dive.js` |
-| 「Coach Says」 시키는 말과 묶음(`MOVES`, `SAY_PACKS`), 속임수 앞에 붙는 말(`SAY_TRICKS`) / 규칙과 시간(`SAYS_TUNE`) / 몸짓 | `src/02-words.js` / `src/10-says.js` / `src/07-moves.js` |
-| 「My Turn!」 낱말 카드와 단계(`TURN_WHO`, `TURN_DO`, `TURN_LIKE`, `TURN_HOW`, `TURN_STEPS`) / 차례·힌트 시간·별(`TURN_TUNE`) / 동물 모자 / 낱말 판 화면 | `src/02-words.js` / `src/10-turn.js` / `src/07-hats.js` / `src/11-ui_board.js` |
-| 화면 글씨와 단추 / 모양 | `src/11-ui.js`, `src/body.html` / `src/style.css` |
-| 게임의 차례 | `src/12-main.js` |
-| 3D 모델 / 수영장 / 카메라 | `src/07-figure.js`, `src/07-props.js` / `src/08-world.js` / `src/09-view.js` |
-| 소리(모두 코드로 만든 소리)와 음성 | `src/05-sound.js` |
+| 빠르기, 공기 방울 수, 생각할 시간, 별 기준, 은·금 난이도 | `src/config.js` |
+| 문제: 1~5단계 / 6~10단계, 심판 규칙, 코치의 외침 | `src/english/w1a.js` / `src/english/w1b.js` |
+| 단계의 순서·목표·짜임(`plan`)·배경 | `src/english/course.js` |
+| 이야기와 대사 | `src/english/story1.js` |
+| 물가 구경꾼과 친구들의 짧은 말 | `src/english/lines.js` |
+| 문제에 쓰는 그림 이름 | `src/english/pics.js` |
+| 친구 값과 소개, 월드 소개, 만든 재료 | `src/ui/texts.js` |
+| 레벨이 오를 때 받는 선물 | `src/core/save.js` 의 `PERKS` |
+| 화면 모양 | `src/ui/style.css`, `src/ui/screens.css` |
+| 놀이 규칙 / 시합과 아이템 | `src/play/segs.js`, `src/play/run.js` / `src/play/race.js` |
+| 물·빛·그림자 / 캐릭터 재질 / 표정과 몸짓 | `src/gfx/` / `src/gfx/toy.js` / `src/cast/actor.js`, `src/cast/moves.js` |
+
+### 문제 적는 법
+
+맨 앞 숫자가 난이도(1~5)다. 답은 늘 첫 번째에 적고, 게임이 알아서 섞는다.
+
+```js
+G(1, 'You wear {} to see clearly underwater.', 'goggles', ['a towel', 'flip-flops'])      // 답 카드. {} 자리에 답이 들어간다
+G(3, 'The floor is slippery. What should you do?', 'Walk slowly.', ['Run fast.', 'Jump high.'], { f: 'The floor is slippery, so walk slowly.' })   // f: 맞힌 뒤 읽어 주는 온전한 문장
+C(1, 'miso', "I'd like three fish, please.", { fish: 3 }, ['shrimp', 'cheese', 'carrot'])  // 주문 모으기
+B(1, 'dad', 'Dad wants to know the time. What does he ask?', 'Do you know the time?', ['are'])   // 문장 만들기. 앞은 부탁하는 말, 가운데가 만들 문장
+```
+
+새 문장을 넣으면 목소리도 만들어야 한다(아래). 목소리가 없는 문장은 소리 없이 글로만 나온다.
+
+## 묶기
+
+```
+npm install --no-save three@0.188.0 esbuild@0.28.2
+node tools/build.mjs
+```
+
+그림·모형·소리를 다시 만드는 도구도 `tools/` 에 있다. 게임만 고칠 때는 필요 없다.
+
+- 캐릭터: `tools/art/make_cast.py`(찰흙 빚듯 모양과 색을 적은 `cast.py` 를 3D 모형으로) → `gltfpack` 으로 줄여 `assets/cast/`
+- 배경: `tools/art/make_world.py`(Blender 로 햇빛을 구워 `assets/world/`), 하늘 `make_sky.py`, 물결·거품 `make_textures.py`
+- 얼굴 그림과 아이콘: `tools/art/photo/`, `tools/art/icon/`
+- 목소리: `tools/voice/lines.mjs`(말 모으기) → `tts.py`(읽기) → `check.py`(받아쓰기로 확인) → `pack.py`(묶기)
+- 음악·효과음: `tools/music/compose.py`, `tools/music/sfx.py`
 
 ## 검사
 
-- `node tests/logic_check.js` — 문제(겹치거나 답이 둘인 것, 어려운 단계일수록 문장 문제가 많은지)·이야기·경기 규칙·잠수·「Coach Says」·저장, 그리고 화면에 나올 글에 한글이 남아 있지 않은지(몇 초). 뒤에 이름을 적으면 그것만 본다: `node tests/logic_check.js "문장 문제"`
-- `node tests/campaign.js 14 보통` — 영어 실력이 다른 가짜 아이들이 진짜 문제를 읽고 풀며 이야기를 끝까지 해 본다(서툰 / 보통 / 잘하는 아이). 대회에 몇 번 도전하는지, 영어 단계가 어디에 자리 잡는지 본다
-- `node tests/layout_check.js`, `node tests/play_check.js` — 진짜 브라우저로 화면 크기마다, 처음부터 끝까지. 화면·단추 이름표·전광판에 한글이 한 글자라도 나오면 실패한다(playwright 필요, 각각 1~2분). 뒤에 크기나 이름을 적으면 그것만 본다: `node tests/layout_check.js 360x640,800x340 단계`, `node tests/play_check.js "My Turn|난이도"`
+playwright 가 필요하다. 몫으로 나누어 함께 돌리면 빠르다.
+
+- `node tests/content.mjs` — 문제마다 그림·목소리가 있는지, 보기가 겹치지 않는지, 한글이 섞이지 않았는지(몇 초)
+- `node tests/play.js 0 4` … `node tests/play.js 3 4` — 로봇이 10단계 × 3메달, 30판을 끝까지 헤엄친다(다 맞히는 판, 몇 개 틀리는 판, 많이 틀려 가라앉는 판)
+- `node tests/screens.js first` / `own` / `live` / `offline` — 진짜로 눌러 가며 처음 켠 아이의 길, 친구 사기와 다시 풀기, 소리, 인터넷이 끊겼을 때
+- `node tests/screens.js screens 390x844` — 화면 크기마다 글이 넘치거나 단추가 가려지지 않는지, 한글이 보이지 않는지
 
 ## 가져다 쓴 것
 
-- [three.js](https://threejs.org/) r159 (MIT 라이선스), 구글 글꼴 [Fredoka](https://fonts.google.com/specimen/Fredoka) (OFL)
-- 「아이들이 수영학교 놀이를 하며 식구들을 가르친다」는 발상은 애니메이션 블루이의 「Swim School」 편에서 얻었다. 등장인물·이름·생김새·이야기·대사는 모두 새로 만든 것이고, 블루이와 관계없는 비공식 게임이다.
+[LICENSES.md](LICENSES.md) 에 모았다. 이야기·등장인물·생김새·문제·음악은 모두 이 게임을 위해 새로 만든 것이고, 다른 게임이나 만화영화와 관계없다.

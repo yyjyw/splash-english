@@ -1,4 +1,4 @@
-// 월드 1 「Sunny Swim School」 6~10단계
+// 월드 1 「Splash School」 6~10단계
 import { G, P, W, B, who } from './make.js';
 // ───────── 1-6  What Happened?  지난 일 말하기 ─────────
 export const s6 = [
