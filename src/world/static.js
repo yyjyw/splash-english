@@ -2,8 +2,9 @@
 import * as T from 'three';
 import { share, LIT, U } from '../gfx/engine.js';
 import { BEND, LIGHT } from '../gfx/glsl.js';
+import { grab, keep } from '../core/grab.js';
 export const W = { uDetail: { value: null }, uCheer: { value: .35 }, uNight: { value: 0 } };
-export async function inflate(url) { const r = await fetch(url); if (!r.ok) throw new Error(url + ' ' + r.status); return new Response(r.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer(); }
+export async function inflate(url) { return new Response(new Blob([await grab(url)]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer(); }
 export function decode(buf) {
   const b = new Uint8Array(buf), hl = new Uint32Array(buf.slice(0, 4))[0], h = JSON.parse(new TextDecoder().decode(b.subarray(4, 4 + hl))); let o = 4 + hl; const n = h.n;
   const un = (cnt, w, sz) => { const s = cnt * w * sz, src = b.subarray(o, o + s), d = new Uint8Array(s), W = w * sz; o += s; for (let j = 0; j < W; j++) for (let i = 0, p = j * cnt; i < cnt; i++) d[i * W + j] = src[p + i]; return d.buffer; };
@@ -30,6 +31,6 @@ void main(){ float lay = floor(vLay + .5); vec3 N = normalize(vN), V = normalize
   gl_FragColor = vec4(fog(c, -vMv.z, V), 1.); }`;
 export function material(g) { const h = g.userData; return new T.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...share(...LIT), ...W, uLo: { value: new T.Vector3(...h.lo) }, uSc: { value: h.sc } } }); }
 const got = {};
-export function loadPiece(name, dir = 'assets/world/') { return got[name] || (got[name] = inflate(dir + name + '.bin').then(b => { const g = decode(b); g.userData.mat = material(g); return g; })); }
+export function loadPiece(name, dir = 'assets/world/') { return keep(got, name, () => inflate(dir + name + '.bin').then(b => { const g = decode(b); g.userData.mat = material(g); return g; })); }
 export function piece(g) { const m = new T.Mesh(g, g.userData.mat); m.frustumCulled = false; return m; }
 export function detailArray(img) { const n = 256, c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0); const D = new Uint8Array(n * n * 10); for (let i = 0; i < 10; i++) { const p = x.getImageData(i % 5 * n, (i / 5 | 0) * n, n, n).data; for (let j = 0; j < n * n; j++) D[i * n * n + j] = p[j * 4]; } const t = new T.DataArrayTexture(D, n, n, 10); t.format = T.RedFormat; t.wrapS = t.wrapT = T.RepeatWrapping; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t; }

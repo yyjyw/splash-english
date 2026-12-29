@@ -3,6 +3,7 @@ import * as T from 'three';
 import { share, LIT } from '../gfx/engine.js';
 import { BEND, LIGHT } from '../gfx/glsl.js';
 import { decode } from './static.js';
+import { grab } from '../core/grab.js';
 const VERT = /* glsl */`
 ${BEND} attribute vec4 aA, aB; uniform vec3 uLo; uniform float uSc, uFront; varying vec3 vP, vN, vMv, vC; varying vec2 vK;
 void main(){ mat4 M = modelMatrix;
@@ -36,7 +37,7 @@ void main(){ vec3 N = normalize(vN), V = normalize(cameraPosition - vP); if (!gl
 export const G = {};
 export const loadThings = () => Promise.all(['things', 'more'].map(n => bundle(`assets/world/${n}.bin`)));
 async function bundle(url) {
-  const b = await (await fetch(url)).arrayBuffer(), n = new DataView(b).getUint32(0, true), ix = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))); let o = 4 + n;
+  const b = await grab(url), n = new DataView(b).getUint32(0, true), ix = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))); let o = 4 + n;
   await Promise.all(ix.map(([k, l]) => { const p = b.slice(o, o + l); o += l; return new Response(new Blob([p]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer().then(q => { G[k] = decode(q); }); })); return G;
 }
 export function mat(k, o = {}) { const h = G[k].userData; return new T.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, side: o.two ? T.DoubleSide : T.FrontSide, transparent: !!o.bubble || o.alpha != null, depthWrite: !o.bubble, defines: { ...(o.bubble ? { BUBBLE: 1 } : {}), ...(o.front ? { FRONT: 1 } : {}) }, uniforms: { ...share(...LIT), ...(o.bubble ? share('uDepth', 'uRes', 'uNF') : {}), uLo: { value: new T.Vector3(...h.lo) }, uSc: { value: h.sc }, uTint: { value: new T.Vector3(...(o.tint || [1, 1, 1])) }, uGlow: { value: new T.Vector3() }, uAlpha: { value: o.alpha ?? 1 } } }); }

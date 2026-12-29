@@ -5,14 +5,15 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { toy, eye } from '../gfx/toy.js';
 import { MOVES } from './moves.js';
+import { again, keep } from '../core/grab.js';
 export const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
 const V = (x, y, z) => new T.Vector3(x, y, z), tl = new T.TextureLoader(), cache = {}, q0 = new T.Quaternion(), va = V(), vb = V(), REST = { L: V(1, 0, 0), R: V(-1, 0, 0) }, eul = new T.Euler();
-export const tex = url => new Promise((ok, no) => tl.load(url, t => { t.flipY = false; t.colorSpace = T.NoColorSpace; t.anisotropy = 4; ok(t); }, undefined, no));
+export const tex = url => again(() => tl.loadAsync(url)).then(t => { t.flipY = false; t.colorSpace = T.NoColorSpace; t.anisotropy = 4; return t; });
 // 키, 눈동자 색, 처음 쓰고 있는 모자의 [바탕, 줄무늬] 색(플랩은 모자가 없다)
 export const INFO = { pip: { size: 1, iris: '#6d3917', cap: ['#0fb5b0', '#fff'] }, bean: { size: .74, iris: '#5b3a1e', cap: ['#ff6fa8', '#fff'] }, dad: { size: 1.42, iris: '#6d3917', cap: ['#ffd23e', '#2f7de1'] }, miso: { size: 1, iris: '#2f8f5b', cap: ['#ffd23e', '#7a4ff0'] }, max: { size: 1, iris: '#c98a12', cap: ['#232838', '#9cf03a'] }, ollie: { size: 1.22, iris: '#3a2415', cap: ['#e8402f', '#fff'] }, flap: { size: 1, iris: '#2a1c14' } };
 // 얼굴: 머리 크기, 눈꺼풀 색, 입의 [높이, 반너비, 입꼬리, 선 굵기](머리 모양은 tools/art/cast.py 와 같은 값)와 입 선 색
 const HEAD = { pip: { hs: 1.14, lid: '#e08a2c' }, bean: { hs: 1.34, lift: .034, lid: '#f8d6a0' }, dad: { hs: .98, lid: '#d9822b' }, miso: { hs: 1.14, lid: '#fff4e6', lip: [.935, .046, .022, .0045], color: '#6b3a30' }, max: { hs: 1.12, lid: '#2b3140', lip: [.930, .056, .030, .005], color: '#2b2530' }, ollie: { hs: 1, lid: '#9a6236', lip: [.940, .074, .034, .0055] }, flap: { hs: 1.06, lid: '#ffffff' } };
-export function loadCast(name, base = 'assets/cast/') { return cache[name] || (cache[name] = Promise.all([loader.loadAsync(base + name + '.glb'), tex(base + name + '.webp'), name === 'flap' ? null : tex(base + name + '_cap.webp')]).then(([g, m, c]) => ({ g, m, c }))); }
+export function loadCast(name, base = 'assets/cast/') { return keep(cache, name, () => Promise.all([again(() => loader.loadAsync(base + name + '.glb')), tex(base + name + '.webp'), name === 'flap' ? null : tex(base + name + '_cap.webp')]).then(([g, m, c]) => ({ g, m, c }))); }
 // 표정: [윗눈꺼풀, 아랫눈꺼풀, 기울기, 눈동자 크기, 입꼬리(0 웃음 ~ 1 아래로)]
 const FACES = { normal: [-1.02, 1.30, 0, 1, 0], happy: [-1.12, .78, 0, 1.06, 0], wow: [-1.25, 1.35, 0, .84, 0], angry: [-.40, 1.05, -.52, .95, .92], sad: [-.46, 1.25, .50, 1.06, 1], sleepy: [-.18, 1.1, 0, 1, .45], smug: [-.38, .72, -.12, .96, 0], shut: [.42, .34, 0, 1, 0], squeeze: [.18, .02, .1, 1, .8] };
 export const CAPS = { red: '#f0322b', blue: '#2a6bf2', yellow: '#ffc400', green: '#3fb52f', pink: '#ff6fae', purple: '#8a4df0', white: '#f4f6fa', black: '#23262e', orange: '#ff8416' }, CAPH = { pip: .47, bean: 1, dad: 1, miso: 1, max: .037, ollie: .8 };

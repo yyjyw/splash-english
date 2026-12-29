@@ -57,6 +57,8 @@ export class Screens {
   }
   sheet(k, title, html) { return this.put(k, `<div class="pan full">${head(title, 'close')}<div class="list txt">${html}</div></div>`, 'dim top'); }
   worlds(L) { return this.put('worlds', `<div class="pan full">${head('Worlds')}<div class="list wd">${L.map(w => `<button class="wl w${w.n}" ${w.open ? 'data-a="close"' : 'disabled'}><span class="wi">${w.pics.map(p => `<img src="assets/pic/${p}.webp" alt="">`).join('')}</span><b>World ${w.n}</b><h3>${esc(w.name)}</h3><p>${esc(w.goal)}</p><em>${w.open ? `<img src="assets/pic/star3d.webp" alt="">${w.stars}` : 'Coming soon'}</em></button>`).join('')}</div></div>`, 'dim'); }
+  // 인터넷이 없어 다음 장면을 못 열었을 때
+  lost() { return this.put('lost', `<div class="pan mid lost"><img src="assets/pic/face_pip_sad.webp" alt=""><h2>Where is the internet?</h2><p>I can't find it. Please turn it on, and try again.</p><button class="btn big sun" data-a="home"><b>Try again</b></button></div>`, 'dim'); }
   toast(t) { const e = el('toast', esc(t)); this.root.insertBefore(e, this.wave); setTimeout(() => e.remove(), 1900); }
 }
 export { WHO };

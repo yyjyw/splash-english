@@ -4,8 +4,9 @@ import { share, LIT } from '../gfx/engine.js';
 import { BEND, LIGHT } from '../gfx/glsl.js';
 import { thing } from '../world/things.js';
 import { toy } from '../gfx/toy.js';
+import { keep, picture } from '../core/grab.js';
 export const INK = '#17325c', TINT = ['#ff5a4f', '#ffb400', '#12b0a8'], CW = 640, CH = 474;
-const pics = {}; export const pic = u => pics[u] || (pics[u] = new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = `assets/pic/${u}.webp`; }));
+const pics = {}; export const pic = u => keep(pics, u, () => picture(`assets/pic/${u}.webp`)).catch(() => null);
 export const picNow = {}; export const load = async u => { picNow[u] = await pic(u); };
 // 글을 상자에 꽉 차게: 가장 큰 글자 크기를 찾는다
 export function fit(c, text, w, h, max, min = 30, font = 'Baloo', lh = .98) {

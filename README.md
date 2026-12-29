@@ -96,7 +96,7 @@ playwright 가 필요하다. 몫으로 나누어 함께 돌리면 빠르다.
 
 - `node tests/content.mjs` — 문제마다 그림·목소리가 있는지, 보기가 겹치지 않는지, 한글이 섞이지 않았는지(몇 초)
 - `node tests/play.js 0 4` … `node tests/play.js 3 4` — 로봇이 10단계 × 3메달, 30판을 끝까지 헤엄친다(다 맞히는 판, 몇 개 틀리는 판, 많이 틀려 가라앉는 판)
-- `node tests/screens.js first` / `own` / `live` / `offline` — 진짜로 눌러 가며 처음 켠 아이의 길, 친구 사기와 다시 풀기, 소리, 인터넷이 끊겼을 때
+- `node tests/screens.js first` / `own` / `live` / `net` / `offline` — 진짜로 눌러 가며 처음 켠 아이의 길, 친구 사기와 다시 풀기, 소리, 인터넷이 잠깐·오래 끊겼을 때
 - `node tests/screens.js screens 390x844` — 화면 크기마다 글이 넘치거나 단추가 가려지지 않는지, 한글이 보이지 않는지
 
 ## 가져다 쓴 것

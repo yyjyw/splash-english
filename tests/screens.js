@@ -1,10 +1,11 @@
-// 화면 검사: 진짜 손가락처럼 눌러 모든 화면을 지나간다. node tests/screens.js [first|screens|own|live|offline] [크기 390x844,844x390] (비우면 모두)
+// 화면 검사: 진짜 손가락처럼 눌러 모든 화면을 지나간다. node tests/screens.js [first|screens|own|live|net|offline] [크기 390x844,844x390] (비우면 모두)
 //  first   처음 켠 아이가 첫 화면 → 수준 고르기 → 이야기 → 1단계 → 쉬기 → 결과 → 2단계까지 가는 길
 //  screens 여러 크기의 화면에서 글이 밖으로 나가거나 단추가 가려지지 않는지, 한글이 보이지 않는지
 //  own     친구·모자 사기, 틀린 문장 다시 풀기, 시합에서 이겨 맥스를 얻기, 처음부터 다시
 //  live    시간을 손대지 않고 진짜로 켜기: 화면이 돌아가는지, 소리가 풀리는지
+//  net     인터넷이 잠깐씩 끊기거나 놀다가 끊겼을 때 다시 이어지는지
 //  offline 한 번 놀고 나면 인터넷이 끊겨도 열리고 놀 수 있는지
-const K = require('./kit.js'), want = process.argv[2];
+const K = require('./kit.js'), want = process.argv[2]; const shot = (p, n) => process.env.SHOT && p.screenshot({ path: process.env.SHOT + n + '.png' });   // SHOT=폴더/ 를 주면 사진도 남긴다
 const ALL = Object.fromEntries(Array.from({ length: 10 }, (_, i) => ['1-' + (i + 1), [3, 2, 1]])), SEEN = { level: 2, pro: 1, o5: 1, o10: 1, ...Object.fromEntries(Array.from({ length: 10 }, (_, i) => ['i' + (i + 1), 1])) };
 // 보이는 글과 단추를 하나하나 살펴 밖으로 나간 것, 한글, 단추를 넘친 글을 찾는다
 const look = p => p.evaluate(() => {
@@ -52,6 +53,14 @@ const T = {
   async live(k) {
     const p = await k.page({ w: 260, h: 480, q: '', live: 1, touch: true, save: K.save({ stars: { '1-1': [3, 0, 0] }, story: SEEN, set: { music: .7, voice: 1, sfx: .85, slow: 0, tier: 0, lvl: 0 } }) }); await K.sleep(900); await K.tap(p, '[data-a=play]'); await K.settle(p, 'SE.scene === SE.map && !SE.A.busy'); await K.settle(p, "SE.scr.has('card')").catch(() => {}); if (!await p.evaluate(() => SE.scr.has('card'))) await p.evaluate(() => SE.act('stage', 2)); await K.sleep(900); k.ok(await p.evaluate(() => SE.audio.c.state === 'running'), '소리 장치가 켜짐'); await K.tap(p, '[data-a=swim]'); await K.settle(p, 'SE.run && SE.scene === SE.run'); const z0 = await p.evaluate(() => SE.run.sw.z); await K.sleep(12000); const z = await p.evaluate(() => [SE.run?.sw.z, SE.run?.phase, SE.audio.mus?.n, SE.audio.log.length]); k.ok(z0 - z[0] > 3, `저절로 헤엄침 ${(z0 - z[0]).toFixed(1)}m ${z[1]}`); k.ok(z[2] === 'swim', '배경 음악 ' + z[2]); k.ok(z[3] > 0, '말소리 ' + z[3]);
     const d = await p.evaluate(async () => { const a = SE.audio, bad = []; let n = 0; await Promise.all(['common', 'intro', ...SE.STAGES.map(s => s.id)].map(x => a.load(x))); const L = [...a.clips.entries(), ...Object.entries(a.fx)]; for (let i = 0; i < L.length; i += 24) await Promise.all(L.slice(i, i + 24).map(async ([k, e]) => { const b = await a.dec(e); n++; if (!b || !(b.duration > .02) || Math.abs(b.duration - e.d) > .35) bad.push(k + ' ' + (b ? b.duration.toFixed(2) + '/' + e.d : '못 풂')); e.a = null; })); const T = []; for (const t of ['swim', 'swim_hot', 'race', 'race_hot', 'home', 'story', 'j_win', 'j_try', 'j_level']) { const b = await a.tune(t).catch(() => null); T.push(t + ' ' + (b ? b.duration.toFixed(1) : '없음')); if (!b) bad.push(t); } return { n, bad, T }; }); k.ok(!d.bad.length, `소리 ${d.n}개가 모두 풀림 ${d.bad.slice(0, 5).join(', ')}`); console.log('      음악', d.T.join(', ')); await p.close();
+  },
+  async net(k) {
+    // 인터넷이 잠깐씩 끊겨도 저절로 다시 받아 열리고, 아주 끊기면 안내한 뒤 다시 이어진다
+    const open = async o => { const c = await k.b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), p = await c.newPage(), once = new Set(), s = { cut: o.cut }; p.on('pageerror', e => k.errs.push(e.message)); await p.addInitScript(d => { if (!localStorage.getItem('splashEnglish.v2')) localStorage.setItem('splashEnglish.v2', JSON.stringify(d)); }, K.save({ stars: { '1-1': [3, 0, 0] }, story: SEEN })); await p.route('**/assets/**', r => { const u = r.request().url(); if (s.cut?.test(u) || (o.flaky && !once.has(u))) { once.add(u); return r.abort(); } return r.continue(); }); await p.goto(k.url + '?test'); return { p, s, c }; };
+    const [a, b, d] = await Promise.all([open({ flaky: 1 }), open({ cut: /./ }), open({ cut: /cast.max/ })]);
+    await a.p.waitForFunction('window.ready === true', null, { timeout: 60000 }); await a.p.evaluate(async () => { await SE.toMap(); await SE.swim(2, 0); }); await K.settle(a.p, 'SE.run && SE.scene === SE.run'); k.ok(true, '파일마다 한 번씩 못 받아도 첫 화면 → 지도 → 2단계가 열림'); const im = await a.p.evaluate(async () => { await new Promise(r => setTimeout(r, 1500)); return [...document.images].filter(i => i.src && i.complete && !i.naturalWidth).map(i => i.src.split('/').pop()); }); k.ok(!im.length, '깨진 그림 없음 ' + im.slice(0, 4).join(' '));
+    await b.p.waitForSelector('#boot button', { timeout: 30000 }); k.ok(/internet/i.test(await b.p.textContent('#boot')), '처음부터 끊겨 있으면 안내와 단추가 나옴'); await shot(b.p, 'net_boot'); b.s.cut = null; await Promise.all([b.p.waitForEvent('load'), b.p.click('#boot button')]); await b.p.waitForFunction('window.ready === true', null, { timeout: 60000 }); k.ok(true, '인터넷이 돌아온 뒤 누르면 열림');
+    await d.p.waitForFunction('window.ready === true', null, { timeout: 60000 }); await d.p.evaluate(() => { SE.act('level', 2); }); await K.settle(d.p, "SE.scr.has('lost') && !SE.A.busy", 40000); await K.sleep(700); await shot(d.p, 'net_lost'); k.ok(true, '이야기에 나올 친구를 끝내 못 받으면 안내가 나옴'); d.s.cut = null; await K.tap(d.p, '[data-a=home]'); await K.settle(d.p, 'SE.scene === SE.map && !SE.A.busy', 40000); await d.p.evaluate(async () => { await SE.act('level', 2); }); await K.settle(d.p, 'SE.scene === SE.theater'); k.ok(true, '인터넷이 돌아오면 지도로, 다시 이야기로 이어짐'); for (const x of [a, b, d]) await x.c.close();
   },
   async offline(k) {
     // 인터넷이 끊겨도: 한 판 놀고 나서 다시 열면 그대로 열리고, 놀았던 단계를 또 할 수 있어야 한다

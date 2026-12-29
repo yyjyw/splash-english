@@ -6,10 +6,10 @@ import { toy } from '../gfx/toy.js';
 import { thing } from '../world/things.js';
 import { PIC } from '../english/pics.js';
 import { pic } from './cards.js';
+import { picture } from '../core/grab.js';
 const cl = (v, a, b) => Math.max(a, Math.min(b, v)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), STEP = 7.4, X = [-.9, .95, -1.0, .85, -.2, 1.05, -.95, .9, -1.0, 0, 0];
 const VS = `${BEND} varying vec2 q; varying vec3 vMv; void main(){ q = uv; vec4 mv = viewMatrix * modelMatrix * vec4(position, 1.); vMv = mv.xyz; gl_Position = projectionMatrix * bend(mv); }`, FS = `${LIGHT} uniform sampler2D t; varying vec2 q; varying vec3 vMv; void main(){ vec4 c = texture2D(t, q); if (c.a < .02) discard; gl_FragColor = vec4(fog(pow(c.rgb / max(c.a, .01), vec3(2.2)) * .95, -vMv.z, vec3(0., 0., 1.)), c.a); }`;
 export const nodeZ = i => -6 - i * STEP, nodeX = i => X[i] * 1.1;
-const img = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
 const FACE = [[[0, '#ffe27a'], [.55, '#ffb21f'], [1, '#ff8a00']], [[0, '#ffd9b0'], [.55, '#e79a58'], [1, '#c46a2a']], [[0, '#ffffff'], [.55, '#d5e4f0'], [1, '#9db6cc']], [[0, '#fff6b8'], [.55, '#ffd739'], [1, '#f5a800']]];
 const MEDAL = ['#e08a4a', '#cfdce8', '#ffc821'], EDGE = ['#9c4f1c', '#7e94aa', '#c87f00'];
 export class StageMap {
@@ -22,7 +22,7 @@ export class StageMap {
   node(i) { if (this.N[i]) return this.N[i]; const g = new T.Group(), ring = thing('float'), top = new T.Group(), m = toy({ gloss: .9, rough: .18, rim: .6 }), c = new T.Mesh(this.coin, m); c.layers.enable(1); c.frustumCulled = false; const cv = document.createElement('canvas'); cv.width = 384; cv.height = 512; const tx = new T.CanvasTexture(cv); tx.anisotropy = 8; tx.colorSpace = T.NoColorSpace; tx.premultiplyAlpha = false; const f = new T.Mesh(this.plate, new T.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, transparent: true, depthWrite: false, uniforms: { ...share(...LIT), t: { value: tx } } })); f.position.set(0, -.32, .09); f.renderOrder = 4; f.frustumCulled = false; top.add(c, f); top.position.y = .74; g.add(ring, top); ring.scale.setScalar(1.45); this.g.add(g); return this.N[i] = { g, ring, top, c, m, f, tx, cv, x: nodeX(i), z: nodeZ(i), i, pop: 0, ph: i * 1.7 }; }
   // info: { stages: [{ n, icon, open, stars: [동, 은, 금], isNew }], cur, more: 다음 월드 이름 }
   async show(info) {
-    this.info = info; const [star, lock] = this.im || (this.im = await Promise.all([img('assets/pic/star3d.webp'), 0])); for (const [i, s] of info.stages.entries()) this.draw(this.node(i), s, star); this.draw(this.node(info.stages.length), { n: '?', open: false, stars: [], more: 1 }, star);
+    this.info = info; const star = this.im || (this.im = await picture('assets/pic/star3d.webp').catch(() => null)); for (const [i, s] of info.stages.entries()) this.draw(this.node(i), s, star); this.draw(this.node(info.stages.length), { n: '?', open: false, stars: [], more: 1 }, star);
     const D = this.dots, M = new T.Matrix4(), C = new T.Color(); let k = 0; for (let i = 0; i < info.stages.length; i++) for (let j = 1; j < 7; j++) { const u = j / 7, a = [nodeX(i), nodeZ(i)], b = [nodeX(i + 1), nodeZ(i + 1)], e = u * u * (3 - 2 * u); if (u < .2 || u > .84) continue; D.setMatrixAt(k, M.makeTranslation(a[0] + (b[0] - a[0]) * e, .03, a[1] + (b[1] - a[1]) * u)); D.setColorAt(k++, C.set(info.stages[i + 1]?.open ? '#ffc021' : '#e8f4ff')); } D.count = k; D.instanceMatrix.needsUpdate = true; D.instanceColor.needsUpdate = true;
   }
   draw(n, s, star) {
