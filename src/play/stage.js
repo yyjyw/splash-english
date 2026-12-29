@@ -21,6 +21,8 @@ export function build(st, tier = 0) {
 }
 // 틀린 문제만 모아 다시 푸는 판
 export function buildFix() { const ids = due().slice(0, 8), L = []; ids.forEach((id, i) => { if (i % 3 === 0) L.push(new Play(['line', 'weave', 'ducks'][i / 3 % 3])); const q = byId[id]; if (q) L.push(make(q, { back: 1 })); }); L.push(new Finish()); return L; }
+// 오늘의 헤엄: 이미 깬 단계들의 문제를 고루 섞은 열 문제. 틀렸던 것과 오래 안 본 것이 먼저 나온다
+export function buildDaily(bank) { const lv = level(), used = new Set(), old = due().filter(id => byId[id]).slice(0, 3), kp = shuffle(pool(calls, lv)); S.seen.$++; let n = 0, oi = 0; const L = 'line Q Q hop Q weave Q K Q ramp Q Q ducks Q Q under Q'.split(' ').map(t => { if (t === 'Q') { if (++n % 3 === 0 && old[oi]) return make(byId[old[oi++]], { back: 1 }); const q = choose(bank, 'any', lv, used, S.seen); S.seen[q.id] = S.seen.$; return make(q); } return t === 'K' ? new Calls([kp[0], kp[1 % kp.length]]) : new Play(t); }); L.push(new Finish()); return L; }
 // 이 판에 필요한 것: 목소리 묶음, 등장인물, 그림
 export function needs(L) { const pk = new Set(['common']), who = new Set(), pic = new Set(); for (const s of L) { const q = s.q; if (q && q.id) { pk.add(q.id.split('/')[0]); if (q.by && q.by !== 'coach') who.add(q.by); if (q.fby && q.fby !== 'coach') who.add(q.fby); for (const w of q.who || []) { who.add(w.c); if (w.hold) pic.add(w.hold); } if (q.pic || q.k === 'C') for (const c of Object.keys(q.names)) pic.add(c); if (q.k === 'W') ['dad', 'bean', 'miso', 'max', 'flap', 'pip', 'ollie'].forEach(n => who.add(n)); } if (s instanceof Rule) who.add('flap'); } return { pk: [...pk], who: [...who], pic: [...pic] }; }
 export { STAGES };

@@ -3,6 +3,7 @@ import * as A from './w1a.js';
 import * as B from './w1b.js';
 import { PIC } from './pics.js';
 import * as C2 from './w2a.js';
+import * as D2 from './w2b.js';
 import { prologue, intros as intros1, outros as outros1, gags } from './story1.js';
 import { intros2, outros2 } from './story2.js';
 import { CFG } from '../config.js';
@@ -29,6 +30,11 @@ export const STAGES = [
   { id: '2-3', n: 13, mood: 'jnoon', name: 'Back Float!', goal: 'Swim on your back', icon: 'cloud', bank: C2.s3, learn: 'back', strokes: C2.strokes3, plan: 'line G S0 G hop G S1 G ramp G S2', land: 'ruins', cross: 'stones - rope', tip: [['cloud', 'Lie on your back and look up at the sky.'], ['ear', 'Put your ears in the water.'], ['leg', 'Keep your legs straight and kick.']] },
   { id: '2-4', n: 14, mood: 'jsunset', name: "Did You? I Didn't!", goal: 'Ask about the past', icon: 'parrot', bank: C2.s4, plan: 'weave B G ducks B B under G B K B', land: 'ruins', cross: '- rope -', tip: [['parrot', 'Did you see the parrot? Yes, I did.'], ['fish', "Dad didn't catch any fish."], ['bed', 'Did you sleep well last night?']] },
   { id: '2-5', n: 15, mood: 'jnight', name: 'Story Time', goal: 'First, then, finally', icon: 'book', bank: C2.s5, plan: 'line G B hop G G ramp B G K G B', land: 'jungle', cross: 'lantern - -', tip: [['boat', 'First, we got on the boat.'], ['rainbow', 'Then, a rainbow came out.'], ['map', 'Finally, we found the map!']] },
+  { id: '2-6', n: 16, mood: 'jmorn', name: 'Who Did It?', goal: 'Follow the clues', icon: 'key', bank: D2.s6, plan: 'weave P P ducks P G hop P P K G P', land: 'canyon', cross: '- bridge -', tip: [['hot dog', 'Someone took my hot dog! Who took it?'], ['cap', 'The thief was wearing a red cap.'], ['book', 'I was reading a book at eight o\'clock.']] },
+  { id: '2-7', n: 17, mood: 'jcandy', name: 'Jungle Market', goal: 'How many? How much?', icon: 'mango', bank: D2.s7, plan: 'line C G hop C G ramp C G C G', land: 'market', cross: 'lantern - -', tip: [['mango', 'I bought three mangoes yesterday.'], ['banana', 'How many bananas did you buy?'], ['juice', 'How much juice do you want?']] },
+  { id: '2-8', n: 18, mood: 'jgold', name: 'When I Was Little', goal: 'Could, used to, had to', icon: 'camera', bank: D2.s8, plan: 'line G B hop G G ramp B G K G B', land: 'ruins', cross: 'stones - rope', tip: [['bed', "When I was a baby, I couldn't walk."], ['ladder', "Miso couldn't ride a bike until she was six."], ['camera', 'Dad used to have long hair.']] },
+  { id: '2-9', n: 19, mood: 'jnight', name: 'Campfire Tales', goal: 'Read a little story', icon: 'fire', bank: D2.s9, plan: 'weave G G ramp G G ducks G G K G G', land: 'canyon', cross: 'lantern - rope', tip: [['fire', 'Read the little story. Then answer.'], ['frog', 'It was only a frog!'], ['star', 'Only Bean saw the shooting star.']] },
+  { id: '2-10', n: 20, mood: 'jsunset', name: 'River Race', goal: 'Race Max down the river!', icon: 'medal', bank: D2.s10, race: true, plan: 'line G ramp G X G R0 G hop X G R1 G under G G', land: 'market', cross: 'cup - -', tip: [['penguin', 'The whistle blew, and the swimmers jumped in!'], ['banana', 'Max threw a banana at me!'], ['medal', 'It was the most exciting race I have ever seen!']] },
 ];
 export const WORLDS = [{ n: 1, name: 'Splash School' }, { n: 2, name: 'Jungle River' }, { n: 3, name: 'Coral Bay' }, { n: 4, name: 'Frosty Fjord' }, { n: 5, name: 'Sunken City' }, { n: 6, name: 'World Championship' }];
 STAGES.forEach(s => { s.side = lands(s.land); [s.w, s.i] = s.id.split('-').map(Number); });

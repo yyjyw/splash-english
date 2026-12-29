@@ -170,3 +170,10 @@ svg .ln{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-linejoi
 @media (max-width:600px){.sub{min-height:106px;padding:28px 24px 24px}.sub .f{display:none}.sub .nm{left:22px}.sub p{font-size:clamp(23px,7vw,30px);line-height:1.14}}
 /* 태블릿: 표시를 크게 */
 @media (min-width:700px) and (min-height:700px){.hud .top{zoom:1.25}.ban{top:calc(84px + var(--safe-t));min-height:92px;padding:14px 72px 15px 118px}.ban p{font-size:calc(31px*var(--k,1))}.ban .port{width:112px;height:112px;margin-top:-58px}.ban .who{width:122px;height:122px}.ban .ear{width:56px;height:56px;margin-top:-29px;right:10px}.ban .fix{left:118px}.row.say{font-size:31px}.row span{width:66px;height:66px}.row span img{width:54px;height:54px}}
+
+/* 오늘의 헤엄 단추(지도 오른쪽 위) */
+.dly{position:absolute;right:max(10px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top,0px) + 66px);width:64px;display:flex;flex-direction:column;align-items:center;pointer-events:auto;background:none;border:0;padding:0;animation:bob 2.4s ease-in-out infinite}
+.dly>img:first-child{width:54px;height:54px;filter:drop-shadow(0 3px 4px rgba(4,40,80,.45))}
+.dly b{margin-top:-9px;padding:3px 10px;border-radius:11px;background:linear-gradient(#ffb21f,#ff8a00);box-shadow:0 0 0 2px #fff,0 3px 6px rgba(4,40,80,.35);color:#fff;font:400 13px/1.2 Lilita,system-ui,sans-serif;text-shadow:0 1px 0 #a34a00}
+.dly em{position:absolute;right:0;top:-3px;min-width:21px;height:21px;padding:0 4px;border-radius:11px;background:#ff4d42;color:#fff;font:400 12px/21px Lilita,system-ui,sans-serif;font-style:normal;box-shadow:0 0 0 2px #fff}
+.dly.ok{animation:none}.dly.ok>img:first-child{filter:saturate(.55) drop-shadow(0 3px 4px rgba(4,40,80,.45))}.dly .ck{position:absolute;left:0;top:30px;width:24px;height:24px}

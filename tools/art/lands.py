@@ -696,6 +696,115 @@ def ruins2(k, g):
     for i, (x, z, a, it) in enumerate(((4.3, -3.0, -60, ''), (4.4, -8.6, 95, 'flag'), (4.3, -13.0, -50, ''), (4.4, -19.4, -90, 'camera'), (4.3, -26.8, 80, ''), (4.4, -34.6, -40, 'hat'))): stand_(k, x, z, 1610 + i * 7 + (g > 0) * 3, a, item=it)
     for i, z in enumerate((-2.0, -7.0, -10.6, -16.0, -22.4, -27.8, -31.6, -39.0)): sit(k, 3.04, z, 1650 + i * 3 + (g > 0), y=.19)
     return SUN['noon']
-LAND = {f.__name__: f for f in (school1, school2, plaza1, plaza2, snack1, snack2, mill1, mill2, park1, park2, beach1, beach2, forest1, forest2, aqua1, aqua2, night1, night2, arena1, arena2, jungle1, jungle2, ruins1, ruins2)}
+# ── 2-6. 물 위 시장: 초가 과일 좌판, 과일 실은 배, 등불 줄 ──
+FRUIT = (('#ffb02e', '#ff7a3a'), ('#ffe04a', '#ffd23f'), ('#3fb54a', '#8fe05a'), ('#ff4d6a', '#c8324a'), ('#ff8f22', '#ffb347'), ('#b06ad8', '#8a4df0'))
+def fruitstall(k, seed=0, c='#ff7cb0', w=3.0):
+    """기둥 위의 초가 과일 좌판"""
+    d, y = 2.3, .55
+    for x in (-w / 2, w / 2):
+        for z in (-d / 2, d / 2): q = cyl(.09, .08, y + 2.3, 8); k.put(q, 'any', (x, 0, z), color='#c9a24a', c2='#a8842f', pat='rail', uv=q.uv * (1, 4))
+    box(k, (w + .6, .14, d + .6), (0, y, 0), 'wood', .04); box(k, (w, 1.5, .10), (0, y + .8, -d / 2), 'any', .02, color='#e0c070', c2='#c09a48', pat='rail', map='box', rep=(5, 5)); thatch(k, 2.6, 1.5, y + 2.25, (0, 0, 0), 3, .84)
+    for i, x in enumerate(np.linspace(-w / 2 + .55, w / 2 - .55, 3)): crate(k, .80, (x, y + .07, d / 2 - .42), 8 * (i - 1), fill=FRUIT[(seed + i) % 6], h=.46)
+    crate(k, .72, (-w / 2 + .62, y + .07, -.35), 24, fill=FRUIT[(seed + 3) % 6]); crate(k, .72, (-w / 2 + .62, y + .50, -.35), -10, fill=FRUIT[(seed + 4) % 6]); barrel(k.push((w / 2 - .5, y + .07, -.5)), .30, .72); k.pop()
+    for j in range(5): k.put(ball((.055, .15, .055), 7, 5), 'yellow', (-.5 + .25 * j, y + 1.86 - .03 * (j % 2), d / 2 - .05), (0, 0, 14 - 7 * j))
+    for i, x in enumerate(np.linspace(-w / 2 + .3, w / 2 - .3, 6)): q = sheet(lambda u, v, x=x: (x + (u - .5) * .30, y + 2.10 - .36 * v, d / 2 + .10 + .03 * np.sin(v * 3)), 2, 3, True); k.put(q, 'cloth', color=[c, '#ffd23f', '#12b8ae'][i % 3], sway=q.uv[:, 1] * .3)
+    k.lamp((0, y + 1.5, .2), '#ffc46a', .5, 1.2); k.put(ball(.11, 9, 6), 'lit', (0, y + 1.72, -.3), color='#ffc46a'); animal(k, 1600 + seed, (.25, y + .08, -.25), 0, .95, 'stand', item='hat' if seed % 2 else '')
+def fruitboat(k, c='#ff8f22', seed=0):
+    rowboat(k, c, '#fff6e4', 2.9); crate(k, .56, (-.45, .30, 0), 10, fill=FRUIT[seed % 6], h=.34); crate(k, .56, (.35, .30, 0), -8, fill=FRUIT[(seed + 2) % 6], h=.34)
+def marketbase(k, g): junglebase(k, g)
+def market1(k, g):
+    marketbase(k, g)
+    with at(k, 6.2, -5.6, -72): fruitstall(k, 1)
+    with at(k, 6.3, -17.0, -66): fruitstall(k, 2, '#4cc3f5')
+    with at(k, 6.2, -30.6, -70): fruitstall(k, 3, '#ff8f22')
+    lanternrow(k, (6.0, 4.4, -7.6), (6.0, 4.2, -15.2), .7, 6); lanternrow(k, (6.0, 4.2, -19.0), (6.0, 4.4, -28.6), .8, 7)
+    with at(k, 4.9, -11.4, -90): fruitboat(k, '#ff7cb0', 1)
+    with at(k, 4.9, -24.0, -90): fruitboat(k, '#4cc3f5', 4)
+    with at(k, 9.4, -23.8): bigtree(k, 9.6, 1.0, 41, 3.6, '#238c3e', '#86d84a', True)
+    with at(k, 9.6, -11.0, -66): cliff(k, 6.4, 5.6, 27, 1.4)
+    for i, (x, z, h) in enumerate(((5.3, -1.6, 2.6), (5.4, -13.4, 2.9), (5.3, -21.4, 2.6), (5.4, -26.6, 3.0), (5.3, -36.0, 2.7), (7.4, -38.4, 3.1))):
+        with at(k, x, z, -30 * i): banana(k, h, i + 20)
+    for i, (x, z) in enumerate(((8.0, -2.0), (8.2, -35.6))):
+        with at(k, x, z): palm(k, 6.4 + i * .6, 1.1, 60 + i)
+    for i, z in enumerate((-3.0, -9.2, -14.4, -21.0, -27.4, -34.0, -39.0)): torch(k, 1.9, True, (4.6, .1, z))
+    for i, (x, z) in enumerate(((5.0, -8.6), (5.1, -19.6), (5.0, -33.4), (5.2, -37.6))): crate(k, .62, (x, .10, z), 20 * i, fill=FRUIT[(i * 2 + 1) % 6])
+    bg(k, [(12.5, -4, 'round', 9.4, 3.0), (13.0, -17, 'teal', 10.0, 2.9), (14.4, -30, 'round', 10.4, 3.2), (13.4, -38, 'tall', 10.0, 2.4), (17.5, -10, 'tall', 11.5, 2.6), (18, -27, 'round', 11, 3.3)])
+    for i, (x, z, a, it) in enumerate(((4.3, -4.2, -40, 'hat'), (4.4, -7.6, -80, ''), (4.3, -15.2, -50, 'flag'), (4.4, -19.4, 80, ''), (4.3, -27.0, -60, 'camera'), (4.4, -32.4, -90, 'hat'), (4.3, -38.0, -40, 'flag'))): stand_(k, x, z, 1620 + i * 7 + (g > 0) * 3, a, item=it)
+    for i, z in enumerate((-1.2, -6.4, -12.6, -16.2, -22.4, -25.8, -31.4, -36.2)): sit(k, 3.04, z, 1660 + i * 3 + (g > 0), y=.19)
+    return SUN['forest']
+def market2(k, g):
+    marketbase(k, g)
+    with at(k, 6.3, -10.2, -68): fruitstall(k, 4, '#12b8ae')
+    with at(k, 6.2, -23.4, -72): fruitstall(k, 5, '#ff7cb0')
+    with at(k, 6.6, -36.0, -64): stilthut(k, 5, c='#ffd23f')
+    lanternrow(k, (6.0, 4.4, -12.0), (6.0, 4.3, -21.6), .8, 7); lanternrow(k, (6.0, 4.3, -25.2), (6.2, 4.8, -34.2), .7, 6)
+    with at(k, 4.9, -4.6, -90): fruitboat(k, '#ffd23f', 2)
+    with at(k, 4.9, -17.0, -90): fruitboat(k, '#ff8f22', 5)
+    with at(k, 4.9, -30.2, -90): fruitboat(k, '#12b8ae', 3)
+    with at(k, 9.2, -3.4): bigtree(k, 9.4, .95, 43, 3.4, '#2a9a48', '#a4e050')
+    with at(k, 9.4, -29.6, -64): cliff(k, 6.8, 6.0, 29, 1.5)
+    with at(k, 5.6, -1.4, -60): idol(k, 2.3, 7)
+    for i, (x, z, h) in enumerate(((5.3, -7.0, 2.7), (5.4, -14.2, 2.8), (5.3, -19.8, 2.6), (5.4, -27.2, 3.0), (5.3, -33.0, 2.7), (5.4, -39.4, 2.9))):
+        with at(k, x, z, -40 * i): banana(k, h, i + 27)
+    for i, (x, z) in enumerate(((8.0, -16.4), (8.3, -39.0))):
+        with at(k, x, z): palm(k, 6.6 + i * .5, 1.2, 64 + i)
+    for i, z in enumerate((-2.2, -8.0, -13.6, -20.4, -26.2, -32.0, -38.2)): torch(k, 1.9, True, (4.6, .1, z))
+    for i, (x, z) in enumerate(((5.0, -12.6), (5.1, -21.2), (5.0, -26.4), (5.1, -35.0))): crate(k, .62, (x, .10, z), 25 * i, fill=FRUIT[(i * 2) % 6])
+    bg(k, [(12.5, -8, 'teal', 9.6, 3.0), (12.8, -19, 'round', 10.0, 3.1), (14.6, -24, 'tall', 10.6, 2.5), (13.6, -39, 'teal', 9.6, 2.9), (17.5, -12, 'round', 11.4, 3.3), (18, -34, 'tall', 11.6, 2.6)])
+    for i, (x, z, a, it) in enumerate(((4.3, -2.8, -60, 'flag'), (4.4, -9.4, 95, ''), (4.3, -15.4, -50, 'camera'), (4.4, -19.0, -90, 'hat'), (4.3, -24.6, 80, ''), (4.4, -28.6, -40, 'flag'), (4.3, -37.0, -70, ''))): stand_(k, x, z, 1700 + i * 7 + (g > 0) * 3, a, item=it)
+    for i, z in enumerate((-1.8, -6.8, -11.4, -15.8, -22.2, -27.0, -31.6, -38.8)): sit(k, 3.04, z, 1740 + i * 3 + (g > 0), y=.19)
+    return SUN['forest']
+# ── 2-7. 폭포 협곡: 양쪽에 높은 벼랑과 폭포, 벼랑 사이의 줄다리 ──
+def spire(k, h=6., r=1.1, seed=0):
+    """이끼 낀 바위 기둥"""
+    g = R_(seed)
+    for i in range(4): t = i / 3; k.put(blob((r * (1.15 - .5 * t), h * .2, r * (1.05 - .45 * t)), .22, seed + i, 12, 9), 'rockm', (g.uniform(-.12, .12), h * (.12 + .26 * i), g.uniform(-.12, .12)), color='#a9a49a', c2='#7f8590')
+    k.put(blob((r * .7, .30, r * .65), .25, seed + 9, 10, 6), 'hedge', (0, h * 1.02, 0)); fern(k.push((r * .4, h * 1.08, 0)), .6, seed); k.pop(); fern(k.push((-r * .9, h * .42, .3)), .5, seed + 1); k.pop()
+def canyon1(k, g):
+    junglebase(k, g)
+    with at(k, 9.4, -7.0, -74): cliff(k, 10.0, 10.5, 51, 2.6)
+    with at(k, 9.8, -21.0, -70): cliff(k, 9.0, 8.4, 53, 0.)
+    with at(k, 9.2, -33.6, -66): cliff(k, 10.0, 11.5, 55, 2.2)
+    with at(k, 6.2, -15.0): spire(k, 5.6, 1.0, 3)
+    with at(k, 6.4, -27.4): spire(k, 7.2, 1.15, 5)
+    ropebridge(k, (6.2, 5.9, -15.0), (6.4, 7.5, -27.4), .8, .6)
+    with at(k, 5.7, -38.0, -60): idol(k, 2.6, 9)
+    with at(k, 5.6, -2.6, -70): campfire(k, True)
+    with at(k, 6.9, -2.2, 160): logseat(k, 1.2)
+    for i, (x, z, h) in enumerate(((5.2, -6.4, 2.5), (5.3, -11.0, 2.8), (5.2, -19.8, 2.6), (5.3, -23.4, 2.9), (5.2, -31.2, 2.6), (5.3, -35.4, 2.8))):
+        with at(k, x, z, -30 * i): banana(k, h, i + 40)
+    for i, (x, z) in enumerate(((7.6, -19.0), (7.4, -37.0))):
+        with at(k, x, z): bamboo(k, 5, 5.6, i + 11)
+    with at(k, 6.6, -9.6): vines(k, 2.8, 2.6, 4)
+    for i, z in enumerate((-4.4, -12.6, -18.2, -25.0, -30.6, -37.4)): torch(k, 1.9, True, (4.6, .1, z))
+    for i, (x, z, r) in enumerate(((5.0, -8.6, .8), (5.4, -13.4, .7), (4.9, -22.0, .8), (5.5, -29.2, .7), (5.0, -33.6, .8), (5.6, -39.4, .8))):
+        with at(k, x, z): fern(k, r, i + 90)
+    bg(k, [(14.5, -3, 'tall', 11.4, 2.6), (15.5, -15, 'teal', 12.0, 3.0), (15.0, -27, 'tall', 12.4, 2.6), (15.5, -39, 'round', 12.0, 3.2), (19, -9, 'round', 13.5, 3.3), (19, -33, 'tall', 13.5, 2.6)])
+    for i, (x, z, a, it) in enumerate(((4.3, -5.4, -40, 'camera'), (4.4, -10.2, -70, ''), (4.3, -16.8, -50, 'flag'), (4.4, -24.0, -90, 'hat'), (4.3, -28.8, -40, ''), (4.4, -36.2, -70, 'flag'))): stand_(k, x, z, 1780 + i * 7 + (g > 0) * 3, a, item=it)
+    for i, z in enumerate((-1.4, -7.2, -11.8, -14.2, -20.6, -26.2, -32.6, -38.6)): sit(k, 3.04, z, 1820 + i * 3 + (g > 0), y=.19)
+    return SUN['forest']
+def canyon2(k, g):
+    junglebase(k, g)
+    with at(k, 9.6, -4.4, -68): cliff(k, 9.0, 8.8, 57, 0.)
+    with at(k, 9.3, -18.6, -72): cliff(k, 10.4, 11.8, 59, 2.8)
+    with at(k, 9.7, -33.0, -68): cliff(k, 9.4, 9.2, 61, 1.8)
+    with at(k, 6.3, -9.6): spire(k, 6.4, 1.1, 7)
+    with at(k, 6.2, -26.4): spire(k, 5.2, 1.0, 9)
+    with at(k, 6.8, -37.6): spire(k, 7.6, 1.2, 11)
+    with at(k, 8.4, -12.8): bigtree(k, 9.0, .9, 47, 3.2, '#2a9a48', '#a4e050', True)
+    with at(k, 6.5, -31.4, -66): stilthut(k, 6, c='#ff7cb0')
+    with at(k, 4.9, -15.6, -90): rowboat(k, '#ffd23f', '#fff6e4', 2.8)
+    for i, (x, z, h) in enumerate(((5.2, -2.0, 2.6), (5.3, -6.2, 2.9), (5.2, -13.0, 2.5), (5.3, -21.6, 2.8), (5.2, -24.2, 2.6), (5.3, -39.0, 2.9))):
+        with at(k, x, z, -40 * i): banana(k, h, i + 47)
+    with at(k, 7.6, -22.6): bamboo(k, 5, 5.8, 15)
+    with at(k, 6.6, -19.0): vines(k, 2.6, 2.4, 6)
+    for i, z in enumerate((-3.2, -11.4, -17.6, -23.4, -28.8, -35.0)): torch(k, 1.9, True, (4.6, .1, z))
+    for i, (x, z, r) in enumerate(((5.0, -4.6, .8), (5.4, -8.0, .7), (4.9, -18.4, .8), (5.5, -27.6, .7), (5.0, -34.0, .8), (5.6, -20.2, .8))):
+        with at(k, x, z): fern(k, r, i + 110)
+    bg(k, [(15.0, -9, 'teal', 12.0, 3.0), (15.5, -24, 'tall', 12.4, 2.6), (15.0, -38, 'round', 12.0, 3.2), (19, -3, 'tall', 13.5, 2.6), (19, -17, 'round', 13.5, 3.3), (19.5, -31, 'tall', 14, 2.6)])
+    for i, (x, z, a, it) in enumerate(((4.3, -3.8, -60, 'flag'), (4.4, -7.4, 95, ''), (4.3, -13.8, -50, 'camera'), (4.4, -20.0, -90, ''), (4.3, -25.6, 80, 'hat'), (4.4, -33.6, -40, ''))): stand_(k, x, z, 1850 + i * 7 + (g > 0) * 3, a, item=it)
+    for i, z in enumerate((-2.4, -8.2, -12.0, -16.8, -22.0, -27.2, -31.0, -39.4)): sit(k, 3.04, z, 1890 + i * 3 + (g > 0), y=.19)
+    return SUN['forest']
+LAND = {f.__name__: f for f in (school1, school2, plaza1, plaza2, snack1, snack2, mill1, mill2, park1, park2, beach1, beach2, forest1, forest2, aqua1, aqua2, night1, night2, arena1, arena2, jungle1, jungle2, ruins1, ruins2, market1, market2, canyon1, canyon2)}
 def side(name, g): k = Kit(); k.push(sc=(g, 1, 1)); s = LAND[name](k, g); return k, s
 def cross(name): k = Kit(); s = CROSS[name](k); return k, s or SUN['noon']

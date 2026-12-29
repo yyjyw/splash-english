@@ -142,7 +142,7 @@ def rainbow(img, X, Y, az, y0, r, amt):
     d = np.sqrt((X - np.radians(az)) ** 2 + (Y - y0) ** 2); w = .046; t = (d - r) / w; cs = np.array([[.55, .10, .95], [.15, .30, 1.0], [.05, .80, .95], [.15, .95, .30], [1., .95, .15], [1., .50, .08], [1., .12, .12]]); i = np.clip(t * 6, 0, 5.999); j = i.astype(int); f = (i - j)[..., None]; c = cs[j] * (1 - f) + cs[j + 1] * f; k = (ss(-.10, .10, t) * ss(1.10, .90, t) * amt * ss(-.02, .05, Y))[..., None]; img[:] = img * (1 - k * .55) + c * k; img += (ss(.0, -.9, t) * (d < r) * .07 * amt)[..., None]
 # ── 섬과 마을 ──
 # 월드 2 의 하늘: 빛과 구름은 바탕 하늘 그대로, 먼 풍경만 정글 산과 폭포로 바꾼다
-JUNGLE = dict(jgold=('golden', 12, 21), jnoon=('noon', -14, 23), jsunset=('sunset', -7, 25), jnight=('night', 9, 27))
+JUNGLE = dict(jgold=('golden', 12, 21), jnoon=('noon', -14, 23), jsunset=('sunset', -7, 25), jnight=('night', 9, 27), jmorn=('morning', 8, 29), jcandy=('candy', -10, 31))
 def place_set(name, jungle=None):
     k = Kit(); night = name in ('night', 'arena')
     def isl(d, r, w, h, sd, **o): at(k, d, r); isle(k, w, h, sd, **o); k.pop()

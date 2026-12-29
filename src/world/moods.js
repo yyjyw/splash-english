@@ -20,7 +20,7 @@ export const MOODS = {
   arena: { ...day, sun: [-.24, .92, .30], sc: [.92, .96, 1.06], zen: [.012, .05, .22], hor: [.40, .20, .42], up: [.24, .28, .48], dn: [.14, .26, .36], gnd: [.05, .16, .30], fog: [.30, .20, .44], sea: [.03, .06, .16], scat: [.015, .38, .54], glow: [.01, .12, .20], lace: .6, caus: .8, bl: .52, sat: 1.12, night: 1, lamp: 1, pool: [[.46, .82, .94], [.26, .66, .88], [.02, .06, .22]], tile: 3, mote: 'confetti' },
 };
 // 월드 2 「Jungle River」: 빛은 바탕 그대로, 하늘 그림(먼 풍경이 정글 산과 폭포)과 떠다니는 잎만 다르다
-for (const [k, b] of [['jgold', 'golden'], ['jnoon', 'noon'], ['jsunset', 'sunset'], ['jnight', 'night']]) MOODS[k] = { ...MOODS[b], mote: MOODS[b].mote || 'leaf' };
+for (const [k, b] of [['jgold', 'golden'], ['jnoon', 'noon'], ['jsunset', 'sunset'], ['jnight', 'night'], ['jmorn', 'morning'], ['jcandy', 'candy']]) MOODS[k] = { ...MOODS[b], mote: MOODS[b].mote || 'leaf' };
 const rad = Math.PI / 180;
 export class Moods {
   constructor(w) { this.w = w; this.pics = new Map(); this.now = ''; }
