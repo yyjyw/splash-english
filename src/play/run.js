@@ -22,7 +22,7 @@ export class Rig {
 export class Gates {
   constructor(eng, bits) { this.b = bits; this.a = [0, 1, 2].map(i => { const m = thing('arch' + i); m.visible = false; m.position.x = (i - 1) * LANE; eng.scene.add(m); return m; }); this.on = false; this.sel = -1; }
   put(z) { this.on = true; this.t = 0; this.st = 0; for (const m of this.a) { m.position.z = z; m.visible = true; m.scale.setScalar(.01); m.glow.set(0, 0, 0); } }
-  done(i, ok) { this.st = 1; this.t = 0; const p = this.a[i].position; if (ok) { this.a[i].glow.set(.9, .7, .15); for (const g of [1, -1]) this.b.confetti(p.x + g * .7, 1, p.z - 1.5, 26, 1.1); this.b.stars(p.x, 1.2, p.z - 2, 18); } }
+  done(i, ok) { this.st = 1; this.t = 0; const p = this.a[i].position; if (ok) { this.a[i].glow.set(.9, .7, .15); for (const g of [1, -1]) this.b.confetti(p.x + g * .7, 1, p.z - 1.5, 26, 1.1); this.b.stars(p.x, 1.2, p.z - 2, 18, [1, .85, .3], -4); this.b.flash(p.x, 1.05, p.z - 1.6, 1.7, [1, .86, .35], -5); } }
   update(dt, cam, h) { if (!this.on) return; this.t += dt; for (const [i, m] of this.a.entries()) { const s = this.st ? 1 : Math.min(1, this.t * 1.3); m.scale.setScalar(s * (this.sel === i && !this.st ? 1.07 + .03 * Math.sin(this.t * 9) : 1)); m.position.y = h(m.position.x, m.position.z) + .02; if (!this.st) { const g = this.sel === i ? .16 : 0; m.glow.x += (g - m.glow.x) * .2; m.glow.y = m.glow.x; m.glow.z = m.glow.x * .6; } if (m.position.z > cam.position.z + 1) m.visible = false; } if (!this.a.some(m => m.visible)) this.on = false; }
 }
 // ── 판 ──
@@ -65,9 +65,9 @@ export class Run {
   finish() { this.phase = 'end'; this.t = 0; this.crowd = 3; for (let i = -2; i <= 2; i++) this.bits.confetti(i * 1.2, 2.5, this.sw.z - 5, 50, 1.4); this.audio.sfx('finish'); this.hud.cheer(this.race ? this.race.place() : 'Finish!', 0, 0); this.hud.progress(1); this.sw.a.mood('happy'); this.hud.banner(null); this.o.onFinish?.(this); }
   // 조개·장애물에 닿았을 때
   touch = {
-    get: i => { const p = i.k === 'pearl'; this.add(p ? 10 : 1); this.ring = this.t - (this.lt || -9) < 1.1 ? (this.ring || 0) + 1 : 0; this.lt = this.t; this.audio.sfx(p ? 'pearl' : 'shell', this.ring); this.cur?.saw?.('shell'); this.bits.stars(i.x, i.y + .1, i.z - .3, p ? 16 : 4, p ? [1, .75, .95] : [1, .85, .3]); },
+    get: i => { const p = i.k === 'pearl'; this.add(p ? 10 : 1); this.ring = this.t - (this.lt || -9) < 1.1 ? (this.ring || 0) + 1 : 0; this.lt = this.t; this.audio.sfx(p ? 'pearl' : 'shell', this.ring); this.cur?.saw?.('shell'); { const c = p ? [1, .75, .95] : [1, .85, .3]; this.bits.flash(i.x, i.y + .12, i.z - .25, p ? .85 : .42, c, -this.v * .9); this.bits.stars(i.x, i.y + .12, i.z - .3, p ? 16 : 4, c, -this.v * .9); } },
     use: i => { const s = this.sw; if (i.k === 'ramp') { s.jump(1.62); s.boost = 1; this.v = this.cruise * 1.45; this.audio.sfx('ramp'); } else { s.boost = Math.max(s.boost, 1.1); this.v = this.cruise * 1.7; this.audio.sfx('dash'); } },
-    hit: i => { const s = this.sw; if (this.blocked()) return; this.rig.shake = .8; this.v *= .35; const n = this.perk.soft ? 0 : Math.min(this.shells, CFG.bump); this.add(-n); this.audio.sfx('bump'); s.a.flash.value.set(1.2, .5, .4); s.a.mood('squeeze'); this.mood = .7; this.bits.splash(s.x, s.z - .5, 20, 1.1, .1, -2); for (let k = 0; k < n; k++) this.bits.stars(s.x, .5, s.z, 3); this.hud.cheer('Oops!', 0, 0, 1); this.race?.bump?.(i); },
+    hit: i => { const s = this.sw; if (this.blocked()) return; this.rig.shake = .8; this.v *= .35; const n = this.perk.soft ? 0 : Math.min(this.shells, CFG.bump); this.add(-n); this.audio.sfx('bump'); s.a.flash.value.set(1.2, .5, .4); s.a.mood('squeeze'); this.mood = .7; this.bits.pow(s.x, .55, s.z - .75, .72, -this.v); this.bits.splash(s.x, s.z - .5, 20, 1.15, 0, -2); for (let k = 0; k < n; k++) this.bits.stars(s.x, .5, s.z, 3, [1, .85, .3], -this.v * .6); this.hud.cheer('Oops!', 0, 0, 1); this.race?.bump?.(i); },
     clear: () => this.audio.sfx('clear'),
   };
   // 짧은 장면을 보러 무대로(장면이 끝나면 다시 물길로 돌아온다)

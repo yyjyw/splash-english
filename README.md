@@ -59,6 +59,7 @@
 | 친구 값과 소개, 월드 소개, 만든 재료 | `src/ui/texts.js` |
 | 레벨이 오를 때 받는 선물 | `src/core/save.js` 의 `PERKS` |
 | 화면 모양 | `src/ui/style.css`, `src/ui/screens.css` |
+| 단계마다의 때와 빛(하늘·해·물빛·색감) | `src/world/moods.js` |
 | 놀이 규칙 / 시합과 아이템 | `src/play/segs.js`, `src/play/run.js` / `src/play/race.js` |
 | 물·빛·그림자 / 캐릭터 재질 / 표정과 몸짓 | `src/gfx/` / `src/gfx/toy.js` / `src/cast/actor.js`, `src/cast/moves.js` |
 
@@ -85,7 +86,9 @@ node tools/build.mjs
 그림·모형·소리를 다시 만드는 도구도 `tools/` 에 있다. 게임만 고칠 때는 필요 없다.
 
 - 캐릭터: `tools/art/make_cast.py`(찰흙 빚듯 모양과 색을 적은 `cast.py` 를 3D 모형으로) → `gltfpack` 으로 줄여 `assets/cast/`
-- 배경: `tools/art/make_world.py`(Blender 로 햇빛을 구워 `assets/world/`), 하늘 `make_sky.py`, 물결·거품 `make_textures.py`
+- 물가 풍경: `tools/art/baker.py 이름`(단계마다의 마을은 `lands.py`, 물길을 가로지르는 볼거리는 `crosses.py`, 소품은 `props3.py`~`props6.py`, 구경꾼은 `crowd.py`) → 햇빛·하늘빛·등불을 Blender 로 구워 `assets/world/`
+- 물에 뜨는 물건: `tools/art/things.py`, `things2.py`
+- 하늘 `make_skies.py`(구름은 `clouds.py`), 물결·표면 무늬 `make_textures.py`, 물보라·거품·바닥 그림 `make_water.py`, 간판 `signs.py`
 - 얼굴 그림과 아이콘: `tools/art/photo/`, `tools/art/icon/`
 - 목소리: `tools/voice/lines.mjs`(말 모으기) → `tts.py`(읽기) → `check.py`(받아쓰기로 확인) → `pack.py`(묶기)
 - 음악·효과음: `tools/music/compose.py`, `tools/music/sfx.py`

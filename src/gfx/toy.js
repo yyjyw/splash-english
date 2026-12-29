@@ -17,6 +17,9 @@ attribute float sway;
 #ifdef FACE
 uniform mat4 uHead; uniform vec2 uHs; varying vec3 vF;
 #endif
+#ifdef SHELL
+attribute vec4 color; attribute float aH; uniform float uLen, uWet; varying vec2 vH;   // 털: 살갗 위로 겹겹이 띄운 얇은 껍질. color = 눕는 방향(rgb) 과 길이(a)
+#endif
 void main(){
   #ifdef FACE
   vF = ((uHead * vec4(position, 1.)).xyz - vec3(0., uHs.y, 0.)) / uHs.x + vec3(0., .80, 0.);
@@ -28,6 +31,9 @@ void main(){
   #include <begin_vertex>
   #include <morphtarget_vertex>
   transformed += objectNormal * uPuff;
+  #ifdef SHELL
+  vH = vec2(aH, color.a * 1.6); transformed += (normal * aH + (color.rgb * 2. - 1.) * aH * aH * (.60 + .5 * uWet) - vec3(0., .12, 0.) * aH * aH) * vH.y * uLen * (1. - .45 * uWet);
+  #endif
   #include <skinning_vertex>
   mat4 M = modelMatrix;
   #ifdef USE_INSTANCING
@@ -56,9 +62,18 @@ varying vec3 vP, vN, vMv, vC; varying vec2 vU; uniform vec3 uColor, uFlash; unif
 #ifdef LM
 varying vec2 vU1; uniform sampler2D uLM;
 #endif
+#ifdef SHELL
+varying vec2 vH; uniform sampler2D uHair; uniform float uStrand, uWet;
+#endif
 #ifdef FACE
 // 입: 얼굴 앞에서 본 자리(vF)에 그린다. uLip = 높이·반너비·입꼬리·굵기, uMouth = 벌린 정도·처진 정도·동그란 정도(놀람)
 varying vec3 vF; uniform vec4 uLip; uniform vec3 uMouth, uLipC;
+// 눈썹: uBrowP = 가운데 자리(x, y)·반길이·굵기, uBrow = 올린 정도·기울기(+ 바깥이 위)·휜 정도
+uniform vec4 uBrowP; uniform vec3 uBrow, uBrowC;
+void brow(inout vec3 alb){
+  if (vF.z < .06 || abs(vF.y - uBrowP.y) > .08) return; vec2 q = vec2(abs(vF.x) - uBrowP.x, vF.y - uBrowP.y - uBrow.x); float cs = cos(uBrow.y), sn = sin(uBrow.y); q = vec2(cs * q.x + sn * q.y, cs * q.y - sn * q.x);
+  float u = clamp(q.x / uBrowP.z, -1., 1.), y = q.y + uBrow.z * u * u, w = uBrowP.w * (1. - .38 * u * u - .14 * u), d = length(vec2(max(abs(q.x) - uBrowP.z, 0.), y)) - w, e = max(fwidth(vF.y), .0008); alb = mix(alb, uBrowC, smoothstep(e, -e, d) * .92);
+}
 float lipY(float b){ return mix(uLip.x - .028 + uLip.z * b * b * b - .066 * b * (1. - b), uLip.x - .027 - .040 * b * b, uMouth.y); }
 // 점에서 입꼬리 선까지의 거리: 가장 가까운 자리를 세 번 고쳐 찾는다(이음매와 가시가 생기지 않는다)
 float lipD(vec2 p, float h){ float b = min(p.x / h, 1.); for (int i = 0; i < 3; i++) { float y = lipY(b), s = (lipY(b + .01) - y) / (.01 * h); b = clamp(b + (p.x - b * h + (p.y - y) * s) / (h * (1. + s * s)), 0., 1.); } return length(p - vec2(b * h, lipY(b))); }
@@ -84,7 +99,13 @@ void main(){
   alb *= m;
   #endif
   #ifdef FACE
+  #if !defined(SHELL) && !defined(BEAK)
   mouth(alb);
+  #endif
+  brow(alb);
+  #endif
+  #ifdef SHELL
+  if (vH.y < .03) discard; float hs = texture2D(uHair, vU * uStrand).r, ht = .10 + .84 * vH.x; a = smoothstep(ht - .10, ht + .12, hs) * smoothstep(.03, .12, vH.y); if (a < .03) discard; alb *= mix(mix(.70, .55, uWet), 1.16, vH.x);
   #endif
   vec3 N = normalize(vN); if (!gl_FrontFacing) N = -N; vec3 V = normalize(cameraPosition - vP);
   #ifdef MATCAPLESS
@@ -94,10 +115,31 @@ void main(){
   #endif
   c = mix(c, uFlash, clamp(length(uFlash) * .5, 0., .75)); c = fog(c, -vMv.z, V); gl_FragColor = vec4(c, a);
 }`;
+// 털 가닥의 높이 그림: 고운 털과 큰 뭉치를 섞는다(되풀이되는 256 칸, 실행할 때 한 번 만든다)
+let hair = null; function hairTex() {
+  if (hair) return hair; const n = 256, D = new Uint8Array(n * n), rnd = (() => { let s = 77; return () => (s = (s * 16807) % 2147483647) / 2147483647; })(), grid = (g, j) => { const P = new Float32Array(g * g * 3); for (let i = 0; i < g * g; i++) { P[i * 3] = .5 + (rnd() - .5) * j; P[i * 3 + 1] = .5 + (rnd() - .5) * j; P[i * 3 + 2] = rnd(); } return (x, y) => { const gx = x * g, gy = y * g, ix = Math.floor(gx), iy = Math.floor(gy); let b = 9, h = 0; for (let v = -1; v < 2; v++) for (let u = -1; u < 2; u++) { const k = (((iy + v + g) % g) * g + (ix + u + g) % g) * 3, dx = ix + u + P[k] - gx, dy = iy + v + P[k + 1] - gy, d = dx * dx + dy * dy; if (d < b) { b = d; h = P[k + 2]; } } return [Math.sqrt(b), h]; }; }, fine = grid(46, .9), clump = grid(11, .8);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const [d, h] = fine((x + .5) / n, (y + .5) / n), [e, k] = clump((x + .5) / n, (y + .5) / n); D[y * n + x] = 255 * Math.max(0, Math.min(1, (1.08 - d * 1.15) * (.52 + .48 * h) * (1.12 - e * .55) * (.86 + .2 * k))); }
+  hair = new T.DataTexture(D, n, n, T.RedFormat, T.UnsignedByteType); hair.wrapS = hair.wrapT = T.RepeatWrapping; hair.magFilter = T.LinearFilter; hair.minFilter = T.LinearMipmapLinearFilter; hair.generateMipmaps = true; hair.anisotropy = 4; hair.needsUpdate = true; return hair;
+}
+// 털옷: 몸 그물 하나를 여러 겹 껍질로 그린다. FUR.n 이 겹 수(화질에 따라), 멀면 겹을 줄인다
+export const FUR = { n: 8, len: .034, tile: .5 }; const SG = new WeakMap(), HMAX = 12;
+function shellGeo(g) {
+  let s = SG.get(g); if (s) return s; s = new T.InstancedBufferGeometry(); for (const k in g.attributes) s.setAttribute(k, g.attributes[k]); s.boundingSphere = g.boundingSphere; s.instanceCount = FUR.n; s.userData.h = 0;
+  // 털이 없는 자리(옷·발바닥·얼굴 가운데)의 삼각형은 뺀다
+  const L = g.attributes.color, I0 = g.index, K = []; for (let i = 0; i < I0.count; i += 3) { const a = I0.getX(i), b = I0.getX(i + 1), c = I0.getX(i + 2); if (Math.max(L.getW(a), L.getW(b), L.getW(c)) > .025) K.push(a, b, c); } s.setIndex(new T.BufferAttribute(new Uint16Array(K), 1));
+  const P = g.attributes.position, U = g.attributes.uv, I = g.index, a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3(); let A = 0, B = 0; for (let i = 0; i < I.count; i += 21) { const [x, y, z] = [I.getX(i), I.getX(i + 1), I.getX(i + 2)]; a.fromBufferAttribute(P, x); b.fromBufferAttribute(P, y); c.fromBufferAttribute(P, z); A += b.sub(a).cross(c.sub(a)).length(); B += Math.abs((U.getX(y) - U.getX(x)) * (U.getY(z) - U.getY(x)) - (U.getX(z) - U.getX(x)) * (U.getY(y) - U.getY(x))); } s.userData.k = Math.sqrt(A / B); const h = new Float32Array(HMAX), n = s.userData.h = FUR.n || 8; for (let i = 0; i < n; i++) h[i] = (i + 1) / n; s.setAttribute('aH', new T.InstancedBufferAttribute(h, 1)); SG.set(g, s); return s;
+}
+const wp = new T.Vector3();
+export function shells(body, base) {
+  const g = shellGeo(body.geometry), m = toy({ map: base.uniforms.map.value, sss: .75, rim: 1.25, flash: base.uniforms.uFlash }); m.defines.SHELL = 1; if (base.defines.FACE) { m.defines.FACE = 1; for (const k of ['uHead', 'uHs', 'uLip', 'uMouth', 'uLipC', 'uBrowP', 'uBrow', 'uBrowC']) m.uniforms[k] = base.uniforms[k]; } Object.assign(m.uniforms, { uLen: { value: FUR.len }, uWet: { value: 0 }, uHair: { value: hairTex() }, uStrand: { value: 1 } }); m.transparent = true; m.depthWrite = true; const s = new T.SkinnedMesh(g, m); s.bind(body.skeleton, body.bindMatrix); s.position.copy(body.position); s.quaternion.copy(body.quaternion); s.scale.copy(body.scale); s.frustumCulled = false; s.renderOrder = 2; s.name = 'fur'; body.parent.add(s);
+  // 모형을 줄여 저장할 때 자리 값의 자(scale)가 바뀌므로, 뼈대의 자로 되돌려 털 길이와 굵기를 맞춘다
+  const q = body.skeleton.boneInverses[0].getMaxScaleOnAxis() || 1; m.uniforms.uLen.value = FUR.len / q; m.uniforms.uStrand.value = g.userData.k * q / FUR.tile;
+  s.onBeforeRender = (r, sc, cam) => { const d = s.getWorldPosition(wp).distanceTo(cam.position) * cam.fov / 60, n = Math.max(3, Math.round(FUR.n * Math.min(1, 7 / d))), h = g.attributes.aH; g.instanceCount = n; if (g.userData.h !== n) { g.userData.h = n; for (let i = 0; i < n; i++) h.array[i] = (i + 1) / n; h.needsUpdate = true; } }; return s;
+}
 export const col = h => { const c = new T.Color(h); return new T.Vector3(c.r, c.g, c.b); };
 export function toy(o = {}) {
-  const u = { ...share(...LIT), uColor: { value: o.color ? col(o.color) : new T.Vector3(1, 1, 1) }, uFlash: o.flash || { value: new T.Vector3() }, uGloss: { value: o.gloss ?? 0 }, uRough: { value: o.rough ?? .5 }, uSss: { value: o.sss ?? .4 }, uRim: { value: o.rim ?? .6 }, uEmit: { value: o.emit ?? 0 }, uAlpha: { value: o.alpha ?? 1 }, uPuff: { value: o.puff ?? 0 }, uClip: { value: 0 }, map: { value: o.map || null }, uTone: { value: new T.Vector4(0, 0, 0, 0) }, ...(o.face ? { uHead: { value: new T.Matrix4() }, uHs: { value: new T.Vector2(o.face.hs, o.face.lift || 0) }, uLip: { value: new T.Vector4(...o.face.lip) }, uMouth: { value: new T.Vector3() }, uLipC: { value: col(o.face.color) } } : {}) };
-  const m = new T.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: u, vertexColors: !!o.vc, transparent: (o.alpha ?? 1) < 1, side: o.side || T.FrontSide, defines: { ...(o.map ? { MAP: 1 } : {}), ...(o.vc ? { VC: 1 } : {}), ...(o.front ? { FRONT: 1 } : {}), ...(o.face ? { FACE: 1 } : {}) }, depthWrite: (o.alpha ?? 1) >= 1 }); m.toneMapped = false; return m;
+  const u = { ...share(...LIT), uColor: { value: o.color ? col(o.color) : new T.Vector3(1, 1, 1) }, uFlash: o.flash || { value: new T.Vector3() }, uGloss: { value: o.gloss ?? 0 }, uRough: { value: o.rough ?? .5 }, uSss: { value: o.sss ?? .4 }, uRim: { value: o.rim ?? .6 }, uEmit: { value: o.emit ?? 0 }, uAlpha: { value: o.alpha ?? 1 }, uPuff: { value: o.puff ?? 0 }, uClip: { value: 0 }, map: { value: o.map || null }, uTone: { value: new T.Vector4(0, 0, 0, 0) }, ...(o.face ? { uHead: { value: new T.Matrix4() }, uHs: { value: new T.Vector2(o.face.hs, o.face.lift || 0) }, uLip: { value: new T.Vector4(...o.face.lip) }, uMouth: { value: new T.Vector3() }, uLipC: { value: col(o.face.color) }, uBrowP: { value: new T.Vector4(...o.face.brow) }, uBrow: { value: new T.Vector3(0, 0, .010) }, uBrowC: { value: col(o.face.browc) } } : {}) };
+  const m = new T.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: u, vertexColors: !!o.vc, transparent: (o.alpha ?? 1) < 1, side: o.side || T.FrontSide, defines: { TOY: 1, ...(o.map ? { MAP: 1 } : {}), ...(o.vc ? { VC: 1 } : {}), ...(o.front ? { FRONT: 1 } : {}), ...(o.face ? { FACE: 1 } : {}), ...(o.face?.beak ? { BEAK: 1 } : {}) }, depthWrite: (o.alpha ?? 1) >= 1 }); m.toneMapped = false; return m;
 }
 // 눈: 흰자·눈동자·반짝임·눈꺼풀을 셰이더로 그려서 아무리 가까이 봐도 또렷하다. look 으로 시선을, lid(위·아래·기울기)로 눈꺼풀을 움직인다
 export function eye(iris, look, lid, fur) {

@@ -1,8 +1,7 @@
-# 세계 토막을 짓고, 햇빛·하늘빛을 Cycles 로 구워서 assets/world/이름.bin 으로 저장
+# 물에 뜨는 물건들(things.py, things2.py)에 햇빛·하늘빛을 Cycles 로 굽고 assets/world/ 에 작게 담는 일. 물가 풍경은 baker.py 가 맡는다
 import sys, os, time, json, zlib, numpy as np, bpy, math
 import studio
 from kit import LAYER
-import worlds
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../assets/world/'); os.makedirs(OUT, exist_ok=True)
 SUN = np.array([-.42, .80, .30]); SUN /= np.linalg.norm(SUN); Y2Z = studio.Y2Z
 def bake(V, T, N, C, spp=48, extra=None):
@@ -22,9 +21,3 @@ def pack(path, V, T, N, C, G, L, S, sun, sky, meta=None):
     def shuf(a): b = a.view(np.uint8).reshape(len(a), -1); return b.T.tobytes()
     def dl(a): return np.diff(a.astype(np.int64), axis=0, prepend=np.zeros((1, a.shape[1]), np.int64)).astype(a.dtype)
     parts = [shuf(np.ascontiguousarray(dl(P))), shuf(np.ascontiguousarray(dl(Nq))), shuf(np.ascontiguousarray(dl(A))), shuf(np.ascontiguousarray(dl(B))), shuf(np.ascontiguousarray(zz[:, None]))]; h = json.dumps(dict(n=len(V), i=len(I), big=big, lo=[round(float(x), 4) for x in lo], sc=float(sc), **(meta or {}))).encode(); raw = np.array([len(h)], np.uint32).tobytes() + h + b''.join(parts); z = zlib.compress(raw, 9); open(path, 'wb').write(z); return len(V), len(I) // 3, len(z) // 1024
-def water(g):   # 물길 바닥·물빛이 물가로 튕기는 파란 빛
-    v = np.array([(-worlds.HALF, -.05, 5), (worlds.HALF, -.05, 5), (worlds.HALF, -.05, -45), (-worlds.HALF, -.05, -45)], float); return v, np.array([(0, 1, 2), (0, 2, 3)]), np.repeat([[0, 1., 0]], 4, 0), np.repeat([[.12, .62, .72]], 4, 0)
-if __name__ == '__main__':
-    spp = int(os.environ.get('SPP', 48))
-    for name in sys.argv[1:]:
-        t = time.time(); c = name.startswith('x_'); g = 1 if name.endswith('_r') else -1; D = worlds.cross(name[2:]) if c else worlds.side(name[:-2], g); V, T, N, C, G, L, S = D; sun, sky = bake(V, T, N, C, spp, water(g)); print(name, len(V), len(T), pack(OUT + name + '.bin', *D, sun, sky), round(time.time() - t, 1), '초', 'sun', sun.mean().round(2), sun.max().round(2), 'sky', sky.mean().round(2), flush=True)

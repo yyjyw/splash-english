@@ -4,6 +4,7 @@ import { share, LIT, U } from '../gfx/engine.js';
 import { BEND, LIGHT } from '../gfx/glsl.js';
 import { toy } from '../gfx/toy.js';
 import { thing } from '../world/things.js';
+import { lands } from '../world/lands.js';
 import { PIC } from '../english/pics.js';
 import { pic } from './cards.js';
 import { picture } from '../core/grab.js';
@@ -33,7 +34,7 @@ export class StageMap {
     // 별: 가장 높은 메달의 별 셋
     if (s.open && star && !s.more) { const k = Math.max(0, best), q = s.stars[k] || 0; c.fillStyle = 'rgba(8,60,100,.78)'; c.beginPath(); c.roundRect(62, 356, 260, 96, 48); c.fill(); for (let i = 0; i < 3; i++) { const z = i === 1 ? 100 : 84, x = cx + (i - 1) * 80 - z / 2, y = 402 - z / 2 - (i === 1 ? 6 : 0); if (i < q) c.drawImage(star, x, y, z, z); else { c.globalAlpha = .30; c.filter = 'grayscale(1) brightness(1.4)'; c.drawImage(star, x + 6, y + 6, z - 12, z - 12); c.filter = 'none'; c.globalAlpha = 1; } } } n.tx.needsUpdate = true;
   }
-  open(cur, hero) { this.on = true; this.g.visible = true; this.z = this.zt = nodeZ(cur) - 3.2; this.v = 0; this.cur = cur; this.track.set([['yard', 'garden'], ['beach', 'snacks'], ['slides', 'stadium']], [[6 + 10.2 * STEP, 'gate']]); this.track.want = 0; this.bendY = U.uBend.value.y; U.uBend.value.set(0, .0006); this.sh = this.eng.shSize; this.eng.shSize = 11; for (const n of this.N) { n.pop = 0; } this.friends.clear(); if (hero) { const n = this.N[cur]; this.h = this.friends.make({ c: hero, ride: 'ring2', pose: 'float', mood: 'happy', sc: 1.15 }, this.side(cur), n.z + .8); this.h.ry = n.x > 0 ? .25 : -.25; } this.extras(); this.update(0); this.p?.copy(this.pt); }
+  open(cur, hero) { this.on = true; this.g.visible = true; this.z = this.zt = nodeZ(cur) - 3.2; this.v = 0; this.cur = cur; this.track.set(lands('school'), [[6 + 10.2 * STEP, 'gate']]); this.track.want = 0; this.bendY = U.uBend.value.y; U.uBend.value.set(0, .0006); this.sh = this.eng.shSize; this.eng.shSize = 11; for (const n of this.N) { n.pop = 0; } this.friends.clear(); if (hero) { const n = this.N[cur]; this.h = this.friends.make({ c: hero, ride: 'ring2', pose: 'float', mood: 'happy', sc: 1.15 }, this.side(cur), n.z + .8); this.h.ry = n.x > 0 ? .25 : -.25; } this.extras(); this.update(0); this.p?.copy(this.pt); }
   side(i) { return nodeX(i) > .1 ? nodeX(i) - 1.95 : nodeX(i) + 1.95; }
   // 물 위에서 노는 친구들
   extras() { const D = this.friends.data || {}, L = [['bean', 'duck', 'sit', 1.75, -.5, 1], ['dad', 'flamingo', 'sit', -1.7, .5, 3], ['miso', 'ring', 'float', 1.75, -.4, 6], ['max', 'ring', 'float', -1.75, .4, 8]]; for (const [c, ride, pose, x, ry, i] of L) if (D[c] && c !== this.h?.s.c) { const f = this.friends.make({ c, ride, pose, mood: c === 'max' ? 'smug' : 'happy', sc: c === 'dad' ? .82 : 1 }, x, nodeZ(i) - STEP * .5); f.ry = ry; } }

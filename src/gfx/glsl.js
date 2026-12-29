@@ -14,7 +14,11 @@ export const LIGHT = SKY + /* glsl */`
 uniform vec3 uAmbUp, uAmbDn; uniform sampler2D uFoam; uniform sampler2DShadow uShadow; uniform mat4 uShadowMat; uniform float uShadowOn, uCausAmt, uFogK, uUnder; uniform vec3 uFogCol, uDeep;
 float shadow(vec3 P){
   if (uShadowOn < .5) return 1.; vec4 q = uShadowMat * vec4(P, 1.); vec3 s = q.xyz / q.w * .5 + .5; if (s.x < .01 || s.y < .01 || s.x > .99 || s.y > .99 || s.z > 1.) return 1.;
-  s.z -= .0022; float r = 1.15 / 1024., a = 0.; a += texture(uShadow, s + vec3(-r, -r * .4, 0)); a += texture(uShadow, s + vec3(r * .4, -r, 0)); a += texture(uShadow, s + vec3(r, r * .4, 0)); a += texture(uShadow, s + vec3(-r * .4, r, 0)); a *= .25;
+  s.z -= .0022;
+#ifdef SHELL
+  s.z -= .0016; return texture(uShadow, s);
+#endif
+  float r = 1.15 / 1024., a = 0.; a += texture(uShadow, s + vec3(-r, -r * .4, 0)); a += texture(uShadow, s + vec3(r * .4, -r, 0)); a += texture(uShadow, s + vec3(r, r * .4, 0)); a += texture(uShadow, s + vec3(-r * .4, r, 0)); a *= .25;
   vec2 e = smoothstep(vec2(.5), vec2(.40), abs(s.xy - .5)); return mix(1., a, e.x * e.y);
 }
 float caustic(vec3 P){   // 물결이 모은 햇빛 그물이 물속에 어른거린다
@@ -23,7 +27,12 @@ float caustic(vec3 P){   // 물결이 모은 햇빛 그물이 물속에 어른�
 vec3 fog(vec3 c, float d, vec3 V){ return mix(c, mix(uFogCol, uDeep, uUnder), 1. - exp(-max(0., d - 14.) * uFogK)); }
 struct Look { vec3 alb; float gloss, rough, sss, rim, emit; };
 vec3 lit(Look m, vec3 N, vec3 V, vec3 P, float occ){
-  float nl = dot(N, uSun), sh = shadow(P + N * .02); vec3 w = vec3(.46, .26, .20) * m.sss + .06, dif = clamp((nl + w) / (1. + w), 0., 1.); dif = dif * dif * (3. - 2. * dif) * .35 + dif * .65; dif *= mix(vec3(sh), vec3(1.), vec3(.16, .06, .03) * m.sss);
+#ifdef TOY
+  float nl = dot(N, uSun), sh = shadow(P + N * .02 + uSun * .22);   // 제 손이나 귀가 제 몸에 얼룩처럼 드리우는 가까운 그림자는 뺀다
+#else
+  float nl = dot(N, uSun), sh = shadow(P + N * .02);
+#endif
+ vec3 w = vec3(.46, .26, .20) * m.sss + .06, dif = clamp((nl + w) / (1. + w), 0., 1.); dif = dif * dif * (3. - 2. * dif) * .35 + dif * .65; dif *= mix(vec3(sh), vec3(1.), vec3(.34, .22, .17) * m.sss);
   float up = N.y * .5 + .5; vec3 amb = mix(uAmbDn, uAmbUp, up * up * (3. - 2. * up)); float wet = smoothstep(.03, -.10, P.y); if (P.y < .15) dif *= 1. + wet * uCausAmt * (caustic(P) - .42);
   vec3 c = m.alb * (uSunCol * dif + amb * occ); float nv = max(dot(N, V), 0.), fr = pow(1. - nv, 3.2);
   c += (uAmbUp * 1.15 + uSunCol * .20 * clamp(nl + .55, 0., 1.)) * fr * m.rim * (.25 + .75 * up) * (m.alb * .55 + .30) * occ;

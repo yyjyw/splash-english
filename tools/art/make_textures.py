@@ -14,16 +14,7 @@ def waves(n=256, frames=24, seed=7):
         c = np.histogram2d(py.ravel(), px.ravel(), bins=n, range=[[0, n], [0, n]])[0] / G ** 2; c = ndimage.gaussian_filter(c, .7, mode='wrap'); out.append((gx, gy, c))
     m = max(np.percentile(np.abs(o[0]), 99.7) for o in out); tiles = [np.dstack([np.clip(o[0] / m * .5 + .5, 0, 1), np.clip(o[1] / m * .5 + .5, 0, 1), np.clip((o[2] / 4.2), 0, 1) ** .7]) for o in out]
     A = np.concatenate([np.concatenate(tiles[i * 6:i * 6 + 6], 1) for i in range(4)], 0); Image.fromarray((A * 255 + .5).astype(np.uint8)).save(OUT + 'waves.webp', quality=88, method=6)
-def lace(n, r, lo, hi, d, blur):
-    """물결이 모은 빛줄기 그물: 거품 줄무늬의 밑그림"""
-    k = np.fft.fftfreq(n, 1 / n); KX, KY = np.meshgrid(k, k); K = np.hypot(KX, KY); a = np.where((K >= lo) & (K <= hi), np.maximum(K, 1) ** -1.6, 0) * np.exp(2j * np.pi * r.random((n, n))); h = np.fft.ifft2(a).real; h /= h.std(); G = 5; ys, xs = np.mgrid[0:n * G, 0:n * G] / G
-    g = [ndimage.map_coordinates(np.fft.ifft2(np.fft.fft2(h) * 2j * np.pi * q / n).real, [ys, xs], order=1, mode='grid-wrap') for q in (KX, KY)]; c = np.histogram2d(((ys - g[1] * d) % n).ravel(), ((xs - g[0] * d) % n).ravel(), bins=n, range=[[0, n], [0, n]])[0] / G ** 2; c = ndimage.gaussian_filter(c, blur, mode='wrap'); c = np.log1p(c * 2.2); lo, hi = np.percentile(c, [3, 99.3]); return np.clip((c - lo) / (hi - lo), 0, 1)
-def foam(n=512, seed=11):
-    """R: 거품 그물(밀도에 따라 문턱값으로 잘라 쓴다)  G: 부드러운 얼룩  B: 잔 알갱이"""
-    r = np.random.default_rng(seed); net = np.maximum(lace(n, r, 2, 9, 330, 1.6), .72 * lace(n, r, 5, 20, 120, 1.1))
-    k = np.fft.fftfreq(n, 1 / n); K = np.hypot(*np.meshgrid(k, k)); q = lambda p, lo, hi: (lambda x: (x - x.min()) / (x.max() - x.min()))(np.fft.ifft2(np.where((K >= lo) & (K <= hi), np.maximum(K, 1) ** -p, 0) * np.exp(2j * np.pi * r.random((n, n)))).real)
-    Image.fromarray((np.dstack([net, q(1.6, 1, 40), q(.4, 20, 160)]) * 255).astype(np.uint8)).save(OUT + 'foam.webp', quality=86, method=6)
-if __name__ == '__main__': waves(); foam(); print({f: os.path.getsize(OUT + f) // 1024 for f in os.listdir(OUT)}, 'KB')
+if __name__ == '__main__': waves(); print({f: os.path.getsize(OUT + f) // 1024 for f in os.listdir(OUT)}, 'KB')
 
 # ── 표면 무늬(타일·널빤지·모래·잔디…): 밝기만 담은 256 px 그림 10장을 5×2 로 ──
 def detail():

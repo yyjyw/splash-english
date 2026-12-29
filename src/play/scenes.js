@@ -2,12 +2,13 @@
 import * as T from 'three';
 import { U } from '../gfx/engine.js';
 import { thing } from '../world/things.js';
+import { lands } from '../world/lands.js';
 const cl = (v, a, b) => Math.max(a, Math.min(b, v)), TOP = .385;
 // 첫 화면: 나무 무대 위와 물속에 모두 모여 손을 흔든다. [이름, 자리, x, z, 몸짓, 표정, 탈것]
 const CREW = [['pip', 'dock', 0, .55, 'cheer', 'happy'], ['dad', 'dock', -.98, -.35, 'wave', 'happy'], ['ollie', 'dock', 1.02, -.35, 'proud', 'happy'], ['bean', 'duck', -1.45, 2.05, 'sit', 'happy'], ['miso', 'ring', 1.45, 2.05, 'float', 'happy'], ['max', 'ring2', 2.5, .2, 'float', 'smug'], ['flap', 'ring', -2.5, .1, 'whistle', 'normal']];
 export class Title {
   constructor(w) { Object.assign(this, w); this.L = []; this.t = 0; this.on = false; }
-  open(z = -30) { this.on = true; this.z = z; this.t = 0; this.track.set([['yard', 'garden'], ['garden', 'yard']], [[-z + 13, 'gate']]); this.track.want = 0; if (!this.dock) { this.dock = thing('dock'); this.eng.scene.add(this.dock); } this.dock.visible = true; this.sh = this.eng.shSize; this.eng.shSize = 6; for (const c of CREW) this.join(c[0]); }
+  open(z = -30) { this.on = true; this.z = z; this.t = 0; this.track.set(lands('school'), [[-z + 13, 'gate']]); this.track.want = 0; if (!this.dock) { this.dock = thing('dock'); this.eng.scene.add(this.dock); } this.dock.visible = true; this.sh = this.eng.shSize; this.eng.shSize = 6; for (const c of CREW) this.join(c[0]); }
   // 받아지는 대로 한 명씩 나타난다
   join(n) { if (!this.on || !this.friends.data?.[n] || this.L.some(c => c.n === n)) return; const c = CREW.find(q => q[0] === n); if (c[1] === 'dock') { const a = this.friends.actor(n); a.play(c[4], n === 'pip' ? 6 : 4.5, .01).mood(c[5]); this.eng.scene.add(a.root); this.L.push({ n, a, c, k: 0 }); } else { const f = this.friends.make({ c: n, ride: c[1], pose: c[4], mood: c[5], sc: 1.05 }, c[2], this.z + c[3]); f.ry = -c[2] * .12; this.L.push({ n, f, c }); } }
   close() { if (!this.on) return; this.on = false; this.dock.visible = false; for (const c of this.L) if (c.a) { this.eng.scene.remove(c.a.root); this.friends.free[c.n].push(c.a); } this.L = []; this.friends.clear(); if (this.sh) this.eng.shSize = this.sh; this.track.want = 1; }
@@ -21,7 +22,7 @@ export class Title {
 // 탈의실: 고른 친구가 무대에서 빙그르르 돌며 인사한다
 export class Locker {
   constructor(w) { Object.assign(this, w); this.t = 0; this.on = false; this.spin = 0; }
-  open(z = -30) { this.on = true; this.z = z; this.track.set([['garden', 'snacks'], ['yard', 'beach']], []); this.track.want = 0; if (!this.dock) { this.dock = thing('dock'); this.eng.scene.add(this.dock); } this.dock.visible = true; this.sh = this.eng.shSize; this.eng.shSize = 4; }
+  open(z = -30) { this.on = true; this.z = z; this.track.set(lands('school'), []); this.track.want = 0; if (!this.dock) { this.dock = thing('dock'); this.eng.scene.add(this.dock); } this.dock.visible = true; this.sh = this.eng.shSize; this.eng.shSize = 4; }
   put(n, cap) { if (this.a && this.n !== n) this.take(); if (!this.a) { this.a = this.friends.actor(n); this.n = n; this.eng.scene.add(this.a.root); this.k = 0; this.a.play('wave', 6, .01).mood('happy'); this.wv = 2.2; this.spin = -2.4; } this.a.cap(cap || null); }
   talk(s) { this.a?.say(s); this.a?.play('wave', 6); this.wv = Math.max(1.6, s); }
   take() { if (!this.a) return; this.eng.scene.remove(this.a.root); this.friends.free[this.n].push(this.a); this.a = null; }

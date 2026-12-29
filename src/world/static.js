@@ -3,7 +3,7 @@ import * as T from 'three';
 import { share, LIT, U } from '../gfx/engine.js';
 import { BEND, LIGHT } from '../gfx/glsl.js';
 import { grab, keep } from '../core/grab.js';
-export const W = { uDetail: { value: null }, uCheer: { value: .35 }, uNight: { value: 0 } };
+export const W = { uDetail: { value: null }, uCheer: { value: .35 }, uNight: { value: 0 }, uLamp: { value: 0 }, uShade: { value: 1.2 } };
 export async function inflate(url) { return new Response(new Blob([await grab(url)]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer(); }
 export function decode(buf) {
   const b = new Uint8Array(buf), hl = new Uint32Array(buf.slice(0, 4))[0], h = JSON.parse(new TextDecoder().decode(b.subarray(4, 4 + hl))); let o = 4 + hl; const n = h.n;
