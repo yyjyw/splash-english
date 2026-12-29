@@ -22,15 +22,23 @@ def gullwing(k):
 def rope(k): [k.put(tube([(-.5, 0, 0), (.5, 0, 0)], .03, 6, False), 'ink')]; [k.put(lathe([(.0, 0), (.10, .015), (.15, .06), (.15, .18), (.10, .225), (0, .24)], 14), c, (x, 0, 0), (0, 0, -90)) for x, c in ((-.47, 'red'), (-.22, 'white'), (.03, 'red'), (.28, 'white'))]     # 한 칸(1 m)
 def hurdle(k):
     """아래로 잠수해서 지나는 공기 막대(세 칸)"""
-    P = smooth([(-2.35, -.1, 0), (-2.35, .55, 0), (-1.9, .86, 0), (0, .92, 0), (1.9, .86, 0), (2.35, .55, 0), (2.35, -.1, 0)], 41); v, t, n = tube(P, .24 * (1 - .10 * np.abs(np.cos(np.linspace(0, 20 * np.pi, 41)))), 12); i = np.r_[np.repeat(np.arange(41), 12), np.zeros(len(v) - 492, int)]; C = np.where((((i + 1) // 4) % 2 == 0)[:, None], lin('#8a57f0'), lin('#ffffff')); k.put((v, t, n), 'rub', color=C)
-    for x in (-1.5, 0, 1.5): k.put(plate([(-.26, 0), (.26, 0), (0, -.30)], .08, .02), 'yellow', (x, .60, .0)); k.put(tube([(x, .60, 0), (x, .74, 0)], .05, 6), 'yellow')
+    P = smooth([(-2.35, -.1, 0), (-2.35, .55, 0), (-1.9, .86, 0), (0, .92, 0), (1.9, .86, 0), (2.35, .55, 0), (2.35, -.1, 0)], 53); q, C = candy(P, .24, 4, ('#8a57f0', '#ffffff')); k.put(q, 'rub', color=C)
+    for x in (-1.5, 0, 1.5): k.put(plate([(-.26, 0), (.26, 0), (0, -.30)], .08, .02), 'yellow', (x, .60, .0)); k.put(tube([(x, .60, 0), (x, .74, 0)], .05, 8), 'yellow')
+def buoy(k, a, b, R=.52, r=.17, y=.06):
+    """줄무늬 튜브: 띠 네 개로 밧줄을 두른 구명 튜브"""
+    q, C = bands(torus(R, r, 48, 14), lambda c: np.floor((np.arctan2(c[:, 0], c[:, 2]) / TAU + 1 + 1 / 16) * 8), (a, b)); k.put(q, 'rub', (0, y, 0), color=C)
+    for i in range(4):
+        with k.push(ry=45 + 90 * i): k.put(torus(r + .006, .017, 16, 6), 'white', (0, y, R), (0, 0, 90)); k.put(tube([((R + r + .045 - .05 * np.sin(np.pi * t) ** .6) * np.sin(A), y + .02 - .035 * np.sin(np.pi * t), (R + r + .045 - .05 * np.sin(np.pi * t) ** .6) * np.cos(A)) for t in np.linspace(0, 1, 11) for A in (t * np.pi / 2,)], .013, 6), 'rub', color='#f3dfae')
+def beach(k, r=.36):
+    """비치볼"""
+    with k.push(R=rot(18, 0, 24)): q, C = bands(ball(r, 36, 18), lambda c: np.where(np.abs(c[:, 1]) > r * .955, 1, np.floor((np.arctan2(c[:, 0], c[:, 2]) / TAU + 1) * 6 + 1e-6) % 6), ('#ff4a3e', '#ffffff', '#ffc21f', '#ffffff', '#2f9cf4', '#ffffff')); k.put(q, 'rub', color=C)
 def log(k):
     """뛰어넘는 통나무(한 칸)"""
     k.put(tube([(-.72, .06, 0), (.72, .06, 0)], .24, 12, False), 'trunk'); [k.put(cyl(.24, .24, .02, 12, .005), 'bun', (x, .06, 0), (0, 0, -90 * s)) for x, s in ((.72, 1), (-.72, -1))]; [k.put(torus(.14, .012, 14, 5), 'bark', ((.735) * s, .06, 0), (0, 0, 90)) for s in (1, -1)]; k.put(tube([(.1, .22, 0), (.16, .50, .02), (.10, .60, .03)], [.06, .05, .03], 6), 'trunk'); k.put(ball((.16, .05, .10), 8, 5), 'leaf', (.20, .62, .03), (0, 20, 14)); k.put(ball((.16, .05, .10), 8, 5), 'leaf2', (.0, .60, .04), (0, -30, -14))
 def arch(k, c, c2):
     """답 하나가 걸리는 문"""
-    a = np.linspace(-.10, np.pi + .10, 27); P = np.c_[.66 * np.cos(a), .0 + 1.55 * np.maximum(np.sin(a), -.08) ** 1.0, 0 * a]; P[:, 1] = np.where(np.sin(a) > 0, 1.55 * np.abs(np.sin(a)) ** .72, -.10); v, t, n = tube(P, .115, 10); i = np.r_[np.repeat(np.arange(27), 10), np.zeros(len(v) - 270, int)]; k.put((v, t, n), 'rub', color=np.where((((i + 1) // 3) % 2 == 0)[:, None], lin(c), lin(c2)))
-    for g in (1, -1): k.put(torus(.17, .075, 16, 8), 'rub', (.66 * g, .02, 0), color=c); k.put(cyl(.13, .13, .10, 12), 'white', (.66 * g, -.02, 0))
+    a = np.linspace(-.10, np.pi + .10, 37); P = np.c_[.66 * np.cos(a), np.where(np.sin(a) > 0, 1.55 * np.abs(np.sin(a)) ** .72, -.10), 0 * a]; q, C = candy(P, .118, 4, (c, c2), 14); k.put(q, 'rub', color=C)
+    for g in (1, -1): q, C = bands(torus(.17, .075, 24, 10), lambda t: np.floor((np.arctan2(t[:, 0], t[:, 2]) / TAU + 1) * 8 + 1e-6), (c, c2)); k.put(q, 'rub', (.66 * g, .02, 0), color=C); k.put(cyl(.13, .13, .10, 14), 'white', (.66 * g, -.02, 0))
 def cardback(k, c):
     """답 카드의 틀(앞면 그림은 화면에서 붙인다). 너비 1, 높이 .74"""
     w, h, r = .5, .37, .09; a = np.linspace(0, np.pi / 2, 6); P = np.concatenate([np.c_[(w - r) * sx + r * np.cos(a + o), (h - r) * sy + r * np.sin(a + o)] for sx, sy, o in ((1, 1, 0), (-1, 1, np.pi / 2), (-1, -1, np.pi), (1, -1, 3 * np.pi / 2))]); k.put(plate(P * 1.0, .07, .018), 'rub', color=c); [k.put(ball(.030, 8, 6), 'gold', (.40 * g, h + .012, 0)) for g in (1, -1)]
@@ -39,7 +47,7 @@ def boxmark(k):
     """아이템 방울 속 물음표"""
     k.put(word('?', 'LilitaOne-Regular', .20), 'gold', sc=.85)
 def arrow(k): [k.put(plate([(-.42, -.10), (0, .20), (.42, -.10), (.42, .10), (0, .40), (-.42, .10)][::1], .06, .02) if False else rbox((.50, .06, .16), .025), 'yellow', (.17 * g, .03, -.42 * i), (0, 38 * g, 0)) for i in range(3) for g in (1, -1)]
-def ramp(k): v = lambda u, w: (-.7 + 1.4 * u, .02 + .62 * w ** 1.6, .9 - 1.7 * w); a = sheet(v, 6, 9); fl = a[2][:, 1].mean() < 0; C = np.where(((np.floor(a[0][:, 0] / .28 + 100) % 2) == 0)[:, None], lin('#ff4a40'), lin('#ffffff')); k.put((a[0], a[1][:, ::-1] if fl else a[1], -a[2] if fl else a[2]), 'rub', color=C); [k.put(tube([v(g, w) for w in np.linspace(0, 1, 9)], .07, 8), 'yellow') for g in (0, 1)]; k.put(rbox((1.4, .60, .06), .02), 'orange', (0, .28, -.80))
+def ramp(k): v = lambda u, w: (-.7 + 1.4 * u, .02 + .62 * w ** 1.6, .9 - 1.7 * w); a = sheet(v, 8, 11); fl = a[2][:, 1].mean() < 0; q, C = bands((a[0], a[1][:, ::-1] if fl else a[1], -a[2] if fl else a[2]), lambda c: np.floor((c[:, 0] + .7) / .2), ('#ff4a40', '#ffffff')); k.put(q, 'rub', color=C); [k.put(tube([v(g, w) for w in np.linspace(0, 1, 9)], .07, 8), 'yellow') for g in (0, 1)]; k.put(rbox((1.4, .60, .06), .02), 'orange', (0, .28, -.80))
 def paddle(k): a = np.linspace(0, TAU, 25)[:-1]; P = np.c_[.42 * np.sign(np.cos(a)) * np.abs(np.cos(a)) ** .8, 1.35 * np.sin(a)]; v, t, n = plate(P, .14, .05); k.put((v, t, n), 'rub', (0, .04, 0), (-90, 0, 0), color=np.where((np.abs(v[:, 0]) < .10)[:, None], lin('#ff4a40'), lin('#fffaf0')))
 def kick(k): a = np.linspace(0, np.pi, 9); P = np.r_[[(-.24, -.30), (.24, -.30)], np.c_[.24 * np.cos(a), .10 + .20 * np.sin(a)]]; k.put(plate(P, .09, .03), 'rub', color='#ff8a1a')
 def crab(k):
@@ -62,7 +70,8 @@ def dolphin(k):
     for g in (1, -1): k.put(ball((.30, .035, .13), 10, 6), 'rub', (.38 * g, -.02, .32), (0, 28 * g, -24 * g), color='#3f9ff0'); k.put(ball((.26, .03, .12), 10, 6), 'rub', (.18 * g, .03, -1.27), (0, 34 * g, 0), color='#3f9ff0'); k.put(ball((.035, .05, .035), 8, 6), 'ink', (.205 * g, .17, .62)); k.put(ball(.014, 5, 4), 'white', (.232 * g, .19, .64))
 def over_(a, b, y, c): m = np.clip((c - y) / .03 + .5, 0, 1)[:, None]; return a * (1 - m) + b * m
 def mega(k): k.put(lathe([(.05, 0), (.07, .05), (.10, .30), (.24, .52), (.22, .52), (.08, .30)], 16), 'red', r=(90, 0, 0)); k.put(tube([(0, -.06, .08), (0, -.20, .10), (0, -.20, .18), (0, -.08, .22)], .02, 6), 'white')
-T_ = dict(shell=shell, pearl=pearl, gull=gullbody, wing=gullwing, rope=rope, hurdle=hurdle, log=log, arch0=lambda k: arch(k, '#ff5a4f', '#ffffff'), arch1=lambda k: arch(k, '#ffc21f', '#ffffff'), arch2=lambda k: arch(k, '#19b9b0', '#ffffff'), card0=lambda k: cardback(k, '#ff5a4f'), card1=lambda k: cardback(k, '#ffb400'), card2=lambda k: cardback(k, '#12b0a8'), bubble=bubble, mark=boxmark, arrow=arrow, ramp=ramp, paddle=paddle, kick=kick, crab=crab, block=block, podium=podium, trophy=trophy, star=star, banana=banana, finish=finish, dolphin=dolphin, mega=mega, duck=lambda k: duck(k, .62), float=lambda k: ring(k, 'red', 'white', .52, .17, loc=(0, .06, 0)), float2=lambda k: ring(k, 'yellow', 'sky', .52, .17, loc=(0, .06, 0)), ball=lambda k: ballb(k, .36, (0, -.36, 0)), flamingo=lambda k: flamingo(k, .62))
+def fine(f, q): return lambda k: (FINE.__setitem__(0, q), f(k), FINE.__setitem__(0, 1))   # 가까이서 크게 보이는 것은 더 곱게
+T_ = dict(shell=shell, pearl=pearl, gull=gullbody, wing=gullwing, rope=rope, hurdle=hurdle, log=log, arch0=lambda k: arch(k, '#ff5a4f', '#ffffff'), arch1=lambda k: arch(k, '#ffc21f', '#ffffff'), arch2=lambda k: arch(k, '#19b9b0', '#ffffff'), card0=lambda k: cardback(k, '#ff5a4f'), card1=lambda k: cardback(k, '#ffb400'), card2=lambda k: cardback(k, '#12b0a8'), bubble=bubble, mark=boxmark, arrow=arrow, ramp=ramp, paddle=paddle, kick=kick, crab=crab, block=block, podium=podium, trophy=trophy, star=star, banana=banana, finish=finish, dolphin=dolphin, mega=mega, duck=fine(lambda k: duck(k, .62), 1.7), float=lambda k: buoy(k, '#ff4a3e', '#ffffff'), float2=lambda k: buoy(k, '#ffc21f', '#38aef5'), ball=beach, flamingo=fine(lambda k: flamingo(k, .62), 1.5))
 if __name__ == '__main__':
     out, ix = [], []; import tempfile
     for n, f in T_.items():

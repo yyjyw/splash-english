@@ -9,7 +9,7 @@ export const KIND = {   // r: 앞뒤 반, w: 옆 반, top/low: 막는 높이
 export class Field {
   constructor(eng, water) { this.w = water; this.L = []; this.m = {}; for (const [k, o] of Object.entries(KIND)) if (G[k]) { this.m[k] = new Many(k, o.n); eng.scene.add(this.m[k].m); } this.t = 0; }
   add(k, lane, z, o = {}) { const K = KIND[k]; const i = { k, x: o.x ?? (lane - 1) * LANE, y: (o.y ?? 0) + K.y, z, K, t: Math.random() * 6, pop: 0, ...o.extra }; this.L.push(i); return i; }
-  clear() { this.L.length = 0; }
+  clear() { this.L.length = 0; for (const m of Object.values(this.m)) { m.begin(); m.end(); } }
   clearFrom(z) { this.L = this.L.filter(i => i.z > z); }
   // 밧줄: 막을 레인들(붙어 있으면 이어진다)
   rope(lanes, z) { for (const l of lanes) for (const d of [-.5, .5]) this.add('rope', l, z, { x: (l - 1) * LANE + d * .75 + (d > 0 ? 0 : 0) }); }

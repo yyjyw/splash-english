@@ -15,7 +15,7 @@ export class Title {
   update(dt) {
     this.t += dt; const E = this.eng, P = cl((1.25 - E.w / E.h) / .7, 0, 1), s = Math.sin(this.t * .22), bob = Math.sin(this.t * 1.4) * .018, c = E.cam; this.dock.position.set(0, bob, this.z);
     for (const q of this.L) if (q.a) { q.k = Math.min(1, q.k + dt * 3); const w = 1 - .16 * P; q.a.root.position.set(q.c[2] * w, TOP + bob, this.z + q.c[3]); q.a.root.rotation.y = Math.PI - q.c[2] * .16; q.a.root.scale.setScalar(Math.max(.01, 1 + 2 * (q.k - 1) ** 3 + (q.k - 1) ** 2)); q.a.update(dt); } else { q.f.x = q.c[2] * (1 - .30 * P); }
-    c.position.set(s * .8, 1.75 + .1 * Math.sin(this.t * .3) + .55 * P, this.z + 6.1 + 2.0 * P); c.up.set(0, 1, 0); c.lookAt(s * .15, 1.18 + .42 * P, this.z); const f = 46 + 15 * P; if (c.fov !== f) { c.fov = f; c.updateProjectionMatrix(); }
+    const f = 46 + 15 * P, dx = E.w > E.h ? -.235 * 2 * 6.1 * Math.tan(f * Math.PI / 360) * E.w / E.h : 0; c.position.set(dx + s * .8, 1.75 + .1 * Math.sin(this.t * .3) + .55 * P, this.z + 6.1 + 2.0 * P); c.up.set(0, 1, 0); c.lookAt(dx + s * .15, 1.18 + .42 * P, this.z); if (c.fov !== f) { c.fov = f; c.updateProjectionMatrix(); }
     this.friends.update(dt, c); this.track.update(this.z + 7, 0, dt); E.focus.set(0, .3, this.z + .8); E.boost = 0; this.onCheer?.(.5);
   }
 }

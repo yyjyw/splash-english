@@ -2,7 +2,8 @@
 import numpy as np, functools
 from cast import lin
 from sdf import rot
-TAU = 2 * np.pi
+TAU = 2 * np.pi; SOFT = [0.]; FINE = [1.]                                   # 둥근 것을 몇 조각으로 나눌지에 곱하는 수(작게 보일 것은 성기게)
+seg_ = lambda n, lo=5: n if FINE[0] == 1 else max(min(n, lo), int(round(n * FINE[0])))
 class Prim(tuple):
     """(점, 삼각형, 법선) + 무늬 좌표 uv"""
     def __new__(c, v, t, n, uv=None): o = tuple.__new__(c, (v, t, n)); o.uv = uv; return o
@@ -37,7 +38,7 @@ def rbox(size, r=.04, seg=1, cut=(1, 1, 1)):
     return P, np.concatenate(T + [np.array(X)]), np.concatenate(N)
 def lathe(prof, seg=20, sharp=35, arc=TAU):
     """(반지름, 높이) 줄을 Y 축으로 돌린다. 많이 꺾인 곳은 각지게"""
-    P = np.asarray(prof, float); D = np.diff(P, axis=0); L = np.linalg.norm(D, axis=1); D = D / np.maximum(L, 1e-9)[:, None]; G = [[P[0]]]; C = [[D[0]]]
+    seg = seg_(seg, 6); P = np.asarray(prof, float); D = np.diff(P, axis=0); L = np.linalg.norm(D, axis=1); D = D / np.maximum(L, 1e-9)[:, None]; G = [[P[0]]]; C = [[D[0]]]
     for i in range(1, len(P) - 1):
         a = np.degrees(np.arccos(np.clip(D[i - 1] @ D[i], -1, 1)))
         if a > sharp: G[-1].append(P[i]); C[-1].append(D[i - 1]); G.append([P[i]]); C.append([D[i]])
@@ -48,8 +49,8 @@ def lathe(prof, seg=20, sharp=35, arc=TAU):
     return Prim(np.concatenate(V), np.concatenate(T), np.concatenate(N), np.concatenate(W))
 def cyl(r1, r2, h, seg=16, b=.02, cut=1):
     b = min(b, h * .45, max(r1, r2) * .45); y = np.linspace(b, h - b, cut + 1); s = [(max(r1 - b, 0), 0), (r1 - b * .3, b * .3)] + [(r1 + (r2 - r1) * v / h, v) for v in y] + [(r2 - b * .3, h - b * .3), (max(r2 - b, 0), h)]; return lathe([(0, 0)] + s + [(0, h)], seg, 50)
-def ball(r, seg=16, rings=9): a = np.linspace(0, np.pi, rings); r = np.ones(3) * r; q = lathe(np.c_[np.sin(a), -np.cos(a)], seg, 80); v, t, n = q; n = v / r; return Prim(v * r, t, n / np.linalg.norm(n, axis=1, keepdims=True), q.uv)
-def torus(R, r, seg=24, sec=10): a = np.linspace(0, TAU, sec + 1); return lathe(np.c_[R + r * np.sin(a), -r * np.cos(a)], seg, 90)
+def ball(r, seg=16, rings=9): a = np.linspace(0, np.pi, seg_(rings, 4)); r = np.ones(3) * r; q = lathe(np.c_[np.sin(a), -np.cos(a)], seg, 80); v, t, n = q; n = v / r; return Prim(v * r, t, n / np.linalg.norm(n, axis=1, keepdims=True), q.uv)
+def torus(R, r, seg=24, sec=10): a = np.linspace(0, TAU, seg_(sec, 5) + 1); return lathe(np.c_[R + r * np.sin(a), -r * np.cos(a)], seg, 90)
 def smooth(P, n):
     """점들을 지나는 부드러운 길"""
     P = np.asarray(P, float); t = np.linspace(0, len(P) - 1, n); i = np.clip(t.astype(int), 0, len(P) - 2); f = (t - i)[:, None]; Q = np.r_[[2 * P[0] - P[1]], P, [2 * P[-1] - P[-2]]]; a, b, c, d = Q[i], Q[i + 1], Q[i + 2], Q[i + 3]; return .5 * (2 * b + (c - a) * f + (2 * a - 5 * b + 4 * c - d) * f ** 2 + (3 * b - a - 3 * c + d) * f ** 3)
@@ -58,12 +59,19 @@ def tube(path, r, sec=10, cap=True, shape=None, up=(0, 1, 0)):
     P = np.asarray(path, float); r = np.broadcast_to(r, len(P)); D = np.gradient(P, axis=0); D /= np.linalg.norm(D, axis=1, keepdims=True); X = np.zeros_like(P); x = np.cross(D[0], up) if shape is not None or abs(D[0] @ up) < .9 else np.cross(D[0], [1, 0, .01]); X[0] = x / np.linalg.norm(x)
     for j in range(1, len(P)): x = np.cross(D[j], up) if shape is not None else X[j - 1] - D[j] * (X[j - 1] @ D[j]); X[j] = x / np.linalg.norm(x)
     Y = np.cross(X, D)
-    if shape is None: a = np.arange(sec + 1) / sec * TAU; c = np.c_[np.cos(a), np.sin(a)]; w = True
+    if shape is None: sec = seg_(sec, 4); a = np.arange(sec + 1) / sec * TAU; c = np.c_[np.cos(a), np.sin(a)]; w = True
     else: c = np.asarray(shape, float); w = False
     m = len(c); v = (P[:, None] + r[:, None, None] * (c[None, :, :1] * X[:, None] + c[None, :, 1:] * Y[:, None])).reshape(-1, 3); t = grid(m, len(P))[:, ::-1]; n = norms_welded(v, t) if w else norms(v, t); ln = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; uv = np.stack([np.repeat(np.linspace(0, 1, m)[None], len(P), 0), np.repeat(ln[:, None], m, 1)], -1).reshape(-1, 2)
     if cap and w:
         for j, s in ((0, 0), (len(P) - 1, 1)): k = len(v); v = np.r_[v, v[j * m:j * m + m], [P[j]]]; q = -D[j] if s == 0 else D[j]; n = np.r_[n, np.repeat(q[None], m + 1, 0)]; e = np.array([(k + i, k + (i + 1) % m, k + m) for i in range(m)]); t = np.r_[t, e if s else e[:, ::-1]]; uv = np.r_[uv, uv[j * m:j * m + m], [[.5, ln[j]]]]
     return Prim(v, t, n, uv)
+def bands(prim, b, cols):
+    """삼각형마다 한 색(b: 색 번호들, 또는 삼각형 가운데들 → 번호). 색이 바뀌는 자리에서는 점을 나눠 가져서 경계가 번지지 않는다 → (모양, 색)"""
+    v, t, n = prim; b = np.asarray(b(v[t].mean(1)) if callable(b) else b).astype(int) % len(cols); m = len(cols); u, inv = np.unique(t.ravel() * m + np.repeat(b, 3), return_inverse=True); i = u // m
+    return (v[i], inv.reshape(-1, 3), n[i]), np.array([lin(c) for c in cols])[u % m]
+def candy(P, r, per, cols, sec=16, cap=True, pinch=.10):
+    """바람 든 색띠 튜브: 길의 점 per 칸마다 색이 바뀌고, 바뀌는 자리는 살짝 잘록하다"""
+    R = len(P); i = np.arange(R) % per; r = np.broadcast_to(r, R) * (1 - pinch * np.where(i == 0, 1, np.where((i == 1) | (i == per - 1), .22, 0))); v, t, n = tube(P, r, sec, cap); m = seg_(sec, 4) + 1; q = np.arange(len(v)); row = np.where(q < R * m, q // m, np.where(q < R * m + m + 1, 0, R - 1)); return bands((v, t, n), np.minimum(row[t].min(1), R - 2) // per, cols)
 def quad(a, b, c, d, nu=2, nv=2, uv=None):
     """네모 한 장(왼아래, 오른아래, 오른위, 왼위). 앞에서 볼 때 이 순서가 시계 반대 방향"""
     a, b, c, d = [np.asarray(p, float) for p in (a, b, c, d)]; U, W = np.meshgrid(np.linspace(0, 1, nu), np.linspace(0, 1, nv)); U, W = U.ravel()[:, None], W.ravel()[:, None]; v = (a * (1 - U) + b * U) * (1 - W) + (d * (1 - U) + c * U) * W; t = grid(nu, nv); n = np.cross(b - a, d - a); n = n / np.linalg.norm(n); q = t[0]; f = np.cross(v[q[1]] - v[q[0]], v[q[2]] - v[q[0]]); w, h = uv or (np.linalg.norm(b - a), np.linalg.norm(d - a)); return Prim(v, t if f @ n > 0 else t[:, ::-1], np.repeat(n[None], len(v), 0), np.c_[U * w, W * h])
@@ -73,7 +81,9 @@ def sheet(f, nu, nv, two=False):
     return Prim(np.r_[v, v], np.r_[t, t[:, ::-1] + len(v)], np.r_[n, -n], np.r_[uv, uv]) if two else Prim(v, t, n, uv)
 def blob(r, bump=.12, seed=0, seg=14, rings=9, k=3.1):
     """울퉁불퉁 둥근 덩어리(나무 갓, 덤불, 구름)"""
-    v, t, n = ball(1, seg, rings); q = np.random.default_rng(abs(int(seed))); W = q.normal(size=(7, 3)) * k; ph = q.uniform(0, 6, 7); d = 1 + bump * np.mean([np.sin(v @ w + p) for w, p in zip(W, ph)], 0) * 2.2; v = v * d[:, None] * np.ones(3) * r; return v, t, norms_welded(v, t)
+    v, t, n = ball(1, seg, rings); q = np.random.default_rng(abs(int(seed))); W = q.normal(size=(7, 3)) * k; ph = q.uniform(0, 6, 7); d = 1 + bump * np.mean([np.sin(v @ w + p) for w, p in zip(W, ph)], 0) * 2.2; v = v * d[:, None] * np.ones(3) * r; n = norms_welded(v, t)
+    if SOFT[0]: q = v / (np.ones(3) * r) ** 2; n = n * (1 - SOFT[0]) + q / np.maximum(np.linalg.norm(q, axis=1, keepdims=True), 1e-9) * SOFT[0]; n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)   # 멀리서 볼 나무는 덩어리째 둥글게 보이도록
+    return v, t, n
 def norms_welded(v, t): _, inv = np.unique(np.round(v, 4), axis=0, return_inverse=True); inv = inv.ravel(); m = norms(np.array([v[np.flatnonzero(inv == 0)[0]] * 0] * (inv.max() + 1)), np.zeros((0, 3), int)) if False else None; n = np.zeros((inv.max() + 1, 3)); f = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]); [np.add.at(n, inv[t[:, k]], f) for k in range(3)]; n = n[inv]; return n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
 def plate(poly, depth, bevel=.02, back=True):
     """평평한 그림 모양을 두께 있게(가운데로 볼록한 모양만). back=False 면 벽에 붙는 뒷면을 뺀다"""
@@ -89,7 +99,7 @@ def word(s, font='LilitaOne-Regular', depth=.06, bevel=0., res=2):
 # ── 모으기 ──
 MATS = {}                                                  # 이름 → (색, 윤기, 무늬 번호, 흔들림)
 LAYER = dict(none=0, tile=1, plank=2, sand=3, grass=4, brick=5, leaf=6, cloth=7, roof=8, sea=9, crowd=10, glow=11)
-PAT = dict(none=0, stripe=1, check=2, dots=3, plank=4, brick=5, scale=6, barrel=7, tile=8, twist=9, chevron=10, wave=11, lattice=12, leafy=13, grass=14, sand=15, sign=16, screen=17, glass=18, bark=19, weave=20, stars=21, plaster=22, chips=23, cobble=24, hexa=25, flow=26, flame=27, rock=28, fur=29, petals=30, coral=31, rail=32)
+PAT = dict(none=0, stripe=1, check=2, dots=3, plank=4, brick=5, scale=6, barrel=7, tile=8, twist=9, chevron=10, wave=11, lattice=12, leafy=13, grass=14, sand=15, sign=16, screen=17, glass=18, bark=19, weave=20, stars=21, plaster=22, chips=23, cobble=24, hexa=25, flow=26, flame=27, rock=28, fur=29, petals=30, coral=31, rail=32, isle=33, pool=34)
 DEF = {}                                                   # 재료마다 정해 둔 무늬: 이름 → dict(pat, c2, rep, map)
 def M(name, color, gloss=0., layer='none', sway=0., pat=None, c2=None, rep=(1, 1), map=None):
     MATS[name] = (lin(color), gloss, LAYER[layer] if isinstance(layer, str) else layer, sway)
@@ -107,7 +117,7 @@ class Kit:
         """이 뒤로 넣는 것은 pivot 둘레를 돈다. 끝나면 unspin()"""
         A, b = s.X[-1]; a = A @ np.asarray(axis, float); s.spins.append([*(A @ np.asarray(pivot, float) + b), speed * (1 if np.linalg.det(A) > 0 else -1), *(a / np.linalg.norm(a)), 0.]); s.sid = len(s.spins); return s
     def unspin(s): s.sid = 0; return s
-    def lamp(s, p, c='#ffc873', size=1.2, e=1.): """등불 자리(빛무리와 비추는 빛)"""; s.lamps.append([*s.at(p), *(col(c)), size, e]); return s
+    def lamp(s, p, c='#ffc873', size=1.2, e=1.): """등불 자리(빛무리와 비추는 빛)"""; c is None or s.lamps.append([*s.at(p), *(col(c)), size, e]); return s
     def put(s, prim, mat, loc=(0, 0, 0), r=(0, 0, 0), sc=1., sway=None, color=None, gloss=None, pat=None, c2=None, rep=None, map=None, off=(0, 0), rect=None, uv=None, emit=0.):
         v, t, n = prim; pu = uv if uv is not None else getattr(prim, 'uv', None); d = DEF.get(mat, {}); pat = pat or d.get('pat', 'none'); c2 = c2 if c2 is not None else d.get('c2'); rep = rep or d.get('rep', (1, 1)); map = map or d.get('map'); turn = bool(map) and map.endswith('h'); map = map[:-1] if turn else map
         if rect is not None:                                   # 간판 그림: 앞면의 x,y 를 그림판의 네모 [u0, v0, u1, v1] 로(뒤집힌 쪽에서는 글자가 바로 보이게 다시 뒤집는다)
@@ -120,7 +130,7 @@ class Kit:
         elif pu is not None and map != 'box': U = pu * rep + off
         else: a = np.abs(n); x, y = (a[:, 0] > a[:, 1]) & (a[:, 0] >= a[:, 2]), (a[:, 1] >= a[:, 0]) & (a[:, 1] > a[:, 2]); U = np.where(x[:, None], v[:, [2, 1]], np.where(y[:, None], v[:, [0, 2]], v[:, [0, 1]])); U = (U[:, ::-1] if turn else U) * rep + off
         A, b = s.X[-1]; Q = rot(*r) * np.asarray(sc, float); W = A @ Q; v = v @ Q.T + np.asarray(loc, float); v = v @ A.T + b; I = np.linalg.inv(W).T; n = n @ I.T; n = n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9); t = np.asarray(t); t = t[:, ::-1] if np.linalg.det(W) < 0 else t; c, g, l, w = MATS[mat] if mat in MATS else (lin(mat), .15, 0, 0.); m = len(v)
-        C = np.repeat((c if color is None else col(color))[None], m, 0) if np.ndim(color) < 2 else color; s.C2.append(np.repeat(col(c2)[None], m, 0) if c2 is not None else C); s.U.append(U); s.P.append(np.full(m, PAT[pat])); s.D.append(np.full(m, s.sid)); s.Q.append(np.full(len(t), s.small)); s.E.append(np.full(m, emit))
+        C = np.repeat((c if color is None else col(color))[None], m, 0) if np.ndim(color) < 2 else color; s.C2.append(C if c2 is None else np.asarray(c2, float) if np.ndim(c2) == 2 else np.repeat(col(c2)[None], m, 0)); s.U.append(U); s.P.append(np.full(m, PAT[pat])); s.D.append(np.full(m, s.sid)); s.Q.append(np.full(len(t), s.small)); s.E.append(np.full(m, emit))
         s.V.append(v); s.T.append(t + s.k); s.N.append(n); s.C.append(C); s.G.append(np.full(m, g if gloss is None else gloss)); s.L.append(np.full(m, l)); s.S.append(np.broadcast_to(w if sway is None else sway, m).astype(float) if not callable(sway) else sway(v)); s.k += m; return s
     def done(s): return [np.concatenate(x) for x in (s.V, s.T, s.N, s.C, s.G, s.L, s.S)]
     def full(s, edge=None, cut=None):

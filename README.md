@@ -58,7 +58,9 @@
 | 문제에 쓰는 그림 이름 | `src/english/pics.js` |
 | 친구 값과 소개, 월드 소개, 만든 재료 | `src/ui/texts.js` |
 | 레벨이 오를 때 받는 선물 | `src/core/save.js` 의 `PERKS` |
-| 화면 모양 | `src/ui/style.css`, `src/ui/screens.css` |
+| 화면 모양: 놀이 중의 표시·단추·제목판 / 메뉴·카드·지도 위 단추 | `src/ui/style.css` / `src/ui/screens.css` |
+| 메뉴와 카드에 들어가는 내용 | `src/ui/screens.js` |
+| 지도의 메달 색, 카메라, 떠다니는 것들 / 구름·무지개·빛 고리 | `src/play/map.js` / `src/play/mapfx.js` |
 | 단계마다의 때와 빛(하늘·해·물빛·색감) | `src/world/moods.js` |
 | 놀이 규칙 / 시합과 아이템 | `src/play/segs.js`, `src/play/run.js` / `src/play/race.js` |
 | 물·빛·그림자 / 캐릭터 재질 / 표정과 몸짓 | `src/gfx/` / `src/gfx/toy.js` / `src/cast/actor.js`, `src/cast/moves.js` |
@@ -87,9 +89,11 @@ node tools/build.mjs
 
 - 캐릭터: `tools/art/make_cast.py`(찰흙 빚듯 모양과 색을 적은 `cast.py` 를 3D 모형으로) → `gltfpack` 으로 줄여 `assets/cast/`
 - 물가 풍경: `tools/art/baker.py 이름`(단계마다의 마을은 `lands.py`, 물길을 가로지르는 볼거리는 `crosses.py`, 소품은 `props3.py`~`props6.py`, 구경꾼은 `crowd.py`) → 햇빛·하늘빛·등불을 Blender 로 구워 `assets/world/`
-- 물에 뜨는 물건: `tools/art/things.py`, `things2.py`
+- 단계 지도의 섬: `tools/art/island.py`(열 마을과 물길을 한 섬에 놓고 일곱 토막으로 구워 `assets/world/map0`~`map6`, 물길의 자리는 `src/play/route.json`), 메달 표지 `marks.py`
+- 단추·제목판·튜브 테두리·메달·월드 그림: `SPP=64 tools/art/ui.py [이름]`(Blender 로 입체로 그려 `assets/ui/`). 늘어나는 모양은 CSS 의 `border-image` 가 잘라 쓴다
+- 물에 뜨는 물건: `tools/art/things.py`, `things2.py`(띠무늬는 `kit.py` 의 `bands`·`candy` 로 또렷하게 나눈다)
 - 하늘 `make_skies.py`(구름은 `clouds.py`), 물결·표면 무늬 `make_textures.py`, 물보라·거품·바닥 그림 `make_water.py`, 간판 `signs.py`
-- 얼굴 그림과 아이콘: `tools/art/photo/`, `tools/art/icon/`
+- 얼굴 그림: `tools/art/photo/`, 앱 아이콘: `node tools/art/icon/icon.js`(게임 화면으로 찍는다)
 - 목소리: `tools/voice/lines.mjs`(말 모으기) → `tts.py`(읽기) → `check.py`(받아쓰기로 확인) → `pack.py`(묶기)
 - 음악·효과음: `tools/music/compose.py`, `tools/music/sfx.py`
 
@@ -97,7 +101,7 @@ node tools/build.mjs
 
 playwright 가 필요하다. 몫으로 나누어 함께 돌리면 빠르다.
 
-- `node tests/content.mjs` — 문제마다 그림·목소리가 있는지, 보기가 겹치지 않는지, 한글이 섞이지 않았는지(몇 초)
+- `node tests/content.mjs` — 문제마다 그림·목소리가 있는지, 화면 그림이 다 있는지, 보기가 겹치지 않는지, 한글이 섞이지 않았는지(몇 초)
 - `node tests/play.js 0 4` … `node tests/play.js 3 4` — 로봇이 10단계 × 3메달, 30판을 끝까지 헤엄친다(다 맞히는 판, 몇 개 틀리는 판, 많이 틀려 가라앉는 판)
 - `node tests/screens.js first` / `own` / `live` / `net` / `offline` — 진짜로 눌러 가며 처음 켠 아이의 길, 친구 사기와 다시 풀기, 소리, 인터넷이 잠깐·오래 끊겼을 때
 - `node tests/screens.js screens 390x844` — 화면 크기마다 글이 넘치거나 단추가 가려지지 않는지, 한글이 보이지 않는지

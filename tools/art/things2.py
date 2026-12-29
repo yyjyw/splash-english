@@ -5,22 +5,35 @@ from props import *
 from props2 import *
 import make_world as W
 import things  # 금색 같은 재질 이름을 함께 쓴다
-M('wd1', '#d99a5b', .12); M('wd2', '#c98645', .12); M('wd3', '#e6b274', .12); M('wdk', '#8a5a33', .1); M('wick', '#e0b168', .05); M('wick2', '#c08a45', .05); M('foamy', '#ffffff', .5); M('steel', '#cfd8e4', .8); M('navy2', '#23406e', .35)
+M('wd1', '#d99a5b', .12); M('wd2', '#c98645', .12); M('wd3', '#e6b274', .12); M('wdk', '#8a5a33', .1); M('wick', '#e0b168', .05); M('wick2', '#c08a45', .05); M('foamy', '#ffffff', .5); M('steel', '#cfd8e4', .8); M('navy2', '#23406e', .35); M('nail', '#7d6a58', .55)
 def planks(k, w, d, y, n, h=.09):
     for i in range(n): x = -w / 2 + w * (i + .5) / n; k.put(rbox((w / n - .025, h, d), .02, 1, (1, 1, 4)), ('wd1', 'wd3', 'wd1', 'wd2')[(i * 7) % 4], (x, y, 0))
 def dock(k):
-    """물 위의 이야기 무대: 나무판 + 줄무늬 튜브 테두리"""
-    planks(k, 5.0, 3.1, .34, 13); k.put(rbox((5.0, .16, 3.1), .04, 1, (6, 1, 4)), 'wdk', (0, .22, 0))
-    P = smooth([(-2.55, .20, 1.50), (-1.2, .20, 1.66), (0, .20, 1.68), (1.2, .20, 1.66), (2.55, .20, 1.50)], 31); v, t, n = tube(P, .17, 10); i = np.r_[np.repeat(np.arange(31), 10), np.zeros(len(v) - 310, int)]; k.put((v, t, n), 'foamy', color=np.where((((i + 1) // 3) % 2 == 0)[:, None], lin('#ff5a4f'), lin('#ffffff')))
-    for g in (1, -1): k.put(cyl(.11, .09, .95, 10), 'white', (2.38 * g, .30, 1.38)); k.put(ball(.13, 10, 7), 'yellow', (2.38 * g, 1.32, 1.38)); k.put(cyl(.11, .09, .95, 10), 'white', (2.38 * g, .30, -1.38)); k.put(ball(.13, 10, 7), 'yellow', (2.38 * g, 1.32, -1.38)); k.put(tube([(2.38 * g, 1.12, 1.38), (2.38 * g, .92, .5), (2.38 * g, .92, -.5), (2.38 * g, 1.12, -1.38)], .035, 7), 'red')
+    """물 위의 이야기 무대: 둥글린 나무판(못 자국) + 줄무늬가 또렷한 바람 든 튜브 테두리 + 밧줄 난간"""
+    n, w, d = 13, 5.0, 3.1; R = np.random.default_rng(5)
+    for i in range(n):
+        x = -w / 2 + w * (i + .5) / n; dz = R.uniform(-.03, .03); k.put(rbox((w / n - .028, .10, d + dz), .026, 2, (1, 1, 6)), ('wd1', 'wd3', 'wd2', 'wd3', 'wd1')[(i * 3) % 5], (x, .335 + R.uniform(-.004, .004), dz / 2))
+        for z in (-1.36, -.45, .45, 1.36): k.put(ball(.017, 8, 4), 'nail', (x + R.uniform(-.02, .02) - .10, .386, z), (0, 0, 0), (1, .45, 1)); k.put(ball(.017, 8, 4), 'nail', (x + R.uniform(-.02, .02) + .10, .386, z), (0, 0, 0), (1, .45, 1))
+    k.put(rbox((5.0, .16, 3.1), .04, 1, (6, 1, 4)), 'wdk', (0, .21, 0))
+    # 튜브: 줄무늬 한 칸마다 따로 만들어 색의 경계가 흐려지지 않는다. 칸과 칸 사이는 살짝 잘록하다
+    c = lambda x: (x, .20, 1.50 + .19 * (1 - (x / 2.62) ** 2)); m = 13; X = np.linspace(-2.62, 2.62, m + 1)
+    for i in range(m):
+        P = [c(X[i] + (X[i + 1] - X[i]) * t) for t in np.linspace(0, 1, 7)]; r = .185 * (1 - .10 * np.abs(np.linspace(-1, 1, 7)) ** 5); v, t, q = tube(P, r, 18, i in (0, m - 1)); k.put((v, t, q), 'foamy', color=lin('#ff4f43') if i % 2 == 0 else lin('#ffffff'), gloss=.62)
+        if 0 < i: x, y, z = c(X[i]); k.put(torus(.168, .012, 18, 5), 'foamy', (x, y, z), (0, 0, 90), color=lin('#ffe2de'))
+    for g in (1, -1):
+        for z in (1.36, -1.38): k.put(cyl(.115, .095, .98, 16), 'white', (2.38 * g, .30, z)); k.put(torus(.112, .022, 16, 6), 'red', (2.38 * g, .62, z)); k.put(torus(.106, .022, 16, 6), 'red', (2.38 * g, .92, z)); k.put(ball(.145, 16, 11), 'yellow', (2.38 * g, 1.36, z))
+        for y, sg in ((1.12, .20), (.76, .16)): k.put(tube([(2.38 * g, y - 4 * sg * t * (1 - t), 1.36 - 2.74 * t) for t in np.linspace(0, 1, 13)], .034, 9), 'red' if y > 1 else 'white')
 def raft(k):
     planks(k, 1.30, 1.10, .16, 5, .08)
     for g in (1, -1): v, t, n = tube([(-.70, .04, .50 * g), (.70, .04, .50 * g)], .13, 10); k.put((v, t, n), 'foamy', color=lin('#ffffff') if g > 0 else lin('#ffffff'))
     for g in (1, -1): [k.put(torus(.132, .022, 12, 6), 'red', (x, .04, .50 * g), (0, 0, 90)) for x in (-.45, 0, .45)]
-def crate(k, s=.62):
-    k.put(rbox((s, s, s), .03), 'wd3', (0, s / 2, 0))
+def star5(r0=.065, r1=.14): a = np.arange(10) / 10 * TAU + np.pi / 2; r = np.where(np.arange(10) % 2, r0, r1); return np.c_[r * np.cos(a), r * np.sin(a)]
+def crate(k, w=.70, h=.62, d=.62):
+    """뚜껑을 닫은 장난감 상자: 아래 openbox 와 같은 파란 상자에 노란 뚜껑을 덮었다"""
+    k.put(rbox((w, h - .08, d), .035), 'sky', (0, (h - .08) / 2 + .02, 0), gloss=.35); k.put(rbox((w + .075, .115, d + .075), .045), 'yellow', (0, h - .0575, 0), gloss=.4); k.put(rbox((w + .05, .075, d + .05), .03), 'yellow', (0, .0375, 0), gloss=.4)
     for g in (1, -1):
-        for a in (-1, 1): k.put(rbox((s * 1.05, .10, .05), .015), 'wd2', (0, s / 2 + a * s * .42, g * s * .5)); k.put(rbox((.05, .10, s * 1.05), .015), 'wd2', (g * s * .5, s / 2 + a * s * .42, 0)); k.put(rbox((.10, s, .06), .015), 'wd2', (a * s * .46, s / 2, g * s * .5)); k.put(rbox((.06, s, .10), .015), 'wd2', (g * s * .5, s / 2, a * s * .46))
+        for a in (1, -1): k.put(rbox((.065, h - .12, .065), .028), 'yellow', (g * w / 2, h / 2, a * d / 2), gloss=.4)
+        k.put(plate(star5(), .03, .008), 'white', (0, h * .46, g * (d / 2 + .005)), (0, 0 if g > 0 else 180, 0)); k.put(tube([(g * (w / 2 + .01), h * .52, -.10), (g * (w / 2 + .06), h * .49, -.07), (g * (w / 2 + .06), h * .49, .07), (g * (w / 2 + .01), h * .52, .10)], .020, 8), 'white')     # 별과 옆 손잡이
 def openbox(k, w=.84, h=.46, d=.70):
     """뚜껑 없는 파란 장난감 상자: 안에 들어갈 수 있다"""
     for g in (1, -1): k.put(rbox((w, h, .06), .025), 'sky', (0, h / 2, g * (d / 2 - .03))); k.put(rbox((.06, h, d), .025), 'sky', (g * (w / 2 - .03), h / 2, 0)); k.put(rbox((w + .06, .09, .10), .035), 'yellow', (0, h, g * (d / 2 - .03))); k.put(rbox((.10, .09, d + .06), .035), 'yellow', (g * (w / 2 - .03), h, 0))

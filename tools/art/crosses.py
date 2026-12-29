@@ -138,13 +138,13 @@ def glassring(k):
         with k.push((s * 5.6, 0, .4), -s * 20): corals(k, 6 + s, 2.0, 8)
         fish(k, .34, '#ff8f22', '#fff6e4', 'stripe', (s * 3.2, 6.6, .4), 60 * s); starfish(k.push((s * 3.4, 4.6, .55), R=rot(70, 0, s * 30)), .34, '#ff6a8a'); k.pop()
     return (-.30, .90, .30)
-def lanterngate(k):
+def lanterngate(k, deep=1.35, tile=('#2f4f8f', '#243c70')):
     """붉은 기둥과 기와지붕의 축제 문"""
     for s in (-1, 1): q = cyl(.30, .25, 5.6, 14, .03); k.put(q, 'any', (s * 3.85, 0, 0), color='#c8362c', gloss=.4); box(k, (.86, .5, .86), (s * 3.85, .25, 0), 'stoneb', .05); [k.put(cyl(.34 - .03 * (y > 3), .34 - .03 * (y > 3), .10, 14, .02), 'gold', (s * 3.85, y, 0)) for y in (1.0, 4.35)]
     box(k, (9.0, .40, .46), (0, 4.95, 0), 'any', .05, color='#c8362c', gloss=.4); box(k, (8.4, .26, .36), (0, 5.95, 0), 'any', .04, color='#c8362c', gloss=.4); [box(k, (.22, .8, .30), (x, 5.45, 0), 'any', .03, color='#ffc23a', gloss=.7) for x in (-2.7, 2.7)]
-    f = lambda u, v: (lambda x, t: (x * (5.6 - .5 * t), 6.25 + 1.05 * t + .55 * abs(x) ** 3 * (1 - .5 * t), 1.35 * (1 - t)))(u * 2 - 1, v)
-    for m in (1, -1): q = sheet(lambda u, v, m=m: np.array(f(u, v)) * (1, 1, m), 25, 6, True); k.put(q, 'any', color='#2f4f8f', c2='#243c70', pat='barrel', uv=q.uv * (26, 5), gloss=.3)
-    X = np.linspace(-1, 1, 21); k.put(tube(np.c_[X * 5.1, 7.32 + .28 * np.abs(X) ** 3, 0 * X], .15, 8), 'gold'); [shiny(k, .26, 'gold', (s * 5.2, 7.68, 0), seg=11) for s in (-1, 1)]; [k.put(tube(np.c_[X * 5.6, 6.20 + .55 * np.abs(X) ** 3, 0 * X + z], .09, 6), 'any', color='#ffc23a', gloss=.6) for z in (-1.35, 1.35)]
+    f = lambda u, v: (lambda x, t: (x * (5.6 - .5 * t), 6.25 + 1.05 * t + .55 * abs(x) ** 3 * (1 - .5 * t), deep * (1 - t)))(u * 2 - 1, v)
+    for m in (1, -1): q = sheet(lambda u, v, m=m: np.array(f(u, v)) * (1, 1, m), 25, 6, True); k.put(q, 'any', color=tile[0], c2=tile[1], pat='barrel', uv=q.uv * (26, 5), gloss=.3)
+    X = np.linspace(-1, 1, 21); k.put(tube(np.c_[X * 5.1, 7.32 + .28 * np.abs(X) ** 3, 0 * X], .15, 8), 'gold'); [shiny(k, .26, 'gold', (s * 5.2, 7.68, 0), seg=11) for s in (-1, 1)]; [k.put(tube(np.c_[X * 5.6, 6.20 + .55 * np.abs(X) ** 3, 0 * X + z], .09, 6), 'any', color='#ffc23a', gloss=.6) for z in (-deep, deep)]
     signb(k, 'market', 4.1, (0, 5.45, .30), 0, 'gold', .16)
     for i, x in enumerate((-3.0, -2.0, 2.0, 3.0)): paperlantern(k, .36, LAN[[0, 1, 2, 0][i]], (x, 4.72, .15), True, 1.4)
     for s in (-1, 1):
