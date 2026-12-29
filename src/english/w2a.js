@@ -123,8 +123,8 @@ export const s4 = [
 // ───────── 2-5  Story Time  처음, 그다음, 마지막: 이야기를 차례대로 ─────────
 export const s5 = [
   G(1, '{}, we got on the boat. Then, we sailed away.', 'First', ['Finally', 'Last']),
-  G(1, 'I brushed my teeth. {}, I went to bed.', 'Then', ['Yesterday', 'Because']),
-  G(1, 'We swam all day. {}, we were very tired.', 'After that', ['Before that', 'Tomorrow']),
+  G(1, 'I brushed my teeth. {}, I went to bed.', 'Then', ['Tomorrow', 'Because']),
+  G(1, 'We swam all day. {}, we were very tired.', 'After that', ['Because', 'Tomorrow']),
   G(2, 'I washed my hands {} I ate lunch.', 'before', ['yesterday', 'first']),
   G(2, 'We packed our bags, and then we left. What happened first?', 'We packed our bags.', ['We left.', 'We came back.'], { f: 'First, we packed our bags. Then, we left.' }),
   G(2, '{} we got to the river, we jumped in.', 'When', ['Then', 'Finally']),
