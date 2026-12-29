@@ -23,17 +23,20 @@ const up = V => V.port ? 2.35 : 1.80;      // 다음 월드의 물음표는 구�
 const STARS = [[-.60, .92, .15, .62], [0, 1.12, .17, .78], [.60, .92, .15, .62]];
 export class StageMap {
   constructor(w) {
-    Object.assign(this, w); this.g = new T.Group(); this.g.visible = false; this.eng.scene.add(this.g); this.fx = new T.Group(); this.fx.visible = false; this.eng.over.add(this.fx); this.N = []; this.z = 0; this.v = 0; this.t = 0; this.on = false; this.L = []; this.fk = 0; this.ft = 0; this.fi = 0;
+    Object.assign(this, w); this.g = new T.Group(); this.g.visible = false; this.eng.scene.add(this.g); this.fx = new T.Group(); this.fx.visible = false; this.eng.over.add(this.fx); this.N = []; this.wn = 1; this.lg = {}; this.z = 0; this.v = 0; this.t = 0; this.on = false; this.L = []; this.fk = 0; this.ft = 0; this.fi = 0;
     this.dots = new T.InstancedMesh(new T.SphereGeometry(.115, 10, 7), toy({ gloss: .7, rough: .25, rim: .5 }), 110); this.dots.frustumCulled = false; this.dots.layers.enable(1); this.g.add(this.dots);
   }
   // 섬 토막과 표지 모델 받기(한 번만)
-  load() {
-    return this.got || (this.got = Promise.all([bundle('assets/world/marks.bin'), tex('assets/tex/puff.webp'), ...Array.from({ length: PN }, (_, j) => loadPiece('map' + j))]).then(([, puff, ...P]) => {
-      P.forEach((g, j) => { const m = piece(g); m.j = j; this.L.push(m); this.g.add(m); }); puff.generateMipmaps = true; puff.minFilter = T.LinearMipmapLinearFilter; puff.premultiplyAlpha = false; puff.needsUpdate = true;
+  // 월드마다 섬이 다르다: 월드 1 은 map0~6, 월드 2 는 map0b~6b
+  land(wn) { return this.lg[wn] || (this.lg[wn] = Promise.all(Array.from({ length: PN }, (_, j) => loadPiece('map' + j + (wn > 1 ? 'b' : '')))).then(P => P.forEach((g, j) => { const m = piece(g); m.j = j; m.wn = wn; m.visible = false; this.L.push(m); this.g.add(m); })).catch(e => { this.lg[wn] = null; throw e; })); }
+  load(wn = this.wn) { return Promise.all([this.base(), this.land(wn)]).then(() => { this.wn = wn; if (this.dome) this.dome.visible = this.bow.m.visible = wn === 1; }); }
+  base() {
+    return this.got || (this.got = Promise.all([bundle('assets/world/marks.bin'), tex('assets/tex/puff.webp')]).then(([, puff]) => {
+      puff.generateMipmaps = true; puff.minFilter = T.LinearMipmapLinearFilter; puff.premultiplyAlpha = false; puff.needsUpdate = true;
       this.K = { ring: new Flock('float', 12), rim: new Flock('mrim', 12), face: new Flock('mface', 12), star: new Flock('mstar', 36), lock: new Flock('mlock', 12), crown: new Flock('mcrown', 12) }; for (const c of '0123456789q') this.K['n' + c] = new Flock('n' + c, 3); for (const k of Object.values(this.K)) this.g.add(k.m);
       this.puffs = new Puffs(puff, 90); this.halo = new Halo(); this.bow = new Rainbow(); this.bow.m.position.set(.4, 4.6, -99); const [dx, dy, dz, dr] = R.dome; this.dome = thing('bubble', { bubble: true, tint: [.72, .95, 1.05], alpha: .85 }); this.dome.position.set(dx, dy, dz); this.dome.scale.setScalar(dr * 2); this.dome.renderOrder = 4; this.fx.add(this.puffs.m, this.halo.m, this.bow.m, this.dome);
       this.air = [thing('ball0'), thing('ball1')]; this.g.add(...this.air); this.gulls = Array.from({ length: 4 }, (_, i) => { const g = new T.Group(), b = thing('gull', { flat: 1 }), l = thing('wing', { two: true, flat: 1 }), r = thing('wing', { two: true, flat: 1 }); r.scale.x = -1; g.add(b, l, r); g.scale.setScalar(.62); this.g.add(g); return { g, l, r, i }; }); this.fish = thing('dolphin'); this.fish.scale.setScalar(.62); this.fish.visible = false; this.g.add(this.fish); this.fs = { t: 2 };
-    }).catch(e => { this.got = null; for (const m of this.L) this.g.remove(m); this.L = []; throw e; }));
+    }).catch(e => { this.got = null; throw e; }));
   }
   node(i) { return this.N[i] || (this.N[i] = { x: nodeX(i), z: nodeZ(i), i, pop: 0, ph: i * 1.7, open: null, spin: 0, burst: 0 }); }
   // info: { stages: [{ n, open, stars: [동, 은, 금] }], cur }
@@ -80,7 +83,7 @@ export class StageMap {
   update(dt) {
     this.t += dt; const E = this.eng, V = this.view(), c = E.cam; U.uBend.value.set(0, V.B); if (!this.held && Math.abs(this.v) > .001) { this.v *= Math.exp(-dt * 4); this.zt = cl(this.zt + this.v * dt * 45, ...this.lim2); } this.z = damp(this.z, this.zt, 9, dt);
     const lz = this.z, lx = along(NS[0] + (nodeZ(0) - lz) * 1.06)[0] * .3; (this.pt || (this.pt = new T.Vector3())).set(lx, V.H, lz + V.back); c.position.copy(this.pt); c.up.set(0, 1, 0); c.rotation.set(-V.p, 0, 0); this.fk = Math.abs(this.ft - this.fk) < .002 ? this.ft : damp(this.fk, this.ft, 5, dt); if (this.fk > 0) { const k = sm(this.fk); c.position.lerp(this.near(V, c), k); c.quaternion.slerp(Q2, k); } if (c.fov !== V.fov) { c.fov = V.fov; c.updateProjectionMatrix(); } c.updateMatrixWorld();
-    for (const m of this.L) { const a = 8 - 16 * m.j, d = lz - a; m.visible = a - 16 < c.position.z - 2; m.lod(d > (E.tier < 2 ? 14 : 30)); }
+    for (const m of this.L) { const a = 8 - 16 * m.j, d = lz - a; m.visible = m.wn === this.wn && a - 16 < c.position.z - 2; m.lod(d > (E.tier < 2 ? 14 : 30)); }
     this.D?.forEach((d, i) => { const k = Math.max(0, Math.sin(this.t * 3 - d[3] * .9)) ** 6, near = this.h ? Math.hypot(d[0] - this.h.x, d[1] - this.h.z) < .7 : 0, s = near ? .01 : 1 + k * .45 * d[2]; this.dots.setMatrixAt(i, M.makeScale(s, s, s).setPosition(d[0], .03 + k * .10 * d[2], d[1])); }); this.dots.instanceMatrix.needsUpdate = true;
     this.marks(dt, lz, V); this.sky(dt, lz, V);
     if (this.tr && this.h) { const q = this.tr, f = this.h; q.t += dt / 2.6; const e = Math.min(1, q.t), s = q.a + (q.b - q.a) * sm(e), d = s - NS[q.k], p = this.at_(s, this.side(q.k) * (.12 + 1.02 * Math.exp(-d * d / 1.1))), dx = p[0] - f.x, dz = p[1] - f.z, w = sm(cl(Math.min(e, 1 - e) * 6, 0, 1)); f.x = p[0]; f.z = p[1]; f.ry = w * (Math.abs(dx) + Math.abs(dz) > 1e-4 ? Math.atan2(dx, dz) : 0); if (Math.random() < dt * 34) { this.water.poke(f.x, f.z + .3, .3, .08, .7); this.bits.splash(f.x, f.z + .3, 4, .6); } this.zt = cl(f.z - 2, ...this.lim2); if (e >= 1) { this.tr = null; f.ry = f.x < nodeX(this.cur) ? .4 : -.4; q.done?.(); } }

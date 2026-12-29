@@ -19,6 +19,8 @@ export const MOODS = {
   night: { ...day, sun: [-.34, .72, -.40], sc: [.34, .42, .72], zen: [.010, .024, .13], hor: [.17, .15, .42], up: [.17, .18, .40], dn: [.10, .22, .30], gnd: [.04, .10, .20], fog: [.13, .13, .36], fk: .0080, sea: [.02, .035, .10], scat: [.01, .16, .30], glow: [.008, .15, .25], lace: .35, caus: .5, bl: .46, sat: 1.14, tint: [1.02, 1, 1], night: 1, lamp: 1, path: [-9, 10.6, [.95, 1.0, 1.25]], pool: [[.26, .60, .78], [.13, .42, .64], [.04, .09, .32]], mote: 'firefly' },
   arena: { ...day, sun: [-.24, .92, .30], sc: [.92, .96, 1.06], zen: [.012, .05, .22], hor: [.40, .20, .42], up: [.24, .28, .48], dn: [.14, .26, .36], gnd: [.05, .16, .30], fog: [.30, .20, .44], sea: [.03, .06, .16], scat: [.015, .38, .54], glow: [.01, .12, .20], lace: .6, caus: .8, bl: .52, sat: 1.12, night: 1, lamp: 1, pool: [[.46, .82, .94], [.26, .66, .88], [.02, .06, .22]], tile: 3, mote: 'confetti' },
 };
+// 월드 2 「Jungle River」: 빛은 바탕 그대로, 하늘 그림(먼 풍경이 정글 산과 폭포)과 떠다니는 잎만 다르다
+for (const [k, b] of [['jgold', 'golden'], ['jnoon', 'noon'], ['jsunset', 'sunset'], ['jnight', 'night']]) MOODS[k] = { ...MOODS[b], mote: MOODS[b].mote || 'leaf' };
 const rad = Math.PI / 180;
 export class Moods {
   constructor(w) { this.w = w; this.pics = new Map(); this.now = ''; }

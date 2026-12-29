@@ -42,7 +42,7 @@ export class Screens {
   }
   card(s, d) {
     this.S.map?.classList.add('hush'); const M = MED.map((m, t) => `<button class="md m${t}${t === d.tier ? ' sel' : ''}" data-a="tier" data-v="${t}"${t <= d.open ? '' : ' disabled'}>${im('med' + t, 'mm')}<span><b>${m}</b>${t <= d.open ? stars(d.stars[t] || 0) : ''}</span>${t <= d.open ? '' : im('lock', 'lk')}</button>`).join('');
-    return this.put('card', `<div class="pan"><div class="ribbon coral"><b>${s.race ? 'The Big Race' : 'Stage ' + s.n}</b></div>${close}<h2>${pic(s.icon)}<span data-fit>${esc(s.name)}</span></h2><p class="gl">${esc(s.goal)}</p><div class="tips">${s.tip.map(([p, t]) => say('coach', t, `<i>${pic(p)}</i><span>${rich(t)}</span>`)).join('')}</div><div class="meds">${M}</div>${btn('big sun', 'swim', s.race ? 'Race!' : 'Swim!', ico('play'), ` data-v="${s.n}"`)}</div>`);
+    return this.put('card', `<div class="pan"><div class="ribbon coral"><b>${s.race ? 'The Big Race' : 'Stage ' + (s.i || s.n)}</b></div>${close}<h2>${pic(s.icon)}<span data-fit>${esc(s.name)}</span></h2><p class="gl">${esc(s.goal)}</p><div class="tips">${s.tip.map(([p, t]) => say('coach', t, `<i>${pic(p)}</i><span>${rich(t)}</span>`)).join('')}</div><div class="meds">${M}</div>${btn('big sun', 'swim', s.race ? 'Race!' : 'Swim!', ico('play'), ` data-v="${s.n}"`)}</div>`);
   }
   tipOn(i) { this.S.card?.querySelectorAll('.tips .line').forEach((e, j) => e.classList.toggle('now', i === j)); }
   tier(t) { this.S.card?.querySelectorAll('.md').forEach((e, j) => e.classList.toggle('sel', j === t)); }
@@ -73,7 +73,7 @@ export class Screens {
   }
   sheet(k, title, html) { return this.put(k, `<div class="pan full">${sign(title)}${close}<div class="list txt"><div class="pp">${html}</div></div></div>`, 'dim top'); }
   // 월드: 하늘에 떠 있는 여섯 섬
-  worlds(L, hero) { return this.put('worlds', `<div class="pan full sky">${sign('Worlds')}${close}<div class="list wd">${L.map((w, i) => `<button class="wl w${w.n}${i % 2 ? ' r' : ''}" ${w.open ? 'data-a="close"' : 'disabled'}><span class="isl">${im('world' + w.n)}${im('cloud' + (1 + i % 2), 'cl')}${w.open ? face(hero, '_happy') : im('lock', 'lk')}</span><span class="wn"><small>World ${w.n}</small><b>${esc(w.name)}</b><p>${esc(w.goal)}</p><em>${w.open ? im('star1') + w.stars : 'Coming soon'}</em></span></button>`).join('')}</div></div>`, 'dim'); }
+  worlds(L, hero) { return this.put('worlds', `<div class="pan full sky">${sign('Worlds')}${close}<div class="list wd">${L.map((w, i) => `<button class="wl w${w.n}${i % 2 ? ' r' : ''}" ${w.open ? `data-a="world" data-v="${w.n}"` : 'disabled'}><span class="isl">${im('world' + w.n)}${im('cloud' + (1 + i % 2), 'cl')}${w.open ? face(hero, '_happy') : im('lock', 'lk')}</span><span class="wn"><small>World ${w.n}</small><b>${esc(w.name)}</b><p>${esc(w.goal)}</p><em>${w.open ? im('star1') + w.stars : w.soon ? 'Coming soon' : `Finish World ${w.n - 1} first`}</em></span></button>`).join('')}</div></div>`, 'dim'); }
   // 인터넷이 없어 다음 장면을 못 열었을 때
   lost() { return this.put('lost', `<div class="pan mid lost rcoral">${face('pip', '_sad')}<h2>Where is the internet?</h2><p>I can't find it. Please turn it on, and try again.</p>${btn('big sun', 'home', 'Try again', ico('again'))}</div>`, 'dim'); }
   toast(t) { const e = el('toast', `<div class="sign navy"><b>${esc(t)}</b></div>`); this.root.insertBefore(e, this.wave); setTimeout(() => e.remove(), 1900); }

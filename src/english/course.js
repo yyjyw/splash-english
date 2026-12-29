@@ -2,10 +2,13 @@
 import * as A from './w1a.js';
 import * as B from './w1b.js';
 import { PIC } from './pics.js';
-import { prologue, intros, outros, gags } from './story1.js';
+import * as C2 from './w2a.js';
+import { prologue, intros as intros1, outros as outros1, gags } from './story1.js';
+import { intros2, outros2 } from './story2.js';
 import { CFG } from '../config.js';
 import { lands } from '../world/lands.js';
-export { prologue, intros, outros, gags, PIC };
+export { prologue, gags, PIC };
+export const intros = { ...intros1, ...intros2 }, outros = { ...outros1, ...outros2 };
 export const calls = B.calls, rules = B.rules, strokes = A.strokes5;
 // 판의 짜임(plan): G 답 카드(그 단계의 문제 아무거나) · P 친구 찾기 · C 주문 · B 문장 만들기 · W 보고 답하기 · K 코치의 외침 · S 영법 배우기 · R 규칙 구역
 //                 line weave hop under ramp ducks 는 조개와 장애물
@@ -20,9 +23,17 @@ export const STAGES = [
   { id: '1-8', n: 8, mood: 'aqua', name: 'Why? Because!', goal: 'Give reasons', icon: 'brain', bank: B.s8, plan: 'line G G weave G G hop G K G G', land: 'aqua', cross: '- glass -', tip: [['sun', "I'm eating ice cream because it's hot today."], ['rain', "It's raining, so let's stay inside."], ['bed', 'We rest after lunch so our stomachs feel better.']] },
   { id: '1-9', n: 9, mood: 'night', name: 'Chat Relay', goal: 'Have a conversation', icon: 'phone', bank: B.s9, plan: 'weave G G ramp G G ducks G G K G G', land: 'night', cross: 'lantern - -', tip: [['hand', 'Nice to meet you, too!'], ['gift', "Yes, I'd love to."], ['medal', "Don't worry. You'll do great."]] },
   { id: '1-10', n: 10, mood: 'arena', name: 'School Cup', goal: 'Race against Max!', icon: 'trophy', bank: B.s10, race: true, plan: 'line G ramp G X G R0 G hop X G R1 G under G G', land: 'arena', cross: 'cup - -', tip: [['penguin', 'Start when you hear the whistle.'], ['star', "Don't give up! You are almost there!"], ['trophy', 'You are in first place!']] },
+  // ── 월드 2 「Jungle River」: 어제 있었던 일을 이야기하기. 3단계에서 배영을 배운다 ──
+  { id: '2-1', n: 11, mood: 'forest', name: 'Jungle Diary', goal: 'Say what you did', icon: 'boat', bank: C2.s1, plan: 'line G G hop G weave G K G under G G', land: 'jungle', cross: 'rope - stones', tip: [['boat', 'Yesterday, we sailed to Jungle River.'], ['rain', 'Last night, it rained a lot.'], ['door', 'Pip opened the door and walked in.']] },
+  { id: '2-2', n: 12, mood: 'jgold', name: 'What Did You See?', goal: 'Went, saw, ate, found', icon: 'crocodile', bank: C2.s2, plan: 'weave G B ducks G G hop B G K B G', land: 'jungle', cross: '- bridge -', tip: [['fish', 'Bean caught a fish, but it swam away.'], ['monkey', 'The monkey took my banana and ran away.'], ['fire', 'We sang songs around the fire.']] },
+  { id: '2-3', n: 13, mood: 'jnoon', name: 'Back Float!', goal: 'Swim on your back', icon: 'cloud', bank: C2.s3, learn: 'back', strokes: C2.strokes3, plan: 'line G S0 G hop G S1 G ramp G S2', land: 'ruins', cross: 'stones - rope', tip: [['cloud', 'Lie on your back and look up at the sky.'], ['ear', 'Put your ears in the water.'], ['leg', 'Keep your legs straight and kick.']] },
+  { id: '2-4', n: 14, mood: 'jsunset', name: "Did You? I Didn't!", goal: 'Ask about the past', icon: 'parrot', bank: C2.s4, plan: 'weave B G ducks B B under G B K B', land: 'ruins', cross: '- rope -', tip: [['parrot', 'Did you see the parrot? Yes, I did.'], ['fish', "Dad didn't catch any fish."], ['bed', 'Did you sleep well last night?']] },
+  { id: '2-5', n: 15, mood: 'jnight', name: 'Story Time', goal: 'First, then, finally', icon: 'book', bank: C2.s5, plan: 'line G B hop G G ramp B G K G B', land: 'jungle', cross: 'lantern - -', tip: [['boat', 'First, we got on the boat.'], ['rainbow', 'Then, a rainbow came out.'], ['map', 'Finally, we found the map!']] },
 ];
 export const WORLDS = [{ n: 1, name: 'Splash School' }, { n: 2, name: 'Jungle River' }, { n: 3, name: 'Coral Bay' }, { n: 4, name: 'Frosty Fjord' }, { n: 5, name: 'Sunken City' }, { n: 6, name: 'World Championship' }];
-STAGES.forEach(s => { s.side = lands(s.land); });
+STAGES.forEach(s => { s.side = lands(s.land); [s.w, s.i] = s.id.split('-').map(Number); });
+// 한 월드의 단계들(지도 한 장에 열 자리)
+export const stagesOf = w => STAGES.filter(s => s.w === w), SLOTS = 10;
 // 문제마다 번호표를 붙인다(되풀이 복습에 쓴다)
 STAGES.forEach(s => s.bank.forEach((q, i) => { q.id = s.id + '/' + i; })); export const byId = Object.fromEntries(STAGES.flatMap(s => s.bank.map(q => [q.id, q])));
 const R = Math.random;

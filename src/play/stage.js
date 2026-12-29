@@ -14,7 +14,7 @@ export function build(st, tier = 0) {
     if (SEG[t]) { const q = choose(st.bank, t, lv, used, S.seen); S.seen[q.id] = S.seen.$; return make(q); }
     if (t === 'K') { const a = Array.from({ length: 2 + (lv > 2.4 ? 1 : 0) }, () => kp[ki++ % kp.length]); return new Calls(a); }
     if (t === 'X') return new Calls(shuffle(pool(attacks, lv)).slice(0, 2));
-    if (t[0] === 'S') { const n = +t[1]; return new Strokes(strokes[n], { show: [6, 3, 0][n], last: n === 2 }); }
+    if (t[0] === 'S') { const n = +t[1]; return new Strokes((st.strokes || strokes)[n], { show: [6, 3, 0][n], last: n === 2 }); }
     if (t[0] === 'R') return new Rule(ru[+t[1] % ru.length]);
     return new Play(t);
   }); L.push(new Finish()); return L;

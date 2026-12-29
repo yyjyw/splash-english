@@ -13,6 +13,6 @@ for (const s of STAGES) {
   for (const q of s.bank) { const by = q.by || 'coach', fb = q.fby || 'coach';
     if (q.k === 'B') { add(p, 'coach', q.cue); q.s.split(/\s+/).forEach(w => add(p, 'coach', bare(w), 'w')); (q.x || []).forEach(w => add(p, 'coach', bare(w), 'w')); add(p, q.by || 'coach', q.s); continue; }
     const P = parts(q.q); P.forEach((t, i) => add(p, by, t, q.q.includes('{}') ? (i === 0 && !norm(q.q).startsWith('{}') ? 'a' : 'b') : 's')); add(p, fb, full(q)); if (q.k === 'C') Object.values(q.names).forEach(n => add(p, 'coach', n, 'w')); else if (q.k !== 'P') (q.pic ? Object.values(q.names) : [q.a, ...q.w]).forEach(t => add(p, 'coach', t, 'w')); }
-  if (s.learn) strokes.flat().forEach(c => add(p, 'coach', c.q)); if (s.race) { rules.forEach(c => { add(p, 'flap', c.q); add(p, 'flap', c.f); }); attacks.forEach(c => { add(p, 'max', c.pre); add(p, 'coach', c.q); }); }
+  if (s.learn) (s.strokes || strokes).flat().forEach(c => add(p, 'coach', c.q)); if (s.race) { rules.forEach(c => { add(p, 'flap', c.q); add(p, 'flap', c.f); }); attacks.forEach(c => { add(p, 'max', c.pre); add(p, 'coach', c.q); }); }
 }
 process.stdout.write(JSON.stringify(out));

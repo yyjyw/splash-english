@@ -42,7 +42,19 @@
 | 9 Chat Relay | 대화 이어 가기(Yes, I'd love to.) | 대답 고르기 |
 | 10 School Cup | 모두 섞어서 | 맥스와 시합 |
 
-월드 2~6 은 아직 "Coming soon" 이다.
+## 월드 2 「Jungle River」 (만드는 중: 1~5단계)
+
+월드 1 의 School Cup 을 마치면 열린다. 어제 있었던 일을 이야기하는 법을 배우고, 3단계에서 배영을 배운 뒤로는 누워서 헤엄친다. 지도는 같은 물길에 정글 옷을 입힌 섬(`ISLE2=1 tools/art/island.py` → `map0b`~`map6b`)이다.
+
+| 단계 | 배우는 것 | 놀이 |
+|---|---|---|
+| 1 Jungle Diary | -ed 로 끝나는 지난 일(Yesterday, we sailed to Jungle River.) | 답 카드 |
+| 2 What Did You See? | 모양이 바뀌는 지난 일(went, saw, ate, found) | 답 카드, 문장 만들기 |
+| 3 Back Float! | 몸의 자리(Lie on your back and look up at the sky.) — 배영을 배운다 | 구령에 맞춰 젓기 |
+| 4 Did You? I Didn't! | 지난 일을 묻고 아니라고 말하기(Did you see the parrot?) | 문장 만들기, 답 카드 |
+| 5 Story Time | 차례대로 이야기하기(First, then, finally, when, while, until) | 답 카드, 문장 만들기 |
+
+6~10단계와 월드 3~6 은 아직 "Coming soon" 이다. 단계 번호는 처음부터 이어 센다(`2-1` 은 11번). 문제는 `src/english/w2a.js`, 이야기는 `src/english/story2.js`, 물가 풍경은 `tools/art/lands.py` 의 `jungle1·2`, `ruins1·2`, 하늘은 `make_skies.py` 의 `jgold·jnoon·jsunset·jnight`.
 
 ## 고치기
 

@@ -370,7 +370,103 @@ def plant(k):
             elif g.random() < .55: [daisy(k, ['pink', 'yellow', 'white', 'red'][g.integers(4)], .16, .55, (g.uniform(-.2, .2), 0, g.uniform(-.2, .2)), ry=g.uniform(0, 90), tilt=20) for _ in range(4)]
             else: rock(k, g.uniform(.12, .22), i, .75, '#d2cdc4', '#a5a3ae')
     print('심은 것', n)
+# ══ 월드 2 「Jungle River」의 섬: 같은 물길, 다른 마을(ISLE2=1 로 굽는다) ══
+J2 = bool(os.environ.get('ISLE2')); SUF = 'b' if J2 else ''
+if J2:
+    ZONE = [('#3fae3c', '#98dc48', 0.), ('#35a840', '#8cd64a', 0.), ('#4aa83a', '#b0d850', .2), ('#2f9c48', '#7fd04a', 0.), ('#44a63e', '#a8d84e', .2), ('#58b84a', '#b4e060', 0.), ('#2a9444', '#74c848', 0.), ('#3aa03e', '#96d44c', .2), ('#2f9c48', '#88d04a', 0.), ('#46a640', '#a6d850', .2), ('#2a9a52', '#78cc4c', 0.)]
+    EDGE = [('#d9d4c4', '#8fae74'), ('#e0c890', '#b98a4a'), ('#cfc8b4', '#8f958a'), ('#d9d4c4', '#6fae5a'), ('#cfc8b4', '#c9a24a'), ('#f0cf98', '#c98a4a'), ('#d9d4c4', '#8fae74'), ('#cfc8b4', '#8f958a'), ('#e0c890', '#b98a4a'), ('#cfc8b4', '#ffc23a'), ('#d9d4c4', '#6fae5a')]
+    SPEC = [('round', 'teal', 'tall'), ('lime', 'round', 'tall'), ('round', 'teal'), ('tall', 'round', 'teal', 'tall'), ('round', 'lime', 'teal'), ('lime', 'round'), ('tall', 'teal', 'round', 'tall'), ('teal', 'round', 'tall'), ('round', 'teal', 'lime'), ('round', 'teal', 'tall'), ('tall', 'teal', 'round', 'tall')]
+def j1(k):
+    """나루터: 배가 닿는 곳"""
+    with pl(k, 3.5, -5.0, -24, .44, 1.2): stilthut(k, 1)
+    with pl(k, 5.0, -3.6, 30, .44, .6): banana(k, 2.8, 1)
+    with pl(k, 2.4, -2.4, -12, .50, .5): signb(k, 'ways', 1.5, (0, 1.5, 0), 0, 'woodd', .10); k.put(cyl(.06, .06, 1.6, 7), 'woodd', (0, 0, -.06))
+    for i, (x, z, a) in enumerate(((2.3, -4.2, -60), (4.4, -6.3, 40), (1.6, -6.0, -30))): who(k, x, z, a, 1400 + i * 7)
+    for x, z in ((2.0, -5.2), (4.9, -5.6)):
+        with pl(k, x, z, 0, .44, .2): torch(k, 1.9, True)
+    boat(k, -4.6, -2.6, 24, '#ff8f22', ('#ffffff', '#ff8f22'))
+def j2(k):
+    """바나나 숲"""
+    foot(k, -8.4, '#c98a4a')
+    with pl(k, -3.6, -12.2, 20, .44, 1.2): stilthut(k, 2, c='#ff7cb0')
+    for i, (x, z, h) in enumerate(((-2.2, -10.4, 2.9), (-4.9, -10.8, 3.2), (-5.2, -13.2, 2.8), (-2.4, -13.6, 3.0), (-6.0, -11.8, 3.1))):
+        with pl(k, x, z, i * 50, .50, .5): banana(k, h, i + 3)
+    for i, (x, z, a) in enumerate(((-2.6, -11.8, 60), (-4.4, -13.6, -20))): who(k, x, z, a, 1440 + i * 7, item='hat' if i else '')
+def j3(k):
+    """돌 문과 기둥"""
+    with pl(k, 3.8, -20.4, -18, .44, 1.3): stonearch(k, 3.0, 3.3, 1)
+    for i, (x, z, h, b) in enumerate(((2.3, -19.2, 2.4, True), (5.4, -19.4, 3.2, False), (5.6, -21.6, 1.7, True), (2.5, -21.8, 3.0, False))):
+        with pl(k, x, z, 0, .44, .35): pillar(k, h, .30, b, i)
+    with pl(k, 4.4, -22.6, -30, .40, .7): idol(k, 2.7, 1)
+    for i, (x, z, a) in enumerate(((3.0, -21.0, -40), (4.6, -19.0, 50))): who(k, x, z, a, 1470 + i * 7, item='camera' if i else '')
+def j4(k):
+    """폭포 언덕"""
+    foot(k, -24.2, '#c98a4a')
+    with pl(k, -4.9, -28.6, 24, .58, 1.8): cliff(k, 5.4, 5.0, 21, 1.6)
+    for x, z, h, sd in ((-6.4, -30.6, 6.6, 31), (-2.9, -30.9, 6.0, 33)):
+        with pl(k, x, z, 0, .42, 1.1): bigtree(k, h, .8, sd, 2.7, face=sd == 31)
+    for i, (x, z) in enumerate(((-3.0, -26.6), (-6.6, -27.2))):
+        with pl(k, x, z, 0, .42, .5): bamboo(k, 5, 5.2, i)
+def j5(k):
+    """계단 신전"""
+    with pl(k, 4.3, -36.8, -22, .40, 2.3): temple(k, 7.2, 4, 1)
+    for x, z in ((2.3, -35.0), (2.6, -38.4)):
+        with pl(k, x, z, 0, .44, .2): torch(k, 1.9, True)
+    for i, (x, z, a) in enumerate(((2.6, -36.6, -70), (6.4, -34.2, 30), (2.2, -37.6, -50))): who(k, x, z, a, 1500 + i * 7, item='flag' if i == 0 else '')
+    with pl(k, 6.5, -39.0, 10, .50, .5): banana(k, 2.9, 9)
+def j6(k):
+    """모닥불 모래밭"""
+    foot(k, -40.4, '#c98a4a')
+    with pl(k, -4.4, -44.4, 0, .46, .5): campfire(k, True)
+    for i, a in enumerate((-70, 20, 110, 200)):
+        with pl(k, -4.4 + .75 * np.cos(np.radians(a)), -44.4 + .75 * np.sin(np.radians(a)), 90 - a, .44, .3): logseat(k, 1.1)
+    with pl(k, -6.4, -46.2, 30, .46, 1.0): surfhut(k)
+    for i, (x, z, s) in enumerate(((-2.6, -46.4, 3), (-6.9, -43.0, 5), (-2.4, -42.6, 7))):
+        with pl(k, x, z, i * 80, .44, .5): palm(k, 5.2, 1.1, s)
+    with pl(k, -3.2, -47.2, -30, .44, .8): hammock(k)
+    for i, (x, z, a) in enumerate(((-3.7, -43.6, 150), (-5.2, -45.0, 20), (-3.6, -45.4, -110))): who(k, x, z, a, 1530 + i * 7)
+    boat(k, -7.6, -41.6, -20, '#4cc3f5', ('#ffffff', '#4cc3f5'))
+def j8(k):
+    """큰 돌 얼굴"""
+    foot(k, -56.4, '#c98a4a')
+    with pl(k, -3.9, -61.2, 26, .42, 1.6): idol(k, 5.2, 9)
+    for i, (x, z) in enumerate(((-5.9, -60.0), (-2.2, -62.8), (-5.6, -62.6))):
+        with pl(k, x, z, 0, .42, .5): bamboo(k, 5, 5.4, i + 3)
+    for x, z in ((-2.6, -60.0), (-5.0, -59.2)):
+        with pl(k, x, z, 0, .44, .2): torch(k, 1.9, True)
+    for i, (x, z, a) in enumerate(((-2.9, -61.4, 50), (-4.6, -59.6, 10))): who(k, x, z, a, 1560 + i * 7, item='camera' if i == 0 else '')
+def j9(k):
+    """기둥 집 마을"""
+    foot(k, -64.4, '#c98a4a')
+    for i, (x, z, a, c) in enumerate(((3.2, -67.6, -20, '#12b8ae'), (5.6, -68.6, -34, '#ff8f22'), (4.2, -70.2, -14, '#ffd23f'))):
+        with pl(k, x, z, a, .40, 1.0): stilthut(k, 4 + i, c=c)
+    for i, (x, z, h) in enumerate(((2.2, -69.6, 2.8), (6.6, -66.6, 3.0))):
+        with pl(k, x, z, i * 60, .50, .5): banana(k, h, i + 13)
+    for i, (x, z, a) in enumerate(((2.4, -68.2, -50), (4.6, -66.6, 30), (2.9, -66.2, -20))): who(k, x, z, a, 1590 + i * 7, item='flag' if i == 1 else '')
+    boat(k, 7.9, -64.6, -24, '#ff7cb0', ('#ffffff', '#ff7cb0'))
+def j10(k):
+    """강 경주가 열리는 돌 마당"""
+    cross_(k, -72.4, X.stonearch if hasattr(X, 'stonearch') else X.ropearch, .36); cx, cz = NODE[9]
+    for i in range(10):
+        a = np.radians(60 + i * 26.7); x, z = cx + 4.1 * np.cos(a), cz - 3.8 * np.sin(a)
+        with pl(k, x, z, 0, .46, .4): pillar(k, 3.0 if i % 2 == 0 else 2.0, .30, i % 2 == 1, i); i % 2 == 0 and torch(k, 1.2, True, (0, 3.5, 0))
+    with pl(k, 0, -82.6, 0, .40, 2.2): temple(k, 7.0, 3, 5, '#7fe8ff')
+    for i, (x, z, a) in enumerate(((-3.2, -75.0, 60), (3.3, -75.2, -60), (-3.6, -78.6, 80), (3.7, -78.8, -80), (-2.2, -80.4, 30), (2.3, -80.5, -30))): who(k, x, z, a, 1620 + i * 7, item=['flag', '', 'camera', 'flag', '', 'hat'][i])
+def extras2(k):
+    for i, (x, z, rx, rz) in enumerate(ISLE):
+        with pl(k, x, z, i * 70, .44, .5): palm(k, 5.4, 1.1, i + 2); rock(k.push((1.6, 0, .8)), .8, i); k.pop(); (idol(k.push((-1.1, 0, .6), 20, .6), 2.2, i) or k.pop()) if i % 2 == 0 else (bush(k.push((-1.2, 0, .4)), .6, i, fl=('pink', 'yellow')), k.pop())
+    g = np.random.default_rng(3)
+    for i in range(70):
+        a = g.uniform(-96, 4); s_ = g.choice([-1, 1]); xs = np.linspace(0, 12, 121) * s_; t = tl(np.c_[xs, np.full(121, a)]); j = np.flatnonzero(t < g.uniform(-1.0, .1))
+        if not len(j) or abs(xs[j[0]]) < 3: continue
+        x = xs[j[0]]; p = (x, a)
+        if dc(p)[0] < .8: continue
+        k.push((x, float(H(p)[0]) - .02, a), i * 40, 1.); rock(k, g.uniform(.16, .34), i, .8, '#b9b3a2', '#8e9486'); k.pop()
 def build(only=None):
+    if J2:
+        k = Kit(); ground2(k); canal(k); lanes(k); kit.FINE[0] = .72
+        for i, f in enumerate([j1, j2, j3, j4, j5, j6, v7, j8, j9, j10, v11]): (only is None or i + 1 in only) and f(k)
+        kit.SOFT[0] = .55; extras2(k); plant(k); kit.FINE[0], kit.SOFT[0] = 1., 0.; k.lamps = [[*l[:6], l[6] * .5, l[7]] for l in k.lamps]; return k
     k = Kit(); ground2(k); canal(k); lanes(k); kit.FINE[0] = .72
     for i, f in enumerate([v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11]): (only is None or i + 1 in only) and f(k)
     kit.SOFT[0] = .55; extras(k); plant(k); kit.FINE[0], kit.SOFT[0] = 1., 0.; k.lamps = [[*l[:6], l[6] * .5, l[7]] for l in k.lamps]; return k
@@ -437,8 +533,8 @@ def far_(o, vert, t, keep=.34, err=.07):
 def pack_(o, vert, lm, out):
     import baker; from PIL import Image; baker.OUT = out; os.makedirs(out, exist_ok=True); T, q = o['t'], o['q']; c = o['v'][T].mean(1); pj = np.clip(((MZ - c[:, 2]) // 16).astype(int), 0, NP - 1); tot = [0, 0, 0]
     for j in range(NP):
-        m = pj == j; t = T[m]; tf = far_(o, vert, t); q_ = np.r_[np.full(len(t), 1), np.full(len(tf), 2)]; t = np.r_[t, tf]; use = np.unique(t); mp = np.zeros(len(o['v']), int); mp[use] = np.arange(len(use)); p = {k_: (v[use] if isinstance(v, np.ndarray) and len(v) == len(o['v']) and k_ not in ('t', 'q', 'pid') else v) for k_, v in o.items()}; p['t'], p['q'] = mp[t], q_; p['lamps'] = [x for x in o['lamps'] if min(NP - 1, max(0, int((MZ - x[2]) // 16))) == j]; r = baker.pack(f'map{j}', p, vert[:, use], None, None); a, b = 16 * PX * j - PAD, 16 * PX * (j + 1) + PAD; L = np.pad(lm, ((0, 0), (PAD, PAD), (0, 0)), 'edge')[:, a + PAD:b + PAD]
-        im = np.concatenate([np.sqrt(np.clip(L[0] / 1.6, 0, 1)), np.sqrt(np.clip(L[1] / 1.6, 0, 1)), np.sqrt(np.clip(L[2] / 3, 0, 1)), L[3], L[4]], 1); Image.fromarray((im * 255 + .5).astype(np.uint8)).convert('RGB').save(f'{out}/map{j}.webp', quality=82, method=6); w = os.path.getsize(f'{out}/map{j}.webp') // 1024; print(f'map{j} 점 %d 세모 %d(멀리 %d) %dKB' % r, f'바닥 {w}KB', flush=True); tot = [tot[0] + r[1], tot[1] + r[2], tot[2] + r[3] + w]
+        m = pj == j; t = T[m]; tf = far_(o, vert, t); q_ = np.r_[np.full(len(t), 1), np.full(len(tf), 2)]; t = np.r_[t, tf]; use = np.unique(t); mp = np.zeros(len(o['v']), int); mp[use] = np.arange(len(use)); p = {k_: (v[use] if isinstance(v, np.ndarray) and len(v) == len(o['v']) and k_ not in ('t', 'q', 'pid') else v) for k_, v in o.items()}; p['t'], p['q'] = mp[t], q_; p['lamps'] = [x for x in o['lamps'] if min(NP - 1, max(0, int((MZ - x[2]) // 16))) == j]; r = baker.pack(f'map{j}{SUF}', p, vert[:, use], None, None); a, b = 16 * PX * j - PAD, 16 * PX * (j + 1) + PAD; L = np.pad(lm, ((0, 0), (PAD, PAD), (0, 0)), 'edge')[:, a + PAD:b + PAD]
+        im = np.concatenate([np.sqrt(np.clip(L[0] / 1.6, 0, 1)), np.sqrt(np.clip(L[1] / 1.6, 0, 1)), np.sqrt(np.clip(L[2] / 3, 0, 1)), L[3], L[4]], 1); Image.fromarray((im * 255 + .5).astype(np.uint8)).convert('RGB').save(f'{out}/map{j}{SUF}.webp', quality=82, method=6); w = os.path.getsize(f'{out}/map{j}{SUF}.webp') // 1024; print(f'map{j} 점 %d 세모 %d(멀리 %d) %dKB' % r, f'바닥 {w}KB', flush=True); tot = [tot[0] + r[1], tot[1] + r[2], tot[2] + r[3] + w]
     print('모두 세모 %d(멀리 %d) %dKB' % tuple(tot))
 def make(spp=48, out=None, only=None):
     import baker; t = time.time(); k = build(only); o = k.full(lambda c: np.full(len(c), .30)); fl = o['e'] > .5; t1 = time.time(); print('짓기 %.1f초 세모 %d' % (t1 - t, len(o['t'])), flush=True); vert, lm = bake_(o, fl, spp); t2 = time.time(); print('굽기 %.1f초' % (t2 - t1), flush=True)
@@ -448,4 +544,4 @@ def route():
 if __name__ == '__main__':
     A = sys.argv[1:]
     if A and A[0] == 'count': t = time.time(); k = build(); n = sum(map(len, k.T)); print('세모', n, '도는 것', len(k.spins), '등불', len(k.lamps), '%.1f초' % (time.time() - t))
-    else: route(); make(int(os.environ.get('SPP', 48)), os.environ.get('LAND_OUT'))
+    else: J2 or route(); make(int(os.environ.get('SPP', 48)), os.environ.get('LAND_OUT'))

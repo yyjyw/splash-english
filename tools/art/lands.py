@@ -521,6 +521,181 @@ def arena2(k, g):
     with at(k, 4.5, -24.4, -50): cannon(k)
     for i, (x, z, a, it) in enumerate(((4.5, -14.2, -40, 'camera'), (4.4, -15.6, 80, ''), (4.5, -25.8, -50, 'flag'), (4.4, -34.2, -40, 'camera'), (4.5, -35.6, -70, 'cap'), (4.6, -38.6, -50, 'flag'))): stand_(k, x, z, 1180 + i * 7 + (g > 0) * 3, a, item=it)
     return SUN['arena']
-LAND = {f.__name__: f for f in (school1, school2, plaza1, plaza2, snack1, snack2, mill1, mill2, park1, park2, beach1, beach2, forest1, forest2, aqua1, aqua2, night1, night2, arena1, arena2)}
+# ══ 월드 2 「Jungle River」 ══
+# ── 2-1. 강가 나루 마을: 기둥 위의 대나무 집, 폭포, 돌 얼굴 ──
+def banana(k, h=2.6, seed=0, c='#2f9f4a', c2='#9ae05a'):
+    """잎이 넓은 바나나 나무"""
+    g = R_(seed); q = tube(smooth([(0, 0, 0), (.05, h * .5, .03), (0, h, 0)], 7), np.linspace(.15, .09, 7), 8); k.put(q, 'any', color='#9fcf6a', c2='#6fae4a', pat='bark', uv=q.uv * (1, 2), gloss=0.)
+    for i in range(7): a = i / 7 * TAU + g.uniform(-.3, .3); L = h * g.uniform(.62, .82); dr = g.uniform(.55, .95); f = lambda u, v, a=a, L=L, dr=dr: (lambda x, y, w: (x * np.cos(a) - w * np.sin(a), h + y, x * np.sin(a) + w * np.cos(a)))(L * v, L * (.75 * v - dr * v * v), (u - .5) * L * .46 * np.sin(np.pi * min(1, v * .9 + .08)) ** .7); q = sheet(f, 3, 8, True); k.put(q, 'any', color=c, c2=c2, pat='chevron', uv=np.c_[q.uv[:, 0], -q.uv[:, 1] * 9 + np.abs(q.uv[:, 0] - .5)], sway=np.clip(q.uv[:, 1], 0, 1) * .4)
+    for j in range(5): k.put(ball((.06, .15, .06), 7, 5), 'yellow', (.16 * np.cos(j * 1.3), h - .28 - .05 * j, .16 * np.sin(j * 1.3)), (0, 0, 20))
+def vines(k, w=3., L=2.2, seed=0, n=7):
+    """위에서 늘어진 덩굴 발"""
+    g = R_(seed)
+    for i in range(n): x = (i / (n - 1) - .5) * w; l = L * g.uniform(.5, 1.); f = lambda u, v, x=x, l=l: (x + (u - .5) * .20 * np.sin(np.pi * min(1, v + .1)) + .06 * np.sin(v * 6 + x), -l * v, .06 * np.sin(v * 5 + x * 3)); q = sheet(f, 3, 6, True); k.put(q, 'leafy', sway=q.uv[:, 1] * .7); i % 2 == 0 and daisy(k, ['pink', 'yellow', 'white'][i % 3], 0, 1.3, (x, -l * .6, .08), False, 80)
+def idol(k, h=2.6, seed=0):
+    """웃는 돌 얼굴(이끼 낀)"""
+    k.put(rbox((1.5, h, 1.2), .22, 2), 'rockm', (0, h / 2, 0), color='#b7b2a2', c2='#8c9088'); k.put(rbox((1.75, .34, 1.4), .12), 'rockm', (0, h + .10, 0), color='#a9a49a', c2='#7f8590'); k.put(blob((.9, .22, .7), .2, seed, 10, 6), 'hedge', (0, h + .32, 0))
+    for s in (-1, 1): k.put(ball((.20, .24, .08), 10, 7), 'navy', (s * .36, h * .66, .60)); k.put(ball((.06, .07, .04), 6, 5), 'white', (s * .40, h * .70, .66)); k.put(rbox((.44, .09, .08), .03), 'rockm', (s * .36, h * .82, .62), (0, 0, -8 * s), color='#8c9088', c2='#70766e')
+    k.put(rbox((.30, .52, .26), .10), 'rockm', (0, h * .50, .64), color='#c4bfae', c2='#9a9c92'); q = tube(smooth([(-.42, h * .30, .62), (-.2, h * .22, .66), (.2, h * .22, .66), (.42, h * .30, .62)], 9), .05, 6); k.put(q, 'navy'); fern(k.push((.6, 0, .7)), .5, seed); k.pop()
+def stilthut(k, seed=0, lit='#ffc46a', c='#ff8f22'):
+    """기둥 위의 대나무 집과 사다리"""
+    w, d, y = 3.2, 2.6, 1.5
+    for x in (-w / 2, w / 2):
+        for z in (-d / 2, d / 2): q = cyl(.10, .09, y + 2.2, 8); k.put(q, 'any', (x, 0, z), color='#c9a24a', c2='#a8842f', pat='rail', uv=q.uv * (1, 4))
+    box(k, (w + .7, .16, d + .7), (0, y, 0), 'wood', .04); box(k, (w, 2.0, .10), (0, y + 1.05, -d / 2), 'any', .02, color='#e0c070', c2='#c09a48', pat='rail', map='box', rep=(5, 5))
+    for s in (-1, 1): box(k, (.10, 2.0, d), (s * w / 2, y + 1.05, 0), 'any', .02, color='#e0c070', c2='#c09a48', pat='rail', map='box', rep=(5, 5))
+    box(k, (w, .8, .10), (0, y + .46, d / 2), 'any', .02, color='#d8b660', c2='#b89040', pat='rail', map='box', rep=(5, 5)); thatch(k, 2.75, 1.7, y + 2.1, (0, 0, 0), 3, .86); k.lamp((0, y + 1.5, 0), lit, .5, 1.2); k.put(ball(.12, 9, 6), 'lit', (0, y + 1.75, 0), color=lit)
+    for s in (-1, 1): rod(k, (s * .3, 0, d / 2 + 1.0), (s * .3, y + .1, d / 2 + .36), .045, 'any', color='#c9a24a')
+    for i in range(5): t = (i + .5) / 5; rod(k, (-.3, y * t, d / 2 + 1.0 - .64 * t), (.3, y * t, d / 2 + 1.0 - .64 * t), .035, 'any', color='#b98a3a')
+    for i, x in enumerate(np.linspace(-w / 2 + .3, w / 2 - .3, 6)): q = sheet(lambda u, v, x=x: (x + (u - .5) * .30, y + 2.02 - .34 * v, d / 2 + .06 + .03 * np.sin(v * 3)), 2, 3, True); k.put(q, 'cloth', color=[c, '#ffd23f', '#12b8ae'][i % 3], sway=q.uv[:, 1] * .3)
+    animal(k, 1300 + seed, (.2, y + .09, .5), 0, .95, 'stand', item='flag' if seed % 2 else '')
+def bamboo(k, n=5, h=5., seed=0):
+    g = R_(seed)
+    for i in range(n): x, z = g.uniform(-.5, .5), g.uniform(-.4, .4); hh = h * g.uniform(.7, 1.1); q = tube(smooth([(x, 0, z), (x + g.uniform(-.1, .1), hh * .5, z), (x + g.uniform(-.5, .5), hh, z + g.uniform(-.3, .3))], 7), .06, 7); k.put(q, 'any', color='#8fd44a', c2='#5fae38', pat='rail', uv=q.uv * (1, hh * 1.6), sway=np.clip(q.uv[:, 1], 0, 1) * .25); fern(k.push((q[0][-1][0], hh - .2, q[0][-1][2])), .55, seed + i, '#5fbf4a', '#b4e860', 5); k.pop()
+def junglebase(k, g):
+    """강기슭: 돌과 진흙 턱, 갈대, 물가의 연잎"""
+    coping(k, '#b9b3a2', '#8e9486', 'cobble', (4.0, 4.0), None, r=.14, gloss=.08, w=.52); ground(k, 3.12, 5.0, 'any', color='#c9a878', c2='#a07e52', pat='cobble', map='top', rep=(2.2, 2.2), gloss=.03); ground(k, 5.0, 30, 'grass', .10, .7, dx=2.4, dz=2.6, color='#259444', c2='#74c648')
+    for i in range(10): z = -1.6 - i * 4.0; rock(k.push((3.42, .02, z)), .22 + .12 * (i % 3), i + 40, c='#a9a49a', c2='#7f8590'); k.pop(); fern(k.push((3.66, .08, z - 1.6)), .46, i + 30, n=6); k.pop()
+    for i in range(8): z = -2.6 - i * 5.0; lotus(k, (2.38, .035, z), .26, i % 2 == 1, i + 9, i * 40); lotus(k, (2.26, .03, z - .7), .19, False, i + 3, i * 70)
+    for i in range(13): z = -.8 - i * 3.1; q = tube(smooth([(3.3, .05, z), (3.28, .9, z + .04), (3.2 - .1 * (i % 3), 1.5 + .2 * (i % 2), z + .1)], 6), .022, 4); k.put(q, 'any', color='#6fbf4a', c2='#3f8f3a', sway=np.clip(q.uv[:, 1], 0, 1) * .5); k.put(ball((.045, .16, .045), 6, 5), 'brown', (3.2 - .1 * (i % 3), 1.55 + .2 * (i % 2), z + .1))
+    for z in SLOT[g]:
+        with at(k, 3.85, z): q = tube(smooth([(0, -.1, 0), (.12, 1.8, .05), (-.10, 3.6, 0), (0, 5.3, 0)], 9), np.linspace(.17, .10, 9), 8); k.put(q, 'any', color='#a8744a', c2='#7d5031', pat='bark', gloss=0.)
+        if g > 0:
+            rope(k, (3.85, 5.2, z), (-3.85, 5.2, z), .7, .04, '#5f9a4a', '#3f7a3a', 17)
+            for i, x in enumerate(np.linspace(-3.2, 3.2, 11)): y = 5.2 - 2.8 * .25 * (1 - (x / 3.85) ** 2); f = lambda u, v, x=x, y=y, i=i: (x + (u - .5) * .18 * np.sin(np.pi * min(1, v + .08)), y - (.5 + .3 * (i % 3)) * v, z + .05 * np.sin(v * 5 + x)); q = sheet(f, 3, 5, True); k.put(q, 'leafy', sway=q.uv[:, 1] * .6); daisy(k, ['pink', 'yellow', 'white', 'orange' if False else 'pink'][i % 4], 0, 1.4, (x, y - .02, z + .06), False, 80)
+def jungle1(k, g):
+    junglebase(k, g)
+    with at(k, 6.3, -6.2, -70): stilthut(k, 1)
+    with at(k, 6.6, -29.4, -64): stilthut(k, 2, c='#ff7cb0')
+    with at(k, 9.2, -17.6, -66): cliff(k, 8.0, 7.4, 21, 2.2)
+    with at(k, 5.6, -14.0, -58): idol(k, 2.7, 1)
+    with at(k, 8.8, -1.4): bigtree(k, 9.4, .95, 31, 3.4, '#238c3e', '#86d84a')
+    with at(k, 9.6, -36.6): bigtree(k, 9.8, 1.0, 33, 3.6, '#2a9a48', '#a4e050', True)
+    with at(k, 7.0, -11.4): vines(k, 2.6, 2.4, 1); 
+    for i, (x, z, h) in enumerate(((5.3, -2.4, 2.5), (5.6, -10.4, 2.9), (5.2, -21.8, 2.6), (6.0, -24.6, 3.1), (5.3, -34.2, 2.7), (6.4, -38.6, 3.0))):
+        with at(k, x, z, -30 * i): banana(k, h, i)
+    for i, (x, z) in enumerate(((7.9, -9.6), (7.6, -25.4), (8.4, -33.0))):
+        with at(k, x, z): bamboo(k, 5, 5.6, i)
+    with at(k, 4.9, -18.6, -90): rowboat(k, '#ff8f22', '#fff6e4', 2.8)
+    with at(k, 4.9, -26.0, -46): signb(k, 'ways', 1.35, (0, 1.5, 0), 0, 'woodd', .09); k.put(cyl(.06, .05, 1.7, 7), 'woodd', (0, 0, -.06))
+    for i, z in enumerate((-3.8, -12.2, -20.8, -31.4, -37.4)): torch(k, 1.9, True, (4.6, .1, z))
+    for i, (x, z, r) in enumerate(((5.0, -8.0, .8), (5.4, -16.4, .7), (4.9, -23.2, .8), (5.6, -27.4, .7), (5.0, -36.0, .8), (6.8, -20.6, .9))):
+        with at(k, x, z): fern(k, r, i + 50)
+    for i, (x, z, r) in enumerate(((6.2, -1.2, .6), (6.4, -33.0, .7), (7.4, -14.6, .7))):
+        with at(k, x, z): bush(k, r, i + 20, fl=('pink', 'yellow') if i % 2 else ('white', 'pink'))
+    bg(k, [(12.5, -5, 'round', 9.4, 3.0), (13.4, -12, 'teal', 10.0, 2.9), (14.8, -24, 'round', 10.4, 3.2), (12.8, -30, 'tall', 10.0, 2.4), (15, -38, 'teal', 9.6, 3.0), (17.5, -8, 'tall', 11.5, 2.6), (18, -31, 'round', 11, 3.3)])
+    for i, (x, z, a, it) in enumerate(((4.3, -4.6, -40, ''), (4.4, -9.4, -70, 'camera'), (4.3, -15.8, -50, 'flag'), (4.4, -22.6, -90, 'hat'), (4.3, -28.2, -40, ''), (4.4, -35.2, -70, 'flag'))): stand_(k, x, z, 1400 + i * 7 + (g > 0) * 3, a, item=it)
+    for i, z in enumerate((-1.0, -6.0, -11.2, -13.2, -19.6, -24.2, -30.6, -38.4)): sit(k, 3.04, z, 1440 + i * 3 + (g > 0), y=.19)
+    return SUN['forest']
+def jungle2(k, g):
+    junglebase(k, g)
+    with at(k, 6.4, -19.4, -68): stilthut(k, 3, c='#12b8ae')
+    with at(k, 9.0, -5.0, -64): cliff(k, 7.0, 6.2, 23, 1.6)
+    with at(k, 5.7, -31.0, -60): idol(k, 2.4, 2)
+    with at(k, 8.9, -27.2): bigtree(k, 9.6, .95, 35, 3.5, '#238c3e', '#86d84a', True)
+    with at(k, 8.4, -12.4): bigtree(k, 8.8, .9, 37, 3.2, '#2a9a48', '#a4e050')
+    ropebridge(k, (8.2, 4.0, -13.6), (8.7, 4.3, -25.8), .8, .45)
+    with at(k, 5.6, -9.6, -90): hammock(k, 2.6, '#ff7cb0', '#ffe04a', 1.5)
+    for x in (4.3, 6.9): 
+        with at(k, x, -9.6): q = cyl(.09, .08, 2.0, 8); k.put(q, 'any', color='#a8744a', c2='#7d5031', pat='bark', gloss=0.)
+    with at(k, 5.4, -36.0, -50): campfire(k, True)
+    for i, a in enumerate((-60, 30, 120)):
+        with at(k, 5.4 + 1.2 * np.cos(np.radians(a)), -36.0 + 1.2 * np.sin(np.radians(a)), 90 - a): logseat(k, 1.1)
+    for i, (x, z, h) in enumerate(((5.2, -1.6, 2.7), (5.8, -4.2, 3.0), (5.3, -14.6, 2.6), (5.2, -24.8, 2.8), (6.6, -33.6, 3.1), (5.4, -39.2, 2.6))):
+        with at(k, x, z, -40 * i): banana(k, h, i + 7)
+    for i, (x, z) in enumerate(((7.6, -1.8), (7.9, -17.0), (7.8, -37.4))):
+        with at(k, x, z): bamboo(k, 5, 5.8, i + 5)
+    with at(k, 4.9, -27.6, -90): rowboat(k, '#4cc3f5', '#fff6e4', 2.8)
+    with at(k, 5.0, -15.8, -44): easel(k, 'shh', .9)
+    for i, z in enumerate((-2.6, -11.8, -22.4, -29.4, -38.2)): torch(k, 1.9, True, (4.6, .1, z))
+    for i, (x, z, r) in enumerate(((5.0, -6.6, .8), (5.2, -12.6, .7), (4.9, -20.6, .8), (5.7, -23.0, .7), (5.0, -33.4, .8), (6.4, -28.6, .9))):
+        with at(k, x, z): fern(k, r, i + 70)
+    for i, (x, z, r) in enumerate(((6.3, -15.4, .6), (6.0, -26.4, .7), (7.2, -8.0, .7))):
+        with at(k, x, z): bush(k, r, i + 30, fl=('yellow', 'white') if i % 2 else ('pink', 'white'))
+    bg(k, [(12.5, -3, 'teal', 9.6, 3.0), (12.6, -14, 'round', 10.0, 3.1), (14.5, -20, 'tall', 10.6, 2.5), (14.5, -30, 'round', 10.2, 3.2), (13.6, -39, 'teal', 9.6, 2.9), (17.5, -10, 'round', 11.4, 3.3), (18, -35, 'tall', 11.6, 2.6)])
+    for i, (x, z, a, it) in enumerate(((4.3, -3.6, -60, 'flag'), (4.4, -8.0, 95, ''), (4.3, -13.6, -50, 'camera'), (4.4, -18.2, -90, ''), (4.3, -25.2, 80, 'hat'), (4.4, -33.0, -40, ''))): stand_(k, x, z, 1470 + i * 7 + (g > 0) * 3, a, item=it)
+    for i, z in enumerate((-2.2, -7.2, -11.0, -16.6, -21.8, -26.6, -31.2, -39.2)): sit(k, 3.04, z, 1500 + i * 3 + (g > 0), y=.19)
+    return SUN['forest']
+# ── 2-3. 돌 유적: 계단 신전, 부서진 기둥, 돌 문 ──
+ST = dict(color='#bdb6a2', c2='#8f958a')
+def pillar(k, h=3.2, r=.30, broken=False, seed=0):
+    k.put(rbox((r * 2.9, .26, r * 2.9), .06), 'rockm', (0, .13, 0), **ST); q = cyl(r, r * .9, h, 12); k.put(q, 'rockm', (0, .22, 0), **ST)
+    for i in range(int(h / .8)): k.put(cyl(r * 1.07, r * 1.07, .07, 12, .02), 'rockm', (0, .5 + i * .8, 0), color='#a9a391', c2='#80877c')
+    if broken: k.put(blob((r * 1.1, .22, r * 1.1), .25, seed, 9, 6), 'rockm', (0, h + .22, 0), **ST); k.put(blob((r * .9, .16, r * .8), .2, seed + 1, 9, 6), 'hedge', (r * .2, h + .34, 0))
+    else: k.put(rbox((r * 3.1, .30, r * 3.1), .07), 'rockm', (0, h + .34, 0), **ST)
+def stonearch(k, w=3.2, h=3.4, seed=0):
+    for s in (-1, 1):
+        with k.push((s * w / 2, 0, 0)): pillar(k, h, .34, False, seed)
+    k.put(rbox((w + 1.5, .55, .95), .10, 2), 'rockm', (0, h + .76, 0), **ST); k.put(rbox((w + .5, .34, .8), .08), 'rockm', (0, h + 1.2, 0), color='#a9a391', c2='#80877c'); k.put(blob((w * .34, .22, .5), .25, seed, 12, 6), 'hedge', (-w * .2, h + 1.42, 0))
+    k.put(ball((.26, .26, .10), 12, 8), 'yellow', (0, h + .78, .50), gloss=.8)
+    with k.push((0, h + .5, .1)): vines(k, w * .8, 1.7, seed, 6)
+def temple(k, w=7., n=4, seed=0, lit='#ffd060'):
+    """계단 신전: 켜켜이 쌓은 돌, 가운데 계단, 꼭대기의 작은 집과 빛나는 구슬"""
+    g = R_(seed); hh = 1.05
+    for i in range(n): ww = w * (1 - i * .19); k.put(rbox((ww, hh, ww * .82), .10, 2), 'rockm', (0, hh * (i + .5), 0), color=['#bdb6a2', '#b3ad98'][i % 2], c2=['#8f958a', '#868c80'][i % 2]); k.put(rbox((ww + .16, .12, ww * .82 + .16), .04), 'rockm', (0, hh * (i + 1) - .02, 0), color='#cfc8b4', c2='#a5a493')
+    for i in range(n * 4): t = i / (n * 4); k.put(rbox((1.5, .28, .34), .03), 'rockm', (0, hh * n * t + .14, w * .41 + .55 - (w * .41 * .19 * n / (n * 4)) * i * 1.0 - .30 * 0), color='#d6cfba', c2='#aaa996')
+    y = hh * n; tw = w * (1 - n * .19) + .4
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            with k.push((sx * tw * .36, y, sz * tw * .26)): pillar(k, 1.5, .16, False, seed)
+    k.put(rbox((tw * 1.02, .34, tw * .82), .08, 2), 'rockm', (0, y + 2.1, 0), **ST); k.put(rbox((tw * .7, .30, tw * .55), .08), 'rockm', (0, y + 2.42, 0), color='#a9a391', c2='#80877c'); k.put(ball(.34, 14, 9), 'lit', (0, y + .95, 0), color=lit); k.lamp((0, y + 1.0, 0), lit, 1.0, 1.6)
+    for i in range(7): a = g.uniform(0, TAU); j = g.integers(0, n); ww = w * (1 - j * .19) * .5; k.put(blob((.55, .2, .45), .3, seed + i, 10, 6), 'hedge', (np.clip(ww * np.cos(a) * 1.3, -ww, ww), hh * (j + 1) + .06, np.clip(ww * .82 * np.sin(a) * 1.3, -ww * .82, ww * .82)))
+    for s in (-1, 1):
+        with k.push((s * 1.25, 0, w * .41 + .9)): idol(k, 1.5, seed + s)
+def ruinsbase(k, g):
+    coping(k, '#c4bda8', '#989c8c', 'cobble', (3.6, 3.6), None, r=.12, gloss=.08, w=.52); ground(k, 3.12, 6.4, 'any', color='#d2c9ae', c2='#aaa890', pat='tile', map='top', rep=(1.5, 1.5), gloss=.05); ground(k, 6.4, 30, 'grass', .10, .7, dx=2.4, dz=2.6, color='#2b9a46', c2='#7ccc4c')
+    for i in range(10): z = -1.0 - i * 4.0; rock(k.push((3.42, .02, z)), .20 + .10 * (i % 3), i + 60, c='#b4ae9c', c2='#8a9086'); k.pop(); fern(k.push((3.7, .08, z - 2.0)), .44, i + 80, n=6); k.pop()
+    for i in range(8): z = -1.6 - i * 5.0; lotus(k, (2.38, .035, z), .26, i % 2 == 0, i + 19, i * 40); lotus(k, (2.26, .03, z - .7), .19, False, i + 13, i * 70)
+    for z in SLOT[g]:
+        with at(k, 3.9, z): pillar(k, 4.6, .30, False, int(-z))
+        if g > 0:
+            rope(k, (3.9, 5.2, z), (-3.9, 5.2, z), .7, .04, '#5f9a4a', '#3f7a3a', 17)
+            for i, x in enumerate(np.linspace(-3.2, 3.2, 11)): y = 5.2 - 2.8 * .25 * (1 - (x / 3.9) ** 2); f = lambda u, v, x=x, y=y, i=i: (x + (u - .5) * .18 * np.sin(np.pi * min(1, v + .08)), y - (.5 + .3 * (i % 3)) * v, z + .05 * np.sin(v * 5 + x)); q = sheet(f, 3, 5, True); k.put(q, 'leafy', sway=q.uv[:, 1] * .6); daisy(k, ['yellow', 'white', 'pink'][i % 3], 0, 1.4, (x, y - .02, z + .06), False, 80)
+def ruins1(k, g):
+    ruinsbase(k, g)
+    with at(k, 10.4, -19.0): temple(k, 8.4, 4, 1)
+    with at(k, 6.0, -5.0): stonearch(k, 3.0, 3.3, 1)
+    for i, (x, z, h, b) in enumerate(((5.4, -9.6, 2.4, True), (5.4, -12.0, 3.4, False), (5.4, -26.4, 3.4, False), (5.4, -28.8, 1.6, True), (6.6, -34.4, 2.8, True))):
+        with at(k, x, z): pillar(k, h, .30, b, i)
+    with at(k, 6.3, -37.6, -60): idol(k, 3.2, 5)
+    with at(k, 8.6, -2.0): bigtree(k, 9.2, .95, 41, 3.4, '#238c3e', '#86d84a')
+    with at(k, 9.4, -33.6): bigtree(k, 9.6, 1.0, 43, 3.5, '#2a9a48', '#a4e050', True)
+    for i, (x, z, h) in enumerate(((7.0, -9.0, 2.8), (7.4, -28.4, 3.0), (5.6, -31.6, 2.5), (7.6, -39.0, 2.9))):
+        with at(k, x, z, -30 * i): banana(k, h, i + 20)
+    for i, (x, z) in enumerate(((7.6, -12.6), (7.9, -25.6))):
+        with at(k, x, z): bamboo(k, 5, 5.6, i + 11)
+    for i, (x, z, r, sd) in enumerate(((4.9, -15.2, .34, 3), (5.3, -16.0, .22, 4), (4.8, -22.6, .30, 5), (6.0, -31.0, .4, 6), (4.9, -36.0, .26, 7))): rock(k.push((x, .1, z)), r, sd + 90, c='#bdb6a2', c2='#8f958a'); k.pop()
+    with at(k, 4.9, -30.2, -46): easel(k, 'shh', .9)
+    for i, z in enumerate((-2.6, -8.0, -14.6, -23.4, -32.6, -38.6)): torch(k, 1.9, True, (4.6, .1, z))
+    for i, (x, z, r) in enumerate(((5.0, -3.0, .7), (6.6, -7.4, .8), (5.9, -14.0, .7), (6.0, -24.2, .8), (5.2, -33.6, .7), (7.2, -36.2, .9))):
+        with at(k, x, z): fern(k, r, i + 90)
+    bg(k, [(13.5, -4, 'round', 9.4, 3.0), (15.6, -11, 'teal', 10.0, 2.9), (15.8, -27, 'round', 10.4, 3.2), (13.2, -31, 'tall', 10.0, 2.4), (15, -38, 'teal', 9.6, 3.0), (18.5, -8, 'tall', 11.5, 2.6), (19, -34, 'round', 11, 3.3)])
+    for i, (x, z, a, it) in enumerate(((4.3, -4.2, -40, 'camera'), (4.4, -10.8, -70, ''), (4.3, -17.2, -50, 'hat'), (4.4, -20.8, -90, 'flag'), (4.3, -27.6, -40, ''), (4.4, -35.0, -70, 'camera'))): stand_(k, x, z, 1540 + i * 7 + (g > 0) * 3, a, item=it)
+    for i, z in enumerate((-1.4, -6.2, -11.6, -13.6, -19.2, -24.6, -31.2, -38.0)): sit(k, 3.04, z, 1580 + i * 3 + (g > 0), y=.19)
+    return SUN['noon']
+def ruins2(k, g):
+    ruinsbase(k, g)
+    with at(k, 9.6, -31.0): temple(k, 6.6, 3, 7, '#7fe8ff')
+    with at(k, 6.4, -12.4, -64): idol(k, 4.4, 9)
+    with at(k, 6.0, -21.4): stonearch(k, 3.0, 3.3, 5)
+    with at(k, 9.4, -4.6, -64): cliff(k, 7.0, 6.4, 27, 1.8)
+    for i, (x, z, h, b) in enumerate(((5.4, -2.2, 3.2, False), (5.4, -6.2, 1.8, True), (5.3, -16.8, 2.6, True), (5.4, -25.6, 3.4, False), (5.3, -37.6, 2.2, True))):
+        with at(k, x, z): pillar(k, h, .30, b, i + 9)
+    with at(k, 9.0, -17.6): bigtree(k, 9.4, .95, 45, 3.4, '#238c3e', '#86d84a', True)
+    with at(k, 8.8, -39.4): bigtree(k, 9.0, .9, 47, 3.2, '#2a9a48', '#a4e050')
+    for i, (x, z, h) in enumerate(((7.2, -8.6, 2.9), (7.6, -22.6, 2.7), (5.9, -28.6, 2.6), (6.9, -36.6, 3.0))):
+        with at(k, x, z, -40 * i): banana(k, h, i + 27)
+    for i, (x, z) in enumerate(((7.9, -14.6), (7.4, -26.4))):
+        with at(k, x, z): bamboo(k, 5, 5.8, i + 15)
+    for i, (x, z, r, sd) in enumerate(((4.9, -9.2, .32, 3), (5.2, -18.6, .24, 4), (4.8, -29.6, .30, 5), (5.0, -33.8, .26, 7))): rock(k.push((x, .1, z)), r, sd + 110, c='#bdb6a2', c2='#8f958a'); k.pop()
+    with at(k, 4.9, -14.6, -46): signb(k, 'ways', 1.35, (0, 1.5, 0), 0, 'woodd', .09); k.put(cyl(.06, .05, 1.7, 7), 'woodd', (0, 0, -.06))
+    for i, z in enumerate((-1.2, -7.6, -15.8, -23.0, -30.2, -36.4)): torch(k, 1.9, True, (4.6, .1, z))
+    for i, (x, z, r) in enumerate(((5.0, -4.4, .7), (6.2, -9.6, .8), (5.6, -19.6, .7), (6.6, -24.2, .8), (5.4, -32.0, .7), (6.6, -39.0, .9))):
+        with at(k, x, z): fern(k, r, i + 110)
+    bg(k, [(13.5, -12, 'teal', 9.6, 3.0), (14.6, -20, 'round', 10.0, 3.1), (15.5, -25, 'tall', 10.6, 2.5), (14.8, -38, 'round', 10.2, 3.2), (17.5, -10, 'round', 11.4, 3.3), (18, -33, 'tall', 11.6, 2.6)])
+    for i, (x, z, a, it) in enumerate(((4.3, -3.0, -60, ''), (4.4, -8.6, 95, 'flag'), (4.3, -13.0, -50, ''), (4.4, -19.4, -90, 'camera'), (4.3, -26.8, 80, ''), (4.4, -34.6, -40, 'hat'))): stand_(k, x, z, 1610 + i * 7 + (g > 0) * 3, a, item=it)
+    for i, z in enumerate((-2.0, -7.0, -10.6, -16.0, -22.4, -27.8, -31.6, -39.0)): sit(k, 3.04, z, 1650 + i * 3 + (g > 0), y=.19)
+    return SUN['noon']
+LAND = {f.__name__: f for f in (school1, school2, plaza1, plaza2, snack1, snack2, mill1, mill2, park1, park2, beach1, beach2, forest1, forest2, aqua1, aqua2, night1, night2, arena1, arena2, jungle1, jungle2, ruins1, ruins2)}
 def side(name, g): k = Kit(); k.push(sc=(g, 1, 1)); s = LAND[name](k, g); return k, s
 def cross(name): k = Kit(); s = CROSS[name](k); return k, s or SUN['noon']
