@@ -1159,3 +1159,76 @@ def palace2(k, g):
     for i, z in enumerate((-1.0, -7.4, -11.4, -17.0, -19.6, -20.4, -28.4, -37.6)): sit(k, 3.04, z, 3450 + i * 3 + (g > 0), y=.19)
     return SUN['golden']
 LAND.update({f.__name__: f for f in (city1, city2, palace1, palace2)})
+# ══ 월드 6 「World Championship」: 붉은 융단과 금빛 큰 경기장(grand), 나라 깃발이 늘어선 큰길(avenue) ══
+NATION = [('#ff4d42', '#ffffff', 'stripe'), ('#2f6fe0', '#ffd23e', 'check'), ('#52c648', '#ffd23e', 'dots'), ('#ffffff', '#ff4d42', 'dots'), ('#ff8f22', '#2f9f4a', 'stripe'), ('#8f62f2', '#ffffff', 'check'), ('#4cc3f5', '#ffffff', 'stripe'), ('#ffc928', '#ff4d42', 'stripe'), ('#ff7cb0', '#ffffff', 'dots'), ('#1f3468', '#ffd23e', 'stripe')]
+def grandbase(k, g):
+    coping(k, '#fffaf0', '#ffc928', strip=('#c8242e', '#ffd23e')); floats(k, ('#ffd23e', '#c8242e', '#fffaf0', '#2f6fe0')); ground(k, 3.51, 7.0, 'any', color='#c8242e', c2='#a81c28', pat='tile', map='top', rep=(1.4, 1.4), gloss=.3); ground(k, 7.0, 30, 'any', .06, dx=3, dz=4, lm=False, color='#3a2a5a', c2='#2e2148', pat='tile', map='top', rep=(1, 1))
+    q = tube([(3.60, .13, z) for z in np.linspace(0, -40, 15)], .03, 5, False); k.put(q, 'lit', color='#ffe07a')
+    for z in SLOT[g]:
+        with at(k, 3.62, z): q = cyl(.08, .07, 5.6, 10); k.put(q, 'any', color='#ffc23a', gloss=.8); star(k, .22, 'gold', (0, 5.8, 0), .12, 90)
+    across(k, g, flags, 5.5, .8, n=19, seed=6, cols=['red', 'white', 'yellow', 'sky', 'green', 'white', 'purple', 'orange'])
+def grand1(k, g):
+    grandbase(k, g)
+    for i, z in enumerate((-5.2, -15.0, -24.8, -34.6)):
+        with at(k, 6.3, z): stand(k, 9.2, 5, 211 + i * 3 + (g > 0), '#c8242e', '#fff4d8', ('#ffc928', '#fffaf0') if i % 2 else ('#fffaf0', '#ffc928'), .96)
+    for i, z in enumerate((-10.1, -29.7)):
+        with at(k, 8.2, z): floodlight(k, 10.0, 0, True)
+    for i, (n, z) in enumerate((('gogo', -3.0), ('ad3', -7.2), ('team', -13.0), ('ad1', -17.2), ('gogo', -22.8), ('ad2', -27.0), ('team', -32.6), ('ad4', -36.8))):
+        with at(k, 5.25, z, -90): adboard(k, n, 3.0 if n not in ('gogo', 'team') else 2.6)
+    for i, z in enumerate(np.linspace(-1.5, -38.5, 10)):
+        c = NATION[(i + (g > 0) * 5) % 10]
+        with at(k, 4.55, z): flagpole(k, 5.6, c[0], c[1], i, c[2], 1.3)
+    with at(k, 4.4, -19.9, -50): cannon(k, '#ffc928')
+    with at(k, 4.4, -39.2, -50): cannon(k, '#c8242e')
+    for i, (x, z, a, it) in enumerate(((4.5, -4.4, -60, 'flag'), (4.4, -10.0, -40, 'camera'), (4.5, -12.4, -70, 'flag'), (4.5, -21.4, -50, 'flag'), (4.4, -29.6, -40, 'camera'), (4.5, -33.0, -80, 'flag'))): stand_(k, x, z, 2120 + i * 7 + (g > 0) * 3, a, item=it)
+    return SUN['arena']
+def grand2(k, g):
+    grandbase(k, g)
+    with at(k, 7.8, -5.0, -74): bigscreen(k, 7.4)
+    with at(k, 5.5, -12.2, -66): podium(k, 1.25); s = [animal(k, 2150 + i * 11, (x, h, 0), 0, 1.0, 'stand', item='flag' if i != 1 else 'cup') for i, (x, h) in enumerate(((0, 1.14), (-1.25, .78), (1.25, .54)))]
+    for i, z in enumerate((-19.4, -29.2, -38.6)):
+        with at(k, 6.3, z): stand(k, 9.2, 5, 241 + i * 3 + (g > 0), '#c8242e', '#fff4d8', ('#ffc928', '#fffaf0'), .96)
+    with at(k, 8.2, -14.4): floodlight(k, 10.0)
+    with at(k, 8.2, -34.3): floodlight(k, 10.0)
+    for i, (n, z) in enumerate((('team', -2.4), ('ad2', -6.0), ('gogo', -17.4), ('ad3', -21.4), ('team', -27.2), ('ad1', -31.2), ('gogo', -36.6))):
+        with at(k, 5.25, z, -90): adboard(k, n, 3.0 if n not in ('gogo', 'team') else 2.6)
+    for i, z in enumerate(np.linspace(-15.5, -38.5, 7)):
+        c = NATION[(i + 3 + (g > 0) * 5) % 10]
+        with at(k, 4.55, z): flagpole(k, 5.6, c[0], c[1], i, c[2], 1.3)
+    with at(k, 4.5, -8.6, -50): cannon(k, '#ffc928')
+    with at(k, 4.5, -24.4, -50): cannon(k, '#c8242e')
+    for i, (x, z, a, it) in enumerate(((4.5, -15.2, -40, 'camera'), (4.4, -16.6, 80, 'flag'), (4.5, -25.8, -50, 'flag'), (4.4, -34.2, -40, 'camera'), (4.5, -36.0, -70, 'flag'))): stand_(k, x, z, 2180 + i * 7 + (g > 0) * 3, a, item=it)
+    return SUN['arena']
+def avenuebase(k, g):
+    coping(k, '#fffaf0', '#ffc928', strip=('#2f6fe0', '#ffd23e')); floats(k, ('#ffd23e', '#2f6fe0', '#fffaf0', '#ff4d42')); plazafloor(k, '#fff4e0', '#f0d8b0')
+    ground(k, 9.8, 30, 'any', .06, dx=3, dz=4, lm=False, color='#58b860', c2='#8cd870', pat='grass', map='top', rep=(1, 1))
+    for i, z in enumerate(np.linspace(-2., -38., 13)):
+        c = NATION[(i + (g > 0) * 4) % 10]
+        with at(k, 4.2, z): flagpole(k, 5.0, c[0], c[1], i, c[2], 1.2)
+    across(k, g, flags, 5.2, .8, n=19, seed=8, cols=['red', 'white', 'yellow', 'sky', 'green', 'white', 'purple', 'orange'])
+def avenue1(k, g):
+    avenuebase(k, g)
+    for i, (z, f, w) in enumerate(((-5.0, 3, 5.0), (-14.6, 2, 4.4), (-24.0, 3, 5.2), (-34.0, 2, 4.6))):
+        with at(k, 8.4, z, -90): whitehouse(k, w, 3.6, 3.0, f, 1.1 if i == 2 else 0, 60 + i + (g > 0) * 4, shop=None)
+    with at(k, 6.0, -9.8, -90): ballooncart(k, 3 + (g > 0))
+    with at(k, 6.2, -19.4): fountain(k, 1.5)
+    with at(k, 6.0, -29.2, -86): tent(k, '#ff4d42')
+    with at(k, 5.8, -38.4, -86): tent(k, '#2f86e0')
+    for i, z in enumerate((-2.2, -12.2, -27.0, -36.4)):
+        with at(k, 5.4, z, -90): flowerbed(k, 2.6, .8, .34, seed=i + 30)
+    for i, (x, z, a, it) in enumerate(((4.9, -3.6, -60, 'flag'), (5.0, -8.4, -40, 'camera'), (4.9, -15.8, -70, 'flag'), (5.1, -22.6, -50, ''), (4.9, -30.8, -40, 'flag'), (5.0, -35.2, -80, 'cup'))): stand_(k, x, z, 2220 + i * 7 + (g > 0) * 3, a, item=it)
+    return SUN['noon']
+def avenue2(k, g):
+    avenuebase(k, g)
+    for i, (z, f, w) in enumerate(((-4.4, 2, 4.4), (-13.6, 3, 5.2), (-33.6, 3, 5.0))):
+        with at(k, 8.4, z, -90): whitehouse(k, w, 3.6, 3.0, f, 1.1 if i == 1 else 0, 70 + i + (g > 0) * 4, shop=None)
+    with at(k, 7.2, -23.6, -74): bigscreen(k, 5.6)
+    with at(k, 6.0, -8.8, -86): tent(k, '#ffc928')
+    with at(k, 6.0, -19.0, -90): ballooncart(k, 5 + (g > 0))
+    with at(k, 6.0, -28.6, -90): flowerstall(k, 4 + (g > 0))
+    with at(k, 6.2, -38.0): fountain(k, 1.4, False)
+    for i, z in enumerate((-1.6, -16.2, -31.2)):
+        with at(k, 5.4, z, -90): flowerbed(k, 2.6, .8, .34, seed=i + 40)
+    for i, (x, z, a, it) in enumerate(((4.9, -6.2, -60, 'camera'), (5.0, -11.4, -40, 'flag'), (4.9, -21.0, -70, 'flag'), (5.1, -26.2, -50, 'cup'), (4.9, -33.8, -40, 'flag'), (5.0, -36.2, -80, ''))): stand_(k, x, z, 2260 + i * 7 + (g > 0) * 3, a, item=it)
+    return SUN['noon']
+LAND.update({f.__name__: f for f in (grand1, grand2, avenue1, avenue2)})

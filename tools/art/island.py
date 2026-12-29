@@ -723,6 +723,22 @@ def extras5(k):
         x = xs[j[0]]; p = (x, a)
         if dc(p)[0] < .8: continue
         k.push((x, float(H(p)[0]) - .02, a), i * 40, 1.); (rock(k, g.uniform(.16, .34), i, .8, '#e6efe8', '#a8c8c0') if i % 3 else starfish(k, .2, '#ffc62e', (0, .04, 0))); k.pop()
+# ══ 월드 6 「World Championship」의 섬: 스플래시 스쿨 섬이 세계 대회 날을 맞아 깃발과 천막으로 꾸며졌다(ISLE6=1 로 굽는다) ══
+J6 = bool(os.environ.get('ISLE6'))
+if J6:
+    SUF = 'f'; EDGE = [('#fffaf0', '#ff4d42'), ('#fffaf0', '#ffc62e'), ('#fffaf0', '#2f6fe0'), ('#fffaf0', '#52c648'), ('#fffaf0', '#ff7cb0'), ('#fffaf0', '#ff8f22'), ('#fffaf0', '#8f62f2'), ('#fffaf0', '#4cc3f5'), ('#fffaf0', '#ffc62e'), ('#fff4d8', '#c8242e'), ('#fffaf0', '#2f6fe0')]
+    NAT_ = [('#ff4d42', '#ffffff', 'stripe'), ('#2f6fe0', '#ffd23e', 'check'), ('#52c648', '#ffd23e', 'dots'), ('#ffffff', '#ff4d42', 'dots'), ('#ff8f22', '#2f9f4a', 'stripe'), ('#8f62f2', '#ffffff', 'check'), ('#4cc3f5', '#ffffff', 'stripe'), ('#ffc928', '#ff4d42', 'stripe'), ('#ff7cb0', '#ffffff', 'dots'), ('#1f3468', '#ffd23e', 'stripe')]
+def extras6(k):
+    """단계마다 나라 깃발 넷, 길가에 천막과 풍선"""
+    for i, (cx, cz) in enumerate(NODE[:9]):
+        for j, a in enumerate((35, 145, 215, 325)):
+            x, z = cx + 2.5 * np.cos(np.radians(a)), cz - 2.3 * np.sin(np.radians(a)); c = NAT_[(i * 3 + j) % 10]
+            if dc((x, z))[0] < .5: continue
+            with pl(k, x, z, 0, .40, .2): flagpole(k, 4.6, c[0], c[1], i + j, c[2], 1.3)
+    for i, (x, z, c) in enumerate(((5.6, -8.0, '#ff4d42'), (-5.8, -16.0, '#2f86e0'), (5.8, -24.0, '#ffc928'), (-5.6, -32.0, '#52c648'), (5.6, -40.0, '#ff7cb0'), (-5.8, -48.0, '#8f62f2'), (5.6, -56.0, '#ff8f22'), (-5.6, -64.0, '#4cc3f5'))):
+        if dc((x, z))[0] < .9: continue
+        with pl(k, x, z, 90 if x > 0 else -90, .36, .9): tent(k, c)
+        with pl(k, x * .82, z + 1.6, 0, .40, .3): balloons(k, 7, seed=i)
 def build(only=None):
     if J5:
         k = Kit(); ground2(k); canal(k); lanes(k); kit.FINE[0] = .72
@@ -742,7 +758,7 @@ def build(only=None):
         kit.SOFT[0] = .55; extras2(k); plant(k); kit.FINE[0], kit.SOFT[0] = 1., 0.; k.lamps = [[*l[:6], l[6] * .5, l[7]] for l in k.lamps]; return k
     k = Kit(); ground2(k); canal(k); lanes(k); kit.FINE[0] = .72
     for i, f in enumerate([v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11]): (only is None or i + 1 in only) and f(k)
-    kit.SOFT[0] = .55; extras(k); plant(k); kit.FINE[0], kit.SOFT[0] = 1., 0.; k.lamps = [[*l[:6], l[6] * .5, l[7]] for l in k.lamps]; return k
+    kit.SOFT[0] = .55; extras(k); J6 and extras6(k); plant(k); kit.FINE[0], kit.SOFT[0] = 1., 0.; k.lamps = [[*l[:6], l[6] * .5, l[7]] for l in k.lamps]; return k
 # ── 굽고 담기 ──
 SUN_ = (-.42, .80, .30); MX, MZ, PX, PAD, NP = 12.5, 8., 28, 4, 7                                      # 바닥 빛 그림이 덮는 x(±), 시작 z, 1 에 몇 점, 이음매 여유, 토막 수
 import numba as nb

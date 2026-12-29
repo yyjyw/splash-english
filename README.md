@@ -59,7 +59,7 @@
 | 9 Campfire Tales | 두세 문장짜리 이야기를 읽고 답하기 | 답 카드 |
 | 10 River Race | 모두 섞어서 | 맥스와 시합 |
 
-월드 5~6 은 아직 "Coming soon" 이다. 단계 번호는 처음부터 이어 센다(`2-1` 은 11번). 문제는 `src/english/w2a.js`·`w2b.js`, 이야기는 `src/english/story2.js`, 물가 풍경은 `tools/art/lands.py` 의 `jungle`·`ruins`·`market`·`canyon`, 하늘은 `make_skies.py` 의 `j…` 여섯 장.
+단계 번호는 처음부터 이어 센다(`2-1` 은 11번). 문제는 `src/english/w2a.js`·`w2b.js`, 이야기는 `src/english/story2.js`, 물가 풍경은 `tools/art/lands.py` 의 `jungle`·`ruins`·`market`·`canyon`, 하늘은 `make_skies.py` 의 `j…` 여섯 장.
 
 ## 월드 3 「Coral Bay」
 
@@ -98,6 +98,44 @@
 | 10 Fjord Cup | 모두 섞어서 | 맥스와 시합 |
 
 문제는 `src/english/w4a.js`·`w4b.js`, 이야기는 `src/english/story4.js`, 물가 풍경은 `tools/art/lands.py` 의 `frost`·`ice`.
+
+## 월드 5 「Sunken City」
+
+월드 4 의 Fjord Cup 다음에 열린다. 물에 잠긴 옛 도시에서 세 개의 열쇠를 찾는 이야기로, 해 본 일·그때 하던 일·전해 들은 말처럼 긴 문장을 다룬다. 네 영법을 다 배운 뒤라 접영과 자유형으로 헤엄친다. 지도는 대리석 기둥과 둥근 지붕이 있는 섬(`ISLE5=1 python island.py`, 조각 이름 끝 `e`).
+
+| 단계 | 배우는 것 | 놀이 |
+|---|---|---|
+| 1 Have You Ever…? | 해 본 일(Have you ever seen a shark?) | 답 카드, 문장 만들기 |
+| 2 What Were You Doing? | 그때 하던 일(was diving when …) | 답 카드, 문장 만들기 |
+| 3 The One Who… | 가려 말하기(the girl who has a book) | 친구 찾기, 답 카드 |
+| 4 It Was Built Long Ago | 만들어진 것(is made, was built) | 답 카드, 문장 만들기 |
+| 5 Collect the Clues | 단서 듣고 모으기 — 쉬어 가는 단계 | 주문을 듣고 모으기 |
+| 6 He Said That… | 전해 들은 말(Dad said he was hungry.) | 답 카드, 문장 만들기 |
+| 7 It Used to Be… | 예전과 지금(used to) | 답 카드, 문장 만들기 |
+| 8 Could You Tell Me…? | 공손히 묻기 | 답 카드, 문장 만들기 |
+| 9 The Old Story | 옛이야기를 읽고 답하기 | 답 카드 |
+| 10 City Cup | 모두 섞어서 | 맥스와 시합 |
+
+문제는 `src/english/w5a.js`·`w5b.js`, 이야기는 `src/english/story5.js`, 물가 풍경은 `tools/art/lands.py` 의 `city`·`palace`.
+
+## 월드 6 「World Championship」
+
+월드 5 의 City Cup 다음에 열린다. 세계 대회에 나가 예선(3단계)·준결승(6단계)·결승(10단계) 세 번 시합한다. 나라와 말, 큰 수, 시각과 날짜, 길 묻기, 인터뷰, 엽서 읽기, 마음을 나타내는 말을 배우고 앞 월드의 문장을 섞어 되짚는다. 지도는 깃발과 천막으로 꾸민 스플래시 스쿨 섬(`ISLE6=1 python island.py`, 조각 이름 끝 `f`).
+
+| 단계 | 배우는 것 | 놀이 |
+|---|---|---|
+| 1 Where Are You From? | 나라와 말(She is from Japan. She is Japanese.) | 답 카드, 문장 만들기 |
+| 2 Around the World | 큰 수와 세계 이야기 | 답 카드, 문장 만들기 |
+| 3 The Heats | 월드 1·2 되짚기 | 예선 시합 |
+| 4 What Time Is It There? | 시각과 날짜(a quarter past, on Sunday) | 답 카드, 문장 만들기 |
+| 5 Which Way to the Pool? | 길 묻기 — 쉬어 가는 단계 | 친구 찾기, 주문을 듣고 모으기 |
+| 6 The Semi-final | 월드 3·4 되짚기 | 준결승 시합 |
+| 7 Interview Time | 묻는 말 총정리 | 답 카드, 문장 만들기 |
+| 8 Postcards Home | 엽서를 읽고 답하기 | 답 카드 |
+| 9 The Night Before | 마음을 나타내는 말, 힘을 주는 말 | 답 카드, 문장 만들기 |
+| 10 The Final | 모두 섞어서 | 결승 시합 |
+
+문제는 `src/english/w6a.js`·`w6b.js`, 이야기는 `src/english/story6.js`, 물가 풍경은 `tools/art/lands.py` 의 `grand`·`avenue`.
 
 ## Daily Swim
 

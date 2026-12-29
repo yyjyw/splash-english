@@ -26,7 +26,7 @@ export const s6 = [
   G(4, 'Max came third, just behind Pip. Is Max in the final?', 'No, only the top two are.', ['Yes, the top three are.', 'Yes, he won.'], { f: 'Max came third, so he is not in the final.' }),
   G(4, 'Pip swam twice as fast in the last lap {} in the first.', 'as', ['than', 'that']),
   G(4, 'As soon as the leader {} the wall, the crowd will go wild.', 'touches', ['will touch', 'touched'], { by: 'flap' }),
-  G(4, 'The less you worry, the {} you swim.', 'better', ['good', 'best'], { by: 'ollie' }),
+  G(4, 'The more relaxed you are, the {} you swim.', 'better', ['good', 'best'], { by: 'ollie' }),
   G(5, 'Should Pip win tomorrow, he {} be the youngest champion ever.', 'will', ['did', 'was'], { by: 'flap' }),
   G(5, 'Max, despite {} third, smiled and shook hands.', 'coming', ['came', 'he came']),
   G(5, 'No other swimmer in the pool is as young as Pip. Who is the youngest?', 'Pip.', ['Max.', 'Nobody.'], { f: 'Pip is the youngest swimmer in the pool.' }),
@@ -62,6 +62,7 @@ export const s7 = [
   B(2, 'flap', 'Flap begins the interview.', 'How often do you train?', ['many']),
   B(3, 'flap', 'Flap asks about the start.', 'When did you start swimming?', ['do']),
   B(3, 'pip', 'Pip answers about his dream.', 'I have always wanted to swim here.', ['want']),
+  B(3, 'flap', 'Flap asks about the coach.', 'Who taught you to swim?', ['teach']),
   B(4, 'flap', 'Flap asks the big question.', 'What would you do if you won?', ['win']),
 ];
 // ───────── 6-8  Postcards Home  엽서를 읽고 답하기 ─────────

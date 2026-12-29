@@ -28,7 +28,7 @@ export class StageMap {
   }
   // 섬 토막과 표지 모델 받기(한 번만)
   // 월드마다 섬이 다르다: 월드 1 은 map0~6, 월드 2 는 map0b~6b, 월드 3 은 map0c~6c
-  land(wn) { return this.lg[wn] || (this.lg[wn] = Promise.all(Array.from({ length: PN }, (_, j) => loadPiece('map' + j + ['', '', 'b', 'c', 'd'][wn]))).then(P => P.forEach((g, j) => { const m = piece(g); m.j = j; m.wn = wn; m.visible = false; this.L.push(m); this.g.add(m); })).catch(e => { this.lg[wn] = null; throw e; })); }
+  land(wn) { return this.lg[wn] || (this.lg[wn] = Promise.all(Array.from({ length: PN }, (_, j) => loadPiece('map' + j + ['', '', 'b', 'c', 'd', 'e', 'f'][wn]))).then(P => P.forEach((g, j) => { const m = piece(g); m.j = j; m.wn = wn; m.visible = false; this.L.push(m); this.g.add(m); })).catch(e => { this.lg[wn] = null; throw e; })); }
   load(wn = this.wn) { return Promise.all([this.base(), this.land(wn)]).then(() => { this.wn = wn; if (this.dome) this.dome.visible = this.bow.m.visible = wn === 1; }); }
   base() {
     return this.got || (this.got = Promise.all([bundle('assets/world/marks.bin'), tex('assets/tex/puff.webp')]).then(([, puff]) => {

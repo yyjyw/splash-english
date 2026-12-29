@@ -31,6 +31,8 @@ export const s6 = [
   B(2, 'bean', 'Bean reports what Dad said.', 'Dad said he was hungry.', ['is']),
   B(3, 'miso', 'Miso reports the rule.', 'Flap told us to wear caps.', ['said']),
   B(3, 'max', 'Max defends himself.', "I said I didn't take it!", ['told']),
+  B(3, 'bean', 'Bean tells what Dad said.', 'Dad said he was hungry.', ['is']),
+  B(4, 'miso', 'Miso tells what Flap told them.', 'Flap told us to wear caps.', ['said']),
 ];
 // ───────── 5-7  It Used to Be…  예전에는 ─────────
 export const s7 = [
@@ -96,6 +98,7 @@ export const s8 = [
   B(3, 'dad', 'Dad is lost in the city.', 'Do you know where the gate is?', ['does']),
   B(3, 'miso', 'Miso asks about the time.', 'Could you tell me the time?', ['said']),
   B(4, 'max', 'Max is polite for once.', 'Would you mind opening the door?', ['open']),
+  B(3, 'dad', 'Dad asks in a polite way.', 'Could you tell me the time?', ['say']),
 ];
 // ───────── 5-9  The Old Story  옛이야기를 읽고 답하기 ─────────
 export const s9 = [
