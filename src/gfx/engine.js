@@ -11,6 +11,13 @@ const FULL = 'varying vec2 vUv; void main(){ vUv = position.xy * .5 + .5; gl_Pos
 const quadGeo = new T.BufferGeometry(); quadGeo.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
 class Pass { constructor(frag, uniforms, o = {}) { this.u = uniforms; this.m = new T.ShaderMaterial({ vertexShader: FULL, fragmentShader: frag, uniforms, depthTest: false, depthWrite: false, toneMapped: false, ...o }); this.q = new T.Mesh(quadGeo, this.m); this.q.frustumCulled = false; this.s = new T.Scene(); this.s.add(this.q); this.c = new T.Camera(); } run(r, target) { r.setRenderTarget(target); r.render(this.s, this.c); } }
 export const TIERS = [{ px: 1.0, ms: 0, bloom: 0, shadow: 0 }, { px: 1.35, ms: 2, bloom: 1, shadow: 1 }, { px: 1.8, ms: 4, bloom: 1, shadow: 1 }, { px: 2.4, ms: 4, bloom: 1, shadow: 1 }];
+// 그림 칩 이름으로 시작 화질을 짐작한다(모르면 null). 틀려도 놀이 중에 watch 가 고쳐 준다
+export function guess(gl) {
+  let s = ''; try { const x = gl.getExtension('WEBGL_debug_renderer_info'); s = String((x && gl.getParameter(x.UNMASKED_RENDERER_WEBGL)) || gl.getParameter(gl.RENDERER) || ''); } catch {} let m;
+  if (/swiftshader|llvmpipe|software/i.test(s)) return 0; if ((m = s.match(/Adreno\D{0,8}(\d{3})/i))) { const n = +m[1]; return n >= 830 || n >= 730 && n < 800 ? 3 : n >= 640 ? 2 : n >= 612 ? 1 : 0; }
+  if ((m = s.match(/Xclipse\s*(\d{3})/i))) return +m[1] >= 920 ? 3 : 1; if (/Immortalis/i.test(s)) return 3; if ((m = s.match(/Mali-G(\d{2,3})/i))) { const n = +m[1]; return n >= 710 || n >= 77 && n < 100 ? 2 : n >= 610 || n >= 68 && n < 100 ? 1 : 0; } if (/Mali|PowerVR|Adreno/i.test(s)) return 0;
+  if (/Apple M\d/i.test(s)) return 3; if (/Apple/i.test(s)) return 2; if (/RTX|Radeon RX|GTX 1[0-9]|Arc/i.test(s)) return 3; return null;
+}
 export class Engine {
   constructor(canvas) {
     const r = this.r = new T.WebGLRenderer({ canvas, antialias: false, alpha: false, stencil: false, depth: false, powerPreference: 'high-performance' }); r.autoClear = false; r.toneMapping = T.NoToneMapping; r.outputColorSpace = T.LinearSRGBColorSpace; r.setClearColor(0, 1); r.info.autoReset = false;
@@ -43,8 +50,8 @@ export class Engine {
     this.end.u.uBloom.value = q.bloom ? .42 : 0; this.end.u.uBoost.value = this.boost; this.end.u.uFade.value = this.fade; this.end.run(r, null);
   }
   // 느린 기기면 화질을 스스로 한 단계씩 낮춘다. 빠른 화면(120Hz)에서 내내 여유가 있으면 한 번 높인다
-  watch(dt, gap = dt) {
-    if (!this.adapt || dt > .4) return; this.slow = this.slow * .97 + (dt > 1 / 43 ? .03 : 0); this.good = gap < .0105 ? this.good + gap : Math.max(0, this.good - gap * 6);
+  watch(dt, gap = dt, run = true) {
+    if (!this.adapt || dt > .4) return; this.slow = run ? this.slow * .97 + (dt > 1 / 43 ? .03 : 0) : 0; this.good = gap < .0105 ? this.good + gap : Math.max(0, this.good - gap * 6);
     if (this.slow > .55 && this.tier > 0) { this.slow = this.good = 0; this.fell = 1; this.setTier(this.tier - 1); } else if (this.good > 5 && !this.fell && this.tier < TIERS.length - 1) { this.good = 0; this.setTier(this.tier + 1); }
   }
 }

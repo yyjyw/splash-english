@@ -22,26 +22,21 @@ def join(P):
     V, T, N, C, J, W, k = [], [], [], [], [], [], 0
     for v, t, n, c, j, w in P: V.append(v); T.append(np.asarray(t) + k); N.append(n); C.append(c); J.append(j); W.append(w); k += len(v)
     return [np.concatenate(x) for x in (V, T, N, C, J, W)]
-def lipline(h, a, frown):
-    """입꼬리 선. a 는 -1~1, frown 0 = 웃는 입, 1 = 아래로 휜 입"""
-    q = h.lip; b = np.abs(a); smile = q['y'] - .028 + q['up'] * (2 * b - 1) ** 2 * (b > .5) - .004 * np.sin(np.pi * b) - .012 * np.sin(np.pi * np.minimum(1, b * 1.3)); sad = q['y'] - .027 - .040 * b ** 1.8
-    return q['half'] * a * (1 - .10 * frown), smile * (1 - frown) + sad * frown
-def lips(h, n=33):
-    a = np.linspace(-1, 1, n); w = h.lip['w'] * np.sqrt(np.clip(1 - np.abs(a) ** 9, .05, 1)); S = []
-    for f in (0., 1.):
-        x, y = lipline(h, a, f); dx, dy = np.gradient(x), np.gradient(y); l = np.hypot(dx, dy); nx, ny = -dy / l, dx / l; q = np.concatenate([np.c_[x + nx * w * k, y + ny * w * k, np.full(n, .46)] for k in (1, 0, -1)]); p = h.hp(q)
-        for _ in range(60): p[:, 2] -= np.clip(h.clay(p), -.02, .02) * .8
-        S.append(p + grad(h.clay, p) * np.r_[np.full(n, .0008), np.full(n, .0040), np.full(n, .0008)][:, None])
-    t = np.array([z for r in (0, 1) for i in range(n - 1) for j in [r * n + i] for z in ((j, j + n, j + 1), (j + 1, j + n, j + n + 1))]); return S[0], t, grad(h.clay, S[0]), np.repeat(lin(h.mouth)[None], 3 * n, 0), S[1] - S[0]
-def mouth(h, depth=.075):
-    """벌린 입: 웃는 선 아래로 열리는 조각. 모핑 0 = 다물기, 1 = 크게 벌리기"""
-    nu, nv = 17, 9; U, V = np.meshgrid(np.linspace(-1, 1, nu), np.linspace(0, 1, nv)); a = np.abs(U).ravel(); u, v = U.ravel(), V.ravel()
-    shapes = []
-    for op, fr in ((.02, 0.), (1., 0.), (1., 1.)):
-        x, top = lipline(h, u, fr); q = np.c_[x * (.94 - .06 * op), top - v * depth * op * (1 - .30 * fr) * np.sqrt(np.clip(1 - a ** 2.4, 0, 1)), np.full(len(u), .46)]; p = h.hp(q)
-        for _ in range(60): p[:, 2] -= np.clip(h.clay(p), -.02, .02) * .8
-        shapes.append(p + grad(h.clay, p) * (.0035 + .002 * op))
-    n = grad(h.clay, shapes[1]); C = np.repeat(lin('#7d1b26')[None], len(u), 0); C = over(C, lin('#ff7a86'), ss(1.05, .85, np.hypot(u / .72, (v - 1.02) / .55))); C = over(C, lin('#ffffff'), ss(.17, .13, v) * ss(.78, .70, a)); t = np.array([x for i in range(nv - 1) for j in range(nu - 1) for q in [i * nu + j] for x in ((q, q + nu, q + 1), (q + 1, q + nu, q + nu + 1))]); return shapes[0], t, n, C, shapes[1] - shapes[0], shapes[2] - shapes[1]
+def tube(P, r, n=6):
+    """점들을 잇는 가는 관(수염)"""
+    P = np.asarray(P, float); d = np.gradient(P, axis=0); d /= np.linalg.norm(d, axis=1, keepdims=True); u = np.cross(d, [0, 1, 0]); u /= np.linalg.norm(u, axis=1, keepdims=True); w = np.cross(d, u); a = np.arange(n) * 2 * np.pi / n; N = u[:, None] * np.cos(a)[None, :, None] + w[:, None] * np.sin(a)[None, :, None]; V = P[:, None] + N * np.asarray(r)[:, None, None]; k = len(P)
+    T = [x for i in range(k - 1) for j in range(n) for p, q in [(i * n + j, i * n + (j + 1) % n)] for x in ((p, q, p + n), (q, q + n, p + n))]; return V.reshape(-1, 3), np.array(T), N.reshape(-1, 3)
+WHISKER = dict(miso='#a98c7c', max='#ffffff', ollie='#fff6e8')
+def whiskers(h):
+    """수염: 볼에 붙어 나와서 끝으로 갈수록 볼에서 떨어진다"""
+    O = []
+    for g in (1, -1):
+        for y0, y1 in ((.940, .985), (.912, .915), (.886, .848)):
+            P = []
+            for t in np.linspace(0, 1, 10):
+                th = np.radians(30 + 46 * t); d = np.array([np.sin(th) * g, 0, np.cos(th)]); o = h.hp((0, y0 + (y1 - y0) * t ** 1.3, 0)); rr = np.linspace(.12, .55, 300) * h.hs; f = h.clay(o + d * rr[:, None]); k = np.argmax(f > 0) if (f > 0).any() else 299; P.append(o + d * (rr[k] + (-.004 + .075 * t ** 1.6) * h.hs))
+            O.append(tube(P, np.linspace(.0052, .0016, 10) * h.hs))
+    return O
 def extras(h):
     """인물마다 다른 소품: (모양, 색, 뼈, 상자)"""
     X = []
@@ -51,11 +46,6 @@ def extras(h):
     if h.name in ('ollie', 'flap'):
         k = 1.0 if h.name == 'ollie' else 1.42; y = .665 if h.name == 'ollie' else .70; c = Clay(); c.torus((0, y, .02), .135 * k, .0085, R=rot(24, 0, 0)); zz = .02 + .135 * k * np.cos(np.radians(24)); yy = y - .135 * k * np.sin(np.radians(24)); X.append((c, '#ffffff' if h.name == 'ollie' else '#ff4f45', 'chest', ((-.3, .45, -.3), (.3, .85, .34))))
         c = Clay(); c.cone((-.018, yy - .035, zz + .018), (.018, yy - .035, zz + .018), .030, .030, k=0); c.box((.034, yy - .014, zz + .018), (.036, .010, .013), .006, k=.008); X.append((c, '#ffd23e', 'chest', ((-.12, yy - .12, zz - .08), (.14, yy + .06, zz + .11))))
-    if h.name in ('miso', 'max', 'ollie'):
-        c = Clay(); e = h.eye['c']
-        for g in (1, -1):
-            for i, (dy, ty) in enumerate(((.012, .035), (-.012, -.002), (-.034, -.040))): c.cone(h.hp((.10 * g, .925 + dy, .235)), h.hp((.255 * g, .925 + ty, .215)), .0042, .0016, k=0)
-        X.append((c, '#ffffff', 'head', (h.hp((-.30, .84, .12)), h.hp((.30, 1.0, .30)))))
     return X
 def build(name, res=1024, tris=9500):
     t0 = time.time(); h = CAST[name](); g = GLB(); sk = g.skin(h.B); jid = g.jid
@@ -64,13 +54,10 @@ def build(name, res=1024, tris=9500):
         k = 400000; return np.concatenate([shade(h.paint(p[i:i + k], m[i:i + k]), occlusion(h.f, p[i:i + k], m[i:i + k])) for i in range(0, len(p), k)])
     img = texture(V, idx, N, uv, col, res, 2); Image.fromarray(img[::-1] if False else img).save(OUT + name + '.webp', quality=90, method=6); J, W = weights(h, V, jid); g.put('body', g.mesh('body', V, idx, N, uv=uv, joints=J, weights=W, mat=g.mat('fur')), sk)
     E = [eyeball(h, s) for s in (1, -1)]; k = len(E[0][0]); jw = rigid(2 * k, jid['head']); g.put('eyes', g.mesh('eyes', np.r_[E[0][0], E[1][0]], np.r_[E[0][1], E[1][1] + k], np.r_[E[0][2], E[1][2]], uv=np.r_[E[0][3], E[1][3]], col=np.c_[np.r_[np.ones(k), np.zeros(k)], np.zeros((2 * k, 2))], joints=jw[0], weights=jw[1], mat=g.mat('eye')), sk)
-    P = []; tone = lin(h.dark if name == 'max' else h.light if name in ('flap',) else h.fur)
-    for s, b in ((1, 'L'), (-1, 'R')):
-        for up in (1, 0): a, tr, d, rim = lid(h, s, up); C = np.repeat(tone[None], len(a), 0) * (.95 - .75 * ss(.12, .0, rim) * up)[:, None]; P.append((a, tr, d, C, *rigid(len(a), jid[('lidU' if up else 'lidD') + b])))
-    a, tr, d, C, J2, W2 = join(P); g.put('lids', g.mesh('lids', a, tr, d, col=C, joints=J2, weights=W2, mat=g.mat('skin')), sk)
-    if name != 'flap': a, tr, d, C, mo, m2 = mouth(h); jw = rigid(len(a), jid['head']); g.put('mouth', g.mesh('mouth', a, tr, d, col=C, joints=jw[0], weights=jw[1], morphs=[mo, m2], mat=g.mat('mouth')), sk); a, tr, d, C, mo = lips(h); jw = rigid(len(a), jid['head']); g.put('smile', g.mesh('smile', a, tr, d, col=C, joints=jw[0], weights=jw[1], morphs=[mo], mat=g.mat('smile')), sk)
     P = []; m0 = h.hp((0, .95, .30)); c = h.nosef(); a, tr, d = mesh(c, m0 - .14, m0 + .14, h=.004, tris=500); P.append((a, tr, d, np.repeat(lin(h.nose)[None], len(a), 0), *rigid(len(a), jid['head'])))
     for f, c, b, (lo, hi) in extras(h): a, tr, d = mesh(f, lo, hi, h=.0035 if c == '#ffffff' and b == 'head' else .005, tris=900); P.append((a, tr, d, np.repeat(lin(c)[None], len(a), 0), *rigid(len(a), jid[b])))
+    if name in WHISKER:
+        for a, tr, d in whiskers(h): P.append((a, tr, d, np.repeat(lin(WHISKER[name])[None], len(a), 0), *rigid(len(a), jid['head'])))
     a, tr, d, C, J2, W2 = join(P); g.put('gloss', g.mesh('gloss', a, tr, d, col=C, joints=J2, weights=W2, mat=g.mat('gloss')), sk)
     if name != 'flap':
         a, tr, d = mesh(h.capf, (-.50, .80, -.50), (.50, 1.72, .50), h=.008, tris=5200); keep = (h.headonly(a) > -.006)[tr].all(1); tr = tr[keep]; us = np.unique(tr); mp = np.zeros(len(a), int); mp[us] = np.arange(len(us)); a, d, tr = a[us], d[us], mp[tr]; vm, tr, uvc = unwrap(a, tr, d, 512); a, d = a[vm], d[vm]

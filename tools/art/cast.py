@@ -37,8 +37,9 @@ class Hero:
     fat = 1.; mouthy = .932
     def __init__(s): s.clay = Clay(); s.build(s.clay); s.B = s.bones(); s.tags = [b for b in s.clay.bone]; s.names = list(s.B)
     # 머리는 목(0,.80,0)을 중심으로 hs 배
-    def hp(s, c): return (np.asarray(c, float) - (0, .80, 0)) * s.hs + (0, .80, 0)
-    def unh(s, p): return (p - (0, .80, 0)) / s.hs + (0, .80, 0)
+    lift = 0.                                            # 머리를 이만큼 들어 올린다(머리가 큰 아이는 어깨에 살이 엉겨 붙지 않게)
+    def hp(s, c): return (np.asarray(c, float) - (0, .80, 0)) * s.hs + (0, .80 + s.lift, 0)
+    def unh(s, p): return (p - (0, .80 + s.lift, 0)) / s.hs + (0, .80, 0)
     def hell(s, c, r, k=.03, **o): return s.clay.ell(s.hp(c), np.asarray(r) * s.hs, k=k * s.hs, bone=o.pop('bone', 'head'), **o)
     def hcone(s, a, b, r1, r2, k=.03, **o): return s.clay.cone(s.hp(a), s.hp(b), r1 * s.hs, r2 * s.hs, k=k * s.hs, bone=o.pop('bone', 'head'), **o)
     def bones(s):
@@ -98,7 +99,7 @@ class Hero:
         for g in (1, -1): C = over(C, lin(s.pink), .5 * ellm(q, (.190 * g, .925, .19), (.052, .034, .07), .022))
         return s.smile(C, q)
     def smile(s, C, q, y=.932, w=.0055, up=.030, half=.066):
-        s.lip = dict(y=y, w=w, up=up, half=half); return over(C, lin(s.mouth), line(q, [(0, y + .02), (0, y - .028)], w * .8) * (q[:, 2] > .20))   # 입꼬리 선은 make_cast 의 lips() 가 따로 만든다(표정에 따라 휜다)
+        s.lip = dict(y=y, w=w, up=up, half=half); return over(C, lin(s.mouth), line(q, [(0, y + .02), (0, y - .028)], w * .8) * (q[:, 2] > .20))   # 입꼬리 선과 벌린 입, 눈꺼풀은 게임이 셰이더로 그린다(src/gfx/toy.js, 값은 src/cast/actor.js 의 HEAD)
     def paintear(s, C, q, n): return over(C, lin(s.dark), np.ones(len(q)))
     def paintbody(s, C, p, n, isin):
         x, y, z = p.T; L = lin(s.light); C = over(C, L, ellm(p, (0, .50, .16), (.118, .20, .10)) * ~isin('arm', 'fore', 'hand', 'head')); C = over(C, L, ss(.405, .409, np.abs(x)) * isin('fore', 'hand')); C = over(C, L, ss(.106, .102, y) * isin('shin', 'foot')); C = over(C, L, ss(.660, .664, y) * isin('tail')); return s.clothes(C, p, n, isin)
@@ -150,12 +151,12 @@ def goggles(h, up=0):
     n = n + np.array([0, 0, drop]); n /= np.linalg.norm(n)
     def strap(p):
         q = h.unh(p); d = np.abs(h.headonly(p) - .026) - .004; y = np.abs((q - o) @ n) * h.hs - .017; r = .009; a = np.hypot(np.maximum(d, 0), np.maximum(y, 0)) + np.minimum(np.maximum(d, y), 0) - r
-        w = (q - o) @ (T @ np.array([0, 0, 1])); return np.maximum(a, .06 - np.hypot(np.maximum(np.abs(q[:, 0]) - .13, 0), np.maximum(-w - .06, 0)) - .0) if False else np.where((w > -.05) & (np.abs(q[:, 0]) < .15), .2, a)
+        w = (q - o) @ (T @ np.array([0, 0, 1])); lim = e['c'][0] + (e['r'][0] + .024) * np.cos(np.radians(e['yaw'] * 1.15)); return np.where(w > -.05, np.maximum(a, (lim - np.abs(q[:, 0])) * h.hs), a)      # 끈은 테 바깥에서 시작한다(알을 뚫고 나오지 않게)
     k = .02; F = lambda p: (lambda a, b: np.minimum(a, b) - (np.clip(k - np.abs(a - b), 0, None) / k) ** 2 * k * .25)(fr(p), strap(p)); return F, ln
 
 class Bean(Hero):
     """빈(Bean): 꼬마 동생 강아지. 분홍 수영복, 노란 팔 튜브"""
-    name = 'bean'; size = .74; hs = 1.34; fur, light, dark = '#f8d6a0', '#fff6e6', '#e79a4a'; suit, suit2, cap, cap2, gog = '#ff6fa8', '#ffffff', '#ff6fa8', '#ffffff', '#8b5cf0'; iris = '#5b3a1e'; browc = '#c98338'; pink = '#ff8c8c'
+    name = 'bean'; size = .74; hs = 1.34; lift = .034; fur, light, dark = '#f8d6a0', '#fff6e6', '#e79a4a'; suit, suit2, cap, cap2, gog = '#ff6fa8', '#ffffff', '#ff6fa8', '#ffffff', '#8b5cf0'; iris = '#5b3a1e'; browc = '#c98338'; pink = '#ff8c8c'
     eye = dict(c=(.112, 1.005, .222), r=(.068, .086, .048), yaw=16, pitch=-4)
     def wear(s, p): x, y, z = p.T; return (y > .315) & (y < .735) & (np.abs(x) < .150 + .06 * (y < .60)) & (z > -.178) & ~((y > .60) & (np.abs(x) < .075) & (z > .02) & (y > .68))
     def clothes(s, C, p, n, isin):

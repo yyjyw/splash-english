@@ -20,7 +20,7 @@ export class Hud {
   air(n, m) { this.airs.innerHTML = Array.from({ length: m }, (_, i) => `<i class="${i < n ? '' : 'out'}"></i>`).join(''); }
   shells(n) { this.num.textContent = n; this.purse.classList.remove('hop'); void this.purse.offsetWidth; this.purse.classList.add('hop'); }
   progress(p) { this.me.style.left = this.fill.style.width = Math.max(3, Math.min(100, p * 100)) + '%'; }
-  measure() { const b = this.ban; if (b.classList.contains('on')) this.bottom = b.offsetTop + b.offsetHeight; }
+  measure() { const b = this.ban; if (b.classList.contains('on')) this.r.style.setProperty('--bb', (this.bottom = b.offsetTop + b.offsetHeight) + 'px'); }
   banner(q, retry) { clearTimeout(this.ft); const b = this.ban; if (!q) { b.classList.remove('on'); return; } b.className = 'ban on' + (q.call ? ' call' : '') + (q.rule ? ' rule' : '') + (retry ? ' retry' : ''); this.p.innerHTML = rich(q.q); const w = q.by || 'coach'; this.who.src = `assets/pic/face_${NAME[w] || w}${q.mood ? '_' + q.mood : ''}.webp`; this.p.style.setProperty('--k', size(q.q.length)); b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; this.measure(); }
   // 이야기 자막: 누가 무슨 말을 하는지
   sub(n, t) { const d = this.sb; if (!t) { d.classList.remove('on'); return; } const same = d.dataset.n === n && d.classList.contains('on'); d.dataset.n = n; d.querySelector('.f').src = `assets/pic/face_${n}.webp`; d.querySelector('.nm').textContent = WHO[n] || n; d.querySelector('p').innerHTML = rich(t); d.className = 'sub on ' + n + (same ? ' same' : ''); d.style.animation = 'none'; void d.offsetWidth; d.style.animation = ''; }

@@ -13,22 +13,22 @@ import { StageMap } from './play/map.js';
 import { Title, Locker } from './play/scenes.js';
 import { picTex } from './play/friends.js';
 import { load as loadPic } from './play/cards.js';
-import { CAPS } from './cast/actor.js';
+import { CAPS, INFO } from './cast/actor.js';
 import { STAGES, WORLDS, prologue, intros, outros, gags, byId, PIC } from './english/course.js';
 import { HELLO } from './english/lines.js';
 import { full } from './play/words.js';
 import { HEROES, WORLD_GOALS, CREDITS } from './ui/texts.js';
 import { botStep } from './play/bot.js';
-import { U } from './gfx/engine.js';
+import { U, guess } from './gfx/engine.js';
 const Q = new URLSearchParams(location.search), TEST = Q.has('test'), ui = document.getElementById('ui'), cv = document.getElementById('c'), boot = document.getElementById('boot'), touch = matchMedia('(pointer:coarse)').matches, wait = ms => new Promise(r => setTimeout(r, TEST ? Math.min(ms, 30) : ms));
 const audio = new Audio({ silent: TEST }), A = { mode: 'boot', tier: 0, n: 1, hold: false }; let w, hud, scr, title, map, locker, theater, scene = null, run = null, after = null, gifts = [], tipT = 0;
 // ── 시작 ──
-const auto = () => { const m = navigator.deviceMemory || 4, c = navigator.hardwareConcurrency || 4; return touch ? (m >= 6 && c >= 8 ? 2 : 1) : c >= 8 ? 2 : 1; };
+const auto = () => { const g = w ? guess(w.eng.r.getContext()) : null; if (g !== null && !TEST) return g; const m = navigator.deviceMemory || 4, c = navigator.hardwareConcurrency || 4; return touch ? (m >= 6 && c >= 8 ? 2 : 1) : c >= 8 ? 2 : 1; };
 async function start() {
-  let n = 0; const step = () => { n++; boot?.style.setProperty('--p', Math.min(1, n / 5)); }; w = await makeWorld(cv, { tier: S.set.tier >= 0 ? S.set.tier : auto(), step }); w.eng.adapt = S.set.tier < 0 && !TEST;
+  let n = 0; const step = () => { n++; boot?.style.setProperty('--p', Math.min(1, n / 5)); }; w = await makeWorld(cv, { tier: S.set.tier >= 0 ? S.set.tier : auto(), step }); if (S.set.tier < 0 && auto() !== w.eng.tier) w.eng.setTier(auto()); w.eng.adapt = S.set.tier < 0 && !TEST;
   scr = new Screens(ui, act); hud = new Hud(ui, { pause, again: () => run?.again(), item: () => run?.input('item'), skip: () => theater.skip() }); ui.append(scr.wave); w.wipe = f => scr.wipe(f); theater = w.newTheater(hud, audio); title = new Title(w); map = new StageMap(w); locker = new Locker(w);
   addEventListener('resize', () => { w.eng.size(innerWidth, innerHeight); hud.measure(); }); const inp = new Input(cv); inp.on = input; drag(); audio.volume({ music: S.set.music, voice: S.set.voice, sfx: S.set.sfx }); audio.rate = S.set.slow ? .86 : 1;
-  await Promise.all([w.track.load([['yard', 'garden'], ['garden', 'yard']], ['gate']).then(step), w.friends.need(['pip']).then(step)]); toTitle(true); requestAnimationFrame(frame); boot?.classList.add('bye'); setTimeout(() => boot?.remove(), 600); window.ready = true;
+  await Promise.all([w.track.load([['yard', 'garden'], ['garden', 'yard']], ['gate']).then(step), w.friends.need(['pip']).then(step)]); toTitle(true); requestAnimationFrame(frame); if (location.protocol.startsWith('http') && self === top) navigator.serviceWorker?.register('sw.js').catch(() => {}); boot?.classList.add('bye'); setTimeout(() => boot?.remove(), 600); window.ready = true;
   // 나머지는 첫 화면을 보는 동안 받아 둔다
   audio.loadFx().catch(() => {}); audio.load('common').catch(() => {}); for (const c of ['bean', 'dad', 'miso', 'ollie', 'max', 'flap']) await w.friends.need([c]).then(() => title.join(c)).catch(() => {}); audio.load('intro').catch(() => {}); await w.track.load([['beach', 'snacks'], ['slides', 'stadium']]).catch(() => {});
 }
@@ -38,7 +38,7 @@ function step(dt) { if (!A.hold) scene?.update(dt); audio.update(); }
 // 120Hz 넘는 화면에서는 한 번 걸러 그린다(움직임은 1초에 60번이면 넉넉하고, 남는 힘은 더 또렷한 그림에 쓴다)
 function frame(t) {
   requestAnimationFrame(frame); const gap = (t - beat) / 1000; beat = t; if (TEST || t - last < 10) return; const raw = (t - last) / 1000 || .016, dt = Math.min(.05, raw); last = t;
-  step(dt); w.eng.render(A.hold ? 0 : dt); if (scene === run && run && !A.hold) w.eng.watch(raw, gap);
+  step(dt); w.eng.render(A.hold ? 0 : dt); if (!A.hold && !A.busy) w.eng.watch(raw, gap, scene === run && !!run);
 }
 function input(k, e) {
   if (scr.has('settings') || scr.has('gift') || A.hold) return; if (scene === theater) { if (k === 'tap') theater.tap(); } else if (scene === run && run) run.input(k);
@@ -96,7 +96,7 @@ async function next() { const a = after || {}, out = a.n && !S.story['o' + a.n] 
 async function fix() { const segs = buildFix(), st = { n: 0, id: 'fix', name: 'Fix-It', cross: 'gate - tubearch', side: [['garden', 'yard'], ['beach', 'garden'], ['yard', 'slides']] }; A.tier = 0; await scr.wipe(async () => { leave(); scr.clear(); await prep(st, segs); go(st, segs); }); audio.say("Let's fix your mistakes!", { who: 'coach', now: 1 }); }
 // ── 탈의실 ──
 let view = 'pip'; const CAPL = ['red', 'blue', 'yellow', 'green', 'pink', 'purple', 'black'], CAPP = 80;
-function lockUi() { const own = S.own.includes(view); scr.locker({ view, hero: S.hero, shells: S.shells, heroes: Object.entries(HEROES).map(([n, h]) => ({ n, name: WHO[n], tag: h.short || WHO[n], short: h.short || WHO[n], about: h.about, price: h.price, own: S.own.includes(n) })), caps: own ? [{ k: '', hex: '#fff', own: 1, sel: !S.caps[view] }, ...CAPL.map(k => ({ k, hex: CAPS[k], own: S.ocap.includes(k), sel: S.caps[view] === k, price: CAPP }))] : null }); }
+function lockUi() { const own = S.own.includes(view); scr.locker({ view, hero: S.hero, shells: S.shells, heroes: Object.entries(HEROES).map(([n, h]) => ({ n, name: WHO[n], tag: h.short || WHO[n], short: h.short || WHO[n], about: h.about, price: h.price, own: S.own.includes(n) })), caps: own && INFO[view].cap ? [{ k: '', hex: INFO[view].cap[0], line: INFO[view].cap[1], own: 1, sel: !S.caps[view] }, ...CAPL.map(k => ({ k, hex: CAPS[k], own: S.ocap.includes(k), sel: S.caps[view] === k, price: CAPP }))] : null }); }
 async function toLocker() { A.mode = 'locker'; view = S.hero; await scr.wipe(async () => { leave(); scr.clear(); await Promise.all([w.track.load([['garden', 'snacks'], ['yard', 'beach']]), w.friends.need(Object.keys(HEROES))]); locker.open(); locker.put(view, S.caps[view]); scene = locker; lockUi(); }); audio.music('home'); hello(); }
 function hello() { const t = HELLO[view]; audio.say(t, { who: view, now: 1 }); locker.talk(audio.dur(t, view)); }
 // ── 문장 책 ──
@@ -127,5 +127,10 @@ async function act(a, v, b) {
 async function lock(f) { A.busy = true; try { await f(); } catch (e) { console.error(e.stack || e); if (scene === null) toMap(); } finally { A.busy = false; } }
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); else if (A.lock) awake(); }); addEventListener('keydown', e => { if (e.code === 'Escape' || e.code === 'KeyP') { if (scr?.has('pause')) resume(); else if (!closeTop()) pause(); } }); addEventListener('pointerdown', () => audio.unlock(), { once: true });
 if (!TEST) { history.replaceState({ b: 1 }, ''); history.pushState({ g: 1 }, ''); addEventListener('popstate', () => { if (scene === title || !scr) return; history.pushState({ g: 1 }, ''); if (scr.has('pause')) resume(); else if (!closeTop()) { if (scene === run) pause(); else if (scene === locker) lock(() => toMap()); else if (scene === map) lock(async () => { await scr.wipe(() => { leave(); scr.clear(); toTitle(); }); }); } }); }
+// 그림 장치가 끊기면(오래 다른 앱을 쓰다 돌아왔을 때 등) 다시 연다. 모은 것은 이미 저장되어 있다
+cv.addEventListener('webglcontextlost', e => {
+  e.preventDefault(); A.hold = true; const go = () => { const t = Date.now(), p = +sessionStorage.getItem('splashEnglish.lost') || 0; if (t - p > 20000) { sessionStorage.setItem('splashEnglish.lost', t); location.reload(); } else scr?.toast('Please close the game and open it again.'); };
+  if (document.hidden) document.addEventListener('visibilitychange', () => setTimeout(go, 200), { once: true }); else setTimeout(go, 400);
+});
 window.SE = { A, S, act, save, audio, get run() { return run; }, get scene() { return scene; }, get w() { return w; }, get scr() { return scr; }, get theater() { return theater; }, get map() { return map; }, get hud() { return hud; }, step, bot: botStep, sim(sec, o = {}) { const d = o.dt || 1 / 30; for (let t = 0; t < sec - 1e-6; t += d) { if (o.bot && run && scene === run) { A.bt = (A.bt || 0) + d; if (A.bt > .3) { A.bt = 0; botStep(run, o.wrong || [], o.think ?? 2); } } step(d); if (o.until?.()) return t; U.uTime.value += d; if (sec - t < 1.2) { w.eng.scene.updateMatrixWorld(); for (const f of w.eng.pre) f(d, w.eng.r); } } if (o.draw) w.eng.render(1 / 60); return sec; }, swim, toMap, card, STAGES, byId, play(t, id, end) { leave(); scr.clear(); tell(t === 'pro' ? prologue : t === 'i' ? intros[id] : t === 'o' ? outros[id] : gags[id], end); } };
 start().catch(e => { console.error(e.stack || e); window.ready = 'error ' + e.message; if (boot) boot.innerHTML = '<p>Oops! The game could not start. Please reload the page.</p>'; });
