@@ -30,6 +30,9 @@ export const s6 = [
   B(2, 'bean', 'Bean looks out the window.', 'If it snows, I will be happy.', ['snowed']),
   B(3, 'dad', 'Dad warns Max about the ice.', 'If you run, you will slip.', ['ran']),
   B(3, 'miso', 'Miso makes a promise to Bean.', 'I will help you if you ask.', ['asked']),
+  B(2, 'max', 'Max is sure about the race.', 'If I kick hard, I will win.', ['kicked']),
+  B(3, 'ollie', 'Coach gives a warning.', "If you don't breathe, you will get tired.", ['breathed']),
+  B(4, 'flap', 'Flap explains the rule.', 'If you push again, you will get a card.', ['pushed']),
 ];
 // ───────── 4-7  Who Will Win?  짐작하는 말, 친구 찾기 ─────────
 export const s7 = [
@@ -94,6 +97,8 @@ export const s8 = [
   B(2, 'dad', 'Dad gives advice about the cold.', 'You should wear a scarf.', ['wore']),
   B(3, 'bean', 'Bean does not want to go to bed.', 'Do I have to go now?', ['must']),
   B(3, 'flap', 'Flap warns the swimmers.', "You mustn't push other swimmers.", ['did']),
+  B(3, 'miso', 'Miso tells Bean she can relax.', "You don't have to hurry.", ['must']),
+  B(4, 'ollie', 'Coach gives advice before the race.', 'You should breathe before you dive.', ['breathed']),
 ];
 // ───────── 4-9  Weather Report  날씨 알림을 읽고 답하기 ─────────
 export const s9 = [

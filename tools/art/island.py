@@ -640,7 +640,94 @@ def extras4(k):
         x = xs[j[0]]; p = (x, a)
         if dc(p)[0] < .8: continue
         k.push((x, float(H(p)[0]) - .02, a), i * 40, 1.); (rock(k, g.uniform(.16, .34), i, .8, '#e8f4ff', '#a8cdf0') if i % 3 else mound(k, .3, i)); k.pop()
+# ══ 월드 5 「Sunken City」의 섬: 같은 물길, 대리석 기둥과 둥근 지붕과 황금 궁전(ISLE5=1 로 굽는다) ══
+J5 = bool(os.environ.get('ISLE5'))
+if J5:
+    SUF = 'e'; A_, B_ = ('#e6dcb8', '#f6efd2', 0.), ('#58bca0', '#a4e4c4', .25)
+    ZONE = [A_, B_, A_, B_, A_, A_, B_, A_, B_, A_, B_]
+    EDGE = [('#f7f5ec', '#2fc4c0'), ('#f7f5ec', '#ffc62e'), ('#f7f5ec', '#b46af2'), ('#f7f5ec', '#2fc4c0'), ('#f7f5ec', '#ff7cb0'), ('#f0e4c0', '#c9a24a'), ('#f7f5ec', '#2fc4c0'), ('#f7f5ec', '#ffc62e'), ('#f7f5ec', '#b46af2'), ('#fff4d8', '#ffc62e'), ('#f7f5ec', '#2fc4c0')]
+    SPEC = [('teal', 'lime'), ('teal', 'round', 'blossom'), ('teal', 'lime'), ('round', 'teal', 'tall'), ('teal', 'blossom'), ('teal', 'round'), ('tall', 'teal', 'round'), ('blossom', 'teal'), ('round', 'teal', 'blossom'), ('teal', 'gold'), ('tall', 'teal', 'round')]
+def s1_(k):
+    """기둥 나루"""
+    with pl(k, 4.2, -5.0, -24, .40, 1.4): colonnade(k, 4, 1.5, 4.2, 1)
+    with pl(k, 2.4, -2.4, -12, .50, .5): signb(k, 'ways', 1.5, (0, 1.5, 0), 0, 'woodd', .10); k.put(cyl(.06, .06, 1.6, 7), 'woodd', (0, 0, -.06))
+    for i, (x, z, h, b) in enumerate(((2.2, -6.2, 2.6, True), (6.2, -6.8, 3.4, False), (5.9, -3.0, 1.8, True))):
+        with pl(k, x, z, i * 30, .43, .3): mcol(k, h, .28, b, i)
+    for i, (x, z, a) in enumerate(((2.3, -4.2, -60), (4.6, -7.2, 40), (1.6, -5.6, -30))): who(k, x, z, a, 3500 + i * 7)
+    boat(k, -4.6, -2.6, 24, '#2fc4c0', ('#ffffff', '#ffc62e'))
+def s2_(k):
+    """종탑 마당"""
+    foot(k, -8.4, '#2fc4c0')
+    with pl(k, -4.4, -11.8, 16, .40, 1.3): mdome(k, 2.4, 3.0)
+    for i, (x, z, h, b) in enumerate(((-2.2, -13.6, 3.0, False), (-6.6, -13.8, 2.0, True), (-2.4, -10.4, 1.6, True))):
+        with pl(k, x, z, i * 30, .43, .3): mcol(k, h, .28, b, i + 5)
+    with pl(k, -6.2, -10.6, 0, .5, .5): corals(k, 73, 2.2, 7)
+    for i, (x, z, a) in enumerate(((-2.8, -12.4, 60), (-4.4, -14.2, -20))): who(k, x, z, a, 3540 + i * 7, item='camera' if i else '')
+def s3_(k):
+    """조각상 뜰"""
+    with pl(k, 4.0, -20.4, -20, .40, .9): tridentstatue(k, 1.)
+    for i, (x, z, w, n) in enumerate(((2.4, -19.4, 2.2, 7), (5.6, -22.0, 2.4, 8), (2.8, -22.2, 2.0, 6))):
+        with pl(k, x, z, -20, .56, .7): corals(k, i * 3 + 170, w, n)
+    with pl(k, 5.6, -19.0, -30, .56, .5): clam(k, 1.3, '#ffd23e')
+    for i, (x, z, a) in enumerate(((3.0, -21.2, -40), (5.0, -20.6, 50))): who(k, x, z, a, 3570 + i * 7, item='flag' if i else '')
+def s4_(k):
+    """무너진 신전"""
+    foot(k, -24.2, '#ffc62e')
+    with pl(k, -4.4, -28.8, 24, .40, 1.5): colonnade(k, 5, 1.4, 4.4, 9)
+    with pl(k, -4.6, -30.6, 24, .40, 1.2): colonnade(k, 3, 1.4, 3.2, 13, False)
+    with pl(k, -2.6, -27.0, 20, .56, .5): chest(k, 1.2)
+    for i, (x, z, h) in enumerate(((-6.8, -27.0, 3.6), (-2.2, -30.4, 3.2))):
+        with pl(k, x, z, 0, .46, .3): kelp(k, h, i + 31, 3)
+    for i, (x, z, a) in enumerate(((-3.2, -27.8, 40), (-5.8, -27.2, -30))): who(k, x, z, a, 3600 + i * 7, item='hat' if i == 0 else 'cup')
+def s5_(k):
+    """둥근 지붕 마을"""
+    for i, (x, z, r, c) in enumerate(((3.4, -35.6, 2.0, '#ff9ec6'), (5.6, -37.6, 1.6, '#b46af2'), (3.0, -38.6, 1.3, '#2fc4c0'))):
+        with pl(k, x, z, i * 20 - 20, .40, r * .5): mdome(k, r, r * 1.15, dict(color=c, c2='#ffffff', gloss=.5))
+    for i, (x, z, h, b) in enumerate(((6.6, -35.0, 2.8, False), (2.2, -34.4, 1.8, True))):
+        with pl(k, x, z, 0, .43, .3): mcol(k, h, .28, b, i + 21)
+    for i, (x, z, a) in enumerate(((4.6, -35.2, -70), (4.6, -39.0, 30), (2.0, -36.8, -50))): who(k, x, z, a, 3630 + i * 7, item='cup' if i == 0 else '')
+def s8_(k):
+    """조개 문"""
+    foot(k, -56.4, '#b46af2')
+    with pl(k, -4.0, -61.0, 26, .46, 1.4): shellgate(k, 3.4, 4.2)
+    for i, (x, z, w, n) in enumerate(((-6.0, -60.0, 2.2, 7), (-2.2, -62.8, 2.4, 8))):
+        with pl(k, x, z, 20, .56, .7): corals(k, i * 5 + 180, w, n)
+    with pl(k, -5.8, -62.6, 0, .50, .5): clam(k, 1.6, '#b9a0ff', 50)
+    for i, (x, z, a) in enumerate(((-2.9, -60.4, 50), (-4.8, -59.4, 10))): who(k, x, z, a, 3660 + i * 7, item='camera' if i == 0 else '')
+def s9_(k):
+    """옛이야기 벽"""
+    foot(k, -64.4, '#2fc4c0')
+    with pl(k, 4.2, -68.6, -24, .40, 1.5): colonnade(k, 5, 1.5, 4.4, 41)
+    with pl(k, 3.0, -66.2, -30, .40, .8): mdome(k, 1.6, 2.0, dict(color='#ffc62e', c2='#ffe680', gloss=.8))
+    for i, (x, z, h) in enumerate(((2.2, -69.8, 3.4), (6.6, -66.4, 3.8))):
+        with pl(k, x, z, 0, .46, .3): kelp(k, h, i + 41, 3)
+    for i, (x, z, a) in enumerate(((2.8, -68.0, -50), (4.8, -66.6, 30), (5.4, -70.4, -20))): who(k, x, z, a, 3690 + i * 7, item='flag' if i == 1 else '')
+    boat(k, 7.9, -64.6, -24, '#ffc62e', ('#ffffff', '#2fc4c0'))
+def s10_(k):
+    """도시 시합이 열리는 황금 궁전 마당"""
+    cross_(k, -72.4, X.ropearch, .36); cx, cz = NODE[9]
+    for i in range(10):
+        a = np.radians(60 + i * 26.7); x, z = cx + 4.1 * np.cos(a), cz - 3.8 * np.sin(a)
+        with pl(k, x, z, 0, .46, .4): flagpole(k, 4.4, ['#2fc4c0', '#ffc62e', '#b46af2', '#ff7cb0'][i % 4], '#ffffff', i)
+    with pl(k, 0, -83.2, 0, .44, 2.0): mdome(k, 3.4, 3.8, dict(color='#ffc62e', c2='#ffe680', gloss=.8))
+    for i, (x, z) in enumerate(((-2.9, -81.6), (2.9, -81.8))):
+        with pl(k, x, z, 0, .40, .5): tridentstatue(k, .8)
+    for i, (x, z, a) in enumerate(((-3.2, -75.0, 60), (3.3, -75.2, -60), (-3.6, -78.6, 80), (3.7, -78.8, -80), (-2.2, -79.8, 30), (2.3, -79.9, -30))): who(k, x, z, a, 3720 + i * 7, item=['flag', '', 'camera', 'flag', '', 'hat'][i])
+def extras5(k):
+    for i, (x, z, rx, rz) in enumerate(ISLE):
+        with pl(k, x, z, i * 70, .44, .5): mcol(k, 3.2, .3, i % 2 == 0, i); mcol(k.push((1.4, 0, .5)), 1.8, .3, True, i + 3); k.pop(); corals(k.push((-1.1, 0, .6), 20, 1.3), i + 190, 2.0, 6); k.pop()
+    g = np.random.default_rng(5)
+    for i in range(70):
+        a = g.uniform(-96, 4); s_ = g.choice([-1, 1]); xs = np.linspace(0, 12, 121) * s_; t = tl(np.c_[xs, np.full(121, a)]); j = np.flatnonzero(t < g.uniform(-1.0, .1))
+        if not len(j) or abs(xs[j[0]]) < 3: continue
+        x = xs[j[0]]; p = (x, a)
+        if dc(p)[0] < .8: continue
+        k.push((x, float(H(p)[0]) - .02, a), i * 40, 1.); (rock(k, g.uniform(.16, .34), i, .8, '#e6efe8', '#a8c8c0') if i % 3 else starfish(k, .2, '#ffc62e', (0, .04, 0))); k.pop()
 def build(only=None):
+    if J5:
+        k = Kit(); ground2(k); canal(k); lanes(k); kit.FINE[0] = .72
+        for i, f in enumerate([s1_, s2_, s3_, s4_, s5_, j6, v7, s8_, s9_, s10_, v11]): (only is None or i + 1 in only) and f(k)
+        kit.SOFT[0] = .55; extras5(k); plant(k); kit.FINE[0], kit.SOFT[0] = 1., 0.; k.lamps = [[*l[:6], l[6] * .5, l[7]] for l in k.lamps]; return k
     if J4:
         k = Kit(); ground2(k); canal(k); lanes(k); kit.FINE[0] = .72
         for i, f in enumerate([f1, f2, f3, f4, f5, j6, v7, f8, f9, f10, v11]): (only is None or i + 1 in only) and f(k)
@@ -730,4 +817,4 @@ def route():
 if __name__ == '__main__':
     A = sys.argv[1:]
     if A and A[0] == 'count': t = time.time(); k = build(); n = sum(map(len, k.T)); print('세모', n, '도는 것', len(k.spins), '등불', len(k.lamps), '%.1f초' % (time.time() - t))
-    else: (J2 or J3 or J4) or route(); make(int(os.environ.get('SPP', 48)), os.environ.get('LAND_OUT'))
+    else: (J2 or J3 or J4 or J5) or route(); make(int(os.environ.get('SPP', 48)), os.environ.get('LAND_OUT'))

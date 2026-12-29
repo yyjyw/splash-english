@@ -9,10 +9,13 @@ import { intros2, outros2 } from './story2.js';
 import { intros3, outros3 } from './story3.js';
 import * as C3 from './w3a.js';
 import * as D3 from './w3b.js';
+import { intros4, outros4 } from './story4.js';
+import * as C4 from './w4a.js';
+import * as D4 from './w4b.js';
 import { CFG } from '../config.js';
 import { lands } from '../world/lands.js';
 export { prologue, gags, PIC };
-export const intros = { ...intros1, ...intros2, ...intros3 }, outros = { ...outros1, ...outros2, ...outros3 };
+export const intros = { ...intros1, ...intros2, ...intros3, ...intros4 }, outros = { ...outros1, ...outros2, ...outros3, ...outros4 };
 export const calls = B.calls, rules = B.rules, strokes = A.strokes5;
 // 판의 짜임(plan): G 답 카드(그 단계의 문제 아무거나) · P 친구 찾기 · C 주문 · B 문장 만들기 · W 보고 답하기 · K 코치의 외침 · S 영법 배우기 · R 규칙 구역
 //                 line weave hop under ramp ducks 는 조개와 장애물
@@ -48,6 +51,17 @@ export const STAGES = [
   { id: '3-8', n: 28, mood: 'noon', name: 'Too Big, Not Big Enough', goal: 'Too, enough, so… that', icon: 'swim ring', bank: D3.s8, plan: 'line G B hop G G ramp B G K G B', land: 'reef', cross: 'stones - rope', tip: [['soup', 'It is too hot.'], ['bell', 'Bean is not tall enough to touch the bell.'], ['ice cream', 'The sun was so hot that the ice cream melted.']] },
   { id: '3-9', n: 29, mood: 'night', name: 'Letters in Bottles', goal: 'Read a little letter', icon: 'book', bank: D3.s9, plan: 'weave G G ramp G G ducks G G K G G', land: 'wreck', cross: 'lantern - rope', tip: [['book', 'Read the letter. Then answer.'], ['seal', 'Nobody plays with me.'], ['crab', 'Now I am the biggest crab here!']] },
   { id: '3-10', n: 30, mood: 'sunset', name: 'Bay Cup', goal: 'Race Max across the bay!', icon: 'trophy', bank: D3.s10, race: true, plan: 'line G ramp G X G R0 G hop X G R1 G under G G', land: 'reef', cross: 'cup - -', tip: [['penguin', 'The fastest swimmer wins the Bay Cup!'], ['crab', 'That is the worst trick ever!'], ['medal', 'Max swam well, but Pip swam better.']] },
+  // ── 월드 4 「Frosty Fjord」: 앞일과 까닭을 말하기. 3단계에서 접영을 배운다 ──
+  { id: '4-1', n: 31, mood: 'morning', name: "Tomorrow's Plan", goal: 'Say what you are going to do', icon: 'snowman', bank: C4.s1, plan: 'line G G hop G B weave G K G under B G', land: 'frost', cross: 'gate - -', tip: [['snowman', "I'm going to build a snowman."], ['coat', 'I am going to wear my warm coat.'], ['cloud', 'It is going to snow.']] },
+  { id: '4-2', n: 32, mood: 'noon', name: 'What Will Happen?', goal: 'Will and will not', icon: 'cloud', bank: C4.s2, plan: 'weave G G ducks G B hop G K G B G', land: 'ice', cross: '- stones -', tip: [['sun', 'The snow will melt soon.'], ['cookie', "I won't eat your cookie."], ['star', 'I think Pip will win.']] },
+  { id: '4-3', n: 33, mood: 'aqua', name: 'Dolphin Kick!', goal: 'Fly like a butterfly', icon: 'dolphin', bank: C4.s3, learn: 'fly', strokes: C4.strokes4, plan: 'line G S0 G hop G S1 G ramp G S2', land: 'ice', cross: 'rings - glass', tip: [['dolphin', 'Kick like a dolphin!'], ['star', 'Both arms go over the water.'], ['nose', 'Jump up and breathe.']] },
+  { id: '4-4', n: 34, mood: 'golden', name: 'Because and So', goal: 'Give a reason', icon: 'scarf', bank: C4.s4, plan: 'weave G B ducks G G under G B K G G', land: 'frost', cross: '- rope -', tip: [['coat', 'I am wearing a coat because it is cold.'], ['soup', 'I was cold, so I made soup.'], ['snowman', 'The snowman is melting because the sun is out.']] },
+  { id: '4-5', n: 35, mood: 'candy', name: 'Snow Day', goal: 'Bring what they will need', icon: 'gift', bank: C4.s5, plan: 'line C G hop C G ramp C G C G', land: 'frost', cross: 'donut - -', tip: [['carrot', 'Two carrots and a potato, please.'], ['scarf', "I'll need two gloves and a scarf."], ['tea', 'Would you like some tea?']] },
+  { id: '4-6', n: 36, mood: 'windy', name: 'If It Snows…', goal: 'If this, then that', icon: 'snowflake', bank: D4.s6, plan: 'line G B hop G G ramp B G K G B', land: 'ice', cross: '- bridge -', tip: [['snowman', 'If it snows, we will build a snowman.'], ['gloves', "If you don't wear gloves, your hands will freeze."], ['sun', 'If the sun comes out, the snow will melt.']] },
+  { id: '4-7', n: 37, mood: 'sunset', name: 'Who Will Win?', goal: 'Guess what will happen', icon: 'medal', bank: D4.s7, plan: 'weave P G ducks P G hop P B K G P', land: 'frost', cross: 'lantern - -', tip: [['medal', 'I think Pip will win.'], ['camera', 'Someone is going to take a photo.'], ['star', 'Maybe. Or maybe not!']] },
+  { id: '4-8', n: 38, mood: 'noon', name: 'Should, Must, Have To', goal: 'Rules and good ideas', icon: 'gloves', bank: D4.s8, plan: 'line G B hop G G ramp B G K G B', land: 'ice', cross: 'fence - rope', tip: [['hat', 'You should wear a hat.'], ['bell', 'You must stop at the red flag.'], ['bed', 'Do I have to go to bed now?']] },
+  { id: '4-9', n: 39, mood: 'night', name: 'Weather Report', goal: 'Read the weather', icon: 'umbrella', bank: D4.s9, plan: 'weave G G ramp G G ducks G G K G G', land: 'frost', cross: 'lantern - rope', tip: [['umbrella', 'It will rain in the morning.'], ['sunglasses', 'The snow is very bright today.'], ['rainbow', 'There might be a rainbow.']] },
+  { id: '4-10', n: 40, mood: 'sunset', name: 'Fjord Cup', goal: 'Race Max in the icy fjord!', icon: 'trophy', bank: D4.s10, race: true, plan: 'line G ramp G X G R0 G hop X G R1 G under G G', land: 'ice', cross: 'cup - -', tip: [['trophy', 'Who will be the Fjord Champion?'], ['dolphin', 'Kick like a dolphin, Pip!'], ['medal', 'If Pip wins, he will be champion of four worlds!']] },
 ];
 export const WORLDS = [{ n: 1, name: 'Splash School' }, { n: 2, name: 'Jungle River' }, { n: 3, name: 'Coral Bay' }, { n: 4, name: 'Frosty Fjord' }, { n: 5, name: 'Sunken City' }, { n: 6, name: 'World Championship' }];
 STAGES.forEach(s => { s.side = lands(s.land); [s.w, s.i] = s.id.split('-').map(Number); });

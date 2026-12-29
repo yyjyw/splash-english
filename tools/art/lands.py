@@ -1045,3 +1045,117 @@ def ice2(k, g):
     for i, z in enumerate((-1.0, -7.4, -11.4, -17.0, -19.6, -20.4, -28.4, -37.6)): sit(k, 3.04, z, 2750 + i * 3 + (g > 0), y=.19)
     return SUN['aqua']
 LAND.update({f.__name__: f for f in (frost1, frost2, ice1, ice2)})
+# ── 월드 5 「Sunken City」: 물에 잠긴 대리석 도시(city)와 황금 궁전(palace) ──
+MB = dict(color='#f4f1e6', c2='#cfe0de', gloss=.35); GD = dict(color='#ffc62e', gloss=.9); TQ = dict(color='#2fc4c0', c2='#8fe6dc', gloss=.5)
+def mcol(k, h=4., r=.30, broken=False, seed=0):
+    """홈이 팬 대리석 기둥, 금빛 머리"""
+    box(k, (r * 3., .24, r * 3.), (0, .12, 0), 'any', .05, **MB); q = lathe([(r, .24), (r * .93, h * .5), (r * .86, h)], 20, 60); v, t, n = q; f = 1 + .05 * np.cos(np.arctan2(v[:, 2], v[:, 0]) * 10); k.put(Prim(v * np.c_[f, np.ones(len(f)), f], t, n), 'any', **MB)
+    if broken: k.put(blob((r * 1.0, .18, r * 1.0), .25, seed, 9, 6), 'any', (0, h + .05, 0), **MB); return
+    k.put(torus(r * .95, .06, 16, 6), 'any', (0, h, 0), **GD); box(k, (r * 2.8, .20, r * 2.8), (0, h + .14, 0), 'any', .05, **MB)
+def colonnade(k, n=4, gap=1.6, h=4.2, seed=0, roof=True):
+    """기둥 줄과 그 위의 들보"""
+    for i in range(n):
+        with k.push(((i - (n - 1) / 2) * gap, 0, 0)): mcol(k, h, .28, False, seed + i)
+    if roof: w = (n - 1) * gap + 1.1; box(k, (w, .42, 1.0), (0, h + .45, 0), 'any', .06, **MB); box(k, (w + .3, .16, 1.2), (0, h + .74, 0), 'any', .04, **TQ); [shiny(k, .13, 'any', (s * w / 2, h + .98, 0), seg=10, **GD) for s in (-1, 1)]
+def mdome(k, r=2.6, h=3.0, c=TQ, seed=0):
+    """둥근 지붕 집: 대리석 벽, 청록 지붕, 금빛 꼭지, 빛나는 문"""
+    q = cyl(r, r, h, 24, .04); k.put(q, 'any', **MB); k.put(torus(r * 1.02, .12, 24, 6), 'any', (0, h, 0), **GD)
+    q = lathe([(r * 1.02, 0), (r * .96, r * .34), (r * .72, r * .68), (r * .36, r * .90), (0, r * .98)], 24, 60); k.put(q, 'any', (0, h, 0), pat='scale', uv=q.uv * (10, 4), **c)
+    k.put(lathe([(.16, 0), (.06, .3), (.2, .5), (0, .9)], 10), 'any', (0, h + r * .96, 0), **GD)
+    b = np.radians(np.linspace(0, 180, 13)); k.put(tube(np.c_[.72 * np.cos(b), 1.3 + .72 * np.sin(b), 0 * b + r * .99], .09, 8), 'any', **GD); box(k, (1.3, 1.9, .10), (0, .95, r * .97), 'any', .03, color='#ffe9a0', emit=1.0); k.lamp((0, 1.2, r + .6), '#ffe0a0', 1.6, 2.2)
+    for a in (-52, 52): c_, s_ = np.cos(np.radians(90 - a)), np.sin(np.radians(90 - a)); k.put(ball((.34, .46, .06), 10, 7), 'any', (r * c_, h * .62, r * s_), (0, a, 0), color='#8fe8ff', emit=.8)
+def tridentstatue(k, s=1.):
+    with k.push(sc=s):
+        box(k, (1.5, .5, 1.5), (0, .25, 0), 'any', .08, **MB); box(k, (1.1, .9, 1.1), (0, .95, 0), 'any', .06, **MB); k.put(torus(.62, .06, 16, 6), 'any', (0, 1.42, 0), **GD)
+        k.put(cyl(.07, .07, 3.0, 10), 'any', (0, 1.4, 0), **GD); k.put(tube(smooth([(-.5, 4.5, 0), (-.5, 3.95, 0), (-.25, 3.75, 0), (.25, 3.75, 0), (.5, 3.95, 0), (.5, 4.5, 0)], 21), .07, 8), 'any', **GD); [k.put(lathe([(.14, 0), (0, .34)], 8), 'any', (x, y, 0), **GD) for x, y in ((-.5, 4.48), (.5, 4.48), (0, 4.6))]; k.put(cyl(.07, .07, .9, 8), 'any', (0, 3.75, 0), **GD)
+def shellgate(k, w=3.4, h=4.4):
+    """조개 무늬 금빛 문"""
+    for s in (-1, 1):
+        with k.push((s * w / 2, 0, 0)): mcol(k, h, .34)
+    b = np.radians(np.linspace(0, 180, 21)); k.put(tube(np.c_[w / 2 * np.cos(b), h + .3 + 1.2 * np.sin(b), 0 * b], .26, 10), 'any', **GD)
+    f = lambda u, v: (lambda a, r: (r * np.sin(a), h + 1.5 + r * np.cos(a) * .9 - .1, .12 * abs(np.sin(u * 7 * np.pi)) * v))((u - .5) * 2.4, .15 + .95 * v); q = sheet(f, 22, 5, True); k.put(q, 'any', color='#ff9ec6', c2='#fff6ea', pat='stripe', uv=q.uv * (7, 1), gloss=.5)
+def citybase(k, g, deck=('#eef4f0', '#c4dcd6'), strip=('#2fc4c0', '#ffc62e')):
+    coping(k, '#f7f5ec', '#cfe0de', 'tile', (2, 2), strip, gloss=.4); ground(k, 3.51, 5.2, 'any', color=deck[0], c2=deck[1], pat='check', map='top', rep=(1.3, 1.3), gloss=.3); ground(k, 5.2, 12.5, 'sand', .10, .04, dx=1.7, dz=2.2); ground(k, 12.5, 34, 'sea', -.02, dx=3.4, dz=4, lm=False, gloss=.9)
+    for z in SLOT[g]:
+        with at(k, 3.62, z): q = cyl(.075, .065, 5.2, 9); k.put(q, 'any', color='#f7f5ec', c2='#2fc4c0', pat='rail', uv=q.uv * (1, 2.6)); shiny(k, .12, 'gold', (0, 5.28, 0), seg=8)
+    across(k, g, flags, 5.15, .7, n=16, cols=('#2fc4c0', '#ffc62e', '#b46af2', '#ffffff', '#ff7cb0'))
+    for i, z in enumerate((-4.0, -12.0, -20.0, -28.0, -36.0)):
+        with at(k, 4.75, z): mcol(k, 1.5, .16); k.put(ball(.2, 12, 8), 'any', (0, 1.95, 0), color='#8fe8ff', emit=1.2); k.lamp((0, 2.0, 0), '#8fe8ff', 1.1, 1.6)
+def city1(k, g):
+    citybase(k, g)
+    with at(k, 8.6, -8.0, -72): mdome(k, 2.5, 2.9)
+    with at(k, 6.3, -18.0, -90): colonnade(k, 5, 1.5, 4.0, 3)
+    with at(k, 9.2, -29.0, -66): mdome(k, 3.0, 3.4, dict(color='#b46af2', c2='#e0c4ff', gloss=.5))
+    with at(k, 6.2, -23.6, -70): tridentstatue(k, .8)
+    for i, (x, z, h, b) in enumerate(((5.9, -2.2, 2.4, True), (6.2, -13.4, 3.4, False), (5.9, -35.0, 1.6, True), (6.6, -37.4, 3.0, False), (7.4, -1.0, 3.6, False))):
+        with at(k, x, z): mcol(k, h, .26, b, i)
+    for i, (x, z, h) in enumerate(((7.6, -14.4, 3.6), (8.0, -21.0, 4.2), (7.4, -34.0, 3.6), (10.8, -17.6, 4.4))):
+        with at(k, x, z, 0, .05): kelp(k, h, i + 3, 3)
+    for i, (x, z, w, n) in enumerate(((5.8, -5.6, 2.0, 7), (5.9, -27.2, 2.2, 8), (6.0, -39.0, 2.0, 6))):
+        with at(k, x, z, -76, .08, 1.1): corals(k, i * 5 + 100 + (g > 0), w, n)
+    jelly(k, .7, '#ff8fe0', (7.0, 4.6, -11.0)); jelly(k, .5, '#8fe8ff', (8.4, 5.6, -24.0)); jelly(k, .6, '#ffd23e', (6.6, 4.2, -32.0))
+    turtle(k, 1.1, (11.4, .3, -36.0), -140, 0); whale(k, 1.4, (19.5, -.3, -12.0), -120, '#4a8fe0', True, 0)
+    for i, (x, z, r) in enumerate(((13.4, -4, 1.0), (14.2, -20, 1.4), (13.2, -31, .9))):
+        with at(k, x, z, 0, 0): rock(k, r, i + 50, c='#d6e4e0', c2='#9cc0bc')
+    for i, (x, z, a, it) in enumerate(((4.4, -5.0, 60, 'camera'), (4.5, -10.6, 80, ''), (4.4, -16.2, -60, 'flag'), (4.5, -21.6, -40, 'hat'), (4.4, -29.4, -70, ''), (4.6, -34.2, -50, 'flag'))): stand_(k, x, z, 3100 + i * 7 + (g > 0) * 3, a, item=it)
+    for i, z in enumerate((-1.6, -3.4, -7.4, -12.6, -13.4, -19.4, -26.8, -33.4)): sit(k, 3.04, z, 3150 + i * 3 + (g > 0), y=.19)
+    return SUN['aqua']
+def city2(k, g):
+    citybase(k, g)
+    with at(k, 6.4, -6.0, -90): colonnade(k, 4, 1.6, 4.4, 9)
+    with at(k, 9.0, -17.0, -70): mdome(k, 2.8, 3.2, dict(color='#ff9ec6', c2='#ffe0ee', gloss=.5))
+    with at(k, 6.2, -26.0, -84): stonearch(k, 3.0, 3.2, 3)
+    with at(k, 8.8, -34.0, -66): mdome(k, 2.4, 2.8)
+    with at(k, 6.0, -12.4, -60, .10): clam(k, 1.5, '#ffd23e', 52)
+    for i, (x, z, h, b) in enumerate(((5.9, -1.0, 3.0, False), (6.0, -21.4, 1.8, True), (5.9, -30.4, 3.4, False), (6.4, -38.6, 2.2, True))):
+        with at(k, x, z): mcol(k, h, .26, b, i + 7)
+    for i, (x, z, h) in enumerate(((7.6, -10.6, 3.8), (7.8, -23.0, 4.0), (10.8, -27.6, 4.4), (7.2, -39.4, 3.6))):
+        with at(k, x, z, 0, .05): kelp(k, h, i + 9, 3)
+    for i, (x, z, w, n) in enumerate(((5.8, -15.6, 2.0, 7), (5.9, -32.6, 2.2, 8), (6.0, -3.4, 2.0, 6))):
+        with at(k, x, z, -76, .08, 1.1): corals(k, i * 5 + 120 + (g > 0), w, n)
+    jelly(k, .6, '#8fe8ff', (7.2, 4.8, -4.0)); jelly(k, .7, '#ff8fe0', (7.4, 5.2, -20.0)); jelly(k, .5, '#b9a0ff', (6.8, 4.4, -36.0))
+    dolphin(k, 1.4, '#8fd0ef', (15.0, 1.4, -24.0), 190); turtle(k, .9, (11.6, .28, -8.0), -120, 0)
+    for i, (x, z, r) in enumerate(((13.6, -14, 1.1), (14.4, -30, 1.3), (13.2, -38, .9))):
+        with at(k, x, z, 0, 0): rock(k, r, i + 56, c='#d6e4e0', c2='#9cc0bc')
+    for i, (x, z, a, it) in enumerate(((4.4, -5.6, -60, 'flag'), (4.5, -9.0, -40, ''), (4.4, -14.4, -70, 'camera'), (4.5, -23.6, -60, ''), (4.4, -30.2, -50, 'hat'), (4.5, -34.2, 70, 'cup'))): stand_(k, x, z, 3200 + i * 7 + (g > 0) * 3, a, item=it)
+    for i, z in enumerate((-1.0, -7.4, -11.4, -17.0, -19.6, -20.4, -28.4, -37.6)): sit(k, 3.04, z, 3250 + i * 3 + (g > 0), y=.19)
+    return SUN['aqua']
+def palacebase(k, g): citybase(k, g, ('#fff4d8', '#f0d48c'), ('#ffc62e', '#b46af2'))
+def palace1(k, g):
+    palacebase(k, g)
+    with at(k, 10.2, -20.0, -70): mdome(k, 4.2, 4.6, dict(color='#ffc62e', c2='#ffe680', gloss=.8))
+    with at(k, 6.6, -20.0, -90): shellgate(k, 3.6, 4.6)
+    with at(k, 6.4, -9.0, -90): colonnade(k, 4, 1.6, 4.6, 21)
+    with at(k, 6.4, -31.0, -90): colonnade(k, 4, 1.6, 4.6, 25)
+    with at(k, 5.9, -14.6, -60): tridentstatue(k, .7)
+    with at(k, 5.9, -25.4, -120): tridentstatue(k, .7)
+    with at(k, 6.0, -37.4, -60, .08): chest(k, 1.3)
+    for i, (x, z, h) in enumerate(((7.6, -3.0, 3.8), (8.2, -38.4, 4.2), (11.6, -8.6, 4.4), (11.4, -32.6, 4.4))):
+        with at(k, x, z, 0, .05): kelp(k, h, i + 15, 3)
+    for i, (x, z, w, n) in enumerate(((5.8, -2.6, 2.0, 7), (5.9, -34.6, 2.0, 6))):
+        with at(k, x, z, -76, .08, 1.1): corals(k, i * 5 + 140 + (g > 0), w, n)
+    jelly(k, .7, '#ffd23e', (7.2, 5.4, -14.0)); jelly(k, .7, '#ff8fe0', (7.2, 5.4, -26.0)); jelly(k, .5, '#8fe8ff', (6.6, 4.4, -4.0))
+    whale(k, 1.5, (20.0, -.3, -30.0), -120, '#4a8fe0', True, 0)
+    for i, (x, z, a, it) in enumerate(((4.4, -5.0, 60, 'flag'), (4.5, -10.6, 80, 'camera'), (4.4, -16.2, -60, ''), (4.5, -23.0, -40, 'flag'), (4.4, -29.4, -70, 'cup'), (4.6, -36.2, -50, ''))): stand_(k, x, z, 3300 + i * 7 + (g > 0) * 3, a, item=it)
+    for i, z in enumerate((-1.6, -3.4, -7.4, -12.6, -13.4, -19.4, -26.8, -33.4)): sit(k, 3.04, z, 3350 + i * 3 + (g > 0), y=.19)
+    return SUN['golden']
+def palace2(k, g):
+    palacebase(k, g)
+    with at(k, 9.0, -7.0, -72): mdome(k, 2.8, 3.2, dict(color='#ffc62e', c2='#ffe680', gloss=.8))
+    with at(k, 9.4, -32.0, -68): mdome(k, 3.0, 3.6, dict(color='#b46af2', c2='#e0c4ff', gloss=.5))
+    with at(k, 6.4, -19.6, -90): colonnade(k, 6, 1.5, 4.8, 31)
+    with at(k, 8.6, -19.6, -70, .1, 1.3): tridentstatue(k, 1.)
+    with at(k, 6.0, -12.8, -60, .10): clam(k, 1.4, '#b9a0ff', 50)
+    with at(k, 6.0, -26.6, -110, .10): clam(k, 1.2, '#ff9ec6', 46)
+    for i, (x, z, h, b) in enumerate(((5.9, -1.6, 3.2, False), (6.0, -37.0, 2.0, True), (6.6, -39.2, 3.4, False))):
+        with at(k, x, z): mcol(k, h, .26, b, i + 17)
+    for i, (x, z, h) in enumerate(((7.4, -14.0, 3.8), (7.6, -25.0, 4.0), (11.2, -14.6, 4.4), (11.0, -24.6, 4.4))):
+        with at(k, x, z, 0, .05): kelp(k, h, i + 21, 3)
+    for i, (x, z, w, n) in enumerate(((5.8, -4.6, 2.0, 7), (5.9, -30.0, 2.2, 8))):
+        with at(k, x, z, -76, .08, 1.1): corals(k, i * 5 + 160 + (g > 0), w, n)
+    jelly(k, .6, '#ffd23e', (7.0, 5.0, -3.0)); jelly(k, .7, '#8fe8ff', (7.4, 5.6, -22.0)); jelly(k, .6, '#ff8fe0', (6.8, 4.6, -35.0))
+    dolphin(k, 1.5, '#8fd0ef', (15.0, 1.5, -10.0), 200); dolphin(k, 1.2, '#9fd8f4', (16.6, .9, -13.0), 215)
+    for i, (x, z, a, it) in enumerate(((4.4, -5.6, -60, 'cup'), (4.5, -9.0, -40, 'flag'), (4.4, -14.4, -70, ''), (4.5, -23.6, -60, 'camera'), (4.4, -30.2, -50, 'flag'), (4.5, -34.2, 70, ''))): stand_(k, x, z, 3400 + i * 7 + (g > 0) * 3, a, item=it)
+    for i, z in enumerate((-1.0, -7.4, -11.4, -17.0, -19.6, -20.4, -28.4, -37.6)): sit(k, 3.04, z, 3450 + i * 3 + (g > 0), y=.19)
+    return SUN['golden']
+LAND.update({f.__name__: f for f in (city1, city2, palace1, palace2)})

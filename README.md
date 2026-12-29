@@ -59,7 +59,7 @@
 | 9 Campfire Tales | 두세 문장짜리 이야기를 읽고 답하기 | 답 카드 |
 | 10 River Race | 모두 섞어서 | 맥스와 시합 |
 
-월드 4~6 은 아직 "Coming soon" 이다. 단계 번호는 처음부터 이어 센다(`2-1` 은 11번). 문제는 `src/english/w2a.js`·`w2b.js`, 이야기는 `src/english/story2.js`, 물가 풍경은 `tools/art/lands.py` 의 `jungle`·`ruins`·`market`·`canyon`, 하늘은 `make_skies.py` 의 `j…` 여섯 장.
+월드 5~6 은 아직 "Coming soon" 이다. 단계 번호는 처음부터 이어 센다(`2-1` 은 11번). 문제는 `src/english/w2a.js`·`w2b.js`, 이야기는 `src/english/story2.js`, 물가 풍경은 `tools/art/lands.py` 의 `jungle`·`ruins`·`market`·`canyon`, 하늘은 `make_skies.py` 의 `j…` 여섯 장.
 
 ## 월드 3 「Coral Bay」
 
@@ -79,6 +79,25 @@
 | 10 Bay Cup | 모두 섞어서 | 맥스와 시합 |
 
 문제는 `src/english/w3a.js`·`w3b.js`, 이야기는 `src/english/story3.js`, 물가 풍경은 `tools/art/lands.py` 의 `reef`·`wreck`.
+
+## 월드 4 「Frosty Fjord」
+
+월드 3 의 Bay Cup 다음에 열린다. 앞으로 할 일과 일어날 일, 까닭과 조건을 말하는 법을 배우고, 3단계에서 접영을 배운 뒤로는 접영으로 헤엄친다. 지도는 통나무집·이글루·빙산이 있는 눈 섬(`ISLE4=1 tools/art/island.py` → `map0d`~`map6d`)이다.
+
+| 단계 | 배우는 것 | 놀이 |
+|---|---|---|
+| 1 Tomorrow's Plan | 할 일(I'm going to build a snowman.) | 답 카드, 문장 만들기 |
+| 2 What Will Happen? | 앞일(will, won't) | 답 카드, 문장 만들기 |
+| 3 Dolphin Kick! | 몸 쓰는 차례(Kick, breathe, dive.) — 접영을 배운다 | 구령에 맞춰 젓기 |
+| 4 Because and So | 까닭과 결과(because, so, but) | 답 카드, 문장 만들기 |
+| 5 Snow Day | 권하는 말(Let's, Shall we, How about) — 쉬어 가는 단계 | 주문을 듣고 모으기 |
+| 6 If It Snows… | 만약(If it snows, we will …) | 답 카드, 문장 만들기 |
+| 7 Who Will Win? | 짐작하는 말(I think, maybe, probably) | 친구 찾기, 답 카드 |
+| 8 Should, Must, Have To | 해야 하는 일과 하면 좋은 일 | 답 카드, 문장 만들기 |
+| 9 Weather Report | 날씨 알림을 읽고 답하기 | 답 카드 |
+| 10 Fjord Cup | 모두 섞어서 | 맥스와 시합 |
+
+문제는 `src/english/w4a.js`·`w4b.js`, 이야기는 `src/english/story4.js`, 물가 풍경은 `tools/art/lands.py` 의 `frost`·`ice`.
 
 ## Daily Swim
 
