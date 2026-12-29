@@ -4,7 +4,6 @@ import { thing } from '../world/things.js';
 import { picMesh } from './friends.js';
 import { PIC } from '../english/pics.js';
 const cl = (v, a, b) => Math.max(a, Math.min(b, v)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), TOP = .385, words = s => s.split(/\s+/).length, ez = t => t * t * (3 - 2 * t);
-const GLOW = { cardy: [.62, .40, 0], cardr: [.55, .02, .02] };   // 노을이나 밤에도 제 색으로 보이게 스스로 빛나는 정도
 // 날개 치는 갈매기
 const bird = () => { const g = new T.Group(), L = thing('wing', { two: true }), R = thing('wing', { two: true }); R.scale.x = -1; g.add(thing('gull'), L, R); g.flap = t => { const f = Math.sin(t * 13) * .62 + .12; L.rotation.z = f; R.rotation.z = -f; }; return g; };
 export class Theater {
@@ -22,7 +21,7 @@ export class Theater {
   enter(n, x, z, q = {}) { let c = this.A[n]; if (!c) { const a = this.friends.actor(n); this.eng.scene.add(a.root); c = this.A[n] = { a, n }; } Object.assign(c, { x: x * this.kx, z, y: q.y || 0, ry: q.ry || 0, st: q.st || 'stand', vy: 0, vx: 0, vz: 0, tilt: 0 }); c.a.root.visible = true; c.a.play(q.pose || 'idle', q.rate || 4.5, .01).mood(q.mood || 'normal'); c.base = q.pose || 'idle'; c.a.wantGog(q.gog === undefined ? 'up' : q.gog); if (q.cap) c.a.cap(q.cap); if (q.hold) this.hold(n, q.hold); c.a.root.rotation.y = Math.PI + c.ry; return c; }
   drop(n) { const c = this.A[n]; if (!c) return; this.hold(n, null); this.eng.scene.remove(c.a.root); this.friends.free[n].push(c.a); delete this.A[n]; }
   // 손에 들리기: 그림 카드이거나 심판의 카드(cardy·cardr)
-  hold(n, what) { const c = this.A[n], k = GLOW[what]; if (c.h) { this.eng.scene.remove(c.h); c.h = null; } if (what) { c.h = k ? thing(what) : picMesh(PIC[what], .5 * c.a.size); c.h.solid = !!k; if (k) c.h.glow.set(...k); this.eng.scene.add(c.h); } }
+  hold(n, what) { const c = this.A[n], k = what === 'cardy' || what === 'cardr'; if (c.h) { this.eng.scene.remove(c.h); c.h = null; } if (what) { c.h = k ? thing(what, { plain: .9 }) : picMesh(PIC[what], .5 * c.a.size); c.h.solid = k; this.eng.scene.add(c.h); } }
   prop(k, name, x, y, z, ry = 0, s = 1) { this.unprop(k); const pic = !!PIC[name] && !['banana', 'ball'].includes(name), m = pic ? picMesh(PIC[name], .5) : name === 'gull' ? bird() : thing(name, { two: name === 'shade' }); m.isPic = pic; m.tumble = name === 'banana' || name === 'ball'; m.position.set(x * this.kx, TOP + y, this.z + z); m.rotation.y = ry; m.scale.setScalar(s); this.eng.scene.add(m); return this.P[k] = m; }
   unprop(k) { if (this.P[k]) { this.eng.scene.remove(this.P[k]); this.P[k].traverse(o => o.material?.dispose()); delete this.P[k]; } }
   // ── 몸짓 ──

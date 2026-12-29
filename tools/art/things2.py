@@ -49,7 +49,7 @@ def board(k):
 def rule(k):
     """심판의 규칙 표지판: 기둥 + 둥근 판"""
     k.put(cyl(.05, .045, 1.5, 9), 'steel', (0, 0, 0)); a = np.arange(28) / 28 * TAU; k.put(plate(np.c_[.44 * np.cos(a), .44 * np.sin(a)], .07, .02), 'red', (0, 1.72, 0)); k.put(plate(np.c_[.36 * np.cos(a), .36 * np.sin(a)], .09, .01), 'white', (0, 1.72, 0))
-def rcard(k, c): P = [(-.13, -.19), (.13, -.19), (.13, .19), (-.13, .19)]; k.put(plate(P, .022, .006), c, (0, 0, 0), gloss=.4)
+def rcard(k, c): R = lambda x, y: [(-x, -y), (x, -y), (x, y), (-x, y)]; k.put(plate(R(.158, .218), .020, .006), 'navy2', (0, 0, 0), gloss=.2); k.put(plate(R(.132, .192), .034, .004), c, (0, 0, 0), gloss=.4)   # 진한 테두리가 있어 어떤 하늘 앞에서도 보인다
 def whistle(k): k.put(cyl(.10, .10, .09, 16), 'yellow', (0, 0, .045), (90, 0, 0)); k.put(rbox((.17, .07, .085), .02), 'yellow', (.12, .065, 0)); k.put(ball(.03, 8, 6), 'red', (-.01, .0, .05)); k.put(torus(.035, .010, 12, 5), 'steel', (-.11, .03, 0), (90, 0, 0))
 def medal(k): k.put(cyl(.20, .20, .05, 26), 'gold', (0, 0, .025), (90, 0, 0)); a = np.arange(10) / 10 * TAU + np.pi / 2; r = np.where(np.arange(10) % 2, .05, .12); k.put(plate(np.c_[r * np.cos(a), r * np.sin(a)], .03, .008), 'gold2', (0, 0, .03)); [k.put(plate([(-.05, .0), (.05, .0), (.05 + .11 * g, .34), (-.05 + .11 * g, .34)], .012, .003), c, (0, .16, -.005 * g)) for g, c in ((1, 'red'), (-1, 'sky'))]
 def boat(k):
