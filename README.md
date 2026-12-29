@@ -70,7 +70,7 @@
 G(1, 'You wear {} to see clearly underwater.', 'goggles', ['a towel', 'flip-flops'])      // 답 카드. {} 자리에 답이 들어간다
 G(3, 'The floor is slippery. What should you do?', 'Walk slowly.', ['Run fast.', 'Jump high.'], { f: 'The floor is slippery, so walk slowly.' })   // f: 맞힌 뒤 읽어 주는 온전한 문장
 C(1, 'miso', "I'd like three fish, please.", { fish: 3 }, ['shrimp', 'cheese', 'carrot'])  // 주문 모으기
-B(1, 'dad', 'Dad wants to know the time. What does he ask?', 'Do you know the time?', ['are'])   // 문장 만들기. 앞은 부탁하는 말, 가운데가 만들 문장
+B(1, 'dad', 'Dad wants to know the time. What does he ask?', 'Do you know the time?', ['are'])   // 문장 만들기. 상황(코치가 읽어 준다), 만들 문장, 헷갈리게 섞는 낱말
 ```
 
 새 문장을 넣으면 목소리도 만들어야 한다(아래). 목소리가 없는 문장은 소리 없이 글로만 나온다.
