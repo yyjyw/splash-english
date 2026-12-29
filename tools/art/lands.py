@@ -805,6 +805,243 @@ def canyon2(k, g):
     for i, (x, z, a, it) in enumerate(((4.3, -3.8, -60, 'flag'), (4.4, -7.4, 95, ''), (4.3, -13.8, -50, 'camera'), (4.4, -20.0, -90, ''), (4.3, -25.6, 80, 'hat'), (4.4, -33.6, -40, ''))): stand_(k, x, z, 1850 + i * 7 + (g > 0) * 3, a, item=it)
     for i, z in enumerate((-2.4, -8.2, -12.0, -16.8, -22.0, -27.2, -31.0, -39.4)): sit(k, 3.04, z, 1890 + i * 3 + (g > 0), y=.19)
     return SUN['forest']
-LAND = {f.__name__: f for f in (school1, school2, plaza1, plaza2, snack1, snack2, mill1, mill2, park1, park2, beach1, beach2, forest1, forest2, aqua1, aqua2, night1, night2, arena1, arena2, jungle1, jungle2, ruins1, ruins2, market1, market2, canyon1, canyon2)}
+# ── 월드 3 「Coral Bay」: 산호 만(reef)과 난파선 해변(wreck) ──
+def beacon(k, h=9., c='#ff4d42'):
+    """빨강·하양 줄무늬 등대"""
+    q = lathe([(0, 0), (1.55, 0), (1.55, .45), (1.32, .6), (0, .6)], 22); k.put(q, 'stone')
+    q = lathe([(1.18, .6), (1.02, h * .5), (.74, h)], 24); k.put(q, 'any', color=c, c2='#fff6e4', pat='stripe', uv=np.c_[q.uv[:, 1] * 4, q.uv[:, 0]], gloss=.25)
+    q = lathe([(0, 0), (1.08, 0), (1.08, .14), (0, .14)], 22); k.put(q, 'white', (0, h, 0)); k.put(torus(1.0, .035, 22, 6), 'white', (0, h + .62, 0)); [rod(k, (np.cos(a), h + .1, np.sin(a)), (np.cos(a), h + .62, np.sin(a)), .028, 'white') for a in np.arange(10) / 10 * TAU]
+    k.put(cyl(.56, .56, .95, 12), 'any', (0, h + .14, 0), color='#fff2a0', gloss=.6, emit=1.2); [rod(k, (.58 * np.cos(a), h + .14, .58 * np.sin(a)), (.58 * np.cos(a), h + 1.09, .58 * np.sin(a)), .03, 'white') for a in np.arange(6) / 6 * TAU]
+    q = lathe([(.82, 0), (.78, .08), (0, .78)], 18); k.put(q, 'any', (0, h + 1.09, 0), color=c, gloss=.3); shiny(k, .11, 'gold', (0, h + 1.95, 0), seg=8); k.lamp((0, h + .6, 0), '#ffe680', 2.6, 2.2)
+    doorb(k, .8, 1.7, (0, .6, 1.16), '#2f86d8'); [windowb(k.push((0, y, 1.02 - (y - .6) / h * .3)), .42, .6, (0, 0, 0)) or k.pop() for y in (h * .42, h * .70)]
+def clam(k, s=1., c='#ff9ec6', open_=58):
+    """진주를 문 큰 조개"""
+    with k.push(sc=s):
+        f = lambda u, v: (lambda a, r: (r * np.sin(a) * .95, .26 * np.sin(np.pi * v * .5) ** .8 - .02 + .05 * abs(np.sin(u * 7 * np.pi)) * v, r * np.cos(a) - .15))((u - .5) * 2.6, .08 + .92 * v)
+        q = sheet(f, 22, 6, True); k.put(q, 'any', color=c, c2='#fff6ea', pat='stripe', uv=q.uv * (7, 1), gloss=.5)
+        k.put(q, 'any', (0, .10, -.20), (-open_, 0, 0), sc=(1, -1, 1), color=c, c2='#fff6ea', pat='stripe', uv=q.uv * (7, 1), gloss=.5)
+        shiny(k, .19, 'any', (0, .30, .22), seg=14, color='#fffaf4', gloss=.95); k.put(ball((.5, .10, .42), 12, 6), 'any', (0, .12, .25), color='#ffd0e0', gloss=.4)
+def anchor(k, s=1.):
+    with k.push(sc=s, R=rot(0, 0, 14)):
+        rod(k, (0, .05, 0), (0, 1.62, 0), .07, 'navy'); rod(k, (-.42, 1.36, 0), (.42, 1.36, 0), .055, 'navy'); k.put(torus(.17, .045, 14, 6), 'navy', (0, 1.80, 0), (90, 0, 0))
+        k.put(tube(smooth([(-.68, .56, 0), (-.50, .16, 0), (0, 0, 0), (.50, .16, 0), (.68, .56, 0)], 11), .075, 7), 'navy'); [k.put(lathe([(.16, 0), (0, .30)], 8), 'navy', (x, .52, 0), (0, 0, -x * 30)) for x in (-.68, .68)]
+def tidepool(k, r=1.0, seed=0):
+    k.put(cyl(r, r, .03, 20, .004), 'sea', (0, .0, 0), color='#35c4e8', gloss=.9); g = R_(seed)
+    for i in range(7): a = i / 7 * TAU + g.uniform(-.2, .2); rock(k.push((r * 1.02 * np.cos(a), -.05, r * 1.02 * np.sin(a))), g.uniform(.22, .38), seed + i); k.pop()
+    starfish(k, .16, '#ff8f4a', (r * .3, .03, -r * .2)); starfish(k, .13, '#ff7cb0', (-r * .4, .03, r * .25))
+def reefbase(k, g, deck=('#fff1e0', '#f4d0bc'), strip=('#ff7c8a', '#ffb4a4')):
+    coping(k, '#fff6ee', '#ffd6c6', 'tile', (2, 2), strip, gloss=.3); ground(k, 3.51, 5.0, 'any', color=deck[0], c2=deck[1], pat='hexa', map='top', rep=(1.7, 1.7), gloss=.12); ground(k, 5.0, 12.5, 'sand', .10, .02, dx=1.7, dz=2.2); ground(k, 12.5, 34, 'sea', -.02, dx=3.4, dz=4, lm=False, gloss=.9)
+    q = sheet(lambda u, v: (12.2 + .55 * u + .35 * np.sin(v * 34), .035, -40 * v), 3, 41); k.put(Prim(q[0], q[1] if q[2][:, 1].mean() > 0 else q[1][:, ::-1], np.abs(q[2]) * (0, 1, 0) + (0, 1e-3, 0)), 'any', color='#fff6e8', gloss=.3)
+    for z in SLOT[g]:
+        with at(k, 3.62, z): q = cyl(.075, .065, 5.2, 9); k.put(q, 'any', color='#fff6ee', c2='#ff8fa4', pat='rail', uv=q.uv * (1, 2.6)); shiny(k, .12, 'gold', (0, 5.28, 0), seg=8)
+    across(k, g, flags, 5.15, .7, n=16, cols=('#ff7c8a', '#ffd23e', '#2fd0b8', '#b46af2', '#ff9a3c'))
+def reef1(k, g):
+    reefbase(k, g)
+    with at(k, 9.2, -8.0, -60): beacon(k, 9.5)
+    for i, (x, z, w, n) in enumerate(((5.9, -3.0, 2.4, 8), (6.4, -14.6, 2.8, 10), (5.8, -22.0, 2.2, 8), (6.6, -29.4, 3.0, 10), (5.9, -37.0, 2.4, 8))):
+        with at(k, x, z, -76, .08, 1.25): corals(k, i * 3 + 20 + (g > 0), w, n)
+    with at(k, 7.0, -19.0, -50, .10): clam(k, 1.5, '#ff9ec6')
+    with at(k, 7.6, -33.6, -110, .10): clam(k, 1.2, '#b9a0ff', 44)
+    with at(k, 8.6, -25.0, 0, .06): tidepool(k, 1.3, 3)
+    for x, z, h, l in ((8.8, -15.0, 6.2, 1.1), (9.4, -21.6, 6.6, -1.0), (8.4, -38.4, 6.0, 1.0), (10.6, -1.6, 6.4, 1.2)):
+        with at(k, x, z, 30): palm(k, h, l, int(z * 3))
+    with at(k, 10.4, -29.6, -40): rowboat(k, '#ff7c8a', '#fff6e4', 3.2, ('#2fd0b8', '#fff6e4'))
+    dolphin(k, 1.5, '#8fd0ef', (15.0, 1.5, -18.0), 200); dolphin(k, 1.2, '#9fd8f4', (16.8, .9, -21.5), 215); whale(k, 1.5, (20.0, -.3, -34.0), -120, '#4a8fe0', True, 0)
+    for i, (x, z, r) in enumerate(((13.4, -6, 1.1), (14.6, -9, 1.5), (13.2, -27, .9), (14.0, -38, 1.3))):
+        with at(k, x, z, 0, 0): rock(k, r, i + 30, c='#ffb4a0', c2='#e07c7c')
+    for i, (x, z) in enumerate(((5.4, -7.0), (5.6, -11.0), (5.5, -18.2), (5.4, -25.6), (5.6, -33.0))): (starfish(k, .22, ['#ff8f4a', '#ff7cb0'][i % 2], (x, .10, z)) if i % 2 else shell(k, .24, loc=(x, .10, z), ry=i * 50))
+    for i, (x, z, a, it) in enumerate(((4.4, -5.0, 60, 'cup'), (4.5, -10.6, 80, ''), (4.4, -16.2, -60, 'camera'), (4.5, -21.0, -40, 'flag'), (4.4, -29.4, -70, 'ice'), (4.6, -36.2, -50, ''))): stand_(k, x, z, 2000 + i * 7 + (g > 0) * 3, a, item=it)
+    for i, z in enumerate((-1.6, -3.4, -7.4, -12.6, -13.4, -19.4, -26.8, -33.4)): sit(k, 3.04, z, 2050 + i * 3 + (g > 0), y=.19)
+    return SUN['noon']
+def reef2(k, g):
+    reefbase(k, g)
+    for i, z in enumerate((-5.0, -8.4, -11.8)):
+        with at(k, 6.9, z, -72): beachhut(k, ['#ff7c8a', '#2fd0b8', '#b46af2'][i], '#fff6e4', seed=i + 3)
+    with at(k, 9.6, -24.0, -70): cliff(k, 7.0, 6.2, 71, 0.)
+    with at(k, 7.2, -24.4, -76, .08, 1.5): corals(k, 31, 3.4, 12)
+    with at(k, 6.3, -17.0, -40, .10): clam(k, 1.3, '#ffd23e', 50)
+    with at(k, 6.6, -31.0, 0, .06): tidepool(k, 1.2, 9)
+    with at(k, 6.0, -35.6, -64): lounger(k, '#2fd0b8', '#fff6e4', '#ff7cb0'); parasol(k.push((.95, 0, -.3)), '#ff7c8a', '#fff6e4', 2.6, 1.5); k.pop()
+    for i, (x, z, w, n) in enumerate(((5.8, -1.6, 2.2, 8), (5.9, -14.2, 2.2, 7), (6.0, -38.8, 2.6, 9))):
+        with at(k, x, z, -76, .08, 1.2): corals(k, i * 5 + 40 + (g > 0), w, n)
+    for x, z, h, l in ((9.0, -2.0, 6.4, 1.1), (9.6, -15.0, 6.2, 1.0), (8.8, -33.0, 6.6, -1.0), (10.2, -38.6, 6.0, 1.2)):
+        with at(k, x, z, 30): palm(k, h, l, int(z * 3) + 5)
+    turtle(k, 1.3, (10.4, .34, -19.0), -150, 0); turtle(k, .8, (11.2, .26, -17.2), -120, 0)
+    with at(k, 11.0, -8.0, -30): rowboat(k, '#ffd23e', '#fff6e4', 3.0)
+    dolphin(k, 1.4, '#8fd0ef', (15.5, 1.3, -30.0), 160)
+    for i, (x, z, r) in enumerate(((13.6, -3, 1.0), (14.2, -13, 1.4), (13.2, -21, .9), (14.4, -36, 1.3))):
+        with at(k, x, z, 0, 0): rock(k, r, i + 36, c='#ffb4a0', c2='#e07c7c')
+    for i, (x, z) in enumerate(((5.4, -4.0), (5.7, -13.0), (5.6, -20.8), (5.5, -27.0), (5.6, -33.0))): (starfish(k, .22, ['#ff8f4a', '#ff7cb0'][i % 2], (x, .10, z)) if i % 2 == 0 else shell(k, .24, loc=(x, .10, z), ry=i * 50))
+    for i, (x, z, a, it) in enumerate(((4.4, -5.6, -60, 'ring'), (4.5, -9.0, -40, ''), (4.4, -13.4, -70, 'glass'), (4.5, -23.6, -60, 'ice'), (4.4, -30.2, -50, 'camera'), (4.5, -34.2, 70, ''))): stand_(k, x, z, 2100 + i * 7 + (g > 0) * 3, a, item=it)
+    for i, z in enumerate((-1.0, -7.4, -11.4, -17.0, -19.6, -20.4, -28.4, -37.6)): sit(k, 3.04, z, 2150 + i * 3 + (g > 0), y=.19)
+    return SUN['noon']
+def wreckbase(k, g):
+    reefbase(k, g, ('#e9c890', '#c9a060'), ('#12a8b8', '#5fd8cc'))
+    for z in (-2.0, -15.0, -28.0): torch(k, 1.7, True, (4.8, .1, z - (3 if g < 0 else 0)))
+def wreck1(k, g):
+    wreckbase(k, g)
+    with at(k, 9.6, -13.0, -52, -.25): shipwreck(k, 1.1)
+    with at(k, 6.0, -22.4, -66, .05): chest(k, 1.35)
+    with at(k, 6.2, -5.4, -30, .08): anchor(k, 1.5)
+    for i, (x, z) in enumerate(((5.6, -26.4), (6.3, -27.2), (5.7, -28.0))):
+        with at(k, x, z, i * 30): (barrel(k) if i != 1 else crate(k, .7))
+    with at(k, 6.6, -33.4, -70): surfhut(k)
+    for i, (x, z, h) in enumerate(((7.4, -2.0, 3.4), (8.2, -24.6, 4.0), (7.6, -38.6, 3.6))):
+        with at(k, x, z, 0, .05): kelp(k, h, i + 3, 3)
+    for x, z, h, l in ((8.8, -28.6, 6.4, 1.1), (9.6, -36.4, 6.2, -1.0), (10.6, -3.0, 6.6, 1.2), (5.9, -16.0, 5.6, .9)):
+        with at(k, x, z, 30): palm(k, h, l, int(z * 3) + 9)
+    with at(k, 5.3, -10.0, -50): easel(k, 'sunset', .95)
+    for i, (x, z, w, n) in enumerate(((5.8, -12.4, 2.0, 6), (6.0, -30.6, 2.0, 6))):
+        with at(k, x, z, -76, .08, 1.1): corals(k, i * 5 + 60 + (g > 0), w, n)
+    for i, (x, z, r) in enumerate(((13.2, -24, 1.0), (14.4, -27, 1.5), (13.4, -36, 1.1), (13.8, -2.0, 1.2))):
+        with at(k, x, z, 0, 0): rock(k, r, i + 40)
+    for i, (x, z) in enumerate(((5.5, -3.2), (6.2, -18.6), (5.6, -24.4), (5.7, -36.0))): (starfish(k, .20, ['#ff8f4a', '#ff7cb0'][i % 2], (x, .10, z)) if i % 2 else shell(k, .22, loc=(x, .10, z), ry=i * 50))
+    for i, (x, z, a, it) in enumerate(((4.4, -5.0, 60, 'camera'), (4.5, -10.6, 80, ''), (4.4, -16.2, -60, 'flag'), (4.5, -21.0, -40, 'hat'), (4.4, -29.4, -70, ''), (4.6, -36.2, -50, 'flag'))): stand_(k, x, z, 2200 + i * 7 + (g > 0) * 3, a, item=it)
+    for i, z in enumerate((-1.6, -3.4, -7.4, -12.6, -13.4, -19.4, -26.8, -33.4)): sit(k, 3.04, z, 2250 + i * 3 + (g > 0), y=.19)
+    return SUN['golden']
+def wreck2(k, g):
+    wreckbase(k, g)
+    with at(k, 9.8, -8.0, -70): cliff(k, 8.0, 7.4, 73, 0.)
+    with at(k, 8.2, -8.0, -70, .1): k.put(ball((1.25, 1.7, .5), 14, 9), 'any', (0, 1.0, .9), color='#141a2a'); [torch(k, 1.9, True, (x, 0, 1.5)) for x in (-1.7, 1.7)]
+    with at(k, 6.1, -9.4, -60, .05): chest(k, 1.1)
+    with at(k, 6.2, -19.0, -64): guardtower(k, '#12a8b8')
+    with at(k, 8.0, -29.0, -60):
+        for i in range(9): box(k, (.52, .09, 2.0), (-2.2 + i * .55, .62, 0), 'wood', .02)
+        for x in (-2.2, 0, 2.2): [k.put(cyl(.09, .09, 1.5, 8), 'woodd', (x, -.3, z)) for z in (-.95, .95)]
+        rowboat(k.push((.4, .05, -2.0), 6), '#ff4d42', '#fff6e4', 3.2, ('#141a2a', '#fff6e4')); k.pop()
+    with at(k, 5.8, -24.0, 20, .08): anchor(k, 1.2)
+    with at(k, 5.9, -14.2, -60): cannon(k, '#12a8b8', 0)
+    for i, (x, z) in enumerate(((5.6, -33.4), (6.3, -34.2), (5.7, -35.0), (6.4, -35.4))):
+        with at(k, x, z, i * 30): (barrel(k) if i % 2 == 0 else crate(k, .7))
+    for i, (x, z, h) in enumerate(((7.6, -15.6, 3.6), (7.2, -37.6, 3.8))):
+        with at(k, x, z, 0, .05): kelp(k, h, i + 7, 3)
+    for x, z, h, l in ((9.2, -17.0, 6.4, 1.1), (9.0, -23.4, 6.2, 1.0), (10.2, -36.2, 6.0, -.9), (7.4, -1.6, 6.0, 1.0)):
+        with at(k, x, z, 30): palm(k, h, l, int(z * 3) + 13)
+    whale(k, 1.4, (19.0, -.3, -16.0), -130, '#4a8fe0', True, 0)
+    for i, (x, z, r) in enumerate(((13.6, -5, 1.0), (14.8, -11, 1.4), (13.2, -22, .9), (13.6, -38, 1.3))):
+        with at(k, x, z, 0, 0): rock(k, r, i + 45)
+    for i, (x, z) in enumerate(((5.4, -2.0), (5.7, -12.0), (5.6, -21.8), (6.0, -27.0), (5.6, -31.0))): (starfish(k, .20, ['#ff8f4a', '#ff7cb0'][i % 2], (x, .10, z)) if i % 2 == 0 else shell(k, .22, loc=(x, .10, z), ry=i * 50))
+    for i, (x, z, a, it) in enumerate(((4.4, -5.6, -60, 'flag'), (4.5, -9.0, -40, ''), (4.4, -13.4, -70, 'camera'), (4.5, -23.6, -60, ''), (4.4, -30.2, -50, 'hat'), (4.5, -34.2, 70, ''))): stand_(k, x, z, 2300 + i * 7 + (g > 0) * 3, a, item=it)
+    for i, z in enumerate((-1.0, -7.4, -11.4, -17.0, -19.6, -20.4, -28.4, -37.6)): sit(k, 3.04, z, 2350 + i * 3 + (g > 0), y=.19)
+    return SUN['golden']
+LAND = {f.__name__: f for f in (school1, school2, plaza1, plaza2, snack1, snack2, mill1, mill2, park1, park2, beach1, beach2, forest1, forest2, aqua1, aqua2, night1, night2, arena1, arena2, jungle1, jungle2, ruins1, ruins2, market1, market2, canyon1, canyon2, reef1, reef2, wreck1, wreck2)}
 def side(name, g): k = Kit(); k.push(sc=(g, 1, 1)); s = LAND[name](k, g); return k, s
 def cross(name): k = Kit(); s = CROSS[name](k); return k, s or SUN['noon']
+# ── 월드 4 「Frosty Fjord」: 눈 마을(frost)과 빙하 물길(ice) ──
+SNOW = dict(color='#ffffff', c2='#dcebff', gloss=.25)
+def pine_(k, h=4., seed=0, r=1.25): tree(k, h, seed, r, '#2f8f7c', '#f4fbff', 'cone')
+def mound(k, r=1., seed=0, sy=.45): k.put(blob((r, r * sy, r * .9), .08, seed, 14, 7), 'any', (0, r * sy * .25, 0), (0, seed * 40, 0), **SNOW)
+def snowman_(k, s=1., c='#ff4d42', hat='#2f5fc0'):
+    with k.push(sc=s):
+        for y, r in ((.55, .58), (1.35, .44), (1.98, .33)): k.put(ball(r, 20, 12), 'any', (0, y, 0), color='#ffffff', gloss=.3)
+        [k.put(ball(.05, 8, 6), 'any', (x, 2.06, .30), color='#1b2a44') for x in (-.12, .12)]; [k.put(ball(.045, 8, 6), 'any', (0, y, .43), color='#1b2a44') for y in (1.22, 1.42)]
+        k.put(cyl(.06, .01, .34, 8), 'any', (0, 1.96, .46), (90, 0, 0), color='#ff8a1f'); k.put(torus(.33, .09, 20, 8), 'any', (0, 1.70, 0), color=c); box(k, (.16, .55, .08), (.16, 1.42, .40), 'any', .03, (12, 0, 8), color=c)
+        k.put(cyl(.24, .22, .34, 16, .03), 'any', (0, 2.42, 0), color=hat); k.put(cyl(.38, .38, .06, 18, .02), 'any', (0, 2.27, 0), color=hat)
+        for g in (-1, 1): rod(k, (g * .38, 1.42, 0), (g * .95, 1.80, .05), .028, 'woodd'); rod(k, (g * .80, 1.70, .04), (g * .92, 1.98, .04), .02, 'woodd')
+def igloo_(k, s=1.):
+    with k.push(sc=s):
+        n = 6; A = np.linspace(0, np.pi / 2, n + 1)
+        for i, (a0, a1) in enumerate(zip(A[:-1], A[1:])): am = (a0 + a1) / 2; k.put(lathe([(np.cos(a0) * .98, np.sin(a0) * .92 + .01), (np.cos(am) * 1.01, np.sin(am) * .95), (np.cos(a1) * .98, np.sin(a1) * .92 - .01)], 36, 60), 'any', color='#f7fcff' if i % 2 else '#d4eaff', gloss=.4)
+        b = np.radians(np.linspace(0, 180, 15)); k.put(tube(np.c_[.44 * np.cos(b), .56 * np.sin(b), 0 * b + 1.16], .10, 10), 'any', color='#ffffff', gloss=.4); k.put(cyl(.42, .42, .5, 20), 'any', (0, .06, .92), (90, 0, 0), color='#2b5f9c'); k.lamp((0, .5, 1.5), '#ffd890', 1.2, 1.6)
+def berg(k, s=1., seed=0, c='#bfe6ff', c2='#7fc4f2'):
+    """뾰족한 빙산"""
+    g = R_(seed)
+    with k.push(sc=s):
+        for i in range(4): r = g.uniform(.7, 1.2) * (1.25 if i == 0 else .8); h = g.uniform(1.8, 3.2) * (1.3 if i == 0 else .8); x, z = (0, 0) if i == 0 else (g.uniform(-1.3, 1.3), g.uniform(-1.0, 1.0)); q = lathe([(r, -.3), (r * .92, h * .25), (r * .5, h * .72), (0, h)], 6, 20); k.put(q, 'any', (x, 0, z), (g.uniform(-7, 7), g.uniform(0, 60), g.uniform(-7, 7)), color=c, c2=c2, gloss=.75)
+        k.put(blob((2.0, .22, 1.6), .06, seed, 14, 6), 'any', (0, .0, 0), **SNOW)
+def icewall(k, w=8., h=7., seed=0):
+    """얼음 벼랑과 고드름"""
+    g = R_(seed)
+    for i in range(8): x = -w / 2 + (i + .5) * w / 8; hh = h * g.uniform(.75, 1.05); k.put(blob((w / 8 * 1.1, hh * .56, 1.2), .16, seed + i, 12, 10), 'any', (x, hh * .46, -1.0 + g.uniform(-.2, .2)), color='#cfeaff', c2='#8cc8f4', gloss=.6); k.put(blob((w / 8 * 1.0, .5, 1.1), .10, seed + i + 30, 10, 6), 'any', (x, hh * 1.0, -1.0), **SNOW)
+    for i in range(12): x = g.uniform(-w / 2, w / 2); y = g.uniform(h * .35, h * .7); l = g.uniform(.5, 1.2); k.put(lathe([(.09, 0), (0, -l)], 7), 'any', (x, y, .15), color='#e4f5ff', gloss=.9)
+def logcabin(k, c='#b5713f', c2='#8c5228', door='#ff4d42', seed=0):
+    """눈 덮인 통나무집"""
+    w, d, h = 3.4, 3.0, 2.3
+    for i in range(7): y = .18 + i * .32; [k.put(q, 'any', color=c, c2=c2, pat='bark', uv=q.uv * (1, 3)) for q in (tube([(-w / 2 - .2, y, 0), (w / 2 + .2, y, 0)], .17, 9), tube([(-w / 2 - .2, y, -d), (w / 2 + .2, y, -d)], .17, 9))]; [k.put(q, 'any', color=c, c2=c2, pat='bark', uv=q.uv * (1, 3)) for q in (tube([(s * w / 2, y + .16, .2), (s * w / 2, y + .16, -d - .2)], .17, 9) for s in (-1, 1))]
+    box(k, (w - .1, h, d - .1), (0, h / 2, -d / 2), 'any', .02, color=c2)
+    for s in (-1, 1): q = sheet(lambda u, v: (s * (w / 2 + .45) * (1 - v), h + .05 + 1.5 * v, .45 - (d + .9) * u), 2, 2, True); k.put(q, 'any', **SNOW); k.put(tube([(s * (w / 2 + .45), h + .05, .45), (s * (w / 2 + .45), h + .05, -d - .45)], .16, 9), 'any', **SNOW)
+    k.put(tube([(0, h + 1.55, .5), (0, h + 1.55, -d - .5)], .20, 9), 'any', **SNOW)
+    for z in (.02, -d - .02): q = sheet(lambda u, v: ((w / 2) * (2 * u - 1) * (1 - v), h + 1.5 * v, z), 2, 2, True); k.put(q, 'any', color=c, c2=c2, pat='plank', uv=q.uv * (4, 2))
+    box(k, (.85, 1.6, .08), (-.7, .8, .20), 'any', .03, color=door, gloss=.3); shiny(k, .05, 'gold', (-.42, .8, .27), seg=8)
+    box(k, (.9, .8, .08), (.75, 1.35, .20), 'any', .03, color='#ffe28a', emit=1.1); box(k, (1.0, .07, .12), (.75, 1.35, .22), 'white', .01); box(k, (.07, .9, .12), (.75, 1.35, .22), 'white', .01); k.put(blob((.55, .12, .14), .05, seed, 8, 5), 'any', (.75, .92, .26), **SNOW)
+    box(k, (.55, 1.5, .55), (.9, h + 1.25, -d * .6), 'brick', .03); box(k, (.7, .14, .7), (.9, h + 2.0, -d * .6), 'any', .03, **SNOW)
+    for i in range(3): k.put(ball(.24 + i * .09, 10, 7), 'any', (.9 + i * .22, h + 2.5 + i * .55, -d * .6), color='#f2f6ff')
+    k.lamp((.75, 1.3, .8), '#ffd890', 1.4, 1.8)
+def sled(k, c='#ff4d42'):
+    for s in (-1, 1): k.put(tube(smooth([(s * .28, .30, .85), (s * .28, .06, .62), (s * .28, .04, -.7)], 9), .03, 6), 'gold'); [rod(k, (s * .28, .05, z), (s * .28, .30, z), .025, 'woodd') for z in (.3, -.5)]
+    for i in range(4): box(k, (.13, .04, 1.15), (-.21 + i * .14, .32, -.1), 'any', .01, color=c if i % 2 else '#fff6e4')
+def frostbase(k, g, deck=('#eaf4ff', '#c4dcf6'), strip=('#3f8fe0', '#9fd0ff')):
+    coping(k, '#ffffff', '#d4e6fa', 'tile', (2, 2), strip, gloss=.45); ground(k, 3.51, 5.0, 'any', color=deck[0], c2=deck[1], pat='hexa', map='top', rep=(1.7, 1.7), gloss=.35); ground(k, 5.0, 13.5, 'any', .10, .55, dx=1.7, dz=2.2, **SNOW); ground(k, 13.5, 34, 'any', .55, 1.6, dx=3.4, dz=4, **SNOW)
+    for z in SLOT[g]:
+        with at(k, 3.62, z): q = cyl(.075, .065, 5.2, 9); k.put(q, 'any', color='#ffffff', c2='#3f8fe0', pat='rail', uv=q.uv * (1, 2.6)); shiny(k, .12, 'gold', (0, 5.28, 0), seg=8)
+    across(k, g, flags, 5.15, .7, n=16, cols=('#3f8fe0', '#ffffff', '#ff4d42', '#ffd23e', '#2fd0b8'))
+    for i, (x, z, r) in enumerate(((5.6, -1.0, .7), (5.9, -9.0, .9), (5.5, -17.4, .7), (5.8, -26.6, .9), (5.6, -34.0, .8), (6.0, -39.4, .7))):
+        with at(k, x, z): mound(k, r, i + (g > 0) * 7)
+def frost1(k, g):
+    frostbase(k, g)
+    with at(k, 8.4, -6.0, -64, .22): logcabin(k, seed=1)
+    with at(k, 8.8, -20.4, -70, .26): logcabin(k, '#c98a4a', '#a0632c', '#2f86d8', 2)
+    with at(k, 8.6, -33.6, -60, .26): logcabin(k, '#a86a3c', '#7d4a22', '#2fbf6a', 3)
+    with at(k, 5.9, -13.0, -50): snowman_(k, 1.0)
+    with at(k, 6.1, -27.4, -110): snowman_(k, .8, '#2fd0b8', '#b46af2')
+    with at(k, 5.6, -30.4, -30): sled(k)
+    for i, (x, z, h) in enumerate(((6.2, -2.0, 4.2), (10.6, -12.6, 5.6), (6.4, -16.4, 3.8), (10.8, -27.0, 6.0), (6.3, -38.4, 4.4), (11.4, -1.0, 5.4), (11.6, -38.8, 5.8))):
+        with at(k, x, z, i * 40, .15 + (x > 9) * .25): pine_(k, h, i + 3)
+    for i, z in enumerate((-3.6, -10.4, -17.8, -24.6, -31.2, -37.6)): torch(k, 1.9, True, (4.7, .1, z))
+    bg(k, [(15.0, -4, 'cone', 9.0, 3.0), (16.0, -14, 'cone', 10.5, 3.2), (15.2, -25, 'cone', 9.5, 3.0), (16.2, -36, 'cone', 10.5, 3.2), (20, -9, 'cone', 12, 3.6), (20, -30, 'cone', 12.5, 3.6)], 1.0)
+    for i, (x, z, a, it) in enumerate(((4.4, -5.0, -60, 'flag'), (4.5, -8.6, 80, 'cup'), (4.4, -15.2, -60, 'camera'), (4.5, -22.0, -40, ''), (4.4, -28.4, -70, 'flag'), (4.6, -35.2, -50, 'cup'))): stand_(k, x, z, 2400 + i * 7 + (g > 0) * 3, a, item=it)
+    for i, z in enumerate((-1.6, -3.4, -7.4, -12.6, -13.4, -19.4, -26.8, -33.4)): sit(k, 3.04, z, 2450 + i * 3 + (g > 0), y=.19)
+    return SUN['morning']
+def frost2(k, g):
+    frostbase(k, g)
+    with at(k, 7.6, -5.0, -70, .22, 1.9): igloo_(k)
+    with at(k, 8.4, -11.4, -55, .25, 1.4): igloo_(k)
+    with at(k, 9.0, -24.0, -66, .28): logcabin(k, '#b5713f', '#8c5228', '#ffd23e', 5)
+    with at(k, 6.0, -17.6, -70): snowman_(k, 1.15, '#ffd23e', '#ff4d42')
+    with at(k, 5.9, -19.8, -40): snowman_(k, .6, '#ff7cb0', '#2fd0b8')
+    with at(k, 6.2, -36.0, -60): campfire(k, True)
+    with at(k, 7.3, -35.2, 200): logseat(k, 1.3)
+    with at(k, 6.0, -37.6, 100): logseat(k, 1.2)
+    with at(k, 5.6, -8.8, -120): sled(k, '#2f86d8')
+    for i, (x, z, h) in enumerate(((6.3, -1.4, 4.0), (10.4, -3.0, 5.6), (10.8, -16.8, 6.0), (6.4, -29.6, 4.2), (10.6, -31.6, 5.8), (11.2, -38.6, 5.6), (6.2, -22.4, 3.6))):
+        with at(k, x, z, i * 40, .15 + (x > 9) * .25): pine_(k, h, i + 13)
+    for i, z in enumerate((-2.8, -9.6, -15.4, -22.6, -29.0, -34.6)): torch(k, 1.9, True, (4.7, .1, z))
+    bg(k, [(15.0, -8, 'cone', 9.5, 3.0), (16.0, -19, 'cone', 10.5, 3.2), (15.2, -29, 'cone', 9.5, 3.0), (16.2, -39, 'cone', 10.5, 3.2), (20, -2, 'cone', 12, 3.6), (20, -24, 'cone', 12.5, 3.6)], 1.0)
+    for i, (x, z, a, it) in enumerate(((4.4, -4.0, -60, 'cup'), (4.5, -12.6, -40, ''), (4.4, -14.4, -70, 'flag'), (4.5, -21.6, -60, 'camera'), (4.4, -27.2, -50, ''), (4.5, -32.2, 70, 'flag'))): stand_(k, x, z, 2500 + i * 7 + (g > 0) * 3, a, item=it)
+    for i, z in enumerate((-1.0, -7.4, -11.4, -17.0, -19.6, -20.4, -28.4, -37.6)): sit(k, 3.04, z, 2550 + i * 3 + (g > 0), y=.19)
+    return SUN['morning']
+def icebase(k, g):
+    frostbase(k, g, ('#d8f0ff', '#a4d4f6'), ('#12a8b8', '#8fe4ea'))
+def ice1(k, g):
+    icebase(k, g)
+    with at(k, 10.0, -7.0, -70, .3): icewall(k, 9.0, 8.4, 81)
+    with at(k, 10.4, -31.0, -66, .3): icewall(k, 10.0, 10.0, 83)
+    with at(k, 7.6, -19.0, -40, .2, 1.5): berg(k, 1., 3)
+    with at(k, 6.6, -12.4, 20, .15): berg(k, .6, 5)
+    with at(k, 6.4, -26.6, -30, .15): berg(k, .7, 7, '#c8f0f4', '#7fd8dc')
+    with at(k, 6.0, -3.4, -70, .15, 1.2): igloo_(k)
+    with at(k, 5.9, -36.6, -60): snowman_(k, .9, '#2f86d8', '#ff4d42')
+    for i, (x, z, h) in enumerate(((11.6, -18.0, 6.0), (11.2, -21.6, 5.2), (6.3, -31.4, 3.8))):
+        with at(k, x, z, i * 40, .2 + (x > 9) * .3): pine_(k, h, i + 23)
+    for i, z in enumerate((-5.6, -14.4, -22.8, -30.0, -38.2)): torch(k, 1.9, True, (4.7, .1, z))
+    bg(k, [(16.0, -14, 'cone', 10.5, 3.2), (16.2, -24, 'cone', 10.5, 3.2), (20, -19, 'cone', 12, 3.6)], 1.0)
+    for i, (x, z, a, it) in enumerate(((4.4, -6.6, -60, 'camera'), (4.5, -10.6, 80, 'flag'), (4.4, -16.2, -60, ''), (4.5, -21.0, -40, 'cup'), (4.4, -28.4, -70, 'flag'), (4.6, -33.6, -50, ''))): stand_(k, x, z, 2600 + i * 7 + (g > 0) * 3, a, item=it)
+    for i, z in enumerate((-1.6, -3.4, -7.4, -12.6, -13.4, -19.4, -26.8, -33.4)): sit(k, 3.04, z, 2650 + i * 3 + (g > 0), y=.19)
+    return SUN['aqua']
+def ice2(k, g):
+    icebase(k, g)
+    with at(k, 10.2, -19.0, -72, .3): icewall(k, 12.0, 11.0, 87)
+    with at(k, 7.4, -5.6, -40, .2, 1.4): berg(k, 1., 11)
+    with at(k, 7.8, -33.4, -100, .2, 1.6): berg(k, 1., 13, '#c8f0f4', '#7fd8dc')
+    with at(k, 6.3, -27.0, 30, .15): berg(k, .55, 15)
+    with at(k, 6.2, -12.6, -70, .15, 1.3): igloo_(k)
+    with at(k, 6.0, -20.0, -80): snowman_(k, 1.0, '#ff7cb0', '#2fd0b8')
+    with at(k, 5.6, -22.4, -20): sled(k, '#ffd23e')
+    for i, (x, z, h) in enumerate(((11.0, -1.6, 5.6), (10.8, -10.4, 5.2), (11.2, -38.6, 6.0), (6.2, -39.0, 3.8))):
+        with at(k, x, z, i * 40, .2 + (x > 9) * .3): pine_(k, h, i + 33)
+    for i, z in enumerate((-3.0, -9.4, -16.4, -24.4, -30.6, -37.0)): torch(k, 1.9, True, (4.7, .1, z))
+    bg(k, [(16.0, -4, 'cone', 10.5, 3.2), (16.2, -36, 'cone', 10.5, 3.2), (20, -10, 'cone', 12, 3.6), (20, -30, 'cone', 12, 3.6)], 1.0)
+    for i, (x, z, a, it) in enumerate(((4.4, -5.6, -60, 'flag'), (4.5, -9.0, -40, ''), (4.4, -14.6, -70, 'camera'), (4.5, -23.6, -60, 'cup'), (4.4, -30.2, -50, ''), (4.5, -34.2, 70, 'flag'))): stand_(k, x, z, 2700 + i * 7 + (g > 0) * 3, a, item=it)
+    for i, z in enumerate((-1.0, -7.4, -11.4, -17.0, -19.6, -20.4, -28.4, -37.6)): sit(k, 3.04, z, 2750 + i * 3 + (g > 0), y=.19)
+    return SUN['aqua']
+LAND.update({f.__name__: f for f in (frost1, frost2, ice1, ice2)})

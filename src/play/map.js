@@ -27,8 +27,8 @@ export class StageMap {
     this.dots = new T.InstancedMesh(new T.SphereGeometry(.115, 10, 7), toy({ gloss: .7, rough: .25, rim: .5 }), 110); this.dots.frustumCulled = false; this.dots.layers.enable(1); this.g.add(this.dots);
   }
   // 섬 토막과 표지 모델 받기(한 번만)
-  // 월드마다 섬이 다르다: 월드 1 은 map0~6, 월드 2 는 map0b~6b
-  land(wn) { return this.lg[wn] || (this.lg[wn] = Promise.all(Array.from({ length: PN }, (_, j) => loadPiece('map' + j + (wn > 1 ? 'b' : '')))).then(P => P.forEach((g, j) => { const m = piece(g); m.j = j; m.wn = wn; m.visible = false; this.L.push(m); this.g.add(m); })).catch(e => { this.lg[wn] = null; throw e; })); }
+  // 월드마다 섬이 다르다: 월드 1 은 map0~6, 월드 2 는 map0b~6b, 월드 3 은 map0c~6c
+  land(wn) { return this.lg[wn] || (this.lg[wn] = Promise.all(Array.from({ length: PN }, (_, j) => loadPiece('map' + j + ['', '', 'b', 'c'][wn]))).then(P => P.forEach((g, j) => { const m = piece(g); m.j = j; m.wn = wn; m.visible = false; this.L.push(m); this.g.add(m); })).catch(e => { this.lg[wn] = null; throw e; })); }
   load(wn = this.wn) { return Promise.all([this.base(), this.land(wn)]).then(() => { this.wn = wn; if (this.dome) this.dome.visible = this.bow.m.visible = wn === 1; }); }
   base() {
     return this.got || (this.got = Promise.all([bundle('assets/world/marks.bin'), tex('assets/tex/puff.webp')]).then(([, puff]) => {

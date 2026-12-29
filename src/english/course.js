@@ -6,10 +6,13 @@ import * as C2 from './w2a.js';
 import * as D2 from './w2b.js';
 import { prologue, intros as intros1, outros as outros1, gags } from './story1.js';
 import { intros2, outros2 } from './story2.js';
+import { intros3, outros3 } from './story3.js';
+import * as C3 from './w3a.js';
+import * as D3 from './w3b.js';
 import { CFG } from '../config.js';
 import { lands } from '../world/lands.js';
 export { prologue, gags, PIC };
-export const intros = { ...intros1, ...intros2 }, outros = { ...outros1, ...outros2 };
+export const intros = { ...intros1, ...intros2, ...intros3 }, outros = { ...outros1, ...outros2, ...outros3 };
 export const calls = B.calls, rules = B.rules, strokes = A.strokes5;
 // 판의 짜임(plan): G 답 카드(그 단계의 문제 아무거나) · P 친구 찾기 · C 주문 · B 문장 만들기 · W 보고 답하기 · K 코치의 외침 · S 영법 배우기 · R 규칙 구역
 //                 line weave hop under ramp ducks 는 조개와 장애물
@@ -35,6 +38,16 @@ export const STAGES = [
   { id: '2-8', n: 18, mood: 'jgold', name: 'When I Was Little', goal: 'Could, used to, had to', icon: 'camera', bank: D2.s8, plan: 'line G B hop G G ramp B G K G B', land: 'ruins', cross: 'stones - rope', tip: [['bed', "When I was a baby, I couldn't walk."], ['ladder', "Miso couldn't ride a bike until she was six."], ['camera', 'Dad used to have long hair.']] },
   { id: '2-9', n: 19, mood: 'jnight', name: 'Campfire Tales', goal: 'Read a little story', icon: 'fire', bank: D2.s9, plan: 'weave G G ramp G G ducks G G K G G', land: 'canyon', cross: 'lantern - rope', tip: [['fire', 'Read the little story. Then answer.'], ['frog', 'It was only a frog!'], ['star', 'Only Bean saw the shooting star.']] },
   { id: '2-10', n: 20, mood: 'jsunset', name: 'River Race', goal: 'Race Max down the river!', icon: 'medal', bank: D2.s10, race: true, plan: 'line G ramp G X G R0 G hop X G R1 G under G G', land: 'market', cross: 'cup - -', tip: [['penguin', 'The whistle blew, and the swimmers jumped in!'], ['banana', 'Max threw a banana at me!'], ['medal', 'It was the most exciting race I have ever seen!']] },
+  { id: '3-1', n: 21, mood: 'morning', name: 'Bigger or Smaller?', goal: 'Compare two things', icon: 'whale', bank: C3.s1, plan: 'line G G hop G weave G K G under G G', land: 'reef', cross: 'whale - -', tip: [['whale', 'A whale is bigger than a crab.'], ['snail', 'A snail is slower than a rabbit.'], ['balloon', 'A balloon is lighter than a book.']] },
+  { id: '3-2', n: 22, mood: 'noon', name: 'The Biggest of All', goal: 'Find the biggest, the fastest', icon: 'trophy', bank: C3.s2, plan: 'weave G P ducks G G hop B G K P G', land: 'reef', cross: '- octo -', tip: [['whale', 'The whale is the biggest animal in the sea.'], ['plane', 'The plane is the fastest.'], ['sun', 'It is the hottest day of the summer.']] },
+  { id: '3-3', n: 23, mood: 'aqua', name: 'Frog Kick!', goal: 'Swim like a frog', icon: 'frog', bank: C3.s3, learn: 'breast', strokes: C3.strokes3, plan: 'line G S0 G hop G S1 G ramp G S2', land: 'wreck', cross: 'rings - glass', tip: [['frog', 'Kick like a frog.'], ['turtle', 'Glide slowly, like a turtle.'], ['nose', 'Lift your head and breathe.']] },
+  { id: '3-4', n: 24, mood: 'golden', name: 'Good, Better, Best', goal: 'Better, worse, the most', icon: 'medal', bank: C3.s4, plan: 'weave G B ducks G G under G B K G G', land: 'reef', cross: '- rope -', tip: [['cake', 'This cake is good, but ice cream is even better.'], ['fish', 'This is the most beautiful fish in the bay.'], ['cookie', 'Pip has fewer cookies than Bean.']] },
+  { id: '3-5', n: 25, mood: 'candy', name: 'Reef Riddles', goal: 'Guess what I am', icon: 'octopus', bank: C3.s5, plan: 'line G G ramp G P hop G G ducks G P G', land: 'wreck', cross: 'octo - -', tip: [['octopus', 'I have eight arms. What am I?'], ['snail', 'I carry my house on my back.'], ['bat', 'I sleep upside down.']] },
+  { id: '3-6', n: 26, mood: 'windy', name: 'Whose Is It?', goal: 'Mine, yours, his, hers', icon: 'gift', bank: D3.s6, plan: 'weave P G ducks P G hop P B K G P', land: 'reef', cross: '- bridge -', tip: [['duck', 'That duck is mine!'], ['cap', 'Is this cap yours?'], ['gift', "Whose gift is it? It's Bean's."]] },
+  { id: '3-7', n: 27, mood: 'sunset', name: 'Treasure Hunt', goal: 'Follow the map', icon: 'map', bank: D3.s7, plan: 'line C G hop C G ramp C B C G', land: 'wreck', cross: 'lantern - -', tip: [['map', 'The treasure is between the rocks.'], ['key', 'It is under the old ship.'], ['star', 'Twice as many stars as moons!']] },
+  { id: '3-8', n: 28, mood: 'noon', name: 'Too Big, Not Big Enough', goal: 'Too, enough, so… that', icon: 'swim ring', bank: D3.s8, plan: 'line G B hop G G ramp B G K G B', land: 'reef', cross: 'stones - rope', tip: [['soup', 'It is too hot.'], ['bell', 'Bean is not tall enough to touch the bell.'], ['ice cream', 'The sun was so hot that the ice cream melted.']] },
+  { id: '3-9', n: 29, mood: 'night', name: 'Letters in Bottles', goal: 'Read a little letter', icon: 'book', bank: D3.s9, plan: 'weave G G ramp G G ducks G G K G G', land: 'wreck', cross: 'lantern - rope', tip: [['book', 'Read the letter. Then answer.'], ['seal', 'Nobody plays with me.'], ['crab', 'Now I am the biggest crab here!']] },
+  { id: '3-10', n: 30, mood: 'sunset', name: 'Bay Cup', goal: 'Race Max across the bay!', icon: 'trophy', bank: D3.s10, race: true, plan: 'line G ramp G X G R0 G hop X G R1 G under G G', land: 'reef', cross: 'cup - -', tip: [['penguin', 'The fastest swimmer wins the Bay Cup!'], ['crab', 'That is the worst trick ever!'], ['medal', 'Max swam well, but Pip swam better.']] },
 ];
 export const WORLDS = [{ n: 1, name: 'Splash School' }, { n: 2, name: 'Jungle River' }, { n: 3, name: 'Coral Bay' }, { n: 4, name: 'Frosty Fjord' }, { n: 5, name: 'Sunken City' }, { n: 6, name: 'World Championship' }];
 STAGES.forEach(s => { s.side = lands(s.land); [s.w, s.i] = s.id.split('-').map(Number); });

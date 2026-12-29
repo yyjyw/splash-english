@@ -1,6 +1,6 @@
 // 인터넷이 끊겨도 열리게 하는 서비스 워커. 온라인이면 늘 새 파일을 받고(받은 것은 저장), 아니면 저장해 둔 것을 쓴다.
 // 같은 주소(…github.io)에 다른 게임이 있어도 그 저장 칸은 건드리지 않는다.
-const CACHE = 'swim-english-03bf536a87', MINE = /^swim-english-/, FILES = ['./', 'manifest.webmanifest', 'icon-192.png', 'play/game.js?v=03bf536a87', 'play/game.css?v=03bf536a87'];
+const CACHE = 'swim-english-191f749606', MINE = /^swim-english-/, FILES = ['./', 'manifest.webmanifest', 'icon-192.png', 'play/game.js?v=191f749606', 'play/game.css?v=191f749606'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => MINE.test(k) && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

@@ -462,7 +462,193 @@ def extras2(k):
         x = xs[j[0]]; p = (x, a)
         if dc(p)[0] < .8: continue
         k.push((x, float(H(p)[0]) - .02, a), i * 40, 1.); rock(k, g.uniform(.16, .34), i, .8, '#b9b3a2', '#8e9486'); k.pop()
+# ══ 월드 3 「Coral Bay」의 섬: 같은 물길, 산호와 등대와 난파선(ISLE3=1 로 굽는다) ══
+J3 = bool(os.environ.get('ISLE3'))
+if J3:
+    SUF = 'c'
+    ZONE = [('#e9cc86', '#f7e6b4', 0.), ('#5cc060', '#b4e870', .3), ('#ecd08c', '#f8e8b8', 0.), ('#58bc5c', '#aee46c', .2), ('#e6c880', '#f6e2ac', 0.), ('#e9cc86', '#f7e6b4', 0.), ('#4fb85a', '#a8e068', .3), ('#ecd08c', '#f8e8b8', 0.), ('#5cc060', '#b4e870', .4), ('#e6c880', '#f6e2ac', 0.), ('#58bc5c', '#aee46c', .2)]
+    EDGE = [('#fff6ee', '#ff8fa4'), ('#fff6ee', '#2fd0b8'), ('#fff6ee', '#ffb347'), ('#fff6ee', '#b46af2'), ('#fff6ee', '#ff8fa4'), ('#f0cf98', '#c98a4a'), ('#fff6ee', '#2fd0b8'), ('#fff6ee', '#ffd23e'), ('#fff6ee', '#ff8fa4'), ('#ffffff', '#ff4d42'), ('#fff6ee', '#2fd0b8')]
+    SPEC = [('lime', 'blossom'), ('lime', 'round', 'blossom'), ('blossom', 'lime'), ('round', 'lime', 'tall'), ('lime', 'blossom'), ('lime', 'round'), ('tall', 'lime', 'round'), ('blossom', 'lime'), ('round', 'lime', 'blossom'), ('lime', 'blossom'), ('tall', 'lime', 'round', 'blossom')]
+def c1(k):
+    """등대 나루"""
+    with pl(k, 4.0, -5.2, -24, .40, 1.2): beacon(k, 9.0)
+    with pl(k, 2.4, -2.4, -12, .50, .5): signb(k, 'ways', 1.5, (0, 1.5, 0), 0, 'woodd', .10); k.put(cyl(.06, .06, 1.6, 7), 'woodd', (0, 0, -.06))
+    for i, (x, z, h) in enumerate(((5.6, -3.4, 5.4), (2.2, -6.4, 5.0), (6.0, -6.6, 5.6))):
+        with pl(k, x, z, i * 70, .43, .3): palm(k, h, 1.0, i + 31)
+    for i, (x, z, a) in enumerate(((2.3, -4.2, -60), (4.6, -7.0, 40), (1.6, -5.6, -30))): who(k, x, z, a, 2400 + i * 7)
+    boat(k, -4.6, -2.6, 24, '#ff7c8a', ('#ffffff', '#ff7c8a'))
+def c2(k):
+    """알록달록 오두막"""
+    foot(k, -8.4, '#ff8fa4')
+    for i, (x, z, c) in enumerate(((-2.6, -11.0, '#ff7c8a'), (-4.2, -11.6, '#2fd0b8'), (-5.8, -12.4, '#b46af2'))):
+        with pl(k, x, z, 16, .46, .7): beachhut(k, c, '#fff6e4', seed=i + 3)
+    for i, (x, z, h) in enumerate(((-2.2, -13.6, 5.4), (-5.2, -10.2, 5.8), (-6.4, -14.0, 5.2))):
+        with pl(k, x, z, i * 80, .43, .3): palm(k, h, 1.1, i + 37)
+    with pl(k, -3.8, -13.8, 14, .46, .6): lounger(k.push((-.5, 0, 0)), '#ffffff', '#ff7c8a', '#ffd23e'); k.pop(); parasol(k, '#2fd0b8', '#fff6e4', 2.6, 1.5)
+    for i, (x, z, a) in enumerate(((-2.6, -12.6, 60), (-4.8, -13.4, -20))): who(k, x, z, a, 2440 + i * 7, item='ice' if i else '')
+def c3(k):
+    """산호 뜰"""
+    for i, (x, z, w, n) in enumerate(((2.6, -19.4, 2.6, 9), (4.6, -20.6, 3.0, 11), (3.2, -22.0, 2.4, 8), (5.6, -22.4, 2.2, 7))):
+        with pl(k, x, z, -20, .62, .8): corals(k, i * 3 + 70, w, n)
+    with pl(k, 4.0, -18.6, -30, .60, .6): clam(k, 1.4, '#ff9ec6')
+    for i, (x, z) in enumerate(((2.2, -20.8), (5.8, -19.2), (4.4, -23.0))): starfish(k, .16, ['#ff8f4a', '#ff7cb0'][i % 2], (x, float(H((x, z))[0]) + .01, z))
+    for i, (x, z, a) in enumerate(((3.0, -20.8, -40), (5.0, -18.8, 50))): who(k, x, z, a, 2470 + i * 7, item='camera' if i else '')
+def c4(k):
+    """난파선 모래톱"""
+    foot(k, -24.2, '#c98a4a')
+    with pl(k, -4.6, -29.2, 30, .36, 1.9, -.12): shipwreck(k, 1.0)
+    with pl(k, -2.6, -27.0, 20, .60, .5): chest(k, 1.2)
+    with pl(k, -6.2, -26.6, 0, .50, .4): anchor(k, 1.3)
+    for i, (x, z) in enumerate(((-2.4, -30.4), (-2.9, -31.0))):
+        with pl(k, x, z, i * 40, .50, .3): (barrel(k) if i else crate(k, .7))
+    for i, (x, z, h) in enumerate(((-6.6, -30.8, 5.4), (-2.2, -28.6, 5.0))):
+        with pl(k, x, z, i * 90, .43, .3): palm(k, h, 1.0, i + 43)
+    for i, (x, z, a) in enumerate(((-3.2, -27.8, 40), (-5.6, -27.4, -30))): who(k, x, z, a, 2500 + i * 7, item='hat' if i == 0 else 'flag')
+def c5(k):
+    """바위 웅덩이"""
+    for i, (x, z, r) in enumerate(((3.4, -36.0, 1.5), (5.4, -37.6, 1.2), (3.0, -38.6, 1.0))):
+        with pl(k, x, z, i * 50, .52, .9, .02): tidepool(k, r, i + 3)
+    for i, (x, z, c) in enumerate(((5.6, -35.0, '#ff7c8a'), (2.4, -34.6, '#ffd23e'))):
+        with pl(k, x, z, 14, .46, .6): parasol(k, c, '#fff6e4', 2.6, 1.5); lounger(k.push((.75, 0, .1)), c, '#fff6e4'); k.pop()
+    for i, (x, z, h) in enumerate(((6.4, -38.8, 5.6), (2.2, -37.4, 5.0), (6.6, -34.2, 5.2))):
+        with pl(k, x, z, i * 60, .43, .3): palm(k, h, 1.1, i + 47)
+    for i, (x, z, a) in enumerate(((4.4, -35.2, -70), (4.6, -38.6, 30), (2.2, -36.2, -50))): who(k, x, z, a, 2530 + i * 7, item='cup' if i == 0 else '')
+def c8(k):
+    """진주 조개"""
+    foot(k, -56.4, '#ff8fa4')
+    with pl(k, -3.9, -61.2, 26, .46, 1.6): clam(k, 3.4, '#b9a0ff', 52)
+    for i, (x, z, w, n) in enumerate(((-5.9, -60.0, 2.2, 7), (-2.2, -62.8, 2.4, 8), (-5.6, -62.8, 2.0, 6))):
+        with pl(k, x, z, 20, .60, .7): corals(k, i * 5 + 80, w, n)
+    for x, z in ((-2.6, -60.0), (-5.0, -59.2)):
+        with pl(k, x, z, 0, .44, .2): torch(k, 1.9, True)
+    for i, (x, z, a) in enumerate(((-2.9, -61.4, 50), (-4.6, -59.6, 10))): who(k, x, z, a, 2560 + i * 7, item='camera' if i == 0 else '')
+def c9(k):
+    """바닷가 마을"""
+    foot(k, -64.4, '#2fd0b8')
+    for i, (x, z, a, c) in enumerate(((3.2, -67.6, -20, '#ffd23e'), (5.6, -68.6, -34, '#ff7c8a'), (4.2, -70.2, -14, '#2fd0b8'))):
+        with pl(k, x, z, a, .46, .8): beachhut(k, c, '#fff6e4', seed=i + 7)
+    with pl(k, 2.4, -66.2, -30, .46, .5): guardtower(k, '#ff7c8a')
+    for i, (x, z, h) in enumerate(((2.2, -69.6, 5.2), (6.6, -66.6, 5.6))):
+        with pl(k, x, z, i * 60, .43, .3): palm(k, h, 1.0, i + 53)
+    for i, (x, z, a) in enumerate(((2.8, -68.4, -50), (4.6, -66.6, 30), (5.0, -69.6, -20))): who(k, x, z, a, 2590 + i * 7, item='flag' if i == 1 else '')
+    boat(k, 7.9, -64.6, -24, '#ffd23e', ('#ffffff', '#ffd23e'))
+def c10(k):
+    """만(灣) 시합이 열리는 등대 마당"""
+    cross_(k, -72.4, X.ropearch, .36); cx, cz = NODE[9]
+    for i in range(10):
+        a = np.radians(60 + i * 26.7); x, z = cx + 4.1 * np.cos(a), cz - 3.8 * np.sin(a)
+        with pl(k, x, z, 0, .46, .4): flagpole(k, 4.4, ['#ff7c8a', '#2fd0b8', '#ffd23e', '#b46af2'][i % 4], '#ffffff', i)
+    with pl(k, 0, -82.8, 0, .52, 1.6): beacon(k, 10.5, '#2f86d8')
+    for i, (x, z, w) in enumerate(((-2.6, -82.0, 2.4), (2.6, -82.2, 2.4))):
+        with pl(k, x, z, 0, .60, .7): corals(k, i * 5 + 90, w, 8)
+    for i, (x, z, a) in enumerate(((-3.2, -75.0, 60), (3.3, -75.2, -60), (-3.6, -78.6, 80), (3.7, -78.8, -80), (-2.2, -80.4, 30), (2.3, -80.5, -30))): who(k, x, z, a, 2620 + i * 7, item=['flag', '', 'camera', 'flag', '', 'hat'][i])
+def extras3(k):
+    for i, (x, z, rx, rz) in enumerate(ISLE):
+        with pl(k, x, z, i * 70, .44, .5): palm(k, 5.4, 1.1, i + 2); rock(k.push((1.6, 0, .8)), .8, i, c='#ffb4a0', c2='#e07c7c'); k.pop(); corals(k.push((-1.1, 0, .6), 20, 1.3), i + 60, 2.0, 6); k.pop()
+    g = np.random.default_rng(5)
+    for i in range(70):
+        a = g.uniform(-96, 4); s_ = g.choice([-1, 1]); xs = np.linspace(0, 12, 121) * s_; t = tl(np.c_[xs, np.full(121, a)]); j = np.flatnonzero(t < g.uniform(-1.0, .1))
+        if not len(j) or abs(xs[j[0]]) < 3: continue
+        x = xs[j[0]]; p = (x, a)
+        if dc(p)[0] < .8: continue
+        k.push((x, float(H(p)[0]) - .02, a), i * 40, 1.); (rock(k, g.uniform(.16, .34), i, .8, '#ffc0ac', '#e08888') if i % 3 else starfish(k, .2, '#ff8f4a', (0, .04, 0))); k.pop()
+# ══ 월드 4 「Frosty Fjord」의 섬: 같은 물길, 눈 마을과 이글루와 빙산(ISLE4=1 로 굽는다) ══
+J4 = bool(os.environ.get('ISLE4'))
+if J4:
+    SUF = 'd'; W_, W2_ = ('#f4f9ff', '#ffffff', 0.), ('#e4f0fc', '#fbfdff', 0.)
+    ZONE = [W_, W2_, W_, W2_, W_, W_, W2_, W_, W2_, W_, W2_]
+    EDGE = [('#ffffff', '#3f8fe0'), ('#ffffff', '#12a8b8'), ('#ffffff', '#ff4d42'), ('#ffffff', '#3f8fe0'), ('#ffffff', '#b46af2'), ('#e8f2fc', '#7fb0dc'), ('#ffffff', '#12a8b8'), ('#ffffff', '#ffd23e'), ('#ffffff', '#3f8fe0'), ('#ffffff', '#ff4d42'), ('#ffffff', '#12a8b8')]
+    SPEC = [('cone',), ('cone', 'round'), ('cone',), ('cone', 'round'), ('cone',), ('cone',), ('cone', 'round'), ('cone',), ('cone', 'round'), ('cone',), ('cone',)]
+    TONE_ = dict(TONE_, cone=('#2f8f7c', '#f4fbff'), round=('#e6f1fc', '#ffffff'))
+def f1(k):
+    """통나무집 나루"""
+    with pl(k, 4.2, -5.2, -24, .40, 1.2): logcabin(k, seed=1)
+    with pl(k, 2.4, -2.4, -12, .50, .5): signb(k, 'ways', 1.5, (0, 1.5, 0), 0, 'woodd', .10); k.put(cyl(.06, .06, 1.6, 7), 'woodd', (0, 0, -.06))
+    for i, (x, z, h) in enumerate(((5.9, -3.2, 4.4), (2.2, -6.4, 4.0), (6.2, -6.8, 4.8))):
+        with pl(k, x, z, i * 70, .43, .3): pine_(k, h, i + 31)
+    with pl(k, 2.6, -4.6, 20, .40, .3): snowman_(k, 1.)
+    for i, (x, z, a) in enumerate(((2.0, -3.6, -60), (4.6, -7.2, 40), (1.6, -5.8, -30))): who(k, x, z, a, 2800 + i * 7)
+def f2(k):
+    """이글루 마을"""
+    foot(k, -8.4, '#3f8fe0')
+    for i, (x, z, s) in enumerate(((-2.8, -11.2, .85), (-4.8, -12.0, 1.05), (-6.2, -13.6, .75))):
+        with pl(k, x, z, 16, s, .8): igloo_(k)
+    for i, (x, z, h) in enumerate(((-2.2, -13.8, 4.2), (-5.6, -10.2, 4.6), (-6.8, -11.6, 4.0))):
+        with pl(k, x, z, i * 80, .43, .3): pine_(k, h, i + 37)
+    with pl(k, -3.6, -13.6, 30, .46, .3): sled(k)
+    for i, (x, z, a) in enumerate(((-2.6, -12.8, 60), (-4.4, -13.8, -20))): who(k, x, z, a, 2840 + i * 7, item='cup' if i else '')
+def f3(k):
+    """눈사람 뜰"""
+    for i, (x, z, s, c, h) in enumerate(((2.8, -19.6, .62, '#ff4d42', '#2f5fc0'), (4.6, -20.6, .46, '#2fd0b8', '#b46af2'), (3.6, -22.0, .36, '#ffd23e', '#ff4d42'), (5.6, -22.2, .52, '#ff7cb0', '#2fd0b8'))):
+        with pl(k, x, z, -20 + i * 15, s, .5): snowman_(k, 1., c, h)
+    for i, (x, z, r) in enumerate(((2.2, -21.2, .9), (5.8, -19.4, 1.1), (4.4, -23.2, .8))):
+        with pl(k, x, z, 0, .5, .3): mound(k, r, i)
+    for i, (x, z, a) in enumerate(((3.6, -20.4, -40), (5.0, -18.8, 50))): who(k, x, z, a, 2870 + i * 7, item='camera' if i else '')
+def f4(k):
+    """빙산 기슭"""
+    foot(k, -24.2, '#12a8b8')
+    with pl(k, -4.6, -29.0, 30, .62, 1.8): berg(k, 1., 3)
+    with pl(k, -2.6, -27.2, 60, .40, .6): berg(k, 1., 5, '#c8f0f4', '#7fd8dc')
+    with pl(k, -6.4, -26.8, 0, .46, .6): igloo_(k)
+    for i, (x, z, h) in enumerate(((-6.6, -30.8, 4.4), (-2.2, -29.6, 4.0))):
+        with pl(k, x, z, i * 90, .43, .3): pine_(k, h, i + 43)
+    for i, (x, z, a) in enumerate(((-3.4, -26.2, 40), (-5.4, -27.6, -30))): who(k, x, z, a, 2900 + i * 7, item='hat' if i == 0 else 'flag')
+def f5(k):
+    """모닥불 터"""
+    with pl(k, 4.0, -36.6, 0, .60, .8): campfire(k, True)
+    for i, a in enumerate((20, 140, 260)):
+        with pl(k, 4.0 + 1.0 * np.cos(np.radians(a)), -36.6 + 1.0 * np.sin(np.radians(a)), 90 - a, .52, .3): logseat(k, 1.2)
+    with pl(k, 5.8, -34.8, -30, .36, 1.0): logcabin(k, '#c98a4a', '#a0632c', '#2f86d8', 2)
+    for i, (x, z, h) in enumerate(((6.6, -38.6, 4.6), (2.2, -34.6, 4.0), (2.4, -38.8, 4.2))):
+        with pl(k, x, z, i * 60, .43, .3): pine_(k, h, i + 47)
+    for i, (x, z, a) in enumerate(((3.0, -35.4, -70), (5.2, -37.6, 30), (2.8, -37.6, -50))): who(k, x, z, a, 2930 + i * 7, item='cup' if i == 0 else '')
+def f8(k):
+    """얼음 벼랑"""
+    foot(k, -56.4, '#3f8fe0')
+    with pl(k, -4.2, -62.0, 20, .34, 1.8): icewall(k, 8.0, 7.0, 81)
+    with pl(k, -2.4, -60.2, 0, .40, .5): berg(k, .8, 7)
+    for x, z in ((-2.6, -58.8), (-5.4, -59.0)):
+        with pl(k, x, z, 0, .44, .2): torch(k, 1.9, True)
+    with pl(k, -5.6, -60.4, 30, .44, .3): snowman_(k, 1., '#2fd0b8', '#ff4d42')
+    for i, (x, z, a) in enumerate(((-3.2, -59.6, 50), (-4.6, -59.4, 10))): who(k, x, z, a, 2960 + i * 7, item='camera' if i == 0 else '')
+def f9(k):
+    """눈 덮인 마을"""
+    foot(k, -64.4, '#ff4d42')
+    for i, (x, z, a, c) in enumerate(((3.2, -67.6, -20, '#ff4d42'), (5.6, -68.8, -34, '#2f86d8'), (4.0, -70.4, -14, '#2fbf6a'))):
+        with pl(k, x, z, a, .32, .9): logcabin(k, ['#b5713f', '#c98a4a', '#a86a3c'][i], ['#8c5228', '#a0632c', '#7d4a22'][i], c, i + 7)
+    for i, (x, z, h) in enumerate(((2.2, -69.6, 4.2), (6.8, -66.6, 4.6), (2.4, -66.0, 4.0))):
+        with pl(k, x, z, i * 60, .43, .3): pine_(k, h, i + 53)
+    with pl(k, 5.0, -66.4, 40, .46, .3): sled(k, '#ffd23e')
+    for i, (x, z, a) in enumerate(((2.8, -68.6, -50), (4.4, -66.4, 30), (5.4, -70.2, -20))): who(k, x, z, a, 2990 + i * 7, item='flag' if i == 1 else '')
+def f10(k):
+    """피오르 시합이 열리는 얼음 마당"""
+    cross_(k, -72.4, X.ropearch, .36); cx, cz = NODE[9]
+    for i in range(10):
+        a = np.radians(60 + i * 26.7); x, z = cx + 4.1 * np.cos(a), cz - 3.8 * np.sin(a)
+        with pl(k, x, z, 0, .46, .4): flagpole(k, 4.4, ['#3f8fe0', '#ff4d42', '#ffd23e', '#2fd0b8'][i % 4], '#ffffff', i)
+    with pl(k, 0, -83.0, 0, .52, 1.8): icewall(k, 7.0, 6.0, 91)
+    for i, (x, z, s) in enumerate(((-2.8, -82.0, .8), (2.8, -82.2, .8))):
+        with pl(k, x, z, i * 40, .46, .7): berg(k, s, i + 11)
+    for i, (x, z, a) in enumerate(((-3.2, -75.0, 60), (3.3, -75.2, -60), (-3.6, -78.6, 80), (3.7, -78.8, -80), (-2.2, -80.4, 30), (2.3, -80.5, -30))): who(k, x, z, a, 3020 + i * 7, item=['flag', '', 'camera', 'flag', '', 'hat'][i])
+def extras4(k):
+    for i, (x, z, rx, rz) in enumerate(ISLE):
+        with pl(k, x, z, i * 70, .50, .5): berg(k, .9, i + 20); pine_(k.push((1.7, 0, .6)), 4.0, i); k.pop(); mound(k.push((-1.3, 0, .7)), .8, i); k.pop()
+    g = np.random.default_rng(5)
+    for i in range(70):
+        a = g.uniform(-96, 4); s_ = g.choice([-1, 1]); xs = np.linspace(0, 12, 121) * s_; t = tl(np.c_[xs, np.full(121, a)]); j = np.flatnonzero(t < g.uniform(-1.0, .1))
+        if not len(j) or abs(xs[j[0]]) < 3: continue
+        x = xs[j[0]]; p = (x, a)
+        if dc(p)[0] < .8: continue
+        k.push((x, float(H(p)[0]) - .02, a), i * 40, 1.); (rock(k, g.uniform(.16, .34), i, .8, '#e8f4ff', '#a8cdf0') if i % 3 else mound(k, .3, i)); k.pop()
 def build(only=None):
+    if J4:
+        k = Kit(); ground2(k); canal(k); lanes(k); kit.FINE[0] = .72
+        for i, f in enumerate([f1, f2, f3, f4, f5, j6, v7, f8, f9, f10, v11]): (only is None or i + 1 in only) and f(k)
+        kit.SOFT[0] = .55; extras4(k); plant(k); kit.FINE[0], kit.SOFT[0] = 1., 0.; k.lamps = [[*l[:6], l[6] * .5, l[7]] for l in k.lamps]; return k
+    if J3:
+        k = Kit(); ground2(k); canal(k); lanes(k); kit.FINE[0] = .72
+        for i, f in enumerate([c1, c2, c3, c4, c5, j6, v7, c8, c9, c10, v11]): (only is None or i + 1 in only) and f(k)
+        kit.SOFT[0] = .55; extras3(k); plant(k); kit.FINE[0], kit.SOFT[0] = 1., 0.; k.lamps = [[*l[:6], l[6] * .5, l[7]] for l in k.lamps]; return k
     if J2:
         k = Kit(); ground2(k); canal(k); lanes(k); kit.FINE[0] = .72
         for i, f in enumerate([j1, j2, j3, j4, j5, j6, v7, j8, j9, j10, v11]): (only is None or i + 1 in only) and f(k)
@@ -544,4 +730,4 @@ def route():
 if __name__ == '__main__':
     A = sys.argv[1:]
     if A and A[0] == 'count': t = time.time(); k = build(); n = sum(map(len, k.T)); print('세모', n, '도는 것', len(k.spins), '등불', len(k.lamps), '%.1f초' % (time.time() - t))
-    else: J2 or route(); make(int(os.environ.get('SPP', 48)), os.environ.get('LAND_OUT'))
+    else: (J2 or J3 or J4) or route(); make(int(os.environ.get('SPP', 48)), os.environ.get('LAND_OUT'))

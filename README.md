@@ -59,7 +59,26 @@
 | 9 Campfire Tales | 두세 문장짜리 이야기를 읽고 답하기 | 답 카드 |
 | 10 River Race | 모두 섞어서 | 맥스와 시합 |
 
-월드 3~6 은 아직 "Coming soon" 이다. 단계 번호는 처음부터 이어 센다(`2-1` 은 11번). 문제는 `src/english/w2a.js`·`w2b.js`, 이야기는 `src/english/story2.js`, 물가 풍경은 `tools/art/lands.py` 의 `jungle`·`ruins`·`market`·`canyon`, 하늘은 `make_skies.py` 의 `j…` 여섯 장.
+월드 4~6 은 아직 "Coming soon" 이다. 단계 번호는 처음부터 이어 센다(`2-1` 은 11번). 문제는 `src/english/w2a.js`·`w2b.js`, 이야기는 `src/english/story2.js`, 물가 풍경은 `tools/art/lands.py` 의 `jungle`·`ruins`·`market`·`canyon`, 하늘은 `make_skies.py` 의 `j…` 여섯 장.
+
+## 월드 3 「Coral Bay」
+
+월드 2 의 River Race 다음에 열린다. 둘을 견주고 여럿 가운데 으뜸을 말하는 법을 배우고, 3단계에서 평영을 배운 뒤로는 평영으로 헤엄친다. 지도는 산호·등대·난파선이 있는 섬(`ISLE3=1 tools/art/island.py` → `map0c`~`map6c`)이다.
+
+| 단계 | 배우는 것 | 놀이 |
+|---|---|---|
+| 1 Bigger or Smaller? | 둘을 견주기(A whale is bigger than a crab.) | 답 카드, 문장 만들기 |
+| 2 The Biggest of All | 으뜸(the biggest, the fastest, the most) | 답 카드, 친구 찾기 |
+| 3 Frog Kick! | 몸 쓰는 차례(Pull, breathe, kick, glide.) — 평영을 배운다 | 구령에 맞춰 젓기 |
+| 4 Good, Better, Best | better·worse, more·most, as … as | 답 카드, 문장 만들기 |
+| 5 Reef Riddles | 수수께끼(I have eight arms. What am I?) | 그림 답 카드, 친구 찾기 |
+| 6 Whose Is It? | 누구 것(mine, yours, his, hers, ours, theirs) | 친구 찾기, 답 카드 |
+| 7 Treasure Hunt | 자리 말(between, behind, through), 수 견주기 | 주문을 듣고 모으기 |
+| 8 Too Big, Not Big Enough | too · enough · so … that | 답 카드, 문장 만들기 |
+| 9 Letters in Bottles | 짧은 편지를 읽고 답하기 | 답 카드 |
+| 10 Bay Cup | 모두 섞어서 | 맥스와 시합 |
+
+문제는 `src/english/w3a.js`·`w3b.js`, 이야기는 `src/english/story3.js`, 물가 풍경은 `tools/art/lands.py` 의 `reef`·`wreck`.
 
 ## Daily Swim
 

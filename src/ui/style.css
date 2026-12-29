@@ -177,3 +177,8 @@ svg .ln{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-linejoi
 .dly b{margin-top:-9px;padding:3px 10px;border-radius:11px;background:linear-gradient(#ffb21f,#ff8a00);box-shadow:0 0 0 2px #fff,0 3px 6px rgba(4,40,80,.35);color:#fff;font:400 13px/1.2 Lilita,system-ui,sans-serif;text-shadow:0 1px 0 #a34a00}
 .dly em{position:absolute;right:0;top:-3px;min-width:21px;height:21px;padding:0 4px;border-radius:11px;background:#ff4d42;color:#fff;font:400 12px/21px Lilita,system-ui,sans-serif;font-style:normal;box-shadow:0 0 0 2px #fff}
 .dly.ok{animation:none}.dly.ok>img:first-child{filter:saturate(.55) drop-shadow(0 3px 4px rgba(4,40,80,.45))}.dly .ck{position:absolute;left:0;top:30px;width:24px;height:24px}
+
+.pop .pf{display:block;width:1.7em;height:1.7em;margin:0 auto .06em;border-radius:50%;background:#fff center/112% no-repeat;border:.07em solid #fff;box-shadow:0 .06em 0 #0a5d9c,0 .12em .2em rgba(0,30,70,.45);animation:pf .5s var(--pop) both}
+.pop.bad .pf{box-shadow:0 .06em 0 #b43a1c,0 .12em .2em rgba(70,20,0,.45)}
+.pop.hot .pf{border-color:#ffe04a}
+@keyframes pf{0%{transform:scale(.2) rotate(-25deg)}60%{transform:scale(1.15) rotate(6deg)}100%{transform:none}}

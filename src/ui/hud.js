@@ -15,7 +15,7 @@ export class Hud {
     const d = this.sb = el('div', 'sub', '<img class="f" alt=""><b class="nm"></b><p></p><i class="nx"></i>'); root.append(d); this.sk = el('button', 'skip', 'Skip <svg viewBox="0 0 24 24"><path d="M5 4l9 8-9 8zM15 4h4v16h-4z"/></svg>'); root.append(this.sk); this.sk.addEventListener('click', () => app.skip?.());
   }
   show(on) { this.r.classList.toggle('on', on); }
-  hero(n) { this.me.style.backgroundImage = `url(assets/pic/face_${n}.webp)`; }
+  hero(n) { this.me.style.backgroundImage = `url(assets/pic/face_${n}.webp)`; this.hn = n; for (const m of ['happy', 'wow', 'sad']) new Image().src = `assets/pic/face_${n}_${n === 'flap' && m === 'sad' ? 'angry' : m}.webp`; }
   reset(run) { this.air(run.maxAir, run.maxAir); this.num.textContent = '0'; this.progress(0); this.banner(null); this.yell.innerHTML = ''; this.order(null); this.build(null); this.beat(null); this.item(null); this.place(null); this.card(null); this.hint.className = 'hint'; this.hint.dataset.k = ''; }
   air(n, m) { this.airs.style.setProperty('--n', m); this.airs.innerHTML = Array.from({ length: m }, (_, i) => `<i class="${i < n ? '' : 'out'}"></i>`).join(''); }
   shells(n) { this.num.textContent = n; this.purse.classList.remove('hop'); void this.purse.offsetWidth; this.purse.classList.add('hop'); }
@@ -41,7 +41,7 @@ export class Hud {
   // 영법 배우기: 고리가 가운데로 줄어들 때 움직인다
   beat(k, T, show) { const b = this.bt; if (!k) { b.className = 'beat'; return; } b.className = 'beat on'; this.bi.innerHTML = show ? `<svg viewBox="0 0 24 24"><path d="${ARROW[k]}"/></svg>` : '<b>?</b>'; const c = this.b1; c.style.animation = 'none'; void b.offsetWidth; c.style.animation = `ring ${T}s linear forwards`; }
   beatEnd(g) { this.bt.classList.add(['miss', 'good', 'perfect'][g]); }
-  cheer(t, combo, n, bad) { const e = el('div', 'pop' + (bad ? ' bad' : combo >= 3 ? ' hot' : ''), `<span>${esc(t)}</span>${combo > 1 ? `<em>x${combo}</em>` : ''}${n ? `<small>+${n}</small>` : ''}`); this.yell.replaceChildren(e); setTimeout(() => e.remove(), 1500); }
+  cheer(t, combo, n, bad) { const fm = bad ? (this.hn === 'flap' ? 'angry' : 'sad') : combo >= 3 ? 'wow' : 'happy', e = el('div', 'pop' + (bad ? ' bad' : combo >= 3 ? ' hot' : ''), `${this.hn ? `<i class="pf" style="background-image:url(assets/pic/face_${this.hn}_${fm}.webp)"></i>` : ''}<span>${esc(t)}</span>${combo > 1 ? `<em>x${combo}</em>` : ''}${n ? `<small>+${n}</small>` : ''}`); this.yell.replaceChildren(e); setTimeout(() => e.remove(), 1500); }
   oops() { this.wet.classList.remove('on'); void this.wet.offsetWidth; this.wet.classList.add('on'); }
   used(k) { this.seen[k] = 1; if (this.hint.dataset.k === k) { this.hint.className = 'hint'; this.hint.dataset.k = ''; } }
   tip(k, text) { if (this.seen[k] || this.hint.dataset.k === k) return; this.hint.dataset.k = k; this.hint.className = 'hint on k-' + k; this.hint.innerHTML = `<i></i><b>${esc(text)}</b>`; clearTimeout(this.ht); this.ht = setTimeout(() => { if (this.hint.dataset.k === k) { this.hint.className = 'hint'; this.hint.dataset.k = ''; } }, 6500); }
