@@ -172,3 +172,24 @@
 @media (min-width:700px) and (min-height:600px) and (orientation:landscape){.scr>.pan:not(.full):not(.shf),.shf.pan{zoom:1.12}.mb{grid-template-columns:repeat(2,auto) auto repeat(2,auto);gap:14px}.mb .go{grid-row:1;grid-column:3;margin:0 18px 12px}.mb .wv{height:66%}}
 @media (max-width:600px){.sg.many{flex-wrap:wrap;row-gap:7px;padding-bottom:12px}.sg.many>div{flex:1 0 100%;flex-wrap:nowrap;gap:5px;padding-left:4px}.sg.many button{flex:1 1 auto;padding:0 3px 1px;font-size:min(16.5px,4.05vw)}}
 @media (max-width:370px){.scr.title .btn{--h:86px}.sg{flex-wrap:wrap;row-gap:7px;padding-bottom:12px}.sg>div{flex:1 0 100%;padding-left:4px}.pan{--w:40px}.nv{width:80px}.nv>img{width:70px;height:75px}.mb{gap:5px 4px}.ava{width:62px;height:62px}.ava i{inset:6px}.ava .fc{width:55px;height:55px}.rib .sign{--h:39px}.purse{min-width:70px;padding-left:30px;font-size:18px}.line{min-height:52px;font-size:18px}.line>i{width:43px;height:42px}.line>i img{width:37px;height:37px}.md{padding-left:37px;height:50px}.md .mm{width:48px}.md b{font-size:16px}.md .st3 img{width:17px;height:16px}.card h2{font-size:28px}.sl b,.sg>b{width:74px;font-size:18px}.sg button{font-size:15px;padding:0 7px}.caps{gap:3px 0}}
+
+/* 따라 말하기 */
+.lw{display:flex;align-items:center;gap:7px;width:100%;flex:none}.lw .line{flex:1;width:auto;min-width:0}
+.mc{flex:none;width:46px;height:46px;border-radius:50%;background:linear-gradient(#ff8a7a,#f2503f);box-shadow:0 4px 0 #b5301f,0 7px 10px rgba(120,20,0,.25);display:grid;place-items:center;transition:transform .15s var(--pop)}.mc svg{width:27px;height:27px;fill:#fff}.mc:active{transform:translateY(3px) scale(.94)}
+.pg .lw{align-items:flex-start}.pg .mc{width:40px;height:40px;margin-top:8px}.pg .mc svg{width:23px;height:23px}
+.eco{display:flex;flex-direction:column;align-items:center;gap:13px;padding:30px 20px 24px;width:min(88vw,400px);text-align:center}
+.eco .ef .fc{width:92px;height:92px;object-fit:contain}.eco .es{font-size:24px;font-weight:800;line-height:1.2;color:var(--ink);margin:0}
+.emic{position:relative;width:108px;height:108px;margin:10px 0 4px;border-radius:50%;background:linear-gradient(#b9c6d2,#8fa0b0);display:grid;place-items:center;box-shadow:0 6px 0 #6d7d8c;transition:transform .12s,background .2s}
+.emic svg{width:56px;height:56px;fill:#fff;position:relative}
+.emic i{position:absolute;inset:-9px;border-radius:50%;background:conic-gradient(#ffc21f calc(var(--p,0)*360deg),rgba(120,150,180,.35) 0);-webkit-mask:radial-gradient(closest-side,transparent 87%,#000 89%);mask:radial-gradient(closest-side,transparent 87%,#000 89%);opacity:0;transition:opacity .2s}
+.scr.echo[data-s=rec] .emic{background:linear-gradient(#ff8a7a,#f2503f);box-shadow:0 6px 0 #b5301f,0 0 0 calc(var(--l,0)*26px) rgba(255,90,79,.26);transform:scale(calc(1 + var(--l,0)*.08))}
+.scr.echo[data-s=rec] .emic i{opacity:1}.scr.echo[data-s=mine] .emic{background:linear-gradient(#ffd95a,#ffb400);box-shadow:0 6px 0 #c98600}
+.scr.echo[data-s=done] .emic{background:linear-gradient(#8fe36a,#4fb52a);box-shadow:0 6px 0 #2f8a14}
+.eco .et{font-size:22px;font-weight:800;color:#0a6f9f;min-height:1.3em}
+
+/* 첫 화면의 아이 고르기: 세로 화면은 Play 단추 위에 한 줄, 가로 화면은 오른쪽(설정 단추 위)에 세로로 선다 */
+.pls{position:absolute;left:50%;translate:-50% 0;bottom:calc(8.5% + var(--safe-b) + 100px);display:flex;gap:8px;animation:tbin .6s .65s cubic-bezier(.2,1.6,.4,1) backwards}
+.pl{position:relative;width:64px;height:68px;border-radius:18px;background:linear-gradient(rgba(255,255,255,.74),rgba(214,238,251,.74));box-shadow:0 4px 0 rgba(8,80,140,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-weight:800;color:var(--ink);opacity:.85;transition:transform .15s var(--pop)}
+.pl .fc{width:36px;height:36px;object-fit:contain}.pl b{font-size:13px;line-height:1}.pl em{display:flex;align-items:center;gap:2px;font-style:normal;font-size:12px;line-height:1}.pl em img{width:13px;height:13px}.pl>i{font-style:normal;font-size:30px;line-height:34px;color:#3a9fd8}
+.pl.sel{opacity:1;background:linear-gradient(#fffbdc,#ffe98f);box-shadow:0 4px 0 #dd9f00,0 0 0 3px #fff}.pl:active{transform:translateY(3px) scale(.95)}
+@media (orientation:landscape){.pls{left:auto;translate:none;flex-direction:column;right:calc(12px + var(--safe-r));bottom:calc(86px + var(--safe-b));gap:6px}.pl{width:60px;height:60px}.pl .fc{width:30px;height:30px}.pl>i{font-size:24px;line-height:28px}}

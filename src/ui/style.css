@@ -112,6 +112,7 @@ svg .ln{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-linejoi
 @keyframes pin{0%{transform:scale(1.9);opacity:.2}100%{transform:none}}
 .row.say{gap:6px 7px;padding:10px 13px 9px;background:linear-gradient(rgba(9,62,118,.80),rgba(18,92,158,.72));box-shadow:0 0 0 2.5px rgba(255,255,255,.9),0 8px 14px rgba(4,40,80,.3),inset 0 3px 5px rgba(0,20,60,.4);border-radius:22px;font-size:25px;font-weight:800;color:#fff;width:auto;max-width:94vw}
 .row.say b{padding:2px 9px 0;border-radius:11px;background:linear-gradient(#fff,#d9eefa);color:var(--ink);box-shadow:0 3px 0 #7fb0d0}
+.row.spell{gap:0 3px;font-size:31px;letter-spacing:.01em;flex-wrap:nowrap}.row.spell b{padding:1px 6px 0}.row.spell b.got{background:linear-gradient(#fff6c9,#ffd95a);box-shadow:0 3px 0 #d79a1f}
 .row.say b.new{background:linear-gradient(#fff3a8,#ffd034);box-shadow:0 3px 0 #c98a00}.row.say b.fixed{background:linear-gradient(#ffd9d2,#ffa79c);box-shadow:0 3px 0 #c9584a}
 .row.say u{height:1.15em;border-radius:10px;background:rgba(0,30,70,.38);box-shadow:inset 0 2px 4px rgba(0,20,50,.5),0 1px 0 rgba(255,255,255,.35);text-decoration:none}
 .row.say u.now{box-shadow:inset 0 0 0 3px #ffe04a,0 0 12px rgba(255,224,74,.6);animation:bl .7s infinite alternate}

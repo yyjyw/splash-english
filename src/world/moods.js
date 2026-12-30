@@ -22,6 +22,8 @@ export const MOODS = {
 // 월드 2 「Jungle River」: 빛은 바탕 그대로, 하늘 그림(먼 풍경이 정글 산과 폭포)과 떠다니는 잎만 다르다
 for (const [k, b] of [['jgold', 'golden'], ['jnoon', 'noon'], ['jsunset', 'sunset'], ['jnight', 'night'], ['jmorn', 'morning'], ['jcandy', 'candy']]) MOODS[k] = { ...MOODS[b], mote: MOODS[b].mote || 'leaf' };
 // 월드 4 「Frosty Fjord」: 하늘 그림의 먼 풍경이 눈 덮인 산과 빙산이고(밤과 노을에는 오로라), 눈이 내리고, 빛이 조금 차갑다
+// 월드 3·5·6 의 하늘(산호 바다 c, 가라앉은 도시 s, 세계 대회 w): 빛은 바탕과 같고 하늘 그림만 다르다
+for (const p of 'csw') for (const [k, b] of [['morn', 'morning'], ['noon', 'noon'], ['gold', 'golden'], ['candy', 'candy'], ['sunset', 'sunset'], ['night', 'night']]) MOODS[p + k] = { ...MOODS[b] };
 for (const [k, b] of [['fmorn', 'morning'], ['fnoon', 'noon'], ['fgold', 'golden'], ['fcandy', 'candy'], ['fsunset', 'sunset'], ['fnight', 'night']]) { const m = MOODS[b]; MOODS[k] = { ...m, mote: 'snow', tint: [m.tint[0] * .97, m.tint[1], m.tint[2] * 1.04], up: [m.up[0], m.up[1] * 1.03, m.up[2] * 1.08] }; }
 const rad = Math.PI / 180;
 export class Moods {

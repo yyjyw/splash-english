@@ -24,12 +24,12 @@ ${BEND} attribute vec4 aP, aN, aB; attribute vec2 aU;
 #ifdef LAMPS
 attribute vec4 aD;
 #endif
-uniform sampler2D uPal; uniform vec3 uLo; uniform vec4 uSpP[${SP}], uSpA[${SP}]; uniform vec2 uLr; uniform vec4 uMr; uniform float uSc, uTime, uCheer; varying vec3 vP, vN, vMv, vC, vC2, vL, vLp, vW; varying vec2 vU, vG; flat varying vec3 vF;
+uniform sampler2D uPal; uniform vec3 uLo; uniform vec4 uSpP[${SP}], uSpA[${SP}]; uniform vec2 uLr; uniform vec4 uMr; uniform float uSc, uTime, uCheer, uWave; varying vec3 vP, vN, vMv, vC, vC2, vL, vLp, vW; varying vec2 vU, vG; flat varying vec3 vF;
 vec3 turn(vec3 p, vec3 k, float a){ float c = cos(a), s = sin(a); return p * c + cross(k, p) * s + k * dot(k, p) * (1. - c); }
 void main(){ vec3 p = (aP.xyz + 32767.) * uSc + uLo, n = aN.xyz; int m = int(aP.w); vec4 A = texelFetch(uPal, ivec2((m & 255) * 2, m >> 8), 0), C = texelFetch(uPal, ivec2((m & 255) * 2 + 1, m >> 8), 0); float lay = floor(C.a * 255. + .5), sw = aB.z / 255.; int sp = int(aB.w) & 127;
   if (sp > 0) { vec4 q = uSpP[sp - 1], k = uSpA[sp - 1]; float a = uTime * q.w; p = q.xyz + turn(p - q.xyz, k.xyz, a); n = turn(n, k.xyz, a); }
   vec3 w = (modelMatrix * vec4(p, 1.)).xyz;
-  if (lay > 9.5 && lay < 10.5) { float t = uTime * (5.2 + 2.2 * fract(sw * 7.7)) + sw * 40.; w.y += abs(sin(t)) * .20 * uCheer * TOYK; w.x += sin(t * .5) * .04 * uCheer * TOYK; }
+  if (lay > 9.5 && lay < 10.5) { float t = uTime * (5.2 + 2.2 * fract(sw * 7.7)) + sw * 40.; float mw = pow(max(0., sin(w.z * .22 + uTime * 3.2)), 8.) * uWave; w.y += (abs(sin(t)) * .20 * uCheer + mw * .42) * TOYK; w.x += (sin(t * .5) * .04 * uCheer + sin(uTime * 2.1 + sw * 31.) * .05 * (w.y - .2)) * TOYK; }
   else if (lay > 11.5 && lay < 12.5) { float t = uTime * 1.3 + sw * 40.; w.y += sin(t) * .06 * TOYK; w.x += sin(t * .7) * .04 * TOYK; }
   else if (sw > .004) { float t = uTime * 1.5 + w.z * .35 + w.x * .22; w += sw * TOYK * vec3(.09 * sin(t) + .03 * sin(t * 2.7), .05 * sin(t * 1.3 + 1.), .08 * cos(t * .9)); }
   vP = w; vW = vec3(w.xy, p.z + mod(modelMatrix[3].z, 320.)); vN = normalize(mat3(modelMatrix) * n); vC = pow(A.rgb, vec3(2.2)); vC2 = pow(C.rgb, vec3(2.2)); vec2 lq = aB.xy / 252.; vL = vec3(lq * lq * 1.6, A.a); vLp = vec3(0.);

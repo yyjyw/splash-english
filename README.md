@@ -25,6 +25,10 @@
 - **난이도는 아이에게 맞춰진다.** 처음에 영어 수준(1·2·3)을 고르면 거기서 시작하고, 맞히면 어려운 문제가, 틀리면 쉬운 문제가 온다. 문제마다 난이도가 1~5 로 매겨져 있다.
 - **시합(School Cup).** 맞히면 상대가 처지고 아이템(Turbo fins, Bubble trap, Banana peel, Big wave, Magic ring)을 받는다. 둥근 단추를 눌러 쓴다. 심판 플랩의 규칙("No jumping!")을 어기면 옐로카드, 두 장이면 레드카드로 퇴장당한다. 1등을 하면 너구리 맥스가 친구가 된다.
 - **조개**로 친구(미소·빈·아빠·올리브·플랩)와 수영 모자를 산다. 친구마다 잘하는 것이 다르다.
+- **철자(Spell It).** 한 판에 한 번, 방금 답한 낱말을 글자로 다시 써 본다. 코치가 문장을 읽어 주고, 빈 낱말의 글자(sh·ee·ar 같은 소리 묶음은 한 덩어리)를 레인에서 차례로 고른다. 실력이 낮으면 모음과 소리 묶음 두세 개만, 높으면 낱말 전체를 쓴다. 문제는 따로 적지 않고 답이 한 낱말(3~8글자)인 답 카드 문제에서 저절로 만들어진다(`src/play/words.js` 의 `graphs`·`NEAR`·`spellable`, `src/play/segs.js` 의 `Spell`, `src/play/stage.js`). 헷갈리는 보기는 정답과 첫 글자가 달라야 한다.
+- **따라 말하기(Say It).** My Book 과 결과 화면의 빨간 마이크. 문장을 듣고 → 따라 말하고 → 내 목소리와 본보기를 이어 듣는다. 발음을 채점하지는 않고, 소리 내어 말했는지만 본다(하루 열 문장까지 조개 덤). 녹음은 한 번 들려주고 버리며 기기 밖으로 나가지 않는다(`src/audio/echo.js`, `src/main.js` 의 `sayIt`).
+- **아이 셋까지 따로 저장.** 첫 화면의 얼굴 단추로 고른다. 실력·별·조개·문장 책이 아이마다 따로다(`src/core/save.js` 의 `ME`·`players`·`switchTo`).
+- **관중.** 물가의 관중은 늘 몸을 흔들고, 맞히면 뛰고, 세 번 연달아 맞히면 물길을 따라 파도타기 응원을 한다(`src/world/scenery.js` 의 `uCheer`·`uWave`).
 - **Fix-It** 은 틀린 문장만 모아 다시 푸는 판, **My Book** 은 배운 문장을 다시 듣는 책, **For grown-ups**(설정 안)는 얼마나 했고 무엇을 틀렸는지 보여 주는 어른용 화면이다.
 
 ## 월드 1 「Splash School」
@@ -189,7 +193,7 @@ node tools/build.mjs
 - 단계 지도의 섬: `tools/art/island.py`(열 마을과 물길을 한 섬에 놓고 일곱 토막으로 구워 `assets/world/map0`~`map6`, 물길의 자리는 `src/play/route.json`), 메달 표지 `marks.py`
 - 단추·제목판·튜브 테두리·메달·월드 그림: `SPP=64 tools/art/ui.py [이름]`(Blender 로 입체로 그려 `assets/ui/`). 늘어나는 모양은 CSS 의 `border-image` 가 잘라 쓴다
 - 물에 뜨는 물건: `tools/art/things.py`, `things2.py`(띠무늬는 `kit.py` 의 `bands`·`candy` 로 또렷하게 나눈다)
-- 하늘 `make_skies.py`(구름은 `clouds.py`), 물결·표면 무늬 `make_textures.py`, 물보라·거품·바닥 그림 `make_water.py`, 간판 `signs.py`
+- 하늘 `make_skies.py`(구름은 `clouds.py`; 월드 2 는 `JUNGLE`, 월드 4 는 `FROST`, 월드 3·5·6 은 `THEME` 의 산호 바다 `c…`·가라앉은 도시 `s…`·세계 대회 `w…`, 대회의 밤과 노을에는 불꽃놀이), 물결·표면 무늬 `make_textures.py`, 물보라·거품·바닥 그림 `make_water.py`, 간판 `signs.py`
 - 얼굴 그림: `tools/art/photo/`, 앱 아이콘: `node tools/art/icon/icon.js`(게임 화면으로 찍는다)
 - 목소리: `tools/voice/lines.mjs`(말 모으기) → `tts.py`(읽기) → `check.py`(받아쓰기로 확인) → `pack.py`(묶기). `tts.py` 는 Pocket TTS(`pip install pocket-tts "tokenizers<1" soundfile`)로 읽고, 인물별 목소리는 그 안의 `VOICE` 표에서 고른다. 잘못 읽힌 것만 다시 읽으려면 `REDO=<꼬리표 목록.json> SEED=<수>` 를 준다
 - 음악·효과음: `tools/music/compose.py`, `tools/music/sfx.py`

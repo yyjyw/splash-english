@@ -3,7 +3,7 @@ import * as T from 'three';
 import { share, LIT, U } from '../gfx/engine.js';
 import { BEND, LIGHT } from '../gfx/glsl.js';
 import { grab, keep } from '../core/grab.js';
-export const W = { uDetail: { value: null }, uCheer: { value: .35 }, uNight: { value: 0 }, uLamp: { value: 0 }, uShade: { value: 1.2 } };
+export const W = { uDetail: { value: null }, uCheer: { value: .35 }, uWave: { value: 0 }, uNight: { value: 0 }, uLamp: { value: 0 }, uShade: { value: 1.2 } };
 export async function inflate(url) { return new Response(new Blob([await grab(url)]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer(); }
 export function decode(buf) {
   const b = new Uint8Array(buf), hl = new Uint32Array(buf.slice(0, 4))[0], h = JSON.parse(new TextDecoder().decode(b.subarray(4, 4 + hl))); let o = 4 + hl; const n = h.n;
@@ -15,9 +15,9 @@ export function decode(buf) {
 }
 let base = null;
 const VERT = /* glsl */`
-${BEND} attribute vec4 aA, aB; uniform vec3 uLo; uniform float uSc, uTime, uCheer; varying vec3 vP, vN, vMv, vC; varying vec3 vL; varying float vLay;
+${BEND} attribute vec4 aA, aB; uniform vec3 uLo; uniform float uSc, uTime, uCheer, uWave; varying vec3 vP, vN, vMv, vC; varying vec3 vL; varying float vLay;
 void main(){ vec3 p = (position.xyz + 32767.) * uSc + uLo; vec3 w = (modelMatrix * vec4(p, 1.)).xyz; float lay = floor(aB.y * 15.9375 + .5), sw = aB.z;
-  if (lay > 9.5 && lay < 10.5) { float t = uTime * (5.2 + 2.2 * fract(sw * 7.7)) + sw * 40.; w.y += abs(sin(t)) * .20 * uCheer; w.x += sin(t * .5) * .04 * uCheer; }
+  if (lay > 9.5 && lay < 10.5) { float t = uTime * (5.2 + 2.2 * fract(sw * 7.7)) + sw * 40.; float mw = pow(max(0., sin(w.z * .22 + uTime * 3.2)), 8.) * uWave; w.y += abs(sin(t)) * .20 * uCheer + mw * .42; w.x += sin(t * .5) * .04 * uCheer + sin(uTime * 2.1 + sw * 31.) * .05 * (w.y - .2); }
   else if (sw > .004) { float t = uTime * 1.5 + w.z * .35 + w.x * .22; w += sw * vec3(.09 * sin(t) + .03 * sin(t * 2.7), .05 * sin(t * 1.3 + 1.), .08 * cos(t * .9)); }
   vP = w; vN = normalize(mat3(modelMatrix) * normal.xyz); vC = pow(aA.rgb, vec3(2.2)); vL = vec3(aA.a * aA.a * 1.6, aB.x * aB.x * 1.6, aB.w); vLay = lay; vec4 mv = viewMatrix * vec4(w, 1.); vMv = mv.xyz; gl_Position = projectionMatrix * bend(mv); }`;
 const FRAG = /* glsl */`
