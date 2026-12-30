@@ -5,8 +5,8 @@ import sys, os, json, hashlib, numpy as np
 from scipy.signal import resample_poly
 from fractions import Fraction
 W = sys.argv[1] if len(sys.argv) > 1 else '.'; num = lambda i, d: int(sys.argv[i]) if len(sys.argv) > i and sys.argv[i].isdigit() else d; me, n = num(2, 0), num(3, 1)
-# 인물: (바탕 목소리, 빠르기, 키) — 키를 올리면 작은 아이 목소리가 된다
-VOICE = {'ollie': ('af_heart', .92, 1.0), 'pip': ('af_nova', .98, 1.26), 'bean': ('af_sky', .96, 1.36), 'miso': ('af_aoede', .95, 1.20), 'dad': ('am_michael', .96, .93), 'max': ('am_puck', 1.0, 1.18), 'flap': ('bm_fable', .96, 1.08)}
+# 인물: (바탕 목소리(Pocket TTS 의 이름), 안 씀, 키) — 키를 올리면 작은 아이 목소리가 된다
+VOICE = {'ollie': ('eve', 1., 1.0), 'pip': ('mary', 1., 1.12), 'bean': ('azelma', 1., 1.14), 'miso': ('jane', 1., 1.08), 'dad': ('george', 1., .97), 'max': ('alba', 1., 1.18), 'flap': ('paul', 1., 1.06)}
 SR = 24000
 def text_of(l):
     t = l['text']
@@ -34,20 +34,19 @@ def trim(a, th=.012, pre=.02, post=.07):
 def level(a):   # 크기 고르기: 소리가 나는 부분의 크기를 같게
     f = 480; e = np.array([np.mean(a[i:i + f] ** 2) for i in range(0, max(1, len(a) - f), f)]); v = e[e > e.max() * .06]; r = np.sqrt(v.mean()) if len(v) else .1; a = a * (.135 / max(r, 1e-4)); p = np.abs(a).max(); return np.tanh(a * 1.05) / 1.02 if p > .93 else a
 def make(K, l):
-    b, sp, key = VOICE[l['who']]; sp = sp * (.92 if l['kind'] == 'w' else 1); say = lambda t: np.asarray(K.create(t, voice=b, speed=max(.5, sp / key), lang='en-gb' if b[0] == 'b' else 'en-us')[0], dtype=np.float64); a = None
-    if short(l):
-        n = FORM.get(l['text'], 0)
-        for i in [n] + [i for i in range(len(LEAD)) if i != n]:
-            a = after(say(LEAD[i] + text_of(l)), i)
-            if a is not None: break
-    if a is None: a = say(text_of(l))
+    # K: (모델, {목소리 이름: 상태}). 키를 올린 인물은 다 읽은 소리를 줄여서(빨라지고 높아짐) 아이 목소리로 만든다
+    b, sp, key = VOICE[l['who']]; M, ST = K
+    if b not in ST: ST[b] = M.get_state_for_audio_prompt(b)
+    a = np.asarray(M.generate_audio(ST[b], text_of(l)).numpy(), dtype=np.float64)
     if key != 1: q = Fraction(1 / key).limit_denominator(60); a = resample_poly(a, q.numerator, q.denominator)
-    return level(trim(a))
+    a = a * (.5 / max(np.abs(a).max(), 1e-4))   # 소리 크기가 들쭉날쭉해서, 먼저 크기를 맞춘 뒤에 조용한 앞뒤를 자른다(여린 끝소리가 잘리지 않게 문턱을 낮춘다)
+    return level(trim(a, .005, .03, .11))
 if __name__ == '__main__':
-    import onnxruntime as ort, soundfile as sf
-    from kokoro_onnx import Kokoro
-    o = ort.SessionOptions(); o.intra_op_num_threads = 1; s = ort.InferenceSession(W + '/model/kokoro-v1.0.onnx', o, providers=['CPUExecutionProvider']); K = Kokoro.from_session(s, W + '/model/voices-v1.0.bin'); os.makedirs(W + '/cache', exist_ok=True)
-    L = {tag(l): l for l in json.load(open(sys.argv[4] if len(sys.argv) > 4 else W + '/lines.json'))}; todo = [t for i, t in enumerate(sorted(L)) if i % n == me and not os.path.exists(f'{W}/cache/{t}.wav')]; print(len(todo), 'to make', flush=True)
+    import soundfile as sf, torch
+    from pocket_tts import TTSModel
+    torch.set_num_threads(1); torch.manual_seed(int(os.environ.get('SEED', 7))); K = (TTSModel.load_model(), {}); os.makedirs(W + '/cache', exist_ok=True)
+    L = {tag(l): l for l in json.load(open(sys.argv[4] if len(sys.argv) > 4 else W + '/lines.json'))}; redo = set(json.load(open(os.environ['REDO']))) if os.environ.get('REDO') else None   # REDO=<꼬리표 목록 json>, SEED=<수>: 잘못 읽힌 것만 다른 씨앗으로 다시 읽는다
+    todo = [t for i, t in enumerate(sorted(L)) if i % n == me and (t in redo if redo is not None else not os.path.exists(f'{W}/cache/{t}.wav'))]; print(len(todo), 'to make', flush=True)
     for i, t in enumerate(todo):
         a = make(K, L[t]); sf.write(f'{W}/cache/{t}.tmp.wav', a.astype(np.float32), SR, subtype='PCM_16'); os.replace(f'{W}/cache/{t}.tmp.wav', f'{W}/cache/{t}.wav')
         if i % 25 == 24: print(i + 1, flush=True)

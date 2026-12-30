@@ -191,7 +191,7 @@ node tools/build.mjs
 - 물에 뜨는 물건: `tools/art/things.py`, `things2.py`(띠무늬는 `kit.py` 의 `bands`·`candy` 로 또렷하게 나눈다)
 - 하늘 `make_skies.py`(구름은 `clouds.py`), 물결·표면 무늬 `make_textures.py`, 물보라·거품·바닥 그림 `make_water.py`, 간판 `signs.py`
 - 얼굴 그림: `tools/art/photo/`, 앱 아이콘: `node tools/art/icon/icon.js`(게임 화면으로 찍는다)
-- 목소리: `tools/voice/lines.mjs`(말 모으기) → `tts.py`(읽기) → `check.py`(받아쓰기로 확인) → `pack.py`(묶기)
+- 목소리: `tools/voice/lines.mjs`(말 모으기) → `tts.py`(읽기) → `check.py`(받아쓰기로 확인) → `pack.py`(묶기). `tts.py` 는 Pocket TTS(`pip install pocket-tts "tokenizers<1" soundfile`)로 읽고, 인물별 목소리는 그 안의 `VOICE` 표에서 고른다. 잘못 읽힌 것만 다시 읽으려면 `REDO=<꼬리표 목록.json> SEED=<수>` 를 준다
 - 음악·효과음: `tools/music/compose.py`, `tools/music/sfx.py`
 
 ## 검사
