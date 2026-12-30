@@ -186,6 +186,8 @@
 .scr.echo[data-s=rec] .emic i{opacity:1}.scr.echo[data-s=mine] .emic{background:linear-gradient(#ffd95a,#ffb400);box-shadow:0 6px 0 #c98600}
 .scr.echo[data-s=done] .emic{background:linear-gradient(#8fe36a,#4fb52a);box-shadow:0 6px 0 #2f8a14}
 .eco .et{font-size:22px;font-weight:800;color:#0a6f9f;min-height:1.3em}
+.emic{flex:none}
+@media (max-height:480px){.eco{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:16px;row-gap:6px;padding:26px 22px 16px;width:min(86vw,560px);text-align:left}.eco .ef{grid-row:1}.eco .ef .fc{width:64px;height:64px}.eco .es{font-size:20px;grid-column:2}.emic{grid-column:1;grid-row:2;width:76px;height:76px;margin:6px 0 4px}.emic svg{width:40px;height:40px}.eco .et{grid-column:2;grid-row:2;font-size:20px}}
 
 /* 첫 화면의 아이 고르기: 세로 화면은 Play 단추 위에 한 줄, 가로 화면은 오른쪽(설정 단추 위)에 세로로 선다 */
 .pls{position:absolute;left:50%;translate:-50% 0;bottom:calc(8.5% + var(--safe-b) + 100px);display:flex;gap:8px;animation:tbin .6s .65s cubic-bezier(.2,1.6,.4,1) backwards}
