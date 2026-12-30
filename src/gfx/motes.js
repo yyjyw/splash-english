@@ -1,13 +1,14 @@
-// 공중에 떠다니는 것: 갈매기·나비·꽃잎·잎·반딧불이·비눗방울·금빛 먼지·색종이. 자리와 날갯짓을 모두 셰이더가 계산한다
+// 공중에 떠다니는 것: 눈송이·갈매기·나비·꽃잎·잎·반딧불이·비눗방울·금빛 먼지·색종이. 자리와 날갯짓을 모두 셰이더가 계산한다
 import * as T from 'three';
 import { share, LIT } from './engine.js';
 import { BEND, LIGHT } from './glsl.js';
-const KIND = { glint: 1, petal: 2, leaf: 3, firefly: 4, bubble: 5, confetti: 6, butterfly: 7, gull: 8 }, COUNT = { glint: 64, petal: 64, leaf: 46, firefly: 64, bubble: 40, confetti: 84, butterfly: 16, gull: 11 }, N = 84;
+const KIND = { snow: .5, glint: 1, petal: 2, leaf: 3, firefly: 4, bubble: 5, confetti: 6, butterfly: 7, gull: 8 }, COUNT = { snow: 84, glint: 64, petal: 64, leaf: 46, firefly: 64, bubble: 40, confetti: 84, butterfly: 16, gull: 11 }, N = 84;
 const VERT = /* glsl */`
 ${BEND} attribute vec4 aS, aT; uniform float uTime, uK; uniform vec3 uAt; varying vec2 q; varying vec3 vW; varying float vA, vZ, vS, vR; const vec3 B = vec3(17., 6.6, 38.);
 vec3 wrap(vec3 p, vec3 c){ return c + mod(p - c + .5 * B, B) - .5 * B; }
 void main(){ float t = uTime, s = .07; vec3 p = aS.xyz * B, c = vec3(uAt.x, 3.5, uAt.z - 15.), v = vec3(0.); q = position.xy; vS = aS.w; vR = aT.x; vA = 1.; bool wing = uK > 6.5;
-  if (uK < 1.5) { v = vec3(.10, .12, .16); s = .018 + .045 * aT.y * aT.y; vA = .25 + .75 * pow(.5 + .5 * sin(t * (1. + 2.2 * aT.z) + aS.w * 40.), 3.); }
+  if (uK < .75) { v = vec3(.34, -.72, .16); s = .030 + .042 * aT.y; }
+  else if (uK < 1.5) { v = vec3(.10, .12, .16); s = .018 + .045 * aT.y * aT.y; vA = .25 + .75 * pow(.5 + .5 * sin(t * (1. + 2.2 * aT.z) + aS.w * 40.), 3.); }
   else if (uK < 2.5) { v = vec3(1.05, -.34, .85); s = .050 + .040 * aT.y; }
   else if (uK < 3.5) { v = vec3(.34, -.46, .20); s = .055 + .050 * aT.y; }
   else if (uK < 4.5) { v = vec3(.10, .03, .10); s = .16 + .10 * aT.y; vA = .12 + .88 * pow(.5 + .5 * sin(t * (.9 + 1.3 * aT.z) + aS.w * 40.), 2.); }
@@ -21,7 +22,8 @@ void main(){ float t = uTime, s = .07; vec3 p = aS.xyz * B, c = vec3(uAt.x, 3.5,
   X = vec3(cos(h), 0., -sin(h)); F = vec3(-sin(h), 0., -cos(h)); vec3 o = X * q.x * cos(f) + vec3(0., 1., 0.) * abs(q.x) * sin(f) + F * q.y * (uK > 7.5 ? .42 : .9) + vec3(0., .25, 0.) * q.y * step(uK, 7.5); vW = vec3(1., 0., 0.); vec4 mv = viewMatrix * vec4(p + o * s, 1.); vA *= smoothstep(1., 2.2, -mv.z); vZ = -mv.z; gl_Position = projectionMatrix * bend(mv); }`;
 const FRAG = /* glsl */`${LIGHT} uniform sampler2D uDepth; uniform vec2 uRes, uNF; uniform float uK, uNight; varying vec2 q; varying vec3 vW; varying float vA, vZ, vS, vR;
 void main(){ if (vA < .01) discard; float d = texture2D(uDepth, gl_FragCoord.xy / uRes).r * 2. - 1., z = 2. * uNF.x * uNF.y / (uNF.y + uNF.x - d * (uNF.y - uNF.x)); if (z < vZ - .02) discard; float r = length(q), a = 0., add = 0.; vec3 c = vec3(1.), day = uSunCol * .72 + uAmbUp * .75;
-  if (uK < 1.5) { float k = max(1. - abs(q.x) - abs(q.y) * 6., 0.) + max(1. - abs(q.y) - abs(q.x) * 6., 0.); a = clamp(k + smoothstep(.45, .0, r), 0., 1.); c = vec3(1.5, 1.15, .62); add = 1.; }
+  if (uK < .75) { a = smoothstep(1., .30, r) * .92; c = vec3(1.) * (day * .70 + .34); }
+  else if (uK < 1.5) { float k = max(1. - abs(q.x) - abs(q.y) * 6., 0.) + max(1. - abs(q.y) - abs(q.x) * 6., 0.); a = clamp(k + smoothstep(.45, .0, r), 0., 1.); c = vec3(1.5, 1.15, .62); add = 1.; }
   else if (uK < 2.5) { float y = q.y * .5 + .5, w = .78 * sin(3.1416 * pow(y, .72)) ; float n = smoothstep(.10, .0, abs(q.x)) * smoothstep(.80, 1., y) ; a = smoothstep(.0, .06, w - abs(q.x) - n * .5); c = mix(vR > .7 ? vec3(1., .96, .90) : vR > .35 ? vec3(1., .50, .66) : vec3(1., .72, .80), vec3(1., .30, .50), smoothstep(.45, .0, y) * .6) * day * (.86 + .22 * vW.x); }
   else if (uK < 3.5) { float y = q.y * .5 + .5, w = .52 * sin(3.1416 * pow(y, .85)); a = smoothstep(.0, .06, w - abs(q.x)); c = (vR > .66 ? vec3(.26, .60, .10) : vR > .33 ? vec3(.62, .74, .12) : vec3(1., .52, .08)) * day * (.86 + .24 * vW.x) * (1. - .28 * smoothstep(.05, .0, abs(q.x)) + .12 * step(.5, fract(y * 7. + abs(q.x) * 3.))); }
   else if (uK < 4.5) { a = pow(max(1. - r, 0.), 2.6) * .55 + smoothstep(.16, .06, r); c = mix(vec3(1.3, 1.05, .28), vec3(.75, 1.35, .35), step(.6, vR)); add = 1.; }

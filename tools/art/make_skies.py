@@ -143,14 +143,29 @@ def rainbow(img, X, Y, az, y0, r, amt):
 # ── 섬과 마을 ──
 # 월드 2 의 하늘: 빛과 구름은 바탕 하늘 그대로, 먼 풍경만 정글 산과 폭포로 바꾼다
 JUNGLE = dict(jgold=('golden', 12, 21), jnoon=('noon', -14, 23), jsunset=('sunset', -7, 25), jnight=('night', 9, 27), jmorn=('morning', 8, 29), jcandy=('candy', -10, 31))
-def place_set(name, jungle=None):
+# 월드 4 의 하늘: 먼 풍경은 눈 덮인 뾰족한 산과 빙산, 밤과 노을에는 오로라가 뜬다
+FROST = dict(fmorn=('morning', 6, 41), fnoon=('noon', -12, 43), fgold=('golden', 10, 45), fcandy=('candy', -8, 47), fsunset=('sunset', -6, 49), fnight=('night', 8, 51))
+SNOWP = ('#e6f0fb', '#ffffff', '#6f8fb8', '#a9c4e4', '#ffffff')
+def aurora(img, X, Y, amt=1., seed=3):
+    """하늘에 걸린 빛의 장막: 굽이치는 띠 몇 줄, 아래는 또렷하고 위로 길게 풀린다"""
+    for i, (y0, amp, f, c, w) in enumerate(((.30, .060, 2.3, (.10, 1.00, .50), 1.), (.42, .075, 1.7, (.08, .85, .70), .8), (.55, .050, 2.9, (.55, .30, .95), .55))):
+        base_ = y0 + amp * np.sin(X * f + i * 1.9 + seed) + amp * .5 * np.sin(X * f * 2.3 + i + seed * .7); d = Y - base_; ray = .22 + .78 * fbm2(X * 30 + i * 7, Y * .5, seed + i, 4) ** 1.3; k = ss(-.03, .02, d) * np.exp(-np.maximum(d, 0) / (.11 + .05 * i)) * ray * (.6 + .4 * fbm2(X * 2.2, Y * 2 + i, seed + 9, 3)) * ss(.03, .14, Y)
+        img += (k * amt * w * 1.15)[..., None] * np.array(c)
+def place_set(name, jungle=None, frost=None):
     k = Kit(); night = name in ('night', 'arena')
     def isl(d, r, w, h, sd, **o): at(k, d, r); isle(k, w, h, sd, **o); k.pop()
     def sail(L):
         for d, r, c in L: at(k, d, r, -.05); boat(k, c, 1., night); k.pop()
     def fly(L):
         for d, r, y, a, b, s in L: at(k, d, r, y); balloon(k, a, b, s); k.pop()
-    if jungle:
+    if frost:
+        az, sd = frost
+        for d, r, R_, H_, s_, sh in ((az, 230, 70, 74, 0, 1.0), (az - 44, 300, 64, 52, 1, .95), (az + 40, 280, 60, 58, 2, .95), (az - 78, 330, 60, 44, 3, .9), (az + 76, 340, 60, 40, 4, .9)): at(k, d, r); mountain(k, R_, H_, sd + s_, .16, False, SNOWP, sh, 0); k.pop()
+        g = np.random.default_rng(sd)
+        for i in range(16):                                            # 떠다니는 빙산
+            d, r = g.uniform(-58, 58), g.uniform(60, 150); q = g.uniform(2.2, 5.5) * (1 + (r > 110)); at(k, d, r, -.3); k.put(blob((q * 1.3, q, q), .30, sd + i, 12, 8, 2.6), ['foamw', 'white'][i % 2], (0, q * .30, 0)); k.put(blob((q * .7, q * 1.5, q * .7), .34, sd + i + 50, 10, 8, 2.4), 'foamw', (q * .3, q * .7, 0)); k.pop()
+        sail([(az - 20, 66, 'red'), (az + 16, 74, 'yellow')])
+    elif jungle:
         az, sd = jungle; at(k, az, 215); mountain(k, 68, 62, sd, 1.4, False, ('#1c8a45', '#5cb83e', '#5d7f58', '#93a877', '#ffffff'), .92, 700, ((.10, .62, 2.6), (-.24, .40, 1.7), (.36, .34, 1.4))); k.pop(); at(k, az - 46, 330); mountain(k, 60, 40, sd + 1, 1.4, False, ('#1c8a45', '#5cb83e', '#5d7f58', '#93a877', '#ffffff'), .9, 300); k.pop()
         for d, r, w, h, s_ in ((-34, 120, 27, 15, 61), (33, 125, 29, 17, 62), (-56, 100, 18, 12, 63), (55, 105, 20, 13, 64), (az - 17, 150, 17, 8, 65), (az + 18, 150, 16, 7, 66)): isl(d, r, w, h, s_ + sd, trees=330, palms=6, town=2 if night and d in (-34, 33) else 0, lit=night, pal=('jung', 'jung2', 'hill2', 'hill', 'hill3'))
     elif name == 'morning':
@@ -224,10 +239,11 @@ def beams(img, X, Y):
     """경기장에서 하늘로 쏘아 올린 조명 줄기"""
     for az, a, c in ((-24, -.34, (.35, .75, 1.)), (-9, .22, (1., .45, .75)), (13, -.20, (.45, .8, 1.)), (27, .36, (1., .75, .35)), (-46, .3, (.8, .5, 1.)), (48, -.3, (.4, .9, .9))): t = np.maximum(Y + .01, 0); d = (X - np.radians(az)) - a * t; w = .008 + .055 * t; img += (np.exp(-(d / w) ** 2) * np.exp(-t * 3.4) * ss(-.01, .03, Y))[..., None] * np.array(c) * .62
 def make(name, W=3072, H=1024, spp=64):
-    out, jg = name, None
+    out, jg, fr = name, None, None
     if name in JUNGLE: name, *jg = JUNGLE[name]
-    t0 = time.time(); o = D[name]; img, X, Y = air(name, W, H); print(name, '구름', round(time.time() - t0), '초', flush=True); lat = np.degrees(np.arcsin((Y0, Y1))); RW, RH = W, int(W * (lat[1] - lat[0]) / (2 * LON)); s = studio.reset(RW, RH, spp, (1, 1, 1), 1., True); s.view_settings.view_transform = 'Raw'; s.render.image_settings.file_format = 'OPEN_EXR'; s.render.image_settings.color_depth = '16'; s.cycles.max_bounces = 4; world(img, o); hz = img[int(H * (Y1 - .02) / (Y1 - Y0))].mean(0)
-    V, T, N, C, G, L, S_ = place_set(name, jg); lit = L[T[:, 0]] == 11; m = misty(studio.mat('m', .85), hz, 100, 520, .62); studio.add('o', V, T[~lit], N, C, m)
+    if name in FROST: name, *fr = FROST[name]
+    t0 = time.time(); o = D[name]; img, X, Y = air(name, W, H); fr and name in ('night', 'sunset') and aurora(img, X, Y, 1. if name == 'night' else .55, fr[1]); print(name, '구름', round(time.time() - t0), '초', flush=True); lat = np.degrees(np.arcsin((Y0, Y1))); RW, RH = W, int(W * (lat[1] - lat[0]) / (2 * LON)); s = studio.reset(RW, RH, spp, (1, 1, 1), 1., True); s.view_settings.view_transform = 'Raw'; s.render.image_settings.file_format = 'OPEN_EXR'; s.render.image_settings.color_depth = '16'; s.cycles.max_bounces = 4; world(img, o); hz = img[int(H * (Y1 - .02) / (Y1 - Y0))].mean(0)
+    V, T, N, C, G, L, S_ = place_set(name, jg, fr); lit = L[T[:, 0]] == 11; m = misty(studio.mat('m', .85), hz, 100, 520, .62); studio.add('o', V, T[~lit], N, C, m)
     if lit.any(): e = studio.mat('e', .9, emit=1.); b = e.node_tree.nodes['Principled BSDF']; a = next(n for n in e.node_tree.nodes if n.type == 'VERTEX_COLOR'); e.node_tree.links.new(a.outputs['Color'], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = 3.4 if name in ('night', 'arena') else 2.; studio.add('e', V, T[lit], N, C, e)
     sea(o, hz); l = studio.sun((0, 0, 0), o['e'], 2.2 if o['sun'][2] > 0 else 1.2, tuple(np.array(o['sc']) / max(o['sc']))); from mathutils import Vector; l.rotation_euler = Vector(studio.Y2Z @ np.array(o['sun'], float)).to_track_quat('Z', 'Y').to_euler(); c = studio.cam((0, 0, 1.2), (0, 10, 1.2)); q = c.data; q.type = 'PANO'; q.panorama_type = 'EQUIRECTANGULAR'; q.latitude_min, q.latitude_max, q.longitude_min, q.longitude_max = [math.radians(a) for a in (lat[0], lat[1], -LON, LON)]; q.clip_end = 6000; p = f'/tmp/sky_{name}.exr'; studio.shot(p)
     im = bpy.data.images.load(p); im.colorspace_settings.name = 'Non-Color'; a = np.zeros(im.size[0] * im.size[1] * 4, np.float32); im.pixels.foreach_get(a); a = a.reshape(im.size[1], im.size[0], 4); os.remove(p); y = (np.arange(H) + .5) / H * (Y1 - Y0) + Y0; r = np.clip((np.degrees(np.arcsin(y)) - lat[0]) / (lat[1] - lat[0]) * a.shape[0] - .5, 0, a.shape[0] - 1.001); i = r.astype(int); f = (r - i)[:, None, None]; b = (a[i] * (1 - f) + a[i + 1] * f)[::-1]

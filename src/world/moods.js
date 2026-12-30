@@ -21,6 +21,8 @@ export const MOODS = {
 };
 // 월드 2 「Jungle River」: 빛은 바탕 그대로, 하늘 그림(먼 풍경이 정글 산과 폭포)과 떠다니는 잎만 다르다
 for (const [k, b] of [['jgold', 'golden'], ['jnoon', 'noon'], ['jsunset', 'sunset'], ['jnight', 'night'], ['jmorn', 'morning'], ['jcandy', 'candy']]) MOODS[k] = { ...MOODS[b], mote: MOODS[b].mote || 'leaf' };
+// 월드 4 「Frosty Fjord」: 하늘 그림의 먼 풍경이 눈 덮인 산과 빙산이고(밤과 노을에는 오로라), 눈이 내리고, 빛이 조금 차갑다
+for (const [k, b] of [['fmorn', 'morning'], ['fnoon', 'noon'], ['fgold', 'golden'], ['fcandy', 'candy'], ['fsunset', 'sunset'], ['fnight', 'night']]) { const m = MOODS[b]; MOODS[k] = { ...m, mote: 'snow', tint: [m.tint[0] * .97, m.tint[1], m.tint[2] * 1.04], up: [m.up[0], m.up[1] * 1.03, m.up[2] * 1.08] }; }
 const rad = Math.PI / 180;
 export class Moods {
   constructor(w) { this.w = w; this.pics = new Map(); this.now = ''; }

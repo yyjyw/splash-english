@@ -622,7 +622,7 @@ def f9(k):
     for i, (x, z, a) in enumerate(((2.8, -68.6, -50), (4.4, -66.4, 30), (5.4, -70.2, -20))): who(k, x, z, a, 2990 + i * 7, item='flag' if i == 1 else '')
 def f10(k):
     """피오르 시합이 열리는 얼음 마당"""
-    cross_(k, -72.4, X.ropearch, .36); cx, cz = NODE[9]
+    cross_(k, -72.4, lambda k: X.lanterngate(k, .80, ('#3f8fe0', '#1f5fb0'), 'gogo'), .36); cx, cz = NODE[9]
     for i in range(10):
         a = np.radians(60 + i * 26.7); x, z = cx + 4.1 * np.cos(a), cz - 3.8 * np.sin(a)
         with pl(k, x, z, 0, .46, .4): flagpole(k, 4.4, ['#3f8fe0', '#ff4d42', '#ffd23e', '#2fd0b8'][i % 4], '#ffffff', i)
@@ -727,6 +727,8 @@ def extras5(k):
 J6 = bool(os.environ.get('ISLE6'))
 if J6:
     SUF = 'f'; EDGE = [('#fffaf0', '#ff4d42'), ('#fffaf0', '#ffc62e'), ('#fffaf0', '#2f6fe0'), ('#fffaf0', '#52c648'), ('#fffaf0', '#ff7cb0'), ('#fffaf0', '#ff8f22'), ('#fffaf0', '#8f62f2'), ('#fffaf0', '#4cc3f5'), ('#fffaf0', '#ffc62e'), ('#fff4d8', '#c8242e'), ('#fffaf0', '#2f6fe0')]
+    P_, G_ = ('#f0dcae', '#fff1d2', 0.), ('#4fb83e', '#a8e250', .2); ZONE = [G_, P_, G_, G_, P_, G_, G_, P_, P_, G_, G_]
+    SPEC = [('round', 'blossom', 'gold'), ('gold', 'round', 'blossom'), ('gold', 'round', 'lime'), ('round', 'lime', 'blossom'), ('blossom', 'gold', 'round'), ('round', 'gold'), ('gold', 'blossom', 'round'), ('blossom', 'round', 'gold'), ('gold', 'round', 'blossom'), ('round', 'gold', 'blossom'), ('round', 'blossom', 'gold')]
     NAT_ = [('#ff4d42', '#ffffff', 'stripe'), ('#2f6fe0', '#ffd23e', 'check'), ('#52c648', '#ffd23e', 'dots'), ('#ffffff', '#ff4d42', 'dots'), ('#ff8f22', '#2f9f4a', 'stripe'), ('#8f62f2', '#ffffff', 'check'), ('#4cc3f5', '#ffffff', 'stripe'), ('#ffc928', '#ff4d42', 'stripe'), ('#ff7cb0', '#ffffff', 'dots'), ('#1f3468', '#ffd23e', 'stripe')]
 def extras6(k):
     """단계마다 나라 깃발 넷, 길가에 천막과 풍선"""
@@ -739,6 +741,143 @@ def extras6(k):
         if dc((x, z))[0] < .9: continue
         with pl(k, x, z, 90 if x > 0 else -90, .36, .9): tent(k, c)
         with pl(k, x * .82, z + 1.6, 0, .40, .3): balloons(k, 7, seed=i)
+# ── 월드 4 의 여섯째·일곱째 마을(전에는 야자수 모래밭과 초록 숲을 빌려 썼다) ──
+def f6(k):
+    """얼음낚시 터"""
+    foot(k, -40.4, '#3f8fe0')
+    with pl(k, -4.4, -44.4, 0, 1., .9): k.put(cyl(.62, .62, .05, 26, .01), 'any', (0, .0, 0), color='#bfe6ff', c2='#e8f6ff', pat='tile', map='top', rep=(2, 2), gloss=.8); k.put(cyl(.20, .20, .06, 16, .005), 'sea', (0, .005, 0), color='#2f86c8')
+    for i, a in enumerate((-60, 60, 180)):
+        with pl(k, -4.4 + .78 * np.cos(np.radians(a)), -44.4 + .78 * np.sin(np.radians(a)), 90 - a, .44, .3): logseat(k, 1.1)
+    with pl(k, -6.5, -46.3, 30, .30, 1.1): igloo_(k, 3.2)
+    with pl(k, -2.6, -46.8, -20, .34, .9): logcabin(k, '#b5713f', '#8c5228', '#ffd23e', 5)
+    for i, (x, z, h) in enumerate(((-2.4, -42.6, 4.4), (-7.0, -43.2, 4.8), (-5.0, -47.6, 4.2), (-1.6, -45.2, 3.8))):
+        with pl(k, x, z, i * 70, .43, .3): pine_(k, h, i + 61)
+    with pl(k, -6.2, -44.4, 40, .44, .3): snowman_(k, 1., '#ff4d42', '#2f5fc0')
+    with pl(k, -3.2, -43.4, -30, .46, .3): sled(k, '#ff4d42')
+    for x, z in ((-3.3, -45.6), (-5.6, -43.0)):
+        with pl(k, x, z, 0, .44, .2): torch(k, 1.9, True)
+    for i, (x, z, a) in enumerate(((-3.7, -43.9, 150), (-5.2, -45.0, 20), (-3.6, -45.2, -110))): who(k, x, z, a, 3130 + i * 7, item='cup' if i == 1 else '')
+def f7(k):
+    """눈 숲과 얼음 언덕"""
+    foot(k, -48.4, '#12a8b8')
+    with pl(k, 6.3, -51.6, -14, .50, 1.7): icewall(k, 6.0, 5.2, 71)
+    for i, (x, z, h) in enumerate(((5.3, -55.6, 6.4), (3.2, -55.4, 5.6), (1.6, -54.6, 4.8), (4.4, -53.4, 5.2), (-4.9, -55.7, 5.6), (-3.4, -53.8, 4.6), (2.2, -52.2, 4.2))):
+        with pl(k, x, z, i * 50, .43, .5): pine_(k, h, i + 71)
+    with pl(k, 3.0, -51.2, -12, .34, .9): logcabin(k, '#c98a4a', '#a0632c', '#ff4d42', 11)
+    with pl(k, 1.9, -50.4, 18, .30, .8): igloo_(k, 2.6)
+    for i, (x, z, s) in enumerate(((4.9, -50.4, .7), (.9, -53.4, .6), (-3.9, -52.4, .7))):
+        with pl(k, x, z, i * 60, .46, .5): berg(k, s, i + 31)
+    with pl(k, 3.9, -52.6, 20, .44, .3): snowman_(k, 1.1, '#2fd0b8', '#ff4d42')
+    with pl(k, 2.95, -53.6, 0, .50, .4): campfire(k, True)
+    for i, (x, z, a) in enumerate(((2.4, -52.9, -40), (3.5, -53.2, 60), (2.3, -50.9, 90), (.4, -50.6, -60))): who(k, x, z, a, 3160 + i * 7, item='flag' if i == 3 else '')
+# ── 월드 6 의 마을들: 세계 대회가 열리는 날의 잔치 섬 ──
+def disc(k, r, a, b, rep=3): k.put(cyl(r, r, .06, 32, .01), 'any', (0, -.03, 0), color=a, c2=b, pat='tile', map='top', rep=(rep, rep))
+def g2(k):
+    """선수촌: 나라마다 하나씩 천막"""
+    cross_(k, -8.0, X.bridge, .345)
+    with pl(k, -2.75, -11.75, 0, .52, 1.0): disc(k, 2.3, '#c8242e', '#fff4d8'); disc(k, 2.0, '#fff4d8', '#ffc928'); fountain(k, 1.55)
+    for i, (x, z, ry, a) in enumerate(((-5.5, -12.9, 20, '#ff4d42'), (-3.7, -14.5, 6, '#2f6fe0'), (-1.5, -14.3, -8, '#52c648'), (-6.3, -10.4, 34, '#ffc928'), (-4.6, -9.6, 10, '#8f62f2'))):
+        with pl(k, x, z, ry, .50, .9): tent(k, a, '#fff6e4', 2.8, 2.3)
+    with pl(k, -1.3, -10.1, 20, .44, .6): longtable(k, 4.4, '#2f6fe0', 2, 4)
+    with pl(k, 3.9, -13.4, -20, .46, .4): ballooncart(k, 5)
+    for i, (x, z, a) in enumerate(((-3.6, -10.7, 40), (-1.7, -11.6, 100), (-3.4, -13.0, -30), (3.6, -11.0, -60), (-.5, -9.9, 20), (-5.0, -11.4, 70))): who(k, x, z, a, 4130 + i * 7, item=['flag', '', 'cup', '', 'flag', 'hat'][i])
+    jetty(k, (3.9, -10.4), (6.2, -10.0)); boat(k, 5.6, -11.3, -16, '#c8242e', ('#ffffff', '#ffc928')); boat(k, 6.8, -14.2, 24, '#2f6fe0', ('#ffffff', '#2f6fe0'))
+def g3(k):
+    """세계 먹거리 잔치"""
+    foot(k, -16.4, '#ffc928')
+    for i, (x, z, ry, sg, c, top) in enumerate(((2.6, -22.3, 8, 'pizza', '#c8242e', lambda k: pizza(k, .9, (74, 0, 0), (0, 1.35, 0))), (5.6, -21.6, -22, 'burgers', '#2f6fe0', lambda k: burger(k.push((0, 1.0, 0)), 1.2) or k.pop()), (6.2, -18.9, -70, 'ice', '#ff7cb0', lambda k: icecream(k.push((0, .9, 0)), .9) or k.pop()))):
+        with pl(k, x, z, ry, .44, 1.0): foodtruck(k, sg, c, '#fff6e4', top, i + 3, None)
+    for i, (x, z, c) in enumerate(((4.3, -20.2, '#ffc928'), (2.5, -20.0, '#52c648'), (3.5, -18.6, '#c8242e'), (1.5, -18.4, '#2f6fe0'))):
+        with pl(k, x, z, 25 * i, .44, .5): cafeset(k, i + 4, c, '#fff6e4', (c, '#fff6e4'), 0)
+    L = (((1.2, -19.2), (2.9, -23.3)), ((2.9, -23.3), (6.6, -22.6)), ((6.6, -22.6), (7.0, -18.0)))
+    for a_, b_ in L: A, B_ = [np.array([q[0], float(H(q)[0]) + 1.75, q[1]]) for q in (a_, b_)]; flags(k, A, B_, .30, 12)
+    for q in {q for ab in L for q in ab}:
+        with pl(k, *q, 0, 1.): k.put(cyl(.035, .03, 1.78, 7), 'white'); shiny(k, .06, 'gold', (0, 1.8, 0), seg=8)
+    for i, (x, z, a_) in enumerate(((3.6, -20.9, 80), (2.0, -19.4, -40), (4.4, -19.3, 160), (5.2, -20.6, 100), (3.1, -19.6, -80), (.4, -21.4, -60))): who(k, x, z, a_, 4250 + i * 7, item='cup' if i == 2 else '')
+    boat(k, -5.7, -21.0, 24, '#ffc928', ('#c8242e', '#fff6e4'))
+def g4(k):
+    """응원 언덕: 큰 화면 앞의 돗자리들"""
+    foot(k, -24.4, '#c8242e')
+    with pl(k, -4.3, -29.6, 28, .40, 1.3): bigscreen(k, 6.4, 'welcome')
+    for i, (x, z, c, ry) in enumerate(((-2.4, -26.6, '#ff4d42', 10), (-5.9, -26.7, '#2f6fe0', -14), (-2.0, -30.6, '#52c648', 24), (-6.3, -31.6, '#ffc928', 0))):
+        with pl(k, x, z, ry, .46, .8): picnic(k, c, 2, i + 9)
+    for i, (x, z) in enumerate(((-.55, -26.1), (3.55, -26.0), (-.45, -30.4))):
+        with pl(k, x, z, 0, .46, .3): balloons(k, 7, seed=i + 20)
+    with pl(k, -3.9, -32.9, -10, .44, .5): ballooncart(k, 9)
+    for i, (x, z, r_) in enumerate(((-3.0, -24.95, 6), (-5.6, -24.95, -4))):
+        with pl(k, x, z, r_, .44): fence(k, 4.4, 'white')
+    kite(k, (-2.2, 3.5, -30.6), .55, '#c8242e', '#ffc928', 18, seed=1); kite(k, (-6.6, 3.9, -28.2), .55, '#2f6fe0', '#ffffff', -14, seed=4, pat='stripe'); kite(k, (4.4, 2.7, -30.0), .48, '#52c648', '#fff6e4', 24, seed=7)
+    for i, (x, z, a) in enumerate(((-3.4, -27.8, 200), (-4.6, -27.4, 170), (-2.0, -29.0, 220), (3.7, -29.4, 60), (-5.6, -29.0, 150))): who(k, x, z, a, 4370 + i * 7, item='flag' if i % 2 == 0 else '')
+    boat(k, 6.4, -27.4, -20, '#ffffff', ('#c8242e', '#fff6e4'))
+def g5(k):
+    """몸 푸는 연습 못"""
+    foot(k, -32.4, '#2f6fe0')
+    with pl(k, 4.2, -35.6, 0, 1., 1.4): k.put(rbox((2.5, .16, 1.5), .10, 3), 'any', (0, .0, 0), color='#fffaf0', c2='#2f6fe0', pat='tile', map='top', rep=(8, 5), gloss=.3); k.put(rbox((2.2, .04, 1.2), .06, 3), 'sea', (0, .075, 0), color='#3fc6f0'); [k.put(tube([(-1.08, .11, z), (1.08, .11, z)], .018, 5), 'any', color=c) for z, c in ((-.3, '#ff4d42'), (0, '#ffc928'), (.3, '#ff4d42'))]
+    with pl(k, 4.2, -38.2, 0, .34, 1.4): stand(k, 7.6, 3, 31, '#c8242e', '#fff4d8', ('#ffc928', '#fffaf0'), .9)
+    with pl(k, 6.9, -36.0, -70, .40, .6): guardtower(k, '#2f6fe0')
+    with pl(k, 1.5, -37.6, 30, .40, .8): lockers(k, 4.4, 4)
+    with pl(k, 6.3, -33.9, -20, .44, .7):
+        parasol(k, '#ffc928', '#fff6e4', 2.6, 1.45, 8)
+        for x, c, c2 in ((-1.05, '#c8242e', '#fff6e4'), (.95, '#2f6fe0', '#fff6e4')): lounger(k.push((x, 0, .1), 8 * x), c, c2); k.pop()
+    with pl(k, 1.9, -34.3, 14, .44, .4): standsign(k, 'swim10', 1.5, 1.75, 'navy')
+    for i, (x, z, a) in enumerate(((2.6, -36.6, 60), (5.6, -36.9, -40), (2.4, -35.0, 90), (5.9, -35.0, -80), (.4, -37.6, -60))): who(k, x, z, a, 4490 + i * 7, item='hat' if i == 0 else '')
+    boat(k, -5.6, -35.2, 20, '#2f6fe0', ('#ffc928', '#fff6e4'))
+def g6(k):
+    """마스코트 마당"""
+    foot(k, -40.4, '#52c648')
+    with pl(k, -4.4, -44.6, 0, 1., 1.2): disc(k, 1.25, '#ffc928', '#fff4d8', 4); k.put(cyl(.62, .70, .30, 24, .04), 'any', color='#c8242e', c2='#fff4d8', pat='stripe', map='cyl', rep=(14, 0), gloss=.3); k.push((0, .30, 0), 20, .30); bigduck(k, 1.5, '#2f6fe0'); k.pop()
+    for i, a in enumerate((30, 150, 270)):
+        with pl(k, -4.4 + 1.55 * np.cos(np.radians(a)), -44.6 + 1.55 * np.sin(np.radians(a)), 90 - a, .44, .4): bench(k, ['#c8242e', '#2f6fe0', '#52c648'][i], 1.8)
+    for i, (x, z) in enumerate(((-2.4, -42.7), (-6.6, -42.9), (-6.7, -46.6), (-2.3, -46.7))):
+        with pl(k, x, z, 0, .55, .3): pinwheel(k, 1.5, .46, (('#ff4d42', '#ffd23e', '#12b8ae', '#ff7cb0'), ('#4cc3f5', '#ffffff', '#ff8f22', '#ffffff'))[i % 2])
+    for i, (x, z, c) in enumerate(((-6.9, -44.7, '#ff7cb0'), (-1.9, -44.6, '#4cc3f5'))):
+        with pl(k, x, z, 90 if x < -4 else -90, .46, .5): cannon(k, c)
+    with pl(k, -3.0, -47.6, -20, .46, .5): ballooncart(k, 3)
+    for i, (x, z, a) in enumerate(((-3.4, -43.4, 150), (-5.4, -46.0, 20), (-3.2, -45.8, -110), (-5.6, -43.4, 100))): who(k, x, z, a, 4530 + i * 7, item='camera' if i == 0 else '')
+    boat(k, -7.6, -41.6, -20, '#52c648', ('#ffffff', '#52c648'))
+def g7(k):
+    """횃불 언덕"""
+    foot(k, -48.4, '#ffc928')
+    with pl(k, 4.6, -54.2, 0, .30, 1.2):
+        q = lathe([(0, 0), (1.5, 0), (1.5, .4), (1.1, .55), (.62, 3.6), (.9, 3.9), (1.25, 4.5), (1.05, 4.5), (.6, 4.0), (0, 4.0)], 26); k.put(q, 'any', color='#fff4d8', c2='#ffc23a', pat='stripe', uv=np.c_[q.uv[:, 1] * 5, q.uv[:, 0]], gloss=.5)
+        k.put(blob((.72, 1.25, .72), .22, 5, 14, 9), 'lit', (0, 5.2, 0), color='#ffb030'); k.put(blob((.42, .85, .42), .2, 9, 12, 8), 'lit', (0, 5.3, 0), color='#fff0a0')
+    for i, a in enumerate(np.radians(np.arange(0, 360, 45))):
+        x, z = 4.6 + 1.9 * np.cos(a), -54.2 + 1.7 * np.sin(a)
+        if dc((x, z))[0] > .6:
+            with pl(k, x, z, 0, .40, .2): flagpole(k, 3.8, NAT_[i][0], NAT_[i][1], i, NAT_[i][2], 1.3)
+    for x, z in ((2.9, -51.6), (3.6, -52.4), (1.9, -50.6)):
+        with pl(k, x, z, 0, .44, .2): torch(k, 1.9, True)
+    with pl(k, 6.3, -51.0, -30, .46, .8): tent(k, '#c8242e', '#fff6e4')
+    with pl(k, -4.6, -55.2, 20, .34, 1.2): stand(k, 6.0, 3, 61, '#2f6fe0', '#fff4d8', ('#ffc928', '#fffaf0'), .9)
+    for i, (x, z, a) in enumerate(((2.6, -52.5, 40), (3.2, -53.4, 70), (2.1, -51.2, 30), (.6, -50.6, -60))): who(k, x, z, a, 4710 + i * 7, item='flag' if i < 2 else '')
+    boat(k, -5.9, -51.2, 14, '#ffc928', ('#ffffff', '#c8242e'))
+def g8(k):
+    """메달 마당"""
+    cross_(k, -55.1, X.ropearch, .30)
+    with pl(k, -3.75, -61.0, 0, .52, 1.0): disc(k, 2.4, '#2f6fe0', '#fff4d8'); disc(k, 2.05, '#fff4d8', '#ffc928')
+    with pl(k, -3.75, -61.7, 0, .46, 1.0): podium(k, 1.15); [animal(k, 4810 + i * 11, (x, h, 0), 0, 1.0, 'stand', near=False, mini=True, item='cup' if i == 0 else 'flag') for i, (x, h) in enumerate(((0, 1.05), (-1.15, .72), (1.15, .50)))]
+    with pl(k, -3.75, -63.4, 0, .34, 1.4): stand(k, 8.0, 3, 81, '#c8242e', '#fff4d8', ('#ffc928', '#fffaf0'), .9)
+    for x in (-6.4, -1.2):
+        with pl(k, x, -62.4, (x + 3.75) * -8, .34, .5): floodlight(k, 8.4, 0)
+    with pl(k, -6.2, -59.3, 0, .9, .6): trophy(k, 1.)
+    for i, (x, z) in enumerate(((-1.4, -59.0), (-6.0, -61.0))):
+        with pl(k, x, z, 0, .46, .3): balloons(k, 7, seed=i + 40)
+    for i, (x, z, a) in enumerate(((-3.0, -59.6, 180), (-4.4, -59.5, 170), (-2.0, -60.2, 200), (.2, -58.5, 40), (3.7, -60.4, -60))): who(k, x, z, a, 4800 + i * 7, item='camera' if i < 2 else '')
+    boat(k, 6.5, -60.0, -14, '#2f6fe0', ('#ffc928', '#ffffff'))
+def g9(k):
+    """잔치 광장: 등불 줄과 대포"""
+    cross_(k, -63.0, lambda k: X.lanterngate(k, .80, ('#c8242e', '#8f1a22')), .36)
+    for i, (x, z, ry, c) in enumerate(((2.4, -69.9, 6, '#c8242e'), (4.5, -70.6, -6, '#2f6fe0'), (6.4, -69.2, -28, '#52c648'))):
+        with pl(k, x, z, ry, .50, .9): tent(k, c, '#fff6e4', 2.8, 2.3)
+    with pl(k, 5.3, -66.9, 0, .46, 1.0): disc(k, 1.7, '#ffc928', '#fff4d8', 4); fountain(k, 1.2)
+    for i, (x, z, c) in enumerate(((2.3, -66.4, '#ff7cb0'), (1.0, -70.2, '#ffc928'), (6.9, -67.4, '#4cc3f5'))):
+        with pl(k, x, z, 40 * i - 30, .50, .5): cannon(k, c)
+    L = [((1.15, -66.6), (3.1, -67.3)), ((3.1, -67.3), (5.0, -68.6)), ((1.3, -69.0), (3.3, -69.0)), ((3.3, -69.0), (5.4, -69.4))]
+    for a, b in L: A, B_ = [np.array([q[0], float(H(q)[0]) + 1.55, q[1]]) for q in (a, b)]; lanternrow(k, A, B_, .22, 6, LAN, .12, 2)
+    for q in {q for ab in L for q in ab}:
+        with pl(k, *q, 0, 1.): k.put(cyl(.035, .03, 1.6, 7), 'any', color='#c8242e'); shiny(k, .06, 'gold', (0, 1.62, 0), seg=8)
+    for i, (x, z, a) in enumerate(((2.7, -68.2, 20), (3.8, -68.0, -40), (1.6, -67.9, 90), (4.6, -68.9, 160), (.2, -66.4, 30))): who(k, x, z, a, 4900 + i * 7, item='flag' if i % 2 else '')
+    boat(k, -6.0, -67.4, 16, '#c8242e', ('#ffc928', '#fff0d0'))
 def build(only=None):
     if J5:
         k = Kit(); ground2(k); canal(k); lanes(k); kit.FINE[0] = .72
@@ -746,7 +885,7 @@ def build(only=None):
         kit.SOFT[0] = .55; extras5(k); plant(k); kit.FINE[0], kit.SOFT[0] = 1., 0.; k.lamps = [[*l[:6], l[6] * .5, l[7]] for l in k.lamps]; return k
     if J4:
         k = Kit(); ground2(k); canal(k); lanes(k); kit.FINE[0] = .72
-        for i, f in enumerate([f1, f2, f3, f4, f5, j6, v7, f8, f9, f10, v11]): (only is None or i + 1 in only) and f(k)
+        for i, f in enumerate([f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, v11]): (only is None or i + 1 in only) and f(k)
         kit.SOFT[0] = .55; extras4(k); plant(k); kit.FINE[0], kit.SOFT[0] = 1., 0.; k.lamps = [[*l[:6], l[6] * .5, l[7]] for l in k.lamps]; return k
     if J3:
         k = Kit(); ground2(k); canal(k); lanes(k); kit.FINE[0] = .72
@@ -757,7 +896,7 @@ def build(only=None):
         for i, f in enumerate([j1, j2, j3, j4, j5, j6, v7, j8, j9, j10, v11]): (only is None or i + 1 in only) and f(k)
         kit.SOFT[0] = .55; extras2(k); plant(k); kit.FINE[0], kit.SOFT[0] = 1., 0.; k.lamps = [[*l[:6], l[6] * .5, l[7]] for l in k.lamps]; return k
     k = Kit(); ground2(k); canal(k); lanes(k); kit.FINE[0] = .72
-    for i, f in enumerate([v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11]): (only is None or i + 1 in only) and f(k)
+    for i, f in enumerate([v1, g2, g3, g4, g5, g6, g7, g8, g9, v10, v11] if J6 else [v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11]): (only is None or i + 1 in only) and f(k)
     kit.SOFT[0] = .55; extras(k); J6 and extras6(k); plant(k); kit.FINE[0], kit.SOFT[0] = 1., 0.; k.lamps = [[*l[:6], l[6] * .5, l[7]] for l in k.lamps]; return k
 # ── 굽고 담기 ──
 SUN_ = (-.42, .80, .30); MX, MZ, PX, PAD, NP = 12.5, 8., 28, 4, 7                                      # 바닥 빛 그림이 덮는 x(±), 시작 z, 1 에 몇 점, 이음매 여유, 토막 수
