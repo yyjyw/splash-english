@@ -18,7 +18,7 @@ attribute float sway;
 uniform mat4 uHead; uniform vec2 uHs; varying vec3 vF;
 #endif
 #ifdef SHELL
-attribute vec4 color; attribute float aH; uniform float uLen, uWet; varying vec2 vH;   // 털: 살갗 위로 겹겹이 띄운 얇은 껍질. color = 눕는 방향(rgb) 과 길이(a)
+attribute vec4 color; attribute float aH; uniform float uLen, uWet; varying vec2 vH; varying vec3 vT;   // 털: 살갗 위로 겹겹이 띄운 얇은 껍질. color = 눕는 방향(rgb) 과 길이(a)
 #endif
 void main(){
   #ifdef FACE
@@ -32,7 +32,11 @@ void main(){
   #include <morphtarget_vertex>
   transformed += objectNormal * uPuff;
   #ifdef SHELL
-  vH = vec2(aH, color.a * 1.6); transformed += (normal * aH + (color.rgb * 2. - 1.) * aH * aH * (.60 + .5 * uWet) - vec3(0., .12, 0.) * aH * aH) * vH.y * uLen * (1. - .45 * uWet);
+  vH = vec2(aH, color.a * 1.6); transformed += (normal * aH * (1. - .30 * uWet) + (color.rgb * 2. - 1.) * aH * aH * (.60 + 1.3 * uWet) - vec3(0., .12, 0.) * aH * aH) * vH.y * uLen * (1. - .45 * uWet);
+  vec3 tl = normal * (1. - .30 * uWet) + ((color.rgb * 2. - 1.) * (.60 + 1.3 * uWet) - vec3(0., .12, 0.)) * 2. * aH;   // 털 가닥이 뻗는 방향(결 따라 반짝이는 빛에 쓴다)
+  #ifdef USE_SKINNING
+  tl = (skinMatrix * vec4(tl, 0.)).xyz;
+  #endif
   #endif
   #include <skinning_vertex>
   mat4 M = modelMatrix;
@@ -40,6 +44,9 @@ void main(){
   M = M * instanceMatrix;
   #endif
   vec4 w = M * vec4(transformed, 1.); vN = normalize(mat3(M) * objectNormal); vP = w.xyz; vec4 mv = viewMatrix * w; vMv = mv.xyz; gl_Position = projectionMatrix * bend(mv);
+  #ifdef SHELL
+  vT = mat3(M) * tl;
+  #endif
   #ifdef FRONT
   gl_Position.z = (uFront + (gl_Position.z / gl_Position.w - .9826) * 2.) * gl_Position.w;
   #endif
@@ -62,8 +69,27 @@ varying vec3 vP, vN, vMv, vC; varying vec2 vU; uniform vec3 uColor, uFlash; unif
 #ifdef LM
 varying vec2 vU1; uniform sampler2D uLM;
 #endif
+#if defined(SHELL) || defined(WETS)
+uniform float uWet;   // 젖은 정도(0 마름 … 1 헤엄치는 중). 한 캐릭터의 털·모자·고무가 같은 값을 함께 쓴다
+vec3 soak(vec3 c, float k){ return max(mix(vec3(dot(c, vec3(.30, .59, .11))), c, 1. + .40 * k), 0.) * (1. - .30 * k); }   // 젖으면 짙고 진해진다
+#endif
 #ifdef SHELL
-varying vec2 vH; uniform sampler2D uHair; uniform float uStrand, uWet;
+varying vec2 vH; varying vec3 vT; uniform sampler2D uHair; uniform float uStrand;
+// 털의 빛: 가닥 결을 따라 띠처럼 흐르는 윤기 두 겹(흰 것과 털빛 것), 뿌리 쪽 그늘, 역광에서 털빛으로 비치는 가장자리
+vec3 furLit(vec3 alb, vec4 hx, vec3 N, vec3 V, vec3 P, float h){
+  float nl = dot(N, uSun), sh = shadow(P + N * .02 + uSun * .22), wet = uWet; vec3 w = vec3(.46, .26, .20) * uSss + .06, dif = clamp((nl + w) / (1. + w), 0., 1.); dif = dif * dif * (3. - 2. * dif) * .35 + dif * .65; dif *= mix(vec3(sh), vec3(1.), vec3(.34, .22, .17) * uSss);
+  float up = N.y * .5 + .5; vec3 amb = mix(uAmbDn, uAmbUp, up * up * (3. - 2. * up)); if (P.y < .15) dif *= 1. + smoothstep(.03, -.10, P.y) * uCausAmt * (caustic(P) - .42);
+  float lite = clamp(nl, 0., 1.), deep = mix(mix(.62, .90, lite), 1., h);   // 빛이 비스듬할수록 뿌리는 이웃 털에 가려 어둡다
+  vec3 c = alb * (uSunCol * dif * deep + amb * mix(.66, 1., h));
+  vec3 T = normalize(vT), H = normalize(V + uSun); float s1 = dot(normalize(T + N * (.10 + .30 * hx.g)), H), s2 = dot(normalize(T - N * (.28 - .20 * hx.a)), H); s1 = sqrt(max(0., 1. - s1 * s1)); s2 = sqrt(max(0., 1. - s2 * s2));
+  float gate = sh * smoothstep(-.25, .30, nl) * h * (.35 + .65 * h), sat = max(alb.r, max(alb.g, alb.b)) + .02; vec3 tint = alb / sat;
+  c += uSunCol * tint * pow(s2, mix(9., 20., wet)) * mix(.28, .30, wet) * gate * (.55 + .9 * hx.r);
+  c += uSunCol * (.35 + .65 * tint) * pow(s1, mix(40., 150., wet)) * (mix(.12, .50, wet) + wet * 1.7 * smoothstep(.72, .96, hx.g)) * gate;
+  float nv = max(dot(N, V), 0.), fr = pow(1. - nv, 3.), bk = clamp(.5 - .5 * dot(V, uSun), 0., 1.), tips = (.30 + .70 * h) * (1. - .55 * wet);
+  c += ((uAmbUp * 1.15 + uSunCol * .20 * clamp(nl + .55, 0., 1.)) * (.25 + .75 * up) * (alb * .85 + .12) + uSunCol * (tint * .55 + alb * .6) * bk * bk * mix(.35, 1., sh) * 1.5) * fr * uRim * tips;
+  if (wet > .01) { vec3 R = reflect(-V, N); float F = mix(.04, 1., pow(1. - nv, 5.)), k = wet * (.35 + .65 * hx.r) * (.4 + .6 * h); c += skyCol(R, .30) * F * k * .55 + uSunCol * pow(max(dot(N, H), 0.), 70.) * k * .9 * sh * step(0., nl); }   // 젖은 털을 덮은 물막
+  return c + alb * uEmit;
+}
 #endif
 #ifdef FACE
 // 입: 얼굴 앞에서 본 자리(vF)에 그린다. uLip = 높이·반너비·입꼬리·굵기, uMouth = 벌린 정도·처진 정도·동그란 정도(놀람)
@@ -105,11 +131,17 @@ void main(){
   brow(alb);
   #endif
   #ifdef SHELL
-  if (vH.y < .03) discard; float hs = texture2D(uHair, vU * uStrand).r, ht = .10 + .84 * vH.x; a = smoothstep(ht - .10, ht + .12, hs) * smoothstep(.03, .12, vH.y); if (a < .03) discard; alb *= mix(mix(.70, .55, uWet), 1.16, vH.x);
+  // uHair: r = 가닥 높이, g = 가닥마다 다른 값, b = 뭉치 가운데에서 떨어진 정도, a = 뭉치마다 다른 값. 젖으면 뭉치 가운데로 모여 뾰족한 가시가 된다
+  if (vH.y < .03) discard; vec4 hx = texture2D(uHair, vU * uStrand); float hs = hx.r * mix(1., clamp(1.45 - hx.b * 2.0, .58, 1.2) * (.80 + .40 * hx.a), uWet), ht = .10 + .84 * vH.x; a = smoothstep(ht - .10, ht + .12, hs) * smoothstep(.03, .12, vH.y) * (1. - .30 * vH.x * vH.x * vH.x); if (a < .03) discard;
+  alb = soak(alb * (.93 + .14 * hx.g) * (.95 + .10 * hx.a), uWet) * mix(mix(.80, .88, uWet), 1.12, vH.x * (.80 + .20 * smoothstep(ht - .1, ht + .5, hs)));
   #endif
   vec3 N = normalize(vN); if (!gl_FrontFacing) N = -N; vec3 V = normalize(cameraPosition - vP);
   #ifdef MATCAPLESS
   vec3 c = alb;
+  #elif defined(SHELL)
+  vec3 c = furLit(alb, hx, N, V, vP, vH.x);
+  #elif defined(WETS)
+  float dry = min(uGloss * 2., 1.); vec3 c = lit(Look(soak(alb, uWet * (1. - dry)), uGloss + uWet * mix(.30, .14, dry), uRough * (1. - .35 * uWet), uSss, uRim, uEmit), N, V, vP, 1.);   // 젖은 살갗·수영복은 짙어지고, 모자·고무·코는 물기로 더 반들거린다
   #else
   vec3 c = lit(Look(alb, uGloss, uRough, uSss, uRim, uEmit), N, V, vP, 1.);
   #endif
@@ -117,9 +149,9 @@ void main(){
 }`;
 // 털 가닥의 높이 그림: 고운 털과 큰 뭉치를 섞는다(되풀이되는 256 칸, 실행할 때 한 번 만든다)
 let hair = null; function hairTex() {
-  if (hair) return hair; const n = 256, D = new Uint8Array(n * n), rnd = (() => { let s = 77; return () => (s = (s * 16807) % 2147483647) / 2147483647; })(), grid = (g, j) => { const P = new Float32Array(g * g * 3); for (let i = 0; i < g * g; i++) { P[i * 3] = .5 + (rnd() - .5) * j; P[i * 3 + 1] = .5 + (rnd() - .5) * j; P[i * 3 + 2] = rnd(); } return (x, y) => { const gx = x * g, gy = y * g, ix = Math.floor(gx), iy = Math.floor(gy); let b = 9, h = 0; for (let v = -1; v < 2; v++) for (let u = -1; u < 2; u++) { const k = (((iy + v + g) % g) * g + (ix + u + g) % g) * 3, dx = ix + u + P[k] - gx, dy = iy + v + P[k + 1] - gy, d = dx * dx + dy * dy; if (d < b) { b = d; h = P[k + 2]; } } return [Math.sqrt(b), h]; }; }, fine = grid(46, .9), clump = grid(11, .8);
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const [d, h] = fine((x + .5) / n, (y + .5) / n), [e, k] = clump((x + .5) / n, (y + .5) / n); D[y * n + x] = 255 * Math.max(0, Math.min(1, (1.08 - d * 1.15) * (.52 + .48 * h) * (1.12 - e * .55) * (.86 + .2 * k))); }
-  hair = new T.DataTexture(D, n, n, T.RedFormat, T.UnsignedByteType); hair.wrapS = hair.wrapT = T.RepeatWrapping; hair.magFilter = T.LinearFilter; hair.minFilter = T.LinearMipmapLinearFilter; hair.generateMipmaps = true; hair.anisotropy = 4; hair.needsUpdate = true; return hair;
+  if (hair) return hair; const n = 256, D = new Uint8Array(n * n * 4), rnd = (() => { let s = 77; return () => (s = (s * 16807) % 2147483647) / 2147483647; })(), grid = (g, j) => { const P = new Float32Array(g * g * 3); for (let i = 0; i < g * g; i++) { P[i * 3] = .5 + (rnd() - .5) * j; P[i * 3 + 1] = .5 + (rnd() - .5) * j; P[i * 3 + 2] = rnd(); } return (x, y) => { const gx = x * g, gy = y * g, ix = Math.floor(gx), iy = Math.floor(gy); let b = 9, h = 0; for (let v = -1; v < 2; v++) for (let u = -1; u < 2; u++) { const k = (((iy + v + g) % g) * g + (ix + u + g) % g) * 3, dx = ix + u + P[k] - gx, dy = iy + v + P[k + 1] - gy, d = dx * dx + dy * dy; if (d < b) { b = d; h = P[k + 2]; } } return [Math.sqrt(b), h]; }; }, fine = grid(48, .9), under = grid(84, .9), clump = grid(15, .8);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let [d, h] = fine((x + .5) / n, (y + .5) / n); const [d2, h2] = under((x + .5) / n, (y + .5) / n), [e, k] = clump((x + .5) / n, (y + .5) / n); const i = (y * n + x) * 4; const s1 = (1.10 - 1.32 * Math.pow(d, .9)) * (.52 + .48 * h), s2 = (1.08 - 1.2 * d2) * (.46 + .26 * h2); if (s2 > s1) h = h2; D[i] = 255 * Math.max(0, Math.min(1, Math.max(s1, s2) * (1.12 - e * .55) * (.86 + .2 * k))); D[i + 1] = 255 * h; D[i + 2] = 255 * Math.min(1, e); D[i + 3] = 255 * k; }
+  hair = new T.DataTexture(D, n, n, T.RGBAFormat, T.UnsignedByteType); hair.wrapS = hair.wrapT = T.RepeatWrapping; hair.magFilter = T.LinearFilter; hair.minFilter = T.LinearMipmapLinearFilter; hair.generateMipmaps = true; hair.anisotropy = 4; hair.needsUpdate = true; return hair;
 }
 // 털옷: 몸 그물 하나를 여러 겹 껍질로 그린다. FUR.n 이 겹 수(화질에 따라), 멀면 겹을 줄인다
 export const FUR = { n: 8, len: .034, tile: .5 }; const SG = new WeakMap(), HMAX = 12;
@@ -131,15 +163,16 @@ function shellGeo(g) {
 }
 const wp = new T.Vector3();
 export function shells(body, base) {
-  const g = shellGeo(body.geometry), m = toy({ map: base.uniforms.map.value, sss: .75, rim: 1.25, flash: base.uniforms.uFlash }); m.defines.SHELL = 1; if (base.defines.FACE) { m.defines.FACE = 1; for (const k of ['uHead', 'uHs', 'uLip', 'uMouth', 'uLipC', 'uBrowP', 'uBrow', 'uBrowC']) m.uniforms[k] = base.uniforms[k]; } Object.assign(m.uniforms, { uLen: { value: FUR.len }, uWet: { value: 0 }, uHair: { value: hairTex() }, uStrand: { value: 1 } }); m.transparent = true; m.depthWrite = true; const s = new T.SkinnedMesh(g, m); s.bind(body.skeleton, body.bindMatrix); s.position.copy(body.position); s.quaternion.copy(body.quaternion); s.scale.copy(body.scale); s.frustumCulled = false; s.renderOrder = 2; s.name = 'fur'; body.parent.add(s);
+  const g = shellGeo(body.geometry), m = toy({ map: base.uniforms.map.value, sss: .75, rim: 1.25, flash: base.uniforms.uFlash }); m.defines.SHELL = 1; if (base.defines.FACE) { m.defines.FACE = 1; for (const k of ['uHead', 'uHs', 'uLip', 'uMouth', 'uLipC', 'uBrowP', 'uBrow', 'uBrowC']) m.uniforms[k] = base.uniforms[k]; } Object.assign(m.uniforms, { uLen: { value: FUR.len }, uHair: { value: hairTex() }, uStrand: { value: 1 } }); m.transparent = true; m.depthWrite = true; const s = new T.SkinnedMesh(g, m); s.bind(body.skeleton, body.bindMatrix); s.position.copy(body.position); s.quaternion.copy(body.quaternion); s.scale.copy(body.scale); s.frustumCulled = false; s.renderOrder = 2; s.name = 'fur'; body.parent.add(s);
   // 모형을 줄여 저장할 때 자리 값의 자(scale)가 바뀌므로, 뼈대의 자로 되돌려 털 길이와 굵기를 맞춘다
   const q = body.skeleton.boneInverses[0].getMaxScaleOnAxis() || 1; m.uniforms.uLen.value = FUR.len / q; m.uniforms.uStrand.value = g.userData.k * q / FUR.tile;
   s.onBeforeRender = (r, sc, cam) => { const d = s.getWorldPosition(wp).distanceTo(cam.position) * cam.fov / 60, n = Math.max(3, Math.round(FUR.n * Math.min(1, 7 / d))), h = g.attributes.aH; g.instanceCount = n; if (g.userData.h !== n) { g.userData.h = n; for (let i = 0; i < n; i++) h.array[i] = (i + 1) / n; h.needsUpdate = true; } }; return s;
 }
+const WET = new WeakMap();   // 깜빡임 값(flash)을 함께 쓰는 재질끼리(= 한 캐릭터) 젖은 정도도 함께 쓴다
 export const col = h => { const c = new T.Color(h); return new T.Vector3(c.r, c.g, c.b); };
 export function toy(o = {}) {
-  const u = { ...share(...LIT), uColor: { value: o.color ? col(o.color) : new T.Vector3(1, 1, 1) }, uFlash: o.flash || { value: new T.Vector3() }, uGloss: { value: o.gloss ?? 0 }, uRough: { value: o.rough ?? .5 }, uSss: { value: o.sss ?? .4 }, uRim: { value: o.rim ?? .6 }, uEmit: { value: o.emit ?? 0 }, uAlpha: { value: o.alpha ?? 1 }, uPuff: { value: o.puff ?? 0 }, uClip: { value: 0 }, map: { value: o.map || null }, uTone: { value: new T.Vector4(0, 0, 0, 0) }, ...(o.face ? { uHead: { value: new T.Matrix4() }, uHs: { value: new T.Vector2(o.face.hs, o.face.lift || 0) }, uLip: { value: new T.Vector4(...o.face.lip) }, uMouth: { value: new T.Vector3() }, uLipC: { value: col(o.face.color) }, uBrowP: { value: new T.Vector4(...o.face.brow) }, uBrow: { value: new T.Vector3(0, 0, .010) }, uBrowC: { value: col(o.face.browc) } } : {}) };
-  const m = new T.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: u, vertexColors: !!o.vc, transparent: (o.alpha ?? 1) < 1, side: o.side || T.FrontSide, defines: { TOY: 1, ...(o.map ? { MAP: 1 } : {}), ...(o.vc ? { VC: 1 } : {}), ...(o.front ? { FRONT: 1 } : {}), ...(o.face ? { FACE: 1 } : {}), ...(o.face?.beak ? { BEAK: 1 } : {}) }, depthWrite: (o.alpha ?? 1) >= 1 }); m.toneMapped = false; return m;
+  const u = { ...share(...LIT), uColor: { value: o.color ? col(o.color) : new T.Vector3(1, 1, 1) }, uFlash: o.flash || { value: new T.Vector3() }, uGloss: { value: o.gloss ?? 0 }, uRough: { value: o.rough ?? .5 }, uSss: { value: o.sss ?? .4 }, uRim: { value: o.rim ?? .6 }, uEmit: { value: o.emit ?? 0 }, uAlpha: { value: o.alpha ?? 1 }, uPuff: { value: o.puff ?? 0 }, uClip: { value: 0 }, map: { value: o.map || null }, uTone: { value: new T.Vector4(0, 0, 0, 0) }, ...(o.flash ? { uWet: WET.get(o.flash) || (WET.set(o.flash, { value: 0 }), WET.get(o.flash)) } : {}), ...(o.face ? { uHead: { value: new T.Matrix4() }, uHs: { value: new T.Vector2(o.face.hs, o.face.lift || 0) }, uLip: { value: new T.Vector4(...o.face.lip) }, uMouth: { value: new T.Vector3() }, uLipC: { value: col(o.face.color) }, uBrowP: { value: new T.Vector4(...o.face.brow) }, uBrow: { value: new T.Vector3(0, 0, .010) }, uBrowC: { value: col(o.face.browc) } } : {}) };
+  const m = new T.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: u, vertexColors: !!o.vc, transparent: (o.alpha ?? 1) < 1, side: o.side || T.FrontSide, defines: { TOY: 1, ...(o.map ? { MAP: 1 } : {}), ...(o.vc ? { VC: 1 } : {}), ...(o.front ? { FRONT: 1 } : {}), ...(o.flash ? { WETS: 1 } : {}), ...(o.face ? { FACE: 1 } : {}), ...(o.face?.beak ? { BEAK: 1 } : {}) }, depthWrite: (o.alpha ?? 1) >= 1 }); m.toneMapped = false; return m;
 }
 // 눈: 흰자·눈동자·반짝임·눈꺼풀을 셰이더로 그려서 아무리 가까이 봐도 또렷하다. look 으로 시선을, lid(위·아래·기울기)로 눈꺼풀을 움직인다
 export function eye(iris, look, lid, fur) {
