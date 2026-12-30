@@ -2,7 +2,7 @@
 import * as T from 'three';
 import { U, share, LIT } from './engine.js';
 import { BEND, LIGHT } from './glsl.js';
-const N = 16, SX = 16, SZ = 32, W = 256, H = 512;
+const N = 24, SX = 16, SZ = 32, W = 256, H = 512;
 export const SWELL = /* glsl */`
 uniform float uSwell; vec3 swell(vec2 p, float t){ float a = p.x * .55 + p.y * .85 + t * 1.5, b = -p.x * .95 + p.y * .42 + t * 1.15, c = p.y * 1.7 - t * 2.3 + p.x * .3; return vec3(sin(a) * .5 + sin(b) * .35 + sin(c) * .15, vec2(.55, .85) * cos(a) * .5 + vec2(-.95, .42) * cos(b) * .35 + vec2(.3, 1.7) * cos(c) * .15) * uSwell; }`;
 export class Water {
@@ -31,7 +31,7 @@ export class Water {
         vec2 uv = gl_FragCoord.xy / uRes; float wz = -vMv.z, sz = zAt(uv); if (sz < wz - .004) discard;
         vec3 V = normalize(cameraPosition - vP); float dist = length(cameraPosition - vP), far = 1. / (1. + dist * .055); vec2 P = vP.xz; bool under = !gl_FrontFacing; if (under && cameraPosition.y > .1) discard;
         vec2 s = wn(P / 7.3, uTime * .25) * .13 + wn(vec2(P.x * .8 - P.y * .6, P.x * .6 + P.y * .8) / 2.6 + .3, uTime * .25 + .41) * .12; s *= mix(.35, 1., far);
-        float in01 = smoothstep(.49, .44, abs(vR.x - .5)) * smoothstep(.49, .44, abs(vR.y - .5)), foam = 0.; if (in01 > 0.) { vec2 e = vec2(${1 / W}, ${1 / H}); vec4 c = texture2D(uRip, vR); s += in01 * 1.9 * vec2(texture2D(uRip, vR + vec2(e.x, 0.)).r - texture2D(uRip, vR - vec2(e.x, 0.)).r, texture2D(uRip, vR + vec2(0., e.y)).r - texture2D(uRip, vR - vec2(0., e.y)).r); foam = c.b * in01; }
+        float in01 = smoothstep(.49, .44, abs(vR.x - .5)) * smoothstep(.49, .44, abs(vR.y - .5)), foam = 0.; if (in01 > 0.) { vec2 e = vec2(${1 / W}, ${1 / H}); vec4 nz = texture2D(uFoam, P * .33 + uTime * .012); vec4 c = texture2D(uRip, vR); s += in01 * 1.9 * vec2(texture2D(uRip, vR + vec2(e.x, 0.)).r - texture2D(uRip, vR - vec2(e.x, 0.)).r, texture2D(uRip, vR + vec2(0., e.y)).r - texture2D(uRip, vR - vec2(0., e.y)).r); foam = texture2D(uRip, vR + (nz.gb - .5) * vec2(.050, .025)).b * in01; }   // 거품 가장자리를 물결 무늬로 흐트러뜨린다
         s += swell(P, uTime).yz * .6; vec3 N = normalize(vec3(-s.x, 1., -s.y)); float lc = texture2D(uFoam, P * .105 + s * .10 + uTime * vec2(.008, .012)).r;
         if (under) { vec3 D = -V; float up = clamp(D.y, 0., 1.); vec3 c = mix(uDeep * 1.3, vec3(.55, 1.05, 1.15) * 1.25, smoothstep(.42, .80, up + (s.x + s.y) * .7)); c += vec3(.5, .75, .75) * smoothstep(.55, .95, lc) * smoothstep(.1, .6, up); c += uSunCol * .8 * pow(max(dot(normalize(D + vec3(s.x, 0., s.y) * .5), uSun), 0.), 40.); gl_FragColor = vec4(fog(c, dist * 1.6, V), 1.); return; }
         float th0 = max(sz - wz, 0.); vec2 off = s * vec2(1., .7) * min(th0 * .5, 1.) * .085 / (1. + wz * .10); vec2 u2 = clamp(uv + off, .001, .999); float z2 = zAt(u2); if (z2 < wz) { u2 = uv; z2 = sz; } vec3 back = texture2D(uScene, u2).rgb; float th = max(z2 - wz, 0.) * dist / wz, dep = max(sz - wz, 0.) * dist / wz * V.y;
@@ -43,9 +43,12 @@ export class Water {
         bool path = uPathCol.r + uPathCol.b > .01; if (!path) { vec3 Hh = normalize(V + uSun); float gl = pow(max(dot(normalize(vec3(-s.x * 1.7, 1., -s.y * 1.7)), Hh), 0.), 260.); c += uSunCol * gl * 2.6; }   // 반짝임
         if (path) { vec3 Hp = normalize(V + uPath); vec2 g = s * 1.1 + wn(P / 1.35 + .7, uTime * .5) * .13; float pg = 1.5 * pow(max(dot(normalize(vec3(-g.x, 1., -g.y)), Hp), 0.), 760.) + .26 * pow(max(dot(normalize(vec3(-s.x * .6, 1., -s.y * .6)), Hp), 0.), 70.); c += uPathCol * pg * smoothstep(4.5, 13., dist); }   // 해·달이 물 위에 놓는 빛의 길
         float fa = texture2D(uFoam, P * .44 + s * .06).b, fb = texture2D(uFoam, P.yx * 1.25 - s * .08 + .37).b, fp = fa * .70 + fb * .30, ed = dep + (texture2D(uFoam, P * .4 + uTime * .03).g - .5) * uEdge * .8, edge = smoothstep(uEdge, .0, ed) * mix(.80, 1.24, smoothstep(uEdge * .52, uEdge * .20, ed)); if (uSurf > .5) { float q = dep + (texture2D(uFoam, P * .21 + uTime * .01).g - .5) * .16; for (int i = 0; i < 2; i++) { float k = fract(uTime * .11 + float(i) * .5), r = mix(.66, .05, k); edge = max(edge, smoothstep(.075, .0, abs(q - r)) * smoothstep(.0, .25, k) * smoothstep(1., .72, k) * .86); } }   // 바닷가로 밀려오는 잔물결
-        float f = clamp(foam + edge, 0., 1.35), m = smoothstep(1.02 - f, 1.20 - f * .92, fp) * smoothstep(.02, .16, f);
-        if (f > .02) { vec2 o = uSun.xz * .07; float fs = texture2D(uFoam, (P + o) * .44 + s * .06).b * .70 + texture2D(uFoam, (P + o).yx * 1.25 - s * .08 + .37).b * .30; c *= 1. - .30 * smoothstep(1.02 - f, 1.24 - f * .92, fs) * smoothstep(.02, .3, f) * (1. - m); }   // 거품이 물에 드리우는 그늘
-        c = mix(c, vec3(.95, 1., 1.02) * (uSunCol * .70 + uAmbUp * .64) * (.80 + .24 * smoothstep(1. - f, 1.5 - f, fp)), clamp(m, 0., 1.) * mix(.55, .95, smoothstep(.1, .6, f))); gl_FragColor = vec4(fog(c, dist, V), 1.);
+        // 거품: 공기가 섞인 우윳빛 물 → 크고 작은 기포 그물 → 도톰한 흰 거품. 해 쪽과 그늘 쪽의 밝기가 달라 두께가 느껴진다
+        float f = clamp(foam + edge * .72, 0., 1.35);
+        if (f > .02) { float fc = texture2D(uFoam, P * 2.9 + s * .10).b, air = 1. - exp(-foam * 1.5), g = fp * .74 + fc * .26, lo = max(.98 - f * .92, .30), m = smoothstep(lo, lo + .26, g) * smoothstep(.02, .20, f); vec2 o = uSun.xz * .055; float gs = (texture2D(uFoam, (P + o) * .44 + s * .06).b * .70 + texture2D(uFoam, (P + o).yx * 1.25 - s * .08 + .37).b * .30) * .74 + fc * .26;
+          c = mix(c, (uScat * .55 + vec3(.34, .52, .54)) * lt, air * .62); c *= 1. - .26 * smoothstep(lo, lo + .22, gs) * smoothstep(.02, .3, f) * (1. - m);
+          vec3 w = vec3(.93, .99, 1.02) * (uSunCol * .66 + uAmbUp * .62) * clamp(.80 + (g - gs) * 1.5 + (fc - .5) * .20 + (g - lo) * .28, .62, 1.12); c = mix(c, w, m * mix(.50, .92, smoothstep(.1, .8, f))); }
+        gl_FragColor = vec4(fog(c, dist, V), 1.);
       }` });
     this.mesh = new T.Mesh(G, mat); this.mesh.frustumCulled = false; this.mesh.renderOrder = 0; eng.over.add(this.mesh); eng.pre.push((dt, r) => this.step(dt, r));
   }

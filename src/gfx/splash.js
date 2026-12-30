@@ -2,16 +2,16 @@
 import * as T from 'three';
 import { share, LIT } from './engine.js';
 import { BEND, LIGHT } from './glsl.js';
-const MAX = 900, R = Math.random, TWO = Math.PI * 2;
-// 종류: 0 물방울 1 물안개 2 반짝이 3 색종이 4 공기 방울 5 물기둥 6 물거품 튐 7 빛 고리 8 부딪힘 별 9 빛무리 10 빠르기 줄
+const MAX = 1300, R = Math.random, TWO = Math.PI * 2;
+// 종류: 0 물방울 1 물안개 2 반짝이 3 색종이 4 공기 방울 5 물기둥 6 물거품 튐 7 빛 고리 8 부딪힘 별 9 빛무리 10 빠르기 줄 11 화면(렌즈)에 맺힌 물방울
 const VERT = /* glsl */`
-${BEND} attribute vec3 iP, iC, iV; attribute vec4 iA; attribute float iT; uniform vec3 uSun; varying vec2 q; varying vec3 vC, vL; varying float vK, vA, vZ, vT, vF;
+${BEND} attribute vec3 iP, iC, iV; attribute vec4 iA; attribute float iT; uniform vec2 uRes; uniform vec3 uSun; varying vec2 q; varying vec3 vC, vL; varying float vK, vA, vZ, vT, vF;
 void main(){ vec4 mv = viewMatrix * vec4(iP, 1.); float s = iA.x, c = cos(iA.y), d = sin(iA.y); q = position.xy; vK = iA.z; vC = iC; vA = iA.w; vT = iT; vF = 1.; vL = mat3(viewMatrix) * uSun; vec2 p = q;
   if (vK < .5 || vK > 9.5) { vec3 ax = mat3(viewMatrix) * iV * (vK > 9.5 ? 1. : .016); float L = length(ax); vec3 u = L > 1e-4 ? ax / L : vec3(0., 1., 0.), w = normalize(cross(u, mv.xyz) + vec3(1e-5, 0., 0.)); mv.xyz += w * q.x * s * (vK > 9.5 ? 1. : 1. / sqrt(1. + L / s * .5)) + u * q.y * (s + L); }      // 날아가는 쪽으로 길어진다
   else if (vK > 4.5 && vK < 6.5) { vF = fract(iA.y * 7.) > .5 ? -1. : 1.; p.y += 1. - 2. * (vK < 5.5 ? .14 : .16); if (vK > 5.5) p *= mix(vec2(1.), vec2(1.32, .34), smoothstep(.18, 1., vT)); mv.xy += p * s; }                                                                                                                                   // 물 위에 서 있는 물보라
   else { if (vK > 2.5 && vK < 3.5) p.x *= .55 + .45 * sin(iA.y * 2.3); mv.xy += mat2(c, d, -d, c) * p * s; }
-  vZ = -mv.z; gl_Position = projectionMatrix * bend(mv); }`;
-const FRAG = /* glsl */`${LIGHT} uniform sampler2D uDepth, uSpl; uniform vec2 uRes, uNF; uniform vec3 uScat, uGlow; varying vec2 q; varying vec3 vC, vL; varying float vK, vA, vZ, vT, vF;
+  vZ = -mv.z; gl_Position = projectionMatrix * bend(mv); if (vK > 10.5) { p = q * vec2(1., 1. + iV.x) * s; vZ = 0.; gl_Position = vec4(iP.xy + p * vec2(uRes.y / uRes.x, 1.), 0., 1.); } }`;
+const FRAG = /* glsl */`${LIGHT} uniform sampler2D uDepth, uSpl, uScene; uniform vec2 uRes, uNF; uniform vec3 uScat, uGlow; varying vec2 q; varying vec3 vC, vL; varying float vK, vA, vZ, vT, vF;
 vec4 cell(float f, float row){ f = min(f, 15.); return texture2D(uSpl, vec2((mod(f, 8.) + clamp(q.x * vF * .5 + .5, .004, .996)) / 8., (floor(f / 8.) + row + .5 - clamp(q.y, -.99, .99) * .5) / 4.)); }
 void main(){ float d = texture2D(uDepth, gl_FragCoord.xy / uRes).r * 2. - 1., z = 2. * uNF.x * uNF.y / (uNF.y + uNF.x - d * (uNF.y - uNF.x)); if (z < vZ - .05) discard; float r = length(q), a = 0., add = 0.; vec3 c = vC, lt = uSunCol * .72 + uAmbUp * .62;
   if (vK < .5) { if (r > 1.) discard; vec3 N = vec3(q, sqrt(max(0., 1. - r * r))); float h = smoothstep(.42, .05, length(q - vec2(-.32, .40))), rim = smoothstep(.55, 1., r); c = mix((uScat * 1.1 + .22) * lt * (.75 + .45 * N.y) + uGlow * .5, vec3(1.1) * lt, rim * .8) + h * uSunCol * 1.5; a = smoothstep(1., .85, r) * clamp(.42 + .5 * rim + h, 0., 1.); }   // 물방울
@@ -24,13 +24,14 @@ void main(){ float d = texture2D(uDepth, gl_FragCoord.xy / uRes).r * 2. - 1., z 
   else if (vK < 7.5) { float g = 1. - (1. - vT) * (1. - vT), w = mix(.26, .03, g), e = abs(r - mix(.18, .92, g)); a = smoothstep(w, .0, e) + smoothstep(w * .35, .0, e) * .6; c = vC * 1.8; add = .8; }                                                                         // 빛 고리
   else if (vK < 8.5) { float g = min(1., vT * 5.), an = atan(q.y, q.x) / 6.28318 * 11. + vC.z * 3., k = abs(fract(an) - .5) * 2., R0 = mix(.50, .98, pow(k, 1.4) * (.75 + .25 * sin(floor(an + .5) * 2.4))) * (.45 + .55 * g), e = r / R0; if (e > 1.) discard; c = e > .86 ? vec3(1., .20, .04) : e > .62 ? vec3(1., .62, .03) : vec3(1.25, 1.2, .95); a = 1.; }   // 부딪힘 별
   else if (vK < 9.5) { a = pow(max(1. - r, 0.), 2.2) * .8; c = vC * 1.3; add = 1.; }                                                                                                                                                                                  // 빛무리
+  else if (vK > 10.5) { float w = 1. + .10 * sin(atan(q.y, q.x) * 3. + vC.x * 6.); r *= w; if (r > 1.) discard; vec2 n = q * r * r; vec3 b = texture2D(uScene, clamp(gl_FragCoord.xy / uRes - n * .11, .002, .998)).rgb; float h = smoothstep(.30, .08, length(q - vec2(-.34, .42))); c = b * (1.06 + .22 * q.y - .34 * smoothstep(.72, 1., r)) + h * vec3(.9); a = smoothstep(1., .86, r); }   // 렌즈 물방울: 뒤의 장면이 휘어 보인다
   else { float e = 1. - abs(q.x); a = e * e * smoothstep(1., .55, q.y) * smoothstep(-1., .6, q.y); c = vC * 1.5; add = .9; }                                                                                                                                           // 빠르기 줄
   a = clamp(a, 0., 1.) * vA; if (a < .004) discard; gl_FragColor = vec4(c * a, a * (1. - add)); }`;
 export class Bits {
   constructor(eng, water) {
     const F = k => new Float32Array(MAX * k); this.n = 0; this.P = F(3); this.V = F(3); this.A = F(4); this.C = F(3); this.H = F(1); this.K = new Uint8Array(MAX); this.i = 0; this.life = F(1); this.max = F(1); this.size = F(1); this.grav = F(1); this.spin = F(1); this.drag = F(1); this.eng = eng;
     const g = this.g = new T.InstancedBufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); const at = (n, a, s) => { const b = new T.InstancedBufferAttribute(a, s); b.setUsage(T.DynamicDrawUsage); g.setAttribute(n, b); return b; }; this.at = [at('iP', this.P, 3), at('iA', this.A, 4), at('iC', this.C, 3), at('iV', this.V, 3), at('iT', this.H, 1)]; g.instanceCount = 0;
-    this.m = new T.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, blendEquation: T.AddEquation, uniforms: { ...share(...LIT), uDepth: { value: eng.a.depthTexture }, uRes: eng.res, uNF: eng.near, uSpl: { value: null }, uScat: water?.uni.uScat || { value: new T.Vector3(.02, .5, .6) } }, vertexShader: VERT, fragmentShader: FRAG });
+    this.m = new T.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, blendEquation: T.AddEquation, uniforms: { ...share(...LIT), uDepth: { value: eng.a.depthTexture }, uScene: { value: eng.a.texture }, uRes: eng.res, uNF: eng.near, uSpl: { value: null }, uScat: water?.uni.uScat || { value: new T.Vector3(.02, .5, .6) } }, vertexShader: VERT, fragmentShader: FRAG });
     const o = this.mesh = new T.Mesh(g, this.m); o.frustumCulled = false; o.renderOrder = 5; eng.over.add(o); eng.pre.push(dt => this.step(dt));
   }
   add(k, x, y, z, vx, vy, vz, size, life, color = [.8, .97, 1.05], grav = 9, drag = .2) { const i = this.i, j = i * 3; this.i = (i + 1) % MAX; this.P[j] = x; this.P[j + 1] = y; this.P[j + 2] = z; this.V[j] = vx; this.V[j + 1] = vy; this.V[j + 2] = vz; this.C.set(color, j); this.K[i] = k; this.size[i] = size; this.life[i] = this.max[i] = life; this.grav[i] = grav; this.drag[i] = drag; this.spin[i] = k > 4 ? 0 : (R() - .5) * (k === 3 ? 14 : 3); this.A[i * 4 + 1] = R() * 6; }
@@ -39,6 +40,16 @@ export class Bits {
     const big = p >= .95, s = Math.pow(p, .9); if (big) this.add(5, x, y - .02, z, 0, 0, vz * .62, .86 * s * (.9 + .2 * R()), .80, [1, 1, 1], 0, .8); if (!big || n > 18) this.add(6, x + (R() - .5) * .1, y - .02, z + .04, 0, 0, vz * .72, (big ? .74 : .50) * s * (.85 + .3 * R()), big ? .74 : .60, [1, 1, 1], 0, .8);
     for (let i = 0; i < n * .8; i++) { const a = R() * TWO, k = R(), up = (1.6 + 2.8 * R()) * p; this.add(0, x + Math.cos(a) * .12, y + .02, z + Math.sin(a) * .12, Math.cos(a) * (.5 + 1.2 * k) * p, up, Math.sin(a) * (.5 + k) * p + vz, .013 + .026 * R() * R() * Math.sqrt(p), .5 + .5 * R()); } if (big) this.add(1, x, y + .16, z, 0, .5 * p, vz * .7, .62 * s, .55, [R(), R(), 0], 1, 1.5);
   }
+  // 왕관 물보라: 몸 둘레로 물기둥 여럿이 바깥으로 벌어지며 솟고, 굵은 물방울이 포물선을 그리며 떨어진다
+  crown(x, z, p = 1, vz = 0) {
+    const n = 7, o = R() * TWO; for (let i = 0; i < n; i++) { const a = o + i / n * TWO + (R() - .5) * .5, c = Math.cos(a), s = Math.sin(a), big = i & 1; this.add(big ? 5 : 6, x + c * .30 * p, -.02, z + s * .26 * p, c * .95 * p, 0, s * .8 * p + vz, (big ? .60 : .66) * p * (.8 + .4 * R()), .62 + .28 * R(), [1, 1, 1], 0, 1.4); }
+    for (let i = 0, m = 46 * p; i < m; i++) { const a = R() * TWO, k = .7 + 1.7 * R(), c = Math.cos(a), s = Math.sin(a); this.add(0, x + c * .26, .03, z + s * .24, c * k * p, (2.0 + 3.2 * R()) * p, s * k * p + vz, .010 + .040 * R() ** 3, .7 + .5 * R()); }
+    this.add(1, x, .22, z, 0, .7 * p, vz, .85 * p, .7, [R(), R(), 0], .8, 1.5);
+  }
+  // 팔이 물을 가를 때 바깥쪽으로 부채처럼 퍼지는 물방울
+  fan(x, z, g, p = 1, vz = 0) { this.add(5, x + g * .12, -.02, z, g * .45, 0, vz, .46 * p, .52, [1, 1, 1], 0, .8); this.add(6, x + g * .05, -.02, z + .1, g * .3, 0, vz, .44 * p, .5, [1, 1, 1], 0, .8); for (let i = 0; i < 18; i++) { const k = R(); this.add(0, x, .03, z + (R() - .5) * .2, g * (.5 + 1.5 * k) * p, (1.5 + 1.7 * R()) * p, (R() - .6) * 1.1 + vz, .009 + .026 * R() ** 2, .5 + .35 * R()); } }
+  // 화면에 튄 물방울: 잠깐 맺혔다가 흘러내린다
+  lens(n = 7) { for (let i = 0; i < n; i++) { const e = R() < .5 ? -1 : 1; this.add(11, e * (.45 + .5 * R()), -.75 + 1.25 * R(), 0, .15 * R(), 0, 0, .010 + .030 * R() * R(), 1.0 + .9 * R(), [R(), 1, 1], .05 + .35 * R(), .4); } }
   stars(x, y, z, n = 16, col = [1, .85, .3], vz = 0) { for (let i = 0; i < n; i++) { const a = R() * TWO, b = R() * 3 - .5, s = 1.0 + 1.9 * R(); this.add(2, x, y, z, Math.cos(a) * s, b * s * .8, Math.sin(a) * s * .6 + vz, .06 + .10 * R(), .4 + .4 * R(), col, 1.5, 1.6); } }
   // 조개를 줍거나 답을 맞혔을 때 번지는 빛
   flash(x, y, z, size = .5, col = [1, .85, .3], vz = 0) { this.add(9, x, y, z, 0, 0, vz, size * 1.25, .26, col, 0, 0); this.add(7, x, y, z, 0, 0, vz, size, .34, col, 0, 0); }
@@ -47,8 +58,8 @@ export class Bits {
   confetti(x, y, z, n = 60, p = 1) { const K = [[1, .31, .27], [1, .82, .24], [.06, .71, .69], [.48, .31, .94], [1, .44, .66], [.35, .75, 1]]; for (let i = 0; i < n; i++) { const a = R() * TWO, s = (1 + 3 * R()) * p; this.add(3, x, y, z, Math.cos(a) * s, (3 + 4 * R()) * p, Math.sin(a) * s, .05 + .04 * R(), 1.6 + 1.6 * R(), K[i % 6].map(v => v * v * 1.15), 4.2, 1.5); } }
   bubbles(x, y, z, n = 3, s = .3) { for (let i = 0; i < n; i++) this.add(4, x + (R() - .5) * s, y + (R() - .5) * s, z + (R() - .5) * s, (R() - .5) * .3, .5 + R() * .5, (R() - .5) * .3, .018 + .05 * R() ** 2, 1.2 + R(), [1, 1, 1], -.8, 1); }
   step(dt) {
-    const { P, V, A, life } = this, d = Math.min(dt, .05); let top = 0; for (let i = 0; i < MAX; i++) { const j = i * 3; if (life[i] <= 0) { A[i * 4 + 3] = 0; A[i * 4] = 0; continue; } life[i] -= d; const k = this.K[i], q = Math.exp(-this.drag[i] * d); V[j] *= q; V[j + 1] = V[j + 1] * q - this.grav[i] * d; V[j + 2] *= q; if (k !== 10) { P[j] += V[j] * d; P[j + 1] += V[j + 1] * d; P[j + 2] += V[j + 2] * d; }
-      if (k === 0 && P[j + 1] < -.02 && V[j + 1] < 0) life[i] = 0; if (k === 4 && P[j + 1] > -.03) life[i] = 0; const t = Math.max(0, life[i] / this.max[i]); this.H[i] = 1 - t; A[i * 4] = this.size[i] * (k === 1 ? 1.6 - .8 * t : k === 2 ? Math.sin(Math.min(1, t * 1.4) * 1.57) : k === 9 ? 1.3 - .5 * t : 1); A[i * 4 + 1] += this.spin[i] * d; A[i * 4 + 2] = k; A[i * 4 + 3] = k === 1 || k === 9 ? t : k === 10 ? Math.sin(Math.min(1, (1 - t) * 4) * 1.57) * Math.min(1, t * 2) : k === 8 ? Math.min(1, t * 3.5) : k === 6 ? Math.min(1, t * 1.7) : Math.min(1, t * 4); top = i + 1; }
+    const { P, V, A, life } = this, d = Math.min(dt, .05); let top = 0; for (let i = 0; i < MAX; i++) { const j = i * 3; if (life[i] <= 0) { A[i * 4 + 3] = 0; A[i * 4] = 0; continue; } life[i] -= d; const k = this.K[i], q = Math.exp(-this.drag[i] * d); V[j] *= q; V[j + 1] = V[j + 1] * q - this.grav[i] * d; V[j + 2] *= q; if (k === 11) P[j + 1] += V[j + 1] * d; else if (k !== 10) { P[j] += V[j] * d; P[j + 1] += V[j + 1] * d; P[j + 2] += V[j + 2] * d; }
+      if (k === 0 && P[j + 1] < -.02 && V[j + 1] < 0) life[i] = 0; if (k === 4 && P[j + 1] > -.03) life[i] = 0; const t = Math.max(0, life[i] / this.max[i]); this.H[i] = 1 - t; A[i * 4] = this.size[i] * (k === 1 ? 1.6 - .8 * t : k === 2 ? Math.sin(Math.min(1, t * 1.4) * 1.57) : k === 9 ? 1.3 - .5 * t : 1); if (k === 11 && V[j + 1] < 0) V[j] = Math.min(.7, -V[j + 1] * 2.2); A[i * 4 + 1] += this.spin[i] * d; A[i * 4 + 2] = k; A[i * 4 + 3] = k === 1 || k === 9 ? t : k === 10 ? Math.sin(Math.min(1, (1 - t) * 4) * 1.57) * Math.min(1, t * 2) : k === 8 ? Math.min(1, t * 3.5) : k === 6 ? Math.min(1, t * 1.7) : Math.min(1, t * 4); top = i + 1; }
     this.g.instanceCount = top; for (const a of this.at) a.needsUpdate = true;
   }
 }

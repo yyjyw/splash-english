@@ -38,13 +38,14 @@ export class Gates {
 // ── 판 ──
 export class Run {
   constructor(w, o) {
-    Object.assign(this, w); this.o = o; const s = this.sw = new Swimmer(o.actor, this.water, this.bits); s.style = o.style || 'free'; o.actor.play(s.style, 7, .01); o.actor.mood('normal'); this.rig = new Rig(this.eng.cam); this.cruise = o.speed || CFG.speed[0]; this.pace = o.pace || 1; this.v = 0; this.vx = 1; this.air = this.maxAir = o.air || CFG.air; this.shells = 0; this.combo = 0; this.best = 0; this.asked = 0; this.right = 0; this.first = 0; this.missed = []; this.log = []; this.t = 0; this.phase = 'ready'; this.dash = false; this.q = o.segs.slice(); this.total = o.segs.length; this.cur = null; this.sunk = 0; this.hud.reset(this); this.perk = o.perk || {}; s.magnet = !!this.perk.magnet; this.safe = 0; this.fin = thing('finish'); this.fin.visible = false; this.eng.scene.add(this.fin); this.side = 1;
+    Object.assign(this, w); this.o = o; const s = this.sw = new Swimmer(o.actor, this.water, this.bits); s.me = 1; s.style = o.style || 'free'; o.actor.play(s.style, 7, .01); o.actor.mood('normal'); this.rig = new Rig(this.eng.cam); this.cruise = o.speed || CFG.speed[0]; this.pace = o.pace || 1; this.v = 0; this.vx = 1; this.air = this.maxAir = o.air || CFG.air; this.shells = 0; this.combo = 0; this.best = 0; this.asked = 0; this.right = 0; this.first = 0; this.missed = []; this.log = []; this.t = 0; this.phase = 'ready'; this.dash = false; this.q = o.segs.slice(); this.total = o.segs.length; this.cur = null; this.sunk = 0; this.hud.reset(this); this.perk = o.perk || {}; s.magnet = !!this.perk.magnet; this.safe = 0; this.fin = thing('finish'); this.fin.visible = false; this.eng.scene.add(this.fin); this.side = 1;
     const a = this.audio, land = () => { a.sfx('splash'); this.rig.shake = Math.max(this.rig.shake, .22); }; s.on = { side: () => a.sfx('swish'), jump: () => a.sfx('leap'), land, dive: () => a.sfx('dive'), surface: () => a.sfx('up'), stroke: g => a.sfx('stroke', g) };
   }
   input(k) {
+    this.act = this.t;   // 마지막으로 손을 댄 때(아직 못 골랐으면 문제가 기다려 준다)
     if (this.phase === 'watch') { if (k === 'tap') this.theater?.tap(); return; } if (this.phase !== 'go') return; const s = this.sw; if (this.race?.input(k)) return; if (this.want && this.want(k)) return;
     if (k === 'left' || k === 'right') { if (s.side(k === 'left' ? -1 : 1)) this.cur?.saw?.('side'); this.hud.used('side'); } else if (k === 'up') { s.jump(); this.hud.used('up'); this.cur?.saw?.('up'); } else if (k === 'dive') { s.dive(); this.hud.used('dive'); this.cur?.saw?.('dive'); }
-    else if (k === 'tap' && this.cur?.need && !this.dash && this.cur.t > .6) { this.dash = true; s.boost = Math.max(s.boost, 1); this.audio.sfx('dash'); this.hud.used('tap'); }
+    else if (k === 'tap' && this.cur?.need && !this.dash && this.cur.t > .6) { this.dash = true; s.boost = Math.max(s.boost, 1); this.audio.sfx('dash'); this.hud.used('tap'); this.hud.used('wait'); }
   }
   // 시작 신호. 시합이면 심판이 "제자리에, 준비, 출발!"을 외친다
   begin(done) { this.phase = 'ready'; this.cd = this.race ? 4.2 : 2.6; if (!this.race) this.sw.hello(); this.cn = 9; this.t = 0; this.onGo = done; if (this.race) { this.audio.say('On your marks! Get set!', { who: 'flap', now: 1 }); } else this.audio.say('Ready? Set?', { who: 'coach', now: 1 }); }

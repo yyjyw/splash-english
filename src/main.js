@@ -41,12 +41,12 @@ function step(dt) { if (!A.hold) scene?.update(dt); audio.update(); }
 function pace(t, gap, ok) {
   if (gap > .003 && gap < per * 1.4) { per += (gap - per) * .1; odd = 0; } else if (gap < .1 && ++odd > 20) { per = gap; odd = 0; }
   if (per > .0105) { half = false; miss = 0; return; } if (half) { if (tries < 3 && t > again) { half = false; miss = 0; } return; }
-  if (ok && gap < .1) miss = miss * .98 + (gap > per * 1.5 ? .02 : 0); if (miss > .12) { half = true; again = t + 20000 * 3 ** tries++; }
+  if (ok && gap < .1) miss = miss * .98 + (gap > per * 1.5 ? .02 : 0); if (miss > .12 && w.eng.adapt && w.eng.tier > 2) { w.eng.setTier(2); w.eng.fell = 1; miss = 0; } if (miss > .12) { half = true; again = t + 20000 * 3 ** tries++; }
 }
 function frame(t) {
   requestAnimationFrame(frame); const gap = (t - beat) / 1000; beat = t; if (TEST) return; pace(t, gap, !A.hold && !A.busy); if (half && t - last < per * 1500) return;
   let raw = (t - last) / 1000 || .016; const n = Math.round(raw / per); if (n > 0 && Math.abs(raw - n * per) < per * .25) raw = n * per; const dt = Math.min(.05, raw); last = t;   // 시계의 잔떨림은 화면 박자에 맞춰 지운다
-  step(dt); w.eng.render(A.hold ? 0 : dt); if (!A.hold && !A.busy) w.eng.watch(raw, gap, scene === run && !!run);
+  step(dt); w.eng.render(A.hold ? 0 : dt); if (!A.hold && !A.busy) w.eng.watch(raw, half || tries ? .1 : gap, scene === run && !!run);
 }
 function input(k, e) {
   if (scr.has('settings') || scr.has('gift') || A.hold) return; if (scene === theater) { if (k === 'tap') theater.tap(); } else if (scene === run && run) run.input(k);

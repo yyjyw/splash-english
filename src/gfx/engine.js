@@ -55,9 +55,9 @@ export class Engine {
     if (q.bloom) { let src = this.b.texture, w = this.W, h = this.H; this.mips.forEach((m, i) => { this.down.u.t.value = src; this.down.u.px.value.set(1 / w, 1 / h); this.down.u.first.value = i ? 0 : 1; this.down.run(r, m); src = m.texture; w = m.width; h = m.height; }); for (let i = this.mips.length - 1; i > 0; i--) { this.up.u.t.value = this.mips[i].texture; this.up.u.px.value.set(1 / this.mips[i].width, 1 / this.mips[i].height); this.up.run(r, this.mips[i - 1]); } }
     this.end.u.uBloom.value = q.bloom ? this.look.bloom : 0; this.end.u.uSat.value = this.look.sat; this.end.u.uTint.value.set(...this.look.tint); this.end.u.uBoost.value = this.boost; this.end.u.uFade.value = this.fade; this.end.run(r, null);
   }
-  // 느린 기기면 화질을 스스로 한 단계씩 낮춘다. 빠른 화면(120Hz)에서 내내 여유가 있으면 한 번 높인다
+  // 느린 기기면 화질을 스스로 한 단계씩 낮춘다. 빠른 화면(120Hz)에서 내내 여유가 있으면 한 번 높인다(놀이 중에는 화면이 멈칫하므로 판이 끝난 뒤에)
   watch(dt, gap = dt, run = true) {
     if (!this.adapt || dt > .4) return; this.slow = run ? this.slow * .97 + (dt > 1 / 43 ? .03 : 0) : 0; this.good = gap < .0105 ? this.good + gap : Math.max(0, this.good - gap * 6);
-    if (this.slow > .55 && this.tier > 0) { this.slow = this.good = 0; this.fell = 1; this.setTier(this.tier - 1); } else if (this.good > 5 && !this.fell && this.tier < TIERS.length - 1) { this.good = 0; this.setTier(this.tier + 1); }
+    if (this.slow > .55 && this.tier > 0) { this.slow = this.good = 0; this.fell = 1; this.setTier(this.tier - 1); } else if (this.good > 5 && !run && !this.fell && this.tier < TIERS.length - 1) { this.good = 0; this.setTier(this.tier + 1); }
   }
 }

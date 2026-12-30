@@ -13,7 +13,7 @@ const K = require('./kit.js'), me = +process.argv[2] || 0, n = +process.argv[3] 
     }, wrong);
     await p.evaluate(() => SE.sim(.2)); await K.settle(p, "SE.scr.has('result')"); const st = await p.evaluate(id => SE.S.stars[id], id(s)); rows.push([s, t, wrong, r, st]); const err = k.errs.length > e0;
     console.log(`${id(s).padEnd(4)} ${['동', '은', '금'][t]} ${wrong.padEnd(4)} ${r.sec.toFixed(0).padStart(4)}초 ${String(r.far).padStart(4)}m 문제 ${r.ok}/${r.q} 외침 ${r.cok}/${r.call} 공기 ${r.low} ${r.sunk ? '가라앉음 ' : ''}조개 ${r.shells} ${r.rank ? r.rank + '등 ' : ''} 별 ${st}${err ? '  오류!' : ''}`);
-    if (!r.end) k.ok(0, `${id(s)} 끝까지 가지 못함`); if (r.nan) k.ok(0, `${id(s)} 자리가 숫자가 아님`); if (r.q < 5) k.ok(0, `${id(s)} 문제가 적다 ${r.q}`); if (r.end && (r.sec < 50 || r.sec > 230)) k.ok(0, `${id(s)} 시간이 이상하다 ${r.sec}`); if (wrong === 'many' && !r.sunk) k.ok(0, `${id(s)} 많이 틀렸는데 가라앉지 않음`); if (wrong === 'none' && !r.rank && st[t] !== 3) k.ok(0, `${id(s)} 다 맞혔는데 별 ${st[t]}`); if (err) k.ok(0, `${id(s)} 오류`);
+    if (!r.end) k.ok(0, `${id(s)} 끝까지 가지 못함`); if (r.nan) k.ok(0, `${id(s)} 자리가 숫자가 아님`); if (r.q < 5) k.ok(0, `${id(s)} 문제가 적다 ${r.q}`); if (r.end && (r.sec < 50 || r.sec > 270)) k.ok(0, `${id(s)} 시간이 이상하다 ${r.sec}`); if (wrong === 'many' && !r.sunk) k.ok(0, `${id(s)} 많이 틀렸는데 가라앉지 않음`); if (wrong === 'none' && !r.rank && st[t] !== 3) k.ok(0, `${id(s)} 다 맞혔는데 별 ${st[t]}`); if (err) k.ok(0, `${id(s)} 오류`);
   }
   const miss = await p.evaluate(() => [...SE.audio.miss]); k.ok(!miss.length, '묶음에 없는 말 ' + miss.length + ' ' + miss.slice(0, 12).join(' / ')); k.ok(rows.length > 0, rows.length + '판'); await k.end();
 })().catch(e => { console.error(e); process.exit(1); });

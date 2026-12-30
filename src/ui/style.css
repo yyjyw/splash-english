@@ -97,7 +97,7 @@ svg .ln{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-linejoi
 .hint{position:absolute;left:50%;bottom:calc(9% + var(--safe-b));transform:translateX(-50%);opacity:0;transition:opacity .3s;display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;font:400 23px/1.05 Lilita;-webkit-text-stroke:.16em #0a5d9c;paint-order:stroke fill}
 .hint.on{opacity:1}
 .hint i{width:62px;height:62px;border-radius:50%;background:radial-gradient(circle,#fff 0 30%,rgba(255,255,255,.35) 31% 62%,transparent 64%);animation:sw 1.3s infinite}
-.hint.k-up i{animation-name:su}.hint.k-dive i{animation-name:sd}.hint.k-tap i{animation-name:st}
+.hint.k-up i{animation-name:su}.hint.k-dive i{animation-name:sd}.hint.k-tap i,.hint.k-wait i{animation-name:st}
 .hint.k-item{left:auto;right:14px;bottom:calc(13% + 116px + var(--safe-b));transform:none;align-items:flex-end;max-width:44vw;text-align:right}.hint.k-item i{display:none}.hint.k-item::after{content:'';margin-right:36px;border:13px solid transparent;border-top:16px solid #fff;border-bottom:0;animation:nx .6s infinite alternate}
 @keyframes sw{0%,100%{transform:translateX(-46px)}50%{transform:translateX(46px)}}
 @keyframes su{0%{transform:translateY(20px);opacity:0}30%{opacity:1}100%{transform:translateY(-54px);opacity:0}}
