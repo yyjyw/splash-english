@@ -132,7 +132,7 @@ void main(){
   #endif
   #ifdef SHELL
   // uHair: r = 가닥 높이, g = 가닥마다 다른 값, b = 뭉치 가운데에서 떨어진 정도, a = 뭉치마다 다른 값. 젖으면 뭉치 가운데로 모여 뾰족한 가시가 된다
-  if (vH.y < .03) discard; vec4 hx = texture2D(uHair, vU * uStrand); float hs = hx.r * mix(1., clamp(1.45 - hx.b * 2.0, .58, 1.2) * (.80 + .40 * hx.a), uWet), ht = .10 + .84 * vH.x; a = smoothstep(ht - .10, ht + .12, hs) * smoothstep(.03, .12, vH.y) * (1. - .30 * vH.x * vH.x * vH.x); if (a < .03) discard;
+  if (vH.y < .03) discard; vec4 hx = texture2D(uHair, vU * uStrand); float hs = hx.r * mix(1., clamp(1.30 - hx.b * 1.2, .80, 1.14) * (.92 + .16 * hx.a), uWet), ht = .10 + .84 * vH.x; a = smoothstep(ht - .10, ht + .12, hs) * smoothstep(.03, .12, vH.y) * (1. - .30 * vH.x * vH.x * vH.x); if (a < .03) discard;
   alb = soak(alb * (.93 + .14 * hx.g) * (.95 + .10 * hx.a), uWet) * mix(mix(.80, .88, uWet), 1.12, vH.x * (.80 + .20 * smoothstep(ht - .1, ht + .5, hs)));
   #endif
   vec3 N = normalize(vN); if (!gl_FrontFacing) N = -N; vec3 V = normalize(cameraPosition - vP);
