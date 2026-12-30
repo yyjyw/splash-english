@@ -29,7 +29,7 @@ export class Theater {
   mood(n, m) { this.A[n].a.mood(m); return this; }
   face(n, to) { const c = this.A[n], q = this.A[to]; c.ry = typeof to === 'number' ? to : cl(Math.atan2(q.x - c.x, q.z - c.z), -1.25, 1.25); return this; }
   *wait(s) { let t = 0; while (t < s) t += yield; }
-  *walk(n, x, z, sec = 1.2, back) { const c = this.A[n], x0 = c.x, z0 = c.z, x1 = x * this.kx, p = c.base; c.ry = Math.atan2(x1 - x0, z - z0) + (back ? Math.PI : 0); if (c.ry > Math.PI) c.ry -= 2 * Math.PI; c.a.play('walk', 9 / Math.max(.6, sec) * Math.hypot(x1 - x0, z - z0) * .9 + 3, .15); let t = 0; while (t < sec) { const k = t / sec; c.x = x0 + (x1 - x0) * k; c.z = z0 + (z - z0) * k; t += yield; } c.x = x1; c.z = z; c.ry = 0; c.a.play(p === 'walk' ? 'idle' : p, 4.5, .2); }
+  *walk(n, x, z, sec = 1.2, back) { const c = this.A[n], x0 = c.x, z0 = c.z, x1 = x * this.kx, p = c.base; c.ry = Math.atan2(x1 - x0, z - z0) + (back ? Math.PI : 0); if (c.ry > Math.PI) c.ry -= 2 * Math.PI; c.a.play('walk', Math.min(9.5, 9 / Math.max(.6, sec) * Math.hypot(x1 - x0, z - z0) * .9 + 3), .22); let t = 0; while (t < sec) { const k = t / sec; c.x = x0 + (x1 - x0) * k; c.z = z0 + (z - z0) * k; t += yield; } c.x = x1; c.z = z; c.ry = 0; c.a.play(p === 'walk' ? 'idle' : p, 4.5, .2); }
   // 제자리 뛰기, 물에 뛰어들기, 물에서 떠 있기·가라앉기
   *hop(n, h = 2.4) { const c = this.A[n]; c.st = 'hop'; c.vy = h; this.audio.sfx('hop'); while (c.st === 'hop') yield; }
   *leapIn(n, x = null, z = 2.75, vy = 3.6, sink = false) { const c = this.A[n], T0 = (vy + Math.sqrt(vy * vy + 2 * 10 * (TOP + .2))) / 10; c.st = 'air'; c.vy = vy; c.vx = ((x === null ? c.x / this.kx : x) * this.kx - c.x) / T0; c.vz = (z - c.z) / T0; c.sinks = sink; this.audio.sfx('leap'); while (c.st === 'air') yield; }
