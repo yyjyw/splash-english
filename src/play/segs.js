@@ -5,7 +5,7 @@ const R = Math.random, cl = (v, a, b) => Math.max(a, Math.min(b, v)); export con
 export const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 import { full, words, graphs, NEAR, spellable } from './words.js'; import { bare } from '../audio/key.js'; export { full, words, graphs, spellable };
 // 읽고 생각할 시간: 문제를 읽어 주는 길이 + 보기마다 읽을 시간
-export const thinkTime = (r, q, texts) => cl((r.audio.dur(q.say || q.q, q.by) + .9 + texts.reduce((s, t) => s + .50 + words(t) * .30, 0)) * CFG.think * r.pace, 5.6, 16);
+export const thinkTime = (r, q, texts) => cl((r.audio.dur(q.say || q.q, q.by) + 2.2 + texts.reduce((s, t) => s + 1.0 + words(t) * .45, 0)) * CFG.think * r.pace, 9, 26);
 const trail = (r, z0, z1) => { const n = Math.floor((z0 - z1) / 2.1); for (let i = 0; i < n; i++) r.field.add('shell', 1, z0 - i * 2.1, { x: Math.sin(i * .42 + z1) * LANE * .95 }); };
 
 // ── ① 답 카드 세 장: 카드 아래로 헤엄치면 읽어 주고, 문을 지나면 답이 된다 ──
@@ -30,7 +30,7 @@ const GAP = 1.62;   // 친구 셋의 간격
 // ── ② 물 위의 친구 셋: 설명에 맞는 친구에게 간다 ──
 export class Pick {
   constructor(q, o = {}) { this.need = 1; this.q = q; this.o = o; }
-  start(r) { this.r = r; const q = this.q, L = shuffle(q.who.map((s, i) => ({ s, ok: i === 0 }))); this.ok = L.findIndex(o => o.ok); this.T = Math.max(6.2, (r.audio.dur(q.q, q.by) + 3.4 + words(q.q) * .16) * CFG.think * r.pace); this.t = 0; r.hud.banner(q, this.o.retry); r.audio.say(q.q, { who: q.by || 'coach', now: 1 }); const big = q.who[0].ride === 'raft' ? 1.12 : 1.24; this.F = L.map((o, i) => r.friends.make({ ...o.s, sc: big }, (i - 1) * GAP, r.sw.z - 40)); this.F.forEach(f => { f.st = 'stay'; }); if (r.asked === 0) r.hud.tip('side', 'Swim to the right friend!'); }
+  start(r) { this.r = r; const q = this.q, L = shuffle(q.who.map((s, i) => ({ s, ok: i === 0 }))); this.ok = L.findIndex(o => o.ok); this.T = Math.max(9.5, (r.audio.dur(q.q, q.by) + 5.5 + words(q.q) * .22) * CFG.think * r.pace); this.t = 0; r.hud.banner(q, this.o.retry); r.audio.say(q.q, { who: q.by || 'coach', now: 1 }); const big = q.who[0].ride === 'raft' ? 1.12 : 1.24; this.F = L.map((o, i) => r.friends.make({ ...o.s, sc: big }, (i - 1) * GAP, r.sw.z - 40)); this.F.forEach(f => { f.st = 'stay'; }); if (r.asked === 0) r.hud.tip('side', 'Swim to the right friend!'); }
   update(dt) {
     const r = this.r, s = r.sw, HOLD = r.eng.w < r.eng.h ? 3.3 : 2.5; this.t += dt * (r.dash ? 2.4 : 1); const left = this.T - this.t, D = left > .85 ? HOLD + 28 * Math.exp(-this.t * 1.9) : Math.max(.5, HOLD * left / .85);
     this.F.forEach((f, i) => { f.z = s.z - D - .5; f.x = (i - 1) * GAP; const w = i === s.lane ? .12 : 0; if (f.ride) f.ride.glow.set(w, w, w * .6); }); if (left <= 0) this.end(s.lane);
@@ -51,7 +51,7 @@ export class Watch extends Gate {
 // ── ③ 주문 모으기: 말한 것만, 말한 수만큼 ──
 export class Collect {
   constructor(q, o = {}) { this.q = q; this.o = o; this.paid = 1; }   // paid: 틀릴 때마다 이미 물을 먹었으니 끝에 또 먹지 않는다
-  start(r) { this.r = r; const q = this.q; this.got = {}; this.miss = 0; this.t = 0; this.rows = []; this.n = 0; this.left = Object.entries(q.want).flatMap(([k, n]) => Array(n).fill(k)); r.hud.banner(q, this.o.retry); r.hud.order(q.want, this.got); r.audio.say(q.say || q.q, { who: q.by || 'coach', now: 1 }); if (q.by && r.friends?.data?.[q.by]) this.f = r.beside(q.by); this.z = r.sw.z - Math.max(24, (r.audio.dur(q.q, q.by) * .75 + 1.4) * r.cruise * r.pace); this.gap = r.cruise * 2.05 * r.pace; for (let i = 0; i < 4; i++) this.row(); }
+  start(r) { this.r = r; const q = this.q; this.got = {}; this.miss = 0; this.t = 0; this.rows = []; this.n = 0; this.left = Object.entries(q.want).flatMap(([k, n]) => Array(n).fill(k)); r.hud.banner(q, this.o.retry); r.hud.order(q.want, this.got); r.audio.say(q.say || q.q, { who: q.by || 'coach', now: 1 }); if (q.by && r.friends?.data?.[q.by]) this.f = r.beside(q.by); this.z = r.sw.z - Math.max(34, (r.audio.dur(q.q, q.by) * .75 + 2.6) * r.cruise * r.pace); this.gap = r.cruise * 2.8 * r.pace; for (let i = 0; i < 4; i++) this.row(); }
   // 한 줄: 아직 필요한 것 하나는 꼭 넣고, 나머지는 함정으로. 한 줄에서는 하나만 잡힌다(잡자마자 옆 레인으로 비켜도 옆 것에 걸리지 않게)
   row() { const r = this.r, need = this.left.filter(k => (this.got[k] || 0) < this.q.want[k]); if (!need.length) return; const good = this.n % 5 === 4 ? null : pick(need), bad = shuffle(this.q.no), L = shuffle(good ? [good, bad[0], R() < .55 ? bad[1] || null : null] : [bad[0], null, bad[1] || null]); L.forEach((k, l) => { if (k) this.rows.push(r.boards.pic(k, l, this.z)); else r.field.add('shell', l, this.z); }); this.z -= this.gap; this.n++; }
   update(dt) {
@@ -70,7 +70,7 @@ export class Collect {
 // ── ④ 문장 만들기: 낱말 표지판을 차례대로 지난다 ──
 export class Build {
   constructor(q, o = {}) { this.paid = 1; this.need = 1; this.q = q; this.o = o; this.W = q.s.match(/[^\s]+/g); }
-  start(r) { this.r = r; const q = this.q; this.i = 0; this.miss = 0; this.t = 0; r.hud.banner({ q: q.cue }, this.o.retry); this.show(0); r.audio.say(q.cue, { who: 'coach', now: 1 }); if (q.by && q.by !== r.o.hero && r.friends?.data?.[q.by]) this.f = r.beside(q.by, q.mood); this.each = 2.35 * r.pace * CFG.think; this.left = r.audio.dur(q.cue, 'coach') + 1.7; this.R = []; this.row(30); this.row(37); if (!r.hud.seen.build) { r.hud.seen.build = 1; r.hud.tip('side', 'Swim through the words in order!'); } }
+  start(r) { this.r = r; const q = this.q; this.i = 0; this.miss = 0; this.t = 0; r.hud.banner({ q: q.cue }, this.o.retry); this.show(0); r.audio.say(q.cue, { who: 'coach', now: 1 }); if (q.by && q.by !== r.o.hero && r.friends?.data?.[q.by]) this.f = r.beside(q.by, q.mood); this.each = 3.2 * r.pace * CFG.think; this.left = r.audio.dur(q.cue, 'coach') + 1.7; this.R = []; this.row(30); this.row(37); if (!r.hud.seen.build) { r.hud.seen.build = 1; r.hud.tip('side', 'Swim through the words in order!'); } }
   row(d) { const n = this.i + this.R.length, w = this.W[n]; if (!w) return; const rest = shuffle([...new Set([...this.W.slice(n + 1, -1), ...(this.q.x || [])])].filter(t => t !== w)), L = shuffle([w, rest[0] || 'the', rest[1] || (rest[0] === 'is' ? 'are' : 'is')]); this.R.push({ d, w, u: L.map((t, l) => this.r.boards.word(t, l, this.r.sw.z - d, { big: 1.16 })) }); }
   update(dt) {
     const r = this.r, s = r.sw; this.t += dt; this.left -= dt * (r.dash ? 2.6 : 1); const c = this.R[0]; if (!c) return;
@@ -91,7 +91,7 @@ export class Build {
 // ── ④-2 철자: 문장을 듣고, 빈 낱말의 글자(소리 묶음)를 차례로 고른다 ──
 export class Spell extends Build {
   constructor(q, o = {}) { super({ s: q.a }, o); this.q = q; const G = this.G = graphs(q.a), lv = o.lv || 1, n = lv < 2 ? 2 : lv < 3 ? 3 : lv < 4 ? 4 : 6; this.ask = G.map((g, i) => [g.length > 1 || 'aeiou'.includes(g) ? 0 : 1, i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, n).map(a => a[1]).sort((a, b) => a - b); this.W = this.ask.map(i => G[i]); }
-  start(r) { this.r = r; const q = this.q, who = q.fby || 'coach'; this.i = 0; this.miss = 0; this.t = 0; this.say = full(q); this.ban(this.o.retry); this.show(0); r.audio.say(this.say, { who, now: 1 }); r.audio.say(q.a, { who: 'coach', after: .3 }); this.each = 2.6 * r.pace * CFG.think; this.left = r.audio.dur(this.say, who) + r.audio.dur(q.a, 'coach') + 2.0; this.R = []; this.row(30); this.row(37); if (!r.hud.seen.spell) { r.hud.seen.spell = 1; r.hud.tip('side', 'Spell the word! Swim through the letters.'); } }
+  start(r) { this.r = r; const q = this.q, who = q.fby || 'coach'; this.i = 0; this.miss = 0; this.t = 0; this.say = full(q); this.ban(this.o.retry); this.show(0); r.audio.say(this.say, { who, now: 1 }); r.audio.say(q.a, { who: 'coach', after: .3 }); this.each = 3.4 * r.pace * CFG.think; this.left = r.audio.dur(this.say, who) + r.audio.dur(q.a, 'coach') + 2.0; this.R = []; this.row(30); this.row(37); if (!r.hud.seen.spell) { r.hud.seen.spell = 1; r.hud.tip('side', 'Spell the word! Swim through the letters.'); } }
   row(d) { const n = this.i + this.R.length, w = this.W[n]; if (!w) return; const L = shuffle([w, ...NEAR[w]]); this.R.push({ d, w, u: L.map((t, l) => this.r.boards.word(t, l, this.r.sw.z - d, { big: 1.5 })) }); }
   show(i, miss) { this.r.hud.spell(i == null ? null : this.G, this.ask, i, miss); }
   tok() {}
@@ -105,7 +105,7 @@ export class Calls {
   constructor(list) { this.L = list; this.i = -1; }
   start(r) { this.r = r; this.next(); }
   next() {
-    this.i++; const c = this.L[this.i], r = this.r; if (!c) { this.done = true; return; } this.c = c; this.t = 0; const z = this.z = r.sw.z - r.cruise * Math.max(2.9, r.audio.dur(c.q, 'coach') * .85 + (c.pre ? r.audio.dur(c.pre, 'max') : 0) + 1.5) * r.pace; r.hud.banner({ q: c.q, by: 'coach', call: 1 }); if (c.pre) r.audio.say(c.pre, { who: 'max', now: 1 }); r.audio.say(c.q, { who: 'coach', now: !c.pre, after: c.pre ? .1 : 0 }); const f = r.field; this.ob = []; const put = (k, l, dz = 0) => this.ob.push(f.add(k, l, z - dz)), arc = (l, a, b) => { for (let i = -2; i <= 2; i++) f.add('shell', l, z - i * 1.45, { y: a + b * i * i }); };
+    this.i++; const c = this.L[this.i], r = this.r; if (!c) { this.done = true; return; } this.c = c; this.t = 0; const z = this.z = r.sw.z - r.cruise * Math.max(3.8, r.audio.dur(c.q, 'coach') + (c.pre ? r.audio.dur(c.pre, 'max') : 0) + 2.3) * r.pace; r.hud.banner({ q: c.q, by: 'coach', call: 1 }); if (c.pre) r.audio.say(c.pre, { who: 'max', now: 1 }); r.audio.say(c.q, { who: 'coach', now: !c.pre, after: c.pre ? .1 : 0 }); const f = r.field; this.ob = []; const put = (k, l, dz = 0) => this.ob.push(f.add(k, l, z - dz)), arc = (l, a, b) => { for (let i = -2; i <= 2; i++) f.add('shell', l, z - i * 1.45, { y: a + b * i * i }); };
     if (c.do === 'jump') { [0, 1, 2].forEach(l => put(c.k || 'log', l)); arc(r.sw.lane, 1.05, -.24); } if (c.do === 'dive') { put('hurdle', 1); arc(r.sw.lane, -1.2, .13); }
     if (c.lane != null) { [0, 1, 2].forEach(l => { if (l !== c.lane) { put(c.k || 'crab', l); put(c.k || 'crab', l, 1.4); } }); for (let i = -1; i < 3; i++) f.add('shell', c.lane, z - i * 1.6); }
     if (c.not != null) { put(c.k || 'crab', c.not); put(c.k || 'crab', c.not, 1.4); } if (c.do === 'ramp') { const l = c.at ?? 1; put('ramp', l); for (let i = 0; i < 7; i++) f.add('shell', l, z - 2.4 - i * 1.3, { y: .9 + 2.2 * Math.sin((i + .8) / 7.6 * Math.PI) }); } this.hit = 0;
@@ -119,7 +119,7 @@ export class Calls {
 export class Strokes {
   constructor(list, o = {}) { this.L = list; this.o = o; this.i = -1; }
   start(r) { this.r = r; this.okN = 0; r.hud.banner(null); this.next(); }
-  next() { this.i++; const r = this.r, c = this.L[this.i]; if (!c) { r.hud.beat(null); r.stroke(this.okN, this.L.length, this.o.last); this.done = true; return; } this.c = c; this.t = 0; this.T = Math.max(1.9, r.audio.dur(c.q, 'coach') * .8 + (this.i < 4 ? 1.35 : .95)) * Math.max(.85, r.pace); this.did = 0; r.hud.banner({ q: c.q, by: 'coach', call: 1 }); r.hud.beat(c.k, this.T, this.i < (this.o.show ?? 5)); r.audio.say(c.q, { who: 'coach', now: 1 }); r.want = k => this.input(k); }
+  next() { this.i++; const r = this.r, c = this.L[this.i]; if (!c) { r.hud.beat(null); r.stroke(this.okN, this.L.length, this.o.last); this.done = true; return; } this.c = c; this.t = 0; this.T = Math.max(2.5, r.audio.dur(c.q, 'coach') * .9 + (this.i < 4 ? 1.9 : 1.4)) * Math.max(.85, r.pace); this.did = 0; r.hud.banner({ q: c.q, by: 'coach', call: 1 }); r.hud.beat(c.k, this.T, this.i < (this.o.show ?? 5)); r.audio.say(c.q, { who: 'coach', now: 1 }); r.want = k => this.input(k); }
   input(k) { if (this.did) return true; const r = this.r, d = this.t - this.T, ok = k === this.c.k; if (!ok) { this.did = -1; r.hud.beatEnd(0); r.audio.sfx('wrong'); r.hud.cheer(this.c.no || 'Listen again!', 0, 0, 1); r.pose(k); return true; } if (d < -.75) { return true; } this.did = Math.abs(d) < .30 ? 2 : 1; this.okN++; r.pose(k); r.hud.beatEnd(this.did); r.audio.sfx('beat', this.did); r.combo++; r.hud.cheer(this.did === 2 ? 'Perfect!' : 'Good!', r.combo, this.did); r.add(this.did); r.sw.boost = Math.max(r.sw.boost, .5 + .3 * this.did); return true; }
   update(dt) { this.t += dt; if (this.t > this.T + .55) { if (!this.did) { this.r.hud.beatEnd(0); this.r.combo = 0; this.r.hud.cheer('Too late!', 0, 0, 1); } this.r.log.push({ q: this.c, ok: this.did > 0, call: 1 }); this.r.want = null; this.next(); } }
   again() { this.r.audio.say(this.c.q, { who: 'coach' }); }
