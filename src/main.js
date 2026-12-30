@@ -35,11 +35,17 @@ async function start() {
   scr.warm(); audio.loadFx().catch(() => {}); audio.load('common').catch(() => {}); for (const c of ['bean', 'dad', 'miso', 'ollie', 'max', 'flap']) await w.friends.need([c]).then(() => title.join(c)).catch(() => {}); audio.load('intro').catch(() => {}); await map.load().catch(() => {}); const st = STAGES[frontier() - 1]; w.moods.load(st.mood).catch(() => {}); await w.track.load(st.side, crossOf(st).map(c => c[1])).catch(() => {});
 }
 // ── 매 장면 ──
-let last = 0, beat = 0;
+let last = 0, beat = 0, per = 1 / 60, odd = 0, half = false, miss = 0, again = 0, tries = 0;
 function step(dt) { if (!A.hold) scene?.update(dt); audio.update(); }
-// 120Hz 넘는 화면에서는 한 번 걸러 그린다(움직임은 1초에 60번이면 넉넉하고, 남는 힘은 더 또렷한 그림에 쓴다)
+// 화면이 새로 그려지는 간격(per)을 재서 거기에 맞춘다. 120Hz 화면에서는 매번 그리다가, 기기가 못 따라와 박자가 들쭉날쭉해지면 한 번 걸러(고른 60) 그리고 한참 뒤에 다시 해 본다
+function pace(t, gap, ok) {
+  if (gap > .003 && gap < per * 1.4) { per += (gap - per) * .1; odd = 0; } else if (gap < .1 && ++odd > 20) { per = gap; odd = 0; }
+  if (per > .0105) { half = false; miss = 0; return; } if (half) { if (tries < 3 && t > again) { half = false; miss = 0; } return; }
+  if (ok && gap < .1) miss = miss * .98 + (gap > per * 1.5 ? .02 : 0); if (miss > .12) { half = true; again = t + 20000 * 3 ** tries++; }
+}
 function frame(t) {
-  requestAnimationFrame(frame); const gap = (t - beat) / 1000; beat = t; if (TEST || t - last < 10) return; const raw = (t - last) / 1000 || .016, dt = Math.min(.05, raw); last = t;
+  requestAnimationFrame(frame); const gap = (t - beat) / 1000; beat = t; if (TEST) return; pace(t, gap, !A.hold && !A.busy); if (half && t - last < per * 1500) return;
+  let raw = (t - last) / 1000 || .016; const n = Math.round(raw / per); if (n > 0 && Math.abs(raw - n * per) < per * .25) raw = n * per; const dt = Math.min(.05, raw); last = t;   // 시계의 잔떨림은 화면 박자에 맞춰 지운다
   step(dt); w.eng.render(A.hold ? 0 : dt); if (!A.hold && !A.busy) w.eng.watch(raw, gap, scene === run && !!run);
 }
 function input(k, e) {

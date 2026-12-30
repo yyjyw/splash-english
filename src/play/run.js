@@ -8,17 +8,25 @@ import { Gate, full, pick } from './segs.js';
 const cl = (v, a, b) => Math.max(a, Math.min(b, v)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 export const CHEER = ['Great!', 'Awesome!', 'Nice one!', 'Super!', 'Well done!', 'You got it!'], HOT = ['Splash-tastic!', 'Amazing!', 'Unstoppable!', 'Fin-tastic!'], NICE = ['Nice!', 'Yes!', 'Good listening!'];
 // ── 카메라: 선수를 뒤에서 따라가고, 잠수하면 물속으로 내려간다 ──
+// 움직임은 모두 용수철로 푼다(정확한 풀이라 화면이 1초에 30번이든 120번이든 같은 길을 가고, 갑자기 출발하거나 멈추지 않는다)
+//   ease: 넘치지 않고 부드럽게 다가간다 · ring: 한 번 툭 치면 몇 번 흔들리다 잦아든다 · s 값, u 빠르기
+const ease = (s, u, i, to, w, dt) => { const e = Math.exp(-w * dt), d = s[i] - to, k = (u[i] + w * d) * dt; u[i] = (u[i] - w * k) * e; return s[i] = to + (d + k) * e; };
+const ring = (s, u, i, w, z, dt) => { const a = z * w, wd = w * Math.sqrt(1 - z * z), e = Math.exp(-a * dt), c = Math.cos(wd * dt), n = Math.sin(wd * dt) / wd, x = s[i], v = u[i]; s[i] = e * (x * c + (v + a * x) * n); u[i] = e * (v * c - (a * v + w * w * x) * n); return s[i]; };
+const H = 0, DIP = 1, KICK = 2, PX = 3, PY = 4, PZ = 5, LX = 6, LY = 7, LZ = 8, FOV = 9, SX = 10, SY = 11;   // PZ·LZ 는 선수 앞뒤 자리에서 잰 거리
 export class Rig {
-  constructor(cam) { this.c = cam; this.p = new T.Vector3(0, 3, 8); this.l = new T.Vector3(); this.fov = 60; this.shake = 0; this.kick = 0; this.roll = 0; this.dip = 0; this.t = 0; }
+  constructor(cam) { this.c = cam; this.p = new T.Vector3(0, 3, 8); this.l = new T.Vector3(); this.s = new Float64Array(12); this.u = new Float64Array(12); this.s[PY] = 3; this.s[PZ] = 8; this.s[FOV] = this.fov = 60; this.shake = 0; this.q0 = 0; this.kick = 0; this.roll = 0; this.dip = 0; this.t = 0; }
+  // 값 하나를 새로 놓고, 그 빠르기를 적어 둔다(장면이 바뀔 때 멈칫하지 않고 이어 가려고)
+  set(i, v, dt, snap) { this.u[i] = snap || !(dt > 1e-4) ? 0 : (v - this.s[i]) / dt; return this.s[i] = v; }
   chase(sw, dt, eng, snap) {
-    // 출발 전 인사: 선수가 돌아서서 손을 흔드는 동안 가까이에서 얼굴을 찍고(h = 1), 출발하면 뒤로 물러나 올라간다
-    this.h = sw.mode === 'hello' ? 1 : snap ? 0 : damp(this.h || 0, 0, 3.2, dt); const h = this.h, sz = sw.a.size;
-    this.t += dt; const port = cl((1.25 - eng.w / eng.h) / .7, 0, 1), up = (2.55 + .75 * port) * (1 - h) + h * (1.0 + sz * .25 + port * .3), back = (4.35 + 1.35 * port) * (1 - h) + h * (2.5 + sz * .7 + port * 1.0), fov = 54 + 14 * port - h * 8; this.dip = damp(this.dip, sw.mode === 'dive' ? 1 : sw.mode === 'sink' ? 2.0 : 0, 6, dt); this.kick = damp(this.kick, sw.boost > .3 ? 1 : 0, 5, dt); const y = up - this.dip * .95 + Math.max(0, sw.y) * .35, x = sw.x * .66, z = sw.z + back + this.kick * .35;
-    this.p.x = snap ? x : damp(this.p.x, x, 8, dt); this.p.y = snap ? y : damp(this.p.y, y, 7, dt); this.p.z = z; this.l.x = snap ? sw.x * .74 : damp(this.l.x, sw.x * .74, 9, dt); this.l.y = damp(this.l.y, (.25 + .75 * port) * (1 - h) + h * (.30 * sz + port * .12) + Math.max(0, sw.y) * .25 - this.dip * .35, snap ? 99 : 7, dt); this.l.z = sw.z - 4.8 * (1 - h); this.fov = fov + this.kick * 9; this.roll = damp(this.roll, -sw.vx * .008, 8, dt); this.put(dt);
+    // 출발 전 인사: 선수가 돌아서서 손을 흔드는 동안 가까이에서 얼굴을 찍고(h = 1), 출발하면 천천히 떠나 뒤로 물러나 올라간다
+    const s = this.s, u = this.u; if (sw.mode === 'hello' || snap) { s[H] = sw.mode === 'hello' ? 1 : 0; u[H] = 0; } else ease(s, u, H, 0, 4.4, dt); if (snap) { s[DIP] = s[KICK] = u[DIP] = u[KICK] = s[SX] = s[SY] = u[SX] = u[SY] = 0; } const h = this.h = s[H], sz = sw.a.size;
+    this.t += dt; const port = cl((1.25 - eng.w / eng.h) / .7, 0, 1), up = (2.55 + .75 * port) * (1 - h) + h * (1.0 + sz * .25 + port * .3), back = (4.35 + 1.35 * port) * (1 - h) + h * (2.5 + sz * .7 + port * 1.0), fov = 54 + 14 * port - h * 8; this.dip = Math.max(0, ease(s, u, DIP, sw.mode === 'dive' ? 1 : sw.mode === 'sink' ? 2.0 : 0, 9, dt)); this.kick = ease(s, u, KICK, sw.boost > .3 ? 1 : 0, 5, dt); const y = up - this.dip * .95 + Math.max(0, sw.y) * .35, x = sw.x * .66;
+    this.set(PX, snap ? x : damp(s[PX], x, 8, dt), dt, snap); this.set(PY, snap ? y : damp(s[PY], y, 7, dt), dt, snap); this.set(PZ, back + this.kick * .35, dt, snap); this.set(LX, snap ? sw.x * .74 : damp(s[LX], sw.x * .74, 9, dt), dt, snap); const ly = (.25 + .75 * port) * (1 - h) + h * (.30 * sz + port * .12) + Math.max(0, sw.y) * .25 - this.dip * .35; this.set(LY, snap ? ly : damp(s[LY], ly, 7, dt), dt, snap); this.set(LZ, -4.8 * (1 - h), dt, snap); this.set(FOV, fov + this.kick * 6, dt, snap); this.roll = damp(this.roll, -sw.vx * .008, 8, dt); this.put(sw, dt);
   }
-  // 결승 뒤: 앞으로 돌아와 기뻐하는 선수를 찍는다(결과판이 가리지 않게 위쪽·왼쪽에 둔다)
-  party(sw, dt, eng) { this.t += dt; const port = cl((1.25 - eng.w / eng.h) / .7, 0, 1), z = sw.a.size, d = 3.0 + z * 1.0 + port * 1.5, sx = 1.45 * (1 - port); this.p.x = damp(this.p.x, sw.x + sx * .8, 4, dt); this.p.y = damp(this.p.y, .95 + z * .25 + port * .3, 4, dt); this.p.z = damp(this.p.z, sw.z + d, 4, dt); this.l.x = damp(this.l.x, sw.x + sx, 4, dt); this.l.y = damp(this.l.y, .42 * z - port * 1.35, 4, dt); this.l.z = damp(this.l.z, sw.z, 6, dt); this.fov = damp(this.fov, 46 + port * 8, 4, dt); this.roll = damp(this.roll, 0, 8, dt); this.put(dt); }
-  put(dt) { const c = this.c, q = this.shake; this.shake = Math.max(0, this.shake - dt * 1.9); c.position.copy(this.p); if (q > 0) { c.position.x += Math.sin(this.t * 61) * q * .13; c.position.y += Math.sin(this.t * 73) * q * .10; } c.up.set(Math.sin(this.roll), Math.cos(this.roll), 0); c.lookAt(this.l); if (Math.abs(c.fov - this.fov) > .01) { c.fov = this.fov; c.updateProjectionMatrix(); } }
+  // 결승 뒤: 앞으로 돌아와 기뻐하는 선수를 찍는다(결과판이 가리지 않게 위쪽·왼쪽에 둔다). 따라가던 빠르기를 그대로 이어받아 천천히 돌아 들어간다
+  party(sw, dt, eng) { this.t += dt; const s = this.s, u = this.u, port = cl((1.25 - eng.w / eng.h) / .7, 0, 1), z = sw.a.size, d = 3.0 + z * 1.0 + port * 1.5, sx = 1.45 * (1 - port); ease(s, u, PX, sw.x + sx * .8, 5, dt); ease(s, u, PY, .95 + z * .25 + port * .3, 5, dt); ease(s, u, PZ, d, 5, dt); ease(s, u, LX, sw.x + sx, 5, dt); ease(s, u, LY, .42 * z - port * 1.35, 5, dt); ease(s, u, LZ, 0, 6, dt); ease(s, u, FOV, 46 + port * 8, 5, dt); this.roll = damp(this.roll, 0, 8, dt); this.put(sw, dt); }
+  // 흔들림: 세기가 새로 들어오면 카메라를 한 번 툭 친다. 치는 것은 빠르기뿐이라 자리가 튀지 않고, 묵직하게 몇 번 출렁이다 멎는다
+  put(sw, dt) { const c = this.c, s = this.s, u = this.u; if (this.shake > this.q0 + .01) { u[SX] += this.shake * 2.6; u[SY] -= this.shake * 1.5; } this.shake = this.q0 = Math.max(0, this.shake - dt * 1.9); this.p.set(s[PX], s[PY], sw.z + s[PZ]); this.l.set(s[LX], s[LY], sw.z + s[LZ]); this.fov = s[FOV]; c.position.copy(this.p); c.position.x += ring(s, u, SX, 30, .24, dt); c.position.y += ring(s, u, SY, 23, .24, dt); c.up.set(Math.sin(this.roll), Math.cos(this.roll), 0); c.lookAt(this.l); if (Math.abs(c.fov - this.fov) > .01) { c.fov = this.fov; c.updateProjectionMatrix(); } }
 }
 // ── 답이 걸린 문 세 개 ──
 export class Gates {
