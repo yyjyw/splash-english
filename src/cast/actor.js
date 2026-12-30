@@ -32,7 +32,40 @@ export class Actor {
   arm(s, d, f, len = 1) { const m = s === 'L' ? 1 : -1, A = this.B['arm' + s], F = this.B['fore' + s], H = this.B['hand' + s]; va.set(d[0] * m, d[1], d[2]).normalize(); A.quaternion.setFromUnitVectors(REST[s], va); vb.set(f[0] * m, f[1], f[2]).normalize(); const up = Math.max(0, Math.min(1, (vb.y - .05) / .6)) * -1.57; vb.applyQuaternion(q0.copy(A.quaternion).invert()); F.quaternion.setFromUnitVectors(REST[s], vb).multiply(q1.setFromAxisAngle(XA, up * .35)); F.position.copy(F.userData.p).multiplyScalar(len); H.position.copy(H.userData.p).multiplyScalar(len); H.quaternion.setFromAxisAngle(XA, up * .65); }   // 팔을 들면 손바닥이 앞을 보게 비튼다
   leg(s, x, knee, foot) { this.set('leg' + s, x, 0, 0); this.set('shin' + s, knee, 0, 0); this.set('foot' + s, foot, 0, 0); }
   legx(s, x, out, knee, foot) { this.set('leg' + s, x, 0, out * (s === 'L' ? 1 : -1)); this.set('shin' + s, knee, 0, 0); this.set('foot' + s, foot, 0, 0); }
-  tail(y, x) { const s = this.swim * this.tk; this.set('tail', -x * .5 + .2 - s * 1.42, y * .5, y * .55); this.set('tail2', -x * .3, y * .5, y * .45); this.set('tail3', -x * .2, y * .5, y * .45); }   // 헤엄칠 때는 꼬리를 뒤로 세워 살랑인다
+  tail(y, x) { const s = this.swim * this.tk; this.set('tail', -x * .5 + .2 - s * 1.42, y * .5, y * .55); this.set('tail2', -x * .3, y * .5, y * .45); this.set('tail3', -x * .2, y * .5, y * .45); this.tailOn = 1; }   // 헤엄칠 때는 꼬리를 뒤로 세워 살랑인다. 여기서 정한 것은 목표이고, 실제 꼬리는 life() 가 용수철 사슬로 따라간다
+  // ── 살아 있는 몸: 말랑한 몸통, 숨, 귀와 꼬리의 관성 ──
+  // 몸통: 용수철 하나. 위로 갑자기 밀리면(착지·도약) 눌렸다가 살짝 늘어나며 돌아오고, 위아래로 빠르게 움직이는 동안은 조금 길어진다. 밖에서 squash 에 값을 넣으면 그만큼 눌린 데서 시작한다
+  soft(dt) { const h = Math.min(dt, .06), y = this.root.position.y + this.lift; let vy = this.sy === undefined ? 0 : (y - this.sy) / Math.max(dt, .004); if (Math.abs(y - this.sy) > 1 || Math.abs(vy) > 16) this.svy = vy = 0; this.sy = y; this.sqV = (this.sqV || 0) + Math.max(-3, Math.min(7, vy - (this.svy || 0))) * .5; this.svy = vy; const to = -Math.min(.07, Math.max(0, Math.abs(vy) - 1) * .012), n = h > .025 ? 3 : 1; let q = Math.max(-.2, Math.min(.35, this.squash)); for (let i = 0; i < n; i++) { this.sqV += ((to - q) * 330 - this.sqV * 20) * h / n; q += this.sqV * h / n; } return this.squash = q; }
+  // 사슬 만들기: 귀 둘(늘어진 귀는 부드럽게, 선 귀는 빳빳하게)과 꼬리. 뼈가 없는 친구는 건너뛴다
+  physInit() {
+    const B = this.B, P = this.ph = { ch: [], t: Math.random() * 9, br: Math.random() * 6, eff: 0, spd: 0, live: 0, pos: V() }, mk = (bs, sd, o) => { const C = { par: bs[0].parent, bs, sd, live: 0, r: [], L: [], p: [], v: [], tq: [], vj: V(), pe: V(), cc: o.cone.map(Math.cos), cs: o.cone.map(Math.sin), j0: V(), ...o }; bs.forEach((b, i) => { const d = (bs[i + 1] ? bs[i + 1].userData.p : o.end || b.userData.p).clone(); C.L.push(d.length()); C.r.push(d.normalize()); C.p.push(V()); C.v.push(V()); C.tq.push(b.quaternion.clone()); }); let up = 1; for (let q = B.head; q; q = q.parent) if (q === C.par) up = 0; C.up = up; P.ch.push(C); };
+    for (const s of 'LR') { const e = B['ear' + s], e2 = B['ear' + s + '2']; if (!e || !e2 || !e.parent?.isBone) continue; const o = e2.userData.p, l = o.length(), c = V(0, e.userData.p.y * .6, 0), hr = e.userData.p.distanceTo(c) + .03, sd = s === 'L' ? 1 : -1; if (Math.abs(o.y) < l * .5) mk([e, e2], sd, { end: V(Math.sign(o.x) * .25, -1, 0).setLength(l * 1.25), k: [300, 200], c: [13, 11], cone: [.55, 1], gk: 1, am: 25, air: .3, wat: 2.5, sw: 1, hc: c, hr }); else mk([e, e2], sd, { k: [900, 600], c: [28, 20], cone: [.25, .4], gk: .3, am: 40, air: .3, wat: 2.5, sw: .5, hc: c, hr }); }
+    const tb = [B.tail, B.tail2, B.tail3]; if (tb[0]?.parent?.isBone) mk(tb[1] ? tb[2] ? tb : tb.slice(0, 2) : tb.slice(0, 1), 0, { tail: 1, k: [700, 500, 400], c: [26, 19, 15], cone: [.7, .9, 1], gk: .4, am: 30, air: .3, wat: 1 }); return P;
+  }
+  life(dt) {
+    const P = this.ph || this.physInit(), B = this.B, h0 = Math.min(dt, .06), n = Math.max(1, Math.min(6, Math.ceil(h0 * 100))), h = Math.max(h0, 1e-4) / n;
+    // 숨: 가슴이 앞뒤·옆으로 조금 부풀고 어깨가 따라 올라간다. 힘들수록 빠르고 깊다. 빠르기와 깊이가 천천히 달라져 되풀이가 보이지 않는다. 목과 팔은 거꾸로 줄여 머리와 팔이 부풀지 않게 한다
+    P.t += dt; const ef = Math.min(1, P.spd * .06 + Math.abs(this.svy || 0) * .25 + this.swim * .3); P.eff += (ef - P.eff) * Math.min(1, dt * (ef > P.eff ? .9 : .22)); P.br += dt * 6.283 * (.27 + .7 * P.eff) * (1 + .13 * Math.sin(P.t * .37)); if (P.br > 6.283) P.br -= 6.283;
+    if (B.chest) { const A = (.024 + .02 * P.eff) * (1 - .55 * this.swim) * (1 + .18 * Math.sin(P.t * .23 + 1)) * (.5 - .5 * Math.cos(P.br + .4 * Math.sin(P.br))), x = 1 + A * .8, y = 1 + A * .5, z = 1 + A * 1.2; B.chest.scale.set(x, y, z); for (const k of BRK) B[k]?.scale.set(1 / x, 1 / y, 1 / z); }
+    // 귀와 꼬리: 세계 좌표에서 끝점을 움직인다(머리와 엉덩이가 실제로 움직인 만큼 늦게 따라온다). 순간 이동이면 처음부터
+    B.head.updateWorldMatrix(true, false); const e = this.root.matrixWorld.elements; pN.set(e[12], e[13], e[14]); const tp = !P.live || pN.distanceToSquared(P.pos) > 1; P.spd = tp ? 0 : pN.distanceTo(P.pos) / Math.max(dt, .004); P.pos.copy(pN); P.live = 1;
+    const wet = this.swim * Math.max(0, Math.min(1, 1 - (e[13] - .1) / .35)); for (const C of P.ch) this.chain(C, dt, n, h, tp, wet); this.tailOn = 0;
+  }
+  chain(C, dt, n, h, tp, wet) {
+    if (C.up) C.par.updateWorldMatrix(true, false); const m = C.par.matrixWorld, nl = C.bs.length; m.decompose(pJ, qP, pS); const S = pS.y; if (!(S > 1e-4)) { C.live = 0; return; }
+    pJ.copy(C.bs[0].userData.p).applyMatrix4(m); const rs = tp || !C.live; if (rs) { C.j0.copy(pJ); C.vj.set(0, 0, 0); C.pe.set(0, 0, 0); } C.live = 1; if (C.tail && this.tailOn) for (let i = 0; i < nl; i++) C.tq[i].copy(C.bs[i].quaternion);
+    // 뿌리(머리·엉덩이)가 세계에서 움직인 빠르기와 그 변화. 갑작스러운 변화(착지·도약)는 모아 두었다가 한도 안에서 나눠 준다(프레임 길이와 상관없이 같은 흔들림)
+    vJ.subVectors(pJ, C.j0).divideScalar(Math.max(dt, .004)); C.j0.copy(pJ); C.pe.add(vJ).sub(C.vj).clampLength(0, 5 * S); C.vj.copy(vJ); aJ.copy(C.pe).divideScalar(h * n).clampLength(0, C.am * S); C.pe.addScaledVector(aJ, -h * n);
+    // 중력: 서 있는 모양이 이미 처진 모양이라 몸이 기운 만큼만 더 당긴다. 물에 잠기면 뜨고, 대신 물살에 뒤로 끌리며 살랑인다
+    const cd = C.air + (C.wat - C.air) * wet, R = (C.hr || 0) * S; gW.set(0, -1, 0).applyQuaternion(qP); gW.set(-gW.x, -1 - gW.y, -gW.z).multiplyScalar(9.8 * S * C.gk * (1 - wet)).sub(aJ).addScaledVector(vJ, -cd); fS.set(0, 0, 0); if (C.sd) fS.set(C.sd, 0, 0).applyQuaternion(qP).multiplyScalar(wet * S * 4 * C.sw * (Math.sin(this.t * 2 + C.sd * .9) + .5 * Math.sin(this.ph.t * 3.1 + C.sd * 2))); if (R) hC.copy(C.hc).applyMatrix4(m);
+    for (let s = 1; s <= n; s++) { jt.copy(pJ); qW.copy(qP); vR.set(0, 0, 0);
+      for (let i = 0; i < nl; i++) { const d = C.p[i], w = C.v[i], tq = C.tq[i], L = C.L[i] * S; aL.copy(C.r[i]).applyQuaternion(tq); dT.copy(aL).applyQuaternion(qW);
+        if (rs) { d.copy(dT); w.set(0, 0, 0); }
+        else { pT.subVectors(dT, d).multiplyScalar(C.k[i] * L).addScaledVector(w, -C.c[i] - cd).addScaledVector(vR, -cd).add(gW).addScaledVector(fS, i ? 1 : .5); w.addScaledVector(pT, h); w.addScaledVector(d, -w.dot(d)); d.multiplyScalar(L).addScaledVector(w, h).normalize();
+          const cs = d.dot(dT); if (cs < C.cc[i]) { d.addScaledVector(dT, -cs).normalize().multiplyScalar(C.cs[i]).addScaledVector(dT, C.cc[i]).normalize(); w.multiplyScalar(.6); }   // 너무 꺾이지 않게
+          if (R && pT.copy(jt).addScaledVector(d, L).distanceToSquared(hC) < R * R) { d.copy(pT).sub(hC).setLength(R).add(hC).sub(jt).normalize(); w.multiplyScalar(.6); } }   // 귀가 머리를 뚫지 않게
+        bL.copy(d).applyQuaternion(qI.copy(qW).invert()); qD.setFromUnitVectors(aL, bL).multiply(tq); if (s === n) C.bs[i].quaternion.copy(qD); qW.multiply(qD); jt.addScaledVector(d, L); vR.add(w); } }
+  }
   play(name, rate, mix = .22) { if (name === this.pose) { if (rate) this.rate = rate; return this; } for (const n of this.names) (this.snap[n] || (this.snap[n] = new T.Quaternion())).copy(this.B[n].quaternion); this.lift0 = this.lift; this.mix = 0; this.mixT = mix; this.pose = name; if (rate) this.rate = rate; return this; }
   mood(f) { this.face = FACES[f] ? f : 'normal'; return this; }
   say(sec) { this.talk = sec; return this; }
@@ -41,9 +74,9 @@ export class Actor {
     if (this.mix < 1) { this.mix = Math.min(1, this.mix + dt / this.mixT); const e = this.mix * this.mix * (3 - 2 * this.mix); for (const n of this.names) { const b = this.B[n]; if (this.snap[n]) { q0.copy(b.quaternion); b.quaternion.copy(this.snap[n]).slerp(q0, e); } } this.lift = (this.lift0 || 0) * (1 - e) + this.lift * e; }
     // 헤엄(엎드림) ↔ 서기. flip 1 이면 배영
     this.swim += (this.swimTo - this.swim) * Math.min(1, dt * 7); const s = this.swim, h = .5 * this.size; this.tilt.position.y = h * (1 - s) + this.lift; this.tilt.rotation.set(-Math.PI / 2 * s + this.pitch, Math.PI * (1 - this.flip), this.roll, 'XYZ'); if (this.flip) this.tilt.rotation.set(-Math.PI / 2 * s + this.pitch, 0, this.roll, 'XYZ'); this.model.position.y = -.5 * this.size;
-    this.squash += (0 - this.squash) * Math.min(1, dt * 8); const q = this.squash; this.model.scale.set(this.size * (1 + q * .5), this.size * (1 - q), this.size * (1 + q * .5));
+    const q = this.soft(dt), w = 1 / Math.sqrt(1 - q); this.model.scale.set(this.size * w, this.size * (1 - q), this.size * w);
     // 귀: 머리가 움직이면 늦게 따라 펄럭인다
-    const y = this.root.position.y + this.lift + (this.B.head.rotation.x || 0) * .3, acc = (y - this.py) / Math.max(dt, .008); this.py = y; this.earV += (-acc * 1.6 - this.ear * 90 - this.earV * 9) * Math.min(dt, .033); this.ear += this.earV * Math.min(dt, .033); this.ear = Math.max(-.9, Math.min(.9, this.ear)); const e = this.ear, sw = this.swim * (.22 + .16 * Math.sin(this.t * 2)); if (this.B.earL) { this.set('earL', -sw * .5, 0, e * .8 + sw); this.set('earR', -sw * .5, 0, -e * .8 - sw); this.set('earL2', -sw * .4, 0, e * 1.0 + sw * .8); this.set('earR2', -sw * .4, 0, -e * 1.0 - sw * .8); }
+    this.life(dt);
     // 얼굴
     this.blink -= dt; if (this.blink < 0) this.blink = 1.6 + Math.random() * 3.2; const F = FACES[this.face], bl = this.blink < .13 ? 1 : 0; for (let i = 0; i < 7; i++) this.fx[i] += ((bl && i < 2 ? FACES.shut[i] : F[i]) - this.fx[i]) * Math.min(1, dt * (bl ? 45 : 16)); const [u, d, k, z, fr, by, bt] = this.fx; this.brows?.set(by, bt, .010); this.lid.value.set(u, d, k);
     this.lookT -= dt; if (this.lookT < 0) { this.lookT = .7 + Math.random() * 2; this.lk.set((Math.random() - .5) * .22, (Math.random() - .5) * .14, 0); } this.look.value.x += (this.lk.x + this.lookTo.x - this.look.value.x) * Math.min(1, dt * 14); this.look.value.y += (this.lk.y + this.lookTo.y - this.look.value.y) * Math.min(1, dt * 14); this.look.value.z = z;
@@ -51,3 +84,4 @@ export class Actor {
     this.flash.value.multiplyScalar(Math.exp(-dt * 7)); if (this.coat) { this.coat.visible = FUR.n > 0; this.coat.material.uniforms.uWet.value = this.swim; } return this;
   }
 }
+const pN = V(), pJ = V(), pS = V(), vJ = V(), aJ = V(), vR = V(), gW = V(), fS = V(), hC = V(), jt = V(), aL = V(), bL = V(), dT = V(), pT = V(), qP = new T.Quaternion(), qW = new T.Quaternion(), qI = new T.Quaternion(), qD = new T.Quaternion(), BRK = ['neck', 'armL', 'armR'];   // life() 가 돌려 쓰는 임시 값
