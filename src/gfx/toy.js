@@ -142,18 +142,29 @@ export function toy(o = {}) {
   const m = new T.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: u, vertexColors: !!o.vc, transparent: (o.alpha ?? 1) < 1, side: o.side || T.FrontSide, defines: { TOY: 1, ...(o.map ? { MAP: 1 } : {}), ...(o.vc ? { VC: 1 } : {}), ...(o.front ? { FRONT: 1 } : {}), ...(o.face ? { FACE: 1 } : {}), ...(o.face?.beak ? { BEAK: 1 } : {}) }, depthWrite: (o.alpha ?? 1) >= 1 }); m.toneMapped = false; return m;
 }
 // 눈: 흰자·눈동자·반짝임·눈꺼풀을 셰이더로 그려서 아무리 가까이 봐도 또렷하다. look 으로 시선을, lid(위·아래·기울기)로 눈꺼풀을 움직인다
+// uEx = 동공 크기(눈동자에 견준 반지름)·두 눈꺼풀의 짝짝이, uHi = 큰 반짝임의 자리(xy)·눈을 보는 쪽(zw: 눈동자가 유리알 안쪽에 있는 것처럼 살짝 밀린다)
 export function eye(iris, look, lid, fur) {
-  return new T.ShaderMaterial({ vertexShader: VERT, vertexColors: true, defines: { VC: 1 }, uniforms: { ...share(...LIT), uIris: { value: col(iris) }, uLook: look, uLid: lid, uFur: { value: col(fur) }, uPuff: { value: 0 } }, fragmentShader: /* glsl */`
+  return new T.ShaderMaterial({ vertexShader: VERT, vertexColors: true, defines: { VC: 1 }, uniforms: { ...share(...LIT), uIris: { value: col(iris) }, uLook: look, uLid: lid, uFur: { value: col(fur) }, uPuff: { value: 0 }, uEx: { value: new T.Vector4(.7, 0, 0, 0) }, uHi: { value: new T.Vector4(-.28, .36, 0, 0) } }, fragmentShader: /* glsl */`
 ${LIGHT}
-varying vec3 vP, vN, vMv, vC; varying vec2 vU; uniform vec3 uIris, uLook, uLid, uFur;
+varying vec3 vP, vN, vMv, vC; varying vec2 vU; uniform vec3 uIris, uLook, uLid, uFur; uniform vec4 uEx, uHi;
 float dsk(float d, float e){ float w = max(fwidth(d), .012); return smoothstep(e + w, e - w, d); }
 void main(){
-  vec2 q = vU * 2. - 1.; float g = vC.r > .5 ? 1. : -1.; vec2 p = vec2(q.x * g + .08, q.y + .02) - vec2(uLook.x * g, uLook.y); float d = length(p / vec2(.80, .85) / uLook.z);
-  vec3 c = vec3(.96, .97, 1.); c = mix(c, uIris, dsk(d, 1.)); c = mix(c, uIris * .35, dsk(d, 1.) * smoothstep(.86, 1., d)); float gl = smoothstep(.25, -.75, p.y) * smoothstep(1., .82, d) * smoothstep(.66, .8, d); c = mix(c, min(uIris * 2.8 + .04, vec3(1.)), gl * .9); c = mix(c, vec3(.012, .007, .007), dsk(d, .70)); c *= 1. - .42 * smoothstep(.40, 1., q.y);
-  vec3 N = normalize(vN), V = normalize(cameraPosition - vP); vec3 o = lit(Look(c, .8, .10, .2, .1, 0.), N, V, vP, 1.);
-  float h1 = dsk(length((q - vec2(-.28, .36)) / vec2(.27, .25)), 1.), h2 = dsk(length((q - vec2(.30, -.36)) / vec2(.13, .12)), 1.); o = mix(o, vec3(1.55), max(h1, h2 * .8));
+  vec2 q = vU * 2. - 1.; float g = vC.r > .5 ? 1. : -1.; vec2 p = (q - vec2(uLook.x - .08 * g, uLook.y - .02) - uHi.zw * .055) / (vec2(.80, .85) * uLook.z); float d = length(p), dp = length(p - uHi.zw * .035), fw = fwidth(d), pr = uEx.x;
   // 눈꺼풀: 눈 양 끝을 축으로 여닫는 두 활꼴
-  float t = -uLid.z * g, cs = cos(t), sn = sin(t); vec2 r = vec2(cs * q.x + sn * q.y, cs * q.y - sn * q.x); float yu = -sin(uLid.x) * sqrt(max(0., 1. - r.x * r.x)), yl = -sin(uLid.y) * sqrt(max(0., 1. - q.x * q.x)), e = max(fwidth(q.y), .008), du = r.y - yu, dl = yl - q.y;
-  o *= 1. - .45 * smoothstep(.34, 0., -du); float k = max(smoothstep(-e, e, du), smoothstep(-e, e, dl)); if (k > 0.) { vec3 f = uFur * mix(.62, 1., smoothstep(0., .16, max(du, dl))); f = lit(Look(f, 0., .5, .75, .5, 0.), N, V, vP, 1.); o = mix(o, f, k); } o = mix(o, uFur * uFur * .10, smoothstep(.055 + e, .055 - e, abs(du)) * smoothstep(-e, e, min(1., r.y - yl + .06))); gl_FragColor = vec4(fog(o, -vMv.z, V), 1.);
+  float t = -uLid.z * g, cs = cos(t), sn = sin(t); vec2 r = vec2(cs * q.x + sn * q.y, cs * q.y - sn * q.x); float yu = -sin(uLid.x + uEx.y * g) * sqrt(max(0., 1. - r.x * r.x)), yl = -sin(uLid.y) * sqrt(max(0., 1. - q.x * q.x)), e = max(fwidth(q.y), .008), du = r.y - yu, dl = yl - q.y;
+  // 흰자: 공처럼 가장자리와 눈구석이 어둑하다
+  float rq = dot(q, q); vec3 c = vec3(.96, .97, 1.) * (1. - .20 * smoothstep(.30, 1.05, rq)); c = mix(c, vec3(.86, .74, .76), .22 * smoothstep(.55, 1., abs(q.x)));
+  // 눈동자: 바큇살 같은 결, 동공 둘레의 밝은 띠, 테두리의 짙은 고리, 빛 맞은편에 고이는 밝은 초승달
+  float a = atan(p.y, p.x), fib = (sin(a * 19. + sin(a * 7.) * 1.6 + d * 3.) * .55 + sin(a * 43. + d * 8.) * .30 + sin(a * 71. + 1.7) * .15) * clamp(1.15 - fw * 13., 0., 1.), ring = smoothstep(pr - .02, pr + .10, d);
+  vec2 hn = normalize(uHi.xy + vec2(1e-4, 2e-4)); float op = dot(p, -hn);
+  vec3 ic = uIris * (1. + .30 * fib * ring * (1. - .5 * smoothstep(.80, 1., d))); ic = mix(ic, min(uIris * 1.7 + .03, vec3(1.)), .30 * smoothstep(pr + .20, pr + .05, d)); ic = mix(ic, uIris * .30, smoothstep(.84, 1., d));
+  ic = mix(ic, min(uIris * 2.8 + .04, vec3(1.)), smoothstep(-.20, .70, op) * smoothstep(1., .84, d) * smoothstep(pr - .06, pr + .10, d) * (.82 + .18 * fib)); ic *= 1. - .30 * smoothstep(-.15, .75, -op) * ring;
+  c = mix(c, ic, dsk(d, 1.)); c = mix(c, vec3(.012, .007, .007), smoothstep(pr + max(fw, .018), pr - max(fw, .018), dp));
+  c *= 1. - .42 * smoothstep(.40, 1., q.y); c *= 1. - .50 * smoothstep(.40, 0., -du);   // 윗눈꺼풀이 드리우는 그늘은 눈꺼풀을 따라 내려온다
+  vec3 N = normalize(vN), V = normalize(cameraPosition - vP); vec3 o = lit(Look(c, .8, .10, .2, .1, 0.), N, V, vP, 1.);
+  // 반짝임: 큰 것 하나는 빛이 오는 쪽에(시선을 따라 조금 미끄러진다), 작은 것은 그 맞은편에. 아랫눈꺼풀 위에는 젖은 물기 한 줄
+  vec2 hc = uHi.xy + uLook.xy * .30; float h1 = dsk(length((q - hc) / vec2(.27, .25)), 1.), h2 = dsk(length((q + hc * vec2(1.05, 1.) - uLook.xy * .5) / vec2(.13, .12)), 1.); o = mix(o, vec3(1.55), max(h1, h2 * .8));
+  o += vec3(.95, .98, 1.) * (.34 * smoothstep(.10, .045, -dl) * smoothstep(.005, .035, -dl) * (1. - q.x * q.x));
+  float k = max(smoothstep(-e, e, du), smoothstep(-e, e, dl)); if (k > 0.) { vec3 f = uFur * mix(.62, 1., smoothstep(0., .16, max(du, dl))); f = lit(Look(f, 0., .5, .75, .5, 0.), N, V, vP, 1.); o = mix(o, f, k); } o = mix(o, uFur * uFur * .10, smoothstep(.055 + e, .055 - e, abs(du)) * smoothstep(-e, e, min(1., r.y - yl + .06))); gl_FragColor = vec4(fog(o, -vMv.z, V), 1.);
 }` });
 }
