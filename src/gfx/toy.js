@@ -70,24 +70,32 @@ varying vec3 vP, vN, vMv, vC; varying vec2 vU; uniform vec3 uColor, uFlash; unif
 varying vec2 vU1; uniform sampler2D uLM;
 #endif
 #if defined(SHELL) || defined(WETS)
-uniform float uWet;   // 젖은 정도(0 마름 … 1 헤엄치는 중). 한 캐릭터의 털·모자·고무가 같은 값을 함께 쓴다
-vec3 soak(vec3 c, float k){ return max(mix(vec3(dot(c, vec3(.30, .59, .11))), c, 1. + .40 * k), 0.) * (1. - .30 * k); }   // 젖으면 짙고 진해진다
+uniform float uWet, uWl;   // 젖은 정도(0 마름 … 1 헤엄치는 중)와 둘레의 물 높이. 한 캐릭터의 털·모자·고무가 같은 값을 함께 쓴다
+vec3 soak(vec3 c, float k){ return max(mix(vec3(dot(c, vec3(.30, .59, .11))), c, 1. + .42 * k), 0.) * (1. - .40 * k); }   // 젖으면 짙고 진해진다
+float gW = 0., gL = 0., gD = 1.;   // (gD: 물속 깊이 들어가면 젖은 털도 검게 보이지 않는다)
+// 이 자리의 젖은 정도와, 물선에 맺힌 얇은 물띠
+// 물에 잠긴 데와 물이 스며 올라온 데는 흠뻑, 그 위(hi 1 = 머리)는 덜 젖는다. n 은 물선을 들쭉날쭉하게 한다
+void wetAt(vec3 P, float hi, float n){ float y = P.y - uWl + (n - .5) * .07; gW = uWet * mix(mix(.90, .54, hi), 1., smoothstep(.11, .01, y)); gD = mix(.25, 1., smoothstep(-.42, -.06, y)); gL = uWet * smoothstep(.016, .004, abs(P.y - uWl - .010 + (n - .5) * .012)); }
+// 물속에 든 몸: 붉은빛부터 사라져 물빛으로 가라앉는다
+vec3 sunk(vec3 c, vec3 P){ float d = max(uWl - P.y, 0.), k = uWet * smoothstep(.0, .025, d); return c * mix(vec3(1.), mix(vec3(.32, .48, .55), vec3(.11, .38, .52), smoothstep(.01, .28, d)), k * (1. - .62 * smoothstep(.30, .80, d))); }   // 깊이 잠수하면 물 자체가 빛깔을 덜어 가니 덜 가라앉혀 주인공이 또렷하다
+// 몸을 타고 뒤로 흐르는 물막: 물속을 헤치고 나아가는 만큼 무늬가 뒤로 흘러 윤기가 일렁인다
+vec3 film(vec3 N, vec3 P, float k){ vec2 q = vec2(P.x * 1.3 + P.y * .7, P.y * .8 + P.z * .62); vec2 g = texture2D(uFoam, q + vec2(0., uTime * .10)).rg - texture2D(uFoam, q + vec2(.030, .035 + uTime * .10)).rg; return normalize(N + vec3(g.x, 0., g.y) * k); }
 #endif
 #ifdef SHELL
 varying vec2 vH; varying vec3 vT; uniform sampler2D uHair; uniform float uStrand;
 // 털의 빛: 가닥 결을 따라 띠처럼 흐르는 윤기 두 겹(흰 것과 털빛 것), 뿌리 쪽 그늘, 역광에서 털빛으로 비치는 가장자리
 vec3 furLit(vec3 alb, vec4 hx, vec3 N, vec3 V, vec3 P, float h){
-  float nl = dot(N, uSun), sh = shadow(P + N * .02 + uSun * .22), wet = uWet; vec3 w = vec3(.46, .26, .20) * uSss + .06, dif = clamp((nl + w) / (1. + w), 0., 1.); dif = dif * dif * (3. - 2. * dif) * .35 + dif * .65; dif *= mix(vec3(sh), vec3(1.), vec3(.34, .22, .17) * uSss);
+  float nl = dot(N, uSun), sh = shadow(P + N * .02 + uSun * .22), wet = gW; vec3 w = vec3(.46, .26, .20) * uSss + .06, dif = clamp((nl + w) / (1. + w), 0., 1.); dif = dif * dif * (3. - 2. * dif) * .35 + dif * .65; dif *= mix(vec3(sh), vec3(1.), vec3(.34, .22, .17) * uSss);
   float up = N.y * .5 + .5; vec3 amb = warm(mix(uAmbDn, uAmbUp, up * up * (3. - 2. * up))); if (P.y < .15) dif *= 1. + smoothstep(.03, -.10, P.y) * uCausAmt * (caustic(P) - .42);
   float lite = clamp(nl, 0., 1.), deep = mix(mix(.62, .90, lite), 1., h);   // 빛이 비스듬할수록 뿌리는 이웃 털에 가려 어둡다
   vec3 c = alb * (uSunCol * dif * deep + amb * mix(.66, 1., h));
   vec3 T = normalize(vT), H = normalize(V + uSun); float s1 = dot(normalize(T + N * (.10 + .30 * hx.g)), H), s2 = dot(normalize(T - N * (.28 - .20 * hx.a)), H); s1 = sqrt(max(0., 1. - s1 * s1)); s2 = sqrt(max(0., 1. - s2 * s2));
   float gate = sh * smoothstep(-.25, .30, nl) * h * (.35 + .65 * h), sat = max(alb.r, max(alb.g, alb.b)) + .02; vec3 tint = alb / sat;
   c += uSunCol * tint * pow(s2, mix(9., 20., wet)) * mix(.28, .30, wet) * gate * (.55 + .9 * hx.r);
-  c += uSunCol * (.35 + .65 * tint) * pow(s1, mix(40., 150., wet)) * (mix(.12, .50, wet) + wet * 1.7 * smoothstep(.72, .96, hx.g)) * gate;
+  c += uSunCol * (.35 + .65 * tint) * pow(s1, mix(40., 150., wet)) * (mix(.12, .50, wet) + wet * 1.0 * smoothstep(.72, .96, hx.g)) * gate;
   float nv = max(dot(N, V), 0.), fr = pow(1. - nv, 3.), bk = clamp(.5 - .5 * dot(V, uSun), 0., 1.), tips = (.30 + .70 * h) * (1. - .55 * wet);
   c += ((uAmbUp * 1.15 + uSunCol * .20 * clamp(nl + .55, 0., 1.)) * (.25 + .75 * up) * (alb * .85 + .12) + uSunCol * (tint * .55 + alb * .6) * bk * bk * mix(.35, 1., sh) * 1.5) * fr * uRim * tips;
-  if (wet > .01) { vec3 R = reflect(-V, N); float F = mix(.04, 1., pow(1. - nv, 5.)), k = wet * (.35 + .65 * hx.r) * (.4 + .6 * h); c += skyCol(R, .30) * F * k * .55 + uSunCol * pow(max(dot(N, H), 0.), 70.) * k * .9 * sh * step(0., nl); }   // 젖은 털을 덮은 물막
+  if (wet > .01) { vec3 R = reflect(-V, N); float F = mix(.04, 1., pow(1. - nv, 5.)), k = wet * (.35 + .65 * hx.r) * (.4 + .6 * h); c += skyCol(R, .22) * F * k * .95 + uSunCol * (pow(max(dot(N, H), 0.), 90.) * 1.9 + pow(max(dot(N, H), 0.), 14.) * .16) * k * sh * step(0., nl); }   // 젖은 털을 덮은 물막
   return c + alb * uEmit;
 }
 #endif
@@ -122,6 +130,27 @@ void mouth(inout vec3 alb){
   alb = mix(alb, mix(sk * vec3(.34, .17, .13), uLipC, .55), smoothstep(w + e, w - e, l));
   float cy = lipY(1.), dc = length((vec2(x, vF.y) - vec2(h * 1.10, cy + .006)) / vec2(.016, .022)); alb *= mix(vec3(1.), vec3(.80, .62, .55), .5 * smoothstep(1., .2, dc) * (1. - uMouth.y));   // 웃을 때 입꼬리에 패는 볼우물
 }
+#if !defined(BEAK) && defined(WETS)
+#define NAPE 1
+#endif
+#if defined(BEAK) && defined(WETS)
+#define NAPE 0
+#endif
+// 뒤통수와 등의 볼거리: 목덜미로 모이는 털 결, 모자 끈에 눌린 자리와 그 밑으로 볼록한 털, 귀 밑 그늘, 등줄기. 헤엄칠 때(k)만 드러난다
+void nape(inout vec3 alb, inout vec3 N, float k){
+  float b = smoothstep(.07, -.08, vF.z) * k; if (b < .01) return; vec3 A = vec3(1.);
+  if (vF.y > .72) {
+    float an = atan(vF.x, -vF.z), dn = clamp((1.05 - vF.y) / .30, 0., 1.); vec2 q = vec2(an * mix(.62, .40, dn) + .10 * sin(vF.y * 21.) * an, vF.y * .34); float h = texture2D(uFoam, q * vec2(1.5, .55)).g * .55 + texture2D(uFoam, q * vec2(4.3, 1.1) + .31).g * .45 - .5;
+    alb *= max(1. + 1.7 * h * b, .2); vec3 X = dFdx(vP), Y = dFdy(vP); N = normalize(N - (normalize(X + 1e-6) * dFdx(h) + normalize(Y + 1e-6) * dFdy(h)) * 1.6 * b);
+    #if NAPE
+    float d = 1.041 - .024 * smoothstep(-.28, -.02, vF.z) - vF.y; A *= mix(vec3(1.), vec3(.22, .14, .12), .95 * b * exp(-max(d - .018, 0.) / .034)); A *= 1. + .38 * b * exp(-pow((d - .115) / .036, 2.));
+    #endif
+    vec2 e = vec2(abs(vF.x) - .245, vF.y - .985) / vec2(.085, .13); A *= mix(vec3(1.), vec3(.34, .22, .20), .85 * k * smoothstep(1.25, .25, length(e))); A *= mix(vec3(1.), vec3(.50, .36, .33), .75 * b * smoothstep(.875, .755, vF.y)); A *= 1. - .14 * b * exp(-vF.x * vF.x / .0012) * smoothstep(1.0, .84, vF.y);
+  } else if (abs(vF.x) < .16) {
+    float t = smoothstep(.44, .54, vF.y) * smoothstep(.76, .68, vF.y); A *= 1. - .34 * b * t * exp(-vF.x * vF.x / .00045); vec2 w = vec2(abs(vF.x) - .062, vF.y - .640) / vec2(.040, .060); A *= 1. + b * t * (.30 * exp(-dot(w, w)) - .18 * exp(-dot(w - vec2(.2, -1.7), w - vec2(.2, -1.7))));
+  }
+  alb *= A;
+}
 #endif
 void main(){
   vec3 alb = uColor * vC; float a = uAlpha;
@@ -139,15 +168,42 @@ void main(){
   #ifdef SHELL
   // uHair: r = 가닥 높이, g = 가닥마다 다른 값, b = 뭉치 가운데에서 떨어진 정도, a = 뭉치마다 다른 값. 젖으면 뭉치 가운데로 모여 뾰족한 가시가 된다
   if (vH.y < .03) discard; vec4 hx = texture2D(uHair, vU * uStrand); float hs = hx.r * mix(1., clamp(1.30 - hx.b * 1.2, .80, 1.14) * (.92 + .16 * hx.a), uWet), ht = .10 + .84 * vH.x; a = smoothstep(ht - .10, ht + .12, hs) * smoothstep(.03, .12, vH.y) * (1. - .30 * vH.x * vH.x * vH.x); if (a < .03) discard;
-  alb = soak(alb * (.93 + .14 * hx.g) * (.95 + .10 * hx.a), uWet) * mix(mix(.84, .88, uWet), 1.18, vH.x * (.80 + .20 * smoothstep(ht - .1, ht + .5, hs)));
+  #ifdef FACE
+  wetAt(vP, smoothstep(.70, .84, vF.y), hx.a);
+  #else
+  wetAt(vP, 0., hx.a);
+  #endif
+  alb = soak(alb * (.93 + .14 * hx.g) * (.95 + .10 * hx.a), gW * gD) * mix(1., .78 + .44 * hx.a, .5 * gW) * mix(mix(.84, .80, gW), 1.18, vH.x * (.80 + .20 * smoothstep(ht - .1, ht + .5, hs)));
   #endif
   vec3 N = normalize(vN); if (!gl_FrontFacing) N = -N; vec3 V = normalize(cameraPosition - vP);
   #ifdef MATCAPLESS
   vec3 c = alb;
   #elif defined(SHELL)
-  vec3 c = furLit(alb, hx, N, V, vP, vH.x);
+  if (gW > .01) N = film(N, vP, .95 * gW);
+  #ifdef FACE
+  nape(alb, N, uWet);
+  #endif
+  if (uWet > .01) alb = sunk(alb, vP);
+  vec3 c = furLit(alb, hx, N, V, vP, vH.x) + gL * (uAmbUp * .28 + uSunCol * .14);
   #elif defined(WETS)
-  float dry = min(uGloss * 2., 1.); vec3 c = lit(Look(soak(alb, uWet * (1. - dry)), uGloss + uWet * mix(.30, .14, dry), uRough * (1. - .35 * uWet), uSss, uRim, uEmit), N, V, vP, 1.);   // 젖은 살갗·수영복은 짙어지고, 모자·고무·코는 물기로 더 반들거린다
+  float dry = min(uGloss * 2., 1.), bd = 0.;
+  if (uWet > .01) {
+    #ifdef FACE
+    wetAt(vP, smoothstep(.70, .84, vF.y), .5);
+    #else
+    wetAt(vP, 0., .5);
+    #endif
+    #ifdef FACE
+    nape(alb, N, uWet);
+    #endif
+    alb = sunk(alb, vP); N = film(N, vP, .45 * gW);
+    #ifdef MAP
+    // 맺힌 물방울: 크기가 저마다 다르고, 천천히 불어났다가 흘러내려 사라진다. 멀어 점보다 작아지면 그리지 않는다
+    vec2 q = vU * 30., f = fwidth(q); float far = smoothstep(.55, .22, max(f.x, f.y)); if (far > 0.) { vec2 i = floor(q); float h = fract(sin(dot(i, vec2(127.1, 311.7))) * 43758.5453), h2 = fract(h * 57.31), k = fract(h2 * 7. + uTime * (.10 + .12 * h)), r = (.13 + .23 * h2) * smoothstep(0., .25, k) * smoothstep(1., .8, k) + .001; vec2 d = (q - i - .5 - (vec2(h, h2) - .5) * .34) / r; float m = dot(d, d);
+      vec3 px = dFdx(vP), py = dFdy(vP); vec2 ux = dFdx(q), uy = dFdy(q); float dt = ux.x * uy.y - ux.y * uy.x; if (h > .42 && m < 1.6 && abs(dt) > 1e-7) { bd = smoothstep(1.15, .75, m) * far * gW; vec3 tu = normalize((px * uy.y - py * ux.y) * sign(dt) + 1e-6), tv = normalize((py * ux.x - px * uy.x) * sign(dt) + 1e-6), b = tu * d.x + tv * d.y; N = normalize(N + b * bd * 1.5); alb *= 1. + bd * (.80 * clamp(-dot(b, uSun), -1., 1.) - .12); } }
+    #endif
+  }
+  vec3 c = lit(Look(soak(alb, gW * gD * (1. - dry)), uGloss + gW * mix(.42, .30, dry) + bd * .5, uRough * (1. - .55 * gW) * (1. - .6 * bd), uSss, uRim, uEmit), N, V, vP, 1.) + gL * (uAmbUp * .28 + uSunCol * .14);   // 젖은 살갗·수영복은 짙어지고, 모자·고무·코는 물기로 더 반들거린다
   #else
   vec3 c = lit(Look(alb, uGloss, uRough, uSss, uRim, uEmit), N, V, vP, 1.);
   #endif
@@ -169,15 +225,15 @@ function shellGeo(g) {
 }
 const wp = new T.Vector3();
 export function shells(body, base) {
-  const g = shellGeo(body.geometry), m = toy({ map: base.uniforms.map.value, sss: .75, rim: 1.6, flash: base.uniforms.uFlash }); m.defines.SHELL = 1; if (base.defines.FACE) { m.defines.FACE = 1; for (const k of ['uHead', 'uHs', 'uLip', 'uMouth', 'uLipC', 'uBrowP', 'uBrow', 'uBrowC']) m.uniforms[k] = base.uniforms[k]; } Object.assign(m.uniforms, { uLen: { value: FUR.len }, uHair: { value: hairTex() }, uStrand: { value: 1 } }); m.transparent = true; m.depthWrite = true; const s = new T.SkinnedMesh(g, m); s.bind(body.skeleton, body.bindMatrix); s.position.copy(body.position); s.quaternion.copy(body.quaternion); s.scale.copy(body.scale); s.frustumCulled = false; s.renderOrder = 2; s.name = 'fur'; body.parent.add(s);
+  const g = shellGeo(body.geometry), m = toy({ map: base.uniforms.map.value, sss: .75, rim: 1.6, flash: base.uniforms.uFlash }); m.defines.SHELL = 1; if (base.defines.FACE) { m.defines.FACE = 1; if (base.defines.BEAK) m.defines.BEAK = 1; for (const k of ['uHead', 'uHs', 'uLip', 'uMouth', 'uLipC', 'uBrowP', 'uBrow', 'uBrowC']) m.uniforms[k] = base.uniforms[k]; } Object.assign(m.uniforms, { uLen: { value: FUR.len }, uHair: { value: hairTex() }, uStrand: { value: 1 } }); m.transparent = true; m.depthWrite = true; const s = new T.SkinnedMesh(g, m); s.bind(body.skeleton, body.bindMatrix); s.position.copy(body.position); s.quaternion.copy(body.quaternion); s.scale.copy(body.scale); s.frustumCulled = false; s.renderOrder = 2; s.name = 'fur'; body.parent.add(s);
   // 모형을 줄여 저장할 때 자리 값의 자(scale)가 바뀌므로, 뼈대의 자로 되돌려 털 길이와 굵기를 맞춘다
   const q = body.skeleton.boneInverses[0].getMaxScaleOnAxis() || 1; m.uniforms.uLen.value = FUR.len / q; m.uniforms.uStrand.value = g.userData.k * q / FUR.tile;
   s.onBeforeRender = (r, sc, cam) => { const d = s.getWorldPosition(wp).distanceTo(cam.position) * cam.fov / 60, n = Math.max(3, Math.round(FUR.n * Math.min(1, 7 / d))), h = g.attributes.aH; g.instanceCount = n; if (g.userData.h !== n) { g.userData.h = n; for (let i = 0; i < n; i++) h.array[i] = (i + 1) / n; h.needsUpdate = true; } }; return s;
 }
-const WET = new WeakMap();   // 깜빡임 값(flash)을 함께 쓰는 재질끼리(= 한 캐릭터) 젖은 정도도 함께 쓴다
+const WET = new WeakMap(), wetOf = f => WET.get(f) || (WET.set(f, { w: { value: 0 }, l: { value: -9 } }), WET.get(f));   // 깜빡임 값(flash)을 함께 쓰는 재질끼리(= 한 캐릭터) 젖은 정도도 함께 쓴다
 export const col = h => { const c = new T.Color(h); return new T.Vector3(c.r, c.g, c.b); };
 export function toy(o = {}) {
-  const u = { ...share(...LIT), uColor: { value: o.color ? col(o.color) : new T.Vector3(1, 1, 1) }, uFlash: o.flash || { value: new T.Vector3() }, uGloss: { value: o.gloss ?? 0 }, uRough: { value: o.rough ?? .5 }, uSss: { value: o.sss ?? .4 }, uRim: { value: o.rim ?? .6 }, uEmit: { value: o.emit ?? 0 }, uAlpha: { value: o.alpha ?? 1 }, uPuff: { value: o.puff ?? 0 }, uClip: { value: 0 }, map: { value: o.map || null }, uTone: { value: new T.Vector4(0, 0, 0, 0) }, ...(o.flash ? { uWet: WET.get(o.flash) || (WET.set(o.flash, { value: 0 }), WET.get(o.flash)) } : {}), ...(o.face ? { uHead: { value: new T.Matrix4() }, uHs: { value: new T.Vector2(o.face.hs, o.face.lift || 0) }, uLip: { value: new T.Vector4(...o.face.lip) }, uMouth: { value: new T.Vector3() }, uLipC: { value: col(o.face.color) }, uBrowP: { value: new T.Vector4(...o.face.brow) }, uBrow: { value: new T.Vector3(0, 0, .010) }, uBrowC: { value: col(o.face.browc) } } : {}) };
+  const u = { ...share(...LIT), uColor: { value: o.color ? col(o.color) : new T.Vector3(1, 1, 1) }, uFlash: o.flash || { value: new T.Vector3() }, uGloss: { value: o.gloss ?? 0 }, uRough: { value: o.rough ?? .5 }, uSss: { value: o.sss ?? .4 }, uRim: { value: o.rim ?? .6 }, uEmit: { value: o.emit ?? 0 }, uAlpha: { value: o.alpha ?? 1 }, uPuff: { value: o.puff ?? 0 }, uClip: { value: 0 }, map: { value: o.map || null }, uTone: { value: new T.Vector4(0, 0, 0, 0) }, ...(o.flash ? { uWet: wetOf(o.flash).w, uWl: wetOf(o.flash).l } : {}), ...(o.face ? { uHead: { value: new T.Matrix4() }, uHs: { value: new T.Vector2(o.face.hs, o.face.lift || 0) }, uLip: { value: new T.Vector4(...o.face.lip) }, uMouth: { value: new T.Vector3() }, uLipC: { value: col(o.face.color) }, uBrowP: { value: new T.Vector4(...o.face.brow) }, uBrow: { value: new T.Vector3(0, 0, .010) }, uBrowC: { value: col(o.face.browc) } } : {}) };
   const m = new T.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: u, vertexColors: !!o.vc, transparent: (o.alpha ?? 1) < 1, side: o.side || T.FrontSide, defines: { TOY: 1, ...(o.map ? { MAP: 1 } : {}), ...(o.vc ? { VC: 1 } : {}), ...(o.front ? { FRONT: 1 } : {}), ...(o.flash ? { WETS: 1 } : {}), ...(o.face ? { FACE: 1 } : {}), ...(o.face?.beak ? { BEAK: 1 } : {}) }, depthWrite: (o.alpha ?? 1) >= 1 }); m.toneMapped = false; return m;
 }
 // 눈: 흰자·눈동자·반짝임·눈꺼풀을 셰이더로 그려서 아무리 가까이 봐도 또렷하다. look 으로 시선을, lid(위·아래·기울기)로 눈꺼풀을 움직인다

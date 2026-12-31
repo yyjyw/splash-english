@@ -36,8 +36,8 @@ const FRAG = /* glsl */`
 ${LIGHT} uniform sampler2D uSprig; uniform float uLamp, uShade; varying vec3 vP, vN, vMv, vA, vB, vL, vLp; varying vec2 q; varying float vR;
 void main(){ vec4 t = texture2D(uSprig, q); float a = clamp((t.a - .42) / max(fwidth(t.a), 1e-3) + .5, 0., 1.); if (a < .02) discard; vec3 N = normalize(vN), V = normalize(cameraPosition - vP); float up = N.y * .5 + .5, k = t.r / max(t.a, .3);
   vec3 alb = mix(vA, vB, clamp(up * .62 + vR * .38 + k * .35 - .38, 0., 1.)) * (.62 + .55 * k); float dyn = mix(1., shadow(vP + N * .05), .62), nl = dot(N, uSun), sun = vL.x * dyn * (.72 + .42 * nl);
-  vec3 amb = mix(uAmbUp, vec3(1.14, 1., .98) * dot(uAmbUp, vec3(.3, .59, .11)), .55) * uShade, c = alb * (uSunCol * sun + amb * vL.y * (.74 + .36 * up) + vLp * uLamp) * .98;
+  vec3 amb = mix(uAmbUp, vec3(1.14, 1., .98) * dot(uAmbUp, vec3(.3, .59, .11)), .55) * uShade * (1. - min(uAir.w * 1.9, .42)), c = alb * (uSunCol * sun + amb * vL.y * (.74 + .36 * up) + vLp * uLamp) * .98;
   c += vB * uSunCol * pow(max(0., dot(V, -uSun) * .5 + .5), 3.) * .35 * vL.x * k;                                                       // 해를 등지면 잎이 빛을 머금는다
   c += (uAmbUp * .9 + uSunCol * .25 * vL.x) * pow(1. - max(dot(N, V), 0.), 3.) * (alb * .6 + .05) * vL.y * up;
-  gl_FragColor = vec4(fog(c, -vMv.z, V), a); }`;
+  gl_FragColor = vec4(fog(settle(c, -vMv.z, 0.), -vMv.z, V), a); }`;
 export function leafMat(h, W, map) { return new T.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, defines: map ? { MAP: 1 } : {}, alphaToCoverage: true, uniforms: { ...share(...LIT), uLamp: W.uLamp, uShade: W.uShade, uPal: { value: h.palette }, uSprig: { value: sprig() } } }); }

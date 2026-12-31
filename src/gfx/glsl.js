@@ -11,7 +11,7 @@ vec3 skyCol(vec3 d, float rough){
   float s = max(dot(d, uSun), 0.); return c + uSunCol * (pow(s, mix(1400., 6., sqrt(rough))) * mix(5., .16, sqrt(rough)));
 }`;
 export const LIGHT = SKY + /* glsl */`
-uniform vec3 uAmbUp, uAmbDn; uniform sampler2D uFoam; uniform sampler2DShadow uShadow; uniform mat4 uShadowMat; uniform float uShadowOn, uCausAmt, uFogK, uUnder; uniform vec3 uFogCol, uDeep;
+uniform vec3 uAmbUp, uAmbDn; uniform sampler2D uFoam; uniform sampler2DShadow uShadow; uniform mat4 uShadowMat; uniform float uShadowOn, uCausAmt, uFogK, uUnder; uniform vec3 uFogCol, uDeep; uniform vec4 uAir;   // uAir(헤엄 화면에서만 켜진다): 주인공 뒤 테두리 빛 · 먼 곳 색 가라앉히기 · 해 쪽 안개의 빛 · 배경 한 단계 어둡게
 float shadow(vec3 P){
   if (uShadowOn < .5) return 1.; vec4 q = uShadowMat * vec4(P, 1.); vec3 s = q.xyz / q.w * .5 + .5; if (s.x < .01 || s.y < .01 || s.x > .99 || s.y > .99 || s.z > 1.) return 1.;
   s.z -= .0022;
@@ -24,7 +24,9 @@ float shadow(vec3 P){
 float caustic(vec3 P){   // 물결이 모은 햇빛 그물이 물속에 어른거린다
   vec2 p = P.xz - uSun.xz / uSun.y * P.y; float a = texture(uFoam, p * .145 + uTime * vec2(.021, .014)).r, b = texture(uFoam, p.yx * .118 - uTime * vec2(.017, -.019) + .37).r; float c = min(a, b); return c * c * 5.2;
 }
-vec3 fog(vec3 c, float d, vec3 V){ return mix(c, mix(uFogCol, uDeep, uUnder), 1. - exp(-max(0., d - 14.) * uFogK)); }
+vec3 fog(vec3 c, float d, vec3 V){ vec3 f = uFogCol; if (uAir.z > 0.) { float s = max(-dot(V, uSun), 0.); f += uSunCol * uAir.z * s * s * s; } return mix(c, mix(f, uDeep, uUnder), 1. - exp(-max(0., d - 14.) * uFogK)); }   // 해가 있는 쪽 먼 공기는 햇빛을 머금는다
+// 배경 가라앉히기: 멀수록 색이 옅어지고, 관중(k = 1)은 주인공보다 한 단계 차분하다
+vec3 settle(vec3 c, float d, float k){ if (uAir.w <= 0.) return c; float f = 1. - exp(-max(0., d - 6.) * .030); c = mix(vec3(dot(c, vec3(.3, .59, .11))), c, 1. - uAir.y * (.08 + .42 * k + .45 * f)); return c * (1. - uAir.w * (.5 + .7 * k)) * mix(.70, 1., smoothstep(1.5, 6., d)); }   // 코앞을 스치는 것은 어둑한 액자가 된다
 #ifdef TOY
 vec3 warm(vec3 a){ return mix(a, dot(a, vec3(.3, .6, .1)) * vec3(1.22, 1.02, .86), .5) * 1.20; }   // 인물에는 둘레에서 되비친 따뜻한 빛이 든다(그늘이 잿빛으로 죽지 않는다)
 #else
@@ -41,6 +43,9 @@ vec3 lit(Look m, vec3 N, vec3 V, vec3 P, float occ){
   float up = N.y * .5 + .5; vec3 amb = warm(mix(uAmbDn, uAmbUp, up * up * (3. - 2. * up))); float wet = smoothstep(.03, -.10, P.y); if (P.y < .15) dif *= 1. + wet * uCausAmt * (caustic(P) - .42);
   vec3 c = m.alb * (uSunCol * dif + amb * occ); float nv = max(dot(N, V), 0.), fr = pow(1. - nv, 3.2);
   c += (uAmbUp * 1.15 + uSunCol * .20 * clamp(nl + .55, 0., 1.)) * fr * m.rim * (.25 + .75 * up) * (m.alb * .55 + .30) * occ;
+#ifdef TOY
+  if (uAir.x > 0.) { c += m.alb * amb * uAir.x * .22 * occ; float b = 1. - nv; c += uSunCol * uAir.x * b * b * smoothstep(-.15, .75, nl) * (m.alb * .75 + .22) * (.35 + .65 * sh); }   // 해를 등진 주인공의 윤곽에 도는 햇빛
+#endif
   if (m.gloss > .001) { vec3 R = reflect(-V, N); float F = mix(.045, 1., pow(1. - nv, 5.)); c += skyCol(R, m.rough) * F * m.gloss * occ; vec3 H = normalize(V + uSun); c += uSunCol * pow(max(dot(N, H), 0.), mix(900., 14., sqrt(m.rough))) * m.gloss * mix(2.6, .22, sqrt(m.rough)) * sh * step(0., nl); }
   return c + m.alb * m.emit;
 }`;

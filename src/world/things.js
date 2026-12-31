@@ -30,9 +30,9 @@ void main(){ vec3 N = normalize(vN), V = normalize(cameraPosition - vP); if (!gl
   float nv = max(dot(N, V), 0.), f = pow(1. - nv, 2.2); vec3 ir = .5 + .5 * cos(6.28 * (vec3(0., .33, .67) + nv * 1.3 + vP.y * .6 + uTime * .1)); vec3 c = mix(uTint, ir, .45) * (.35 + .9 * f) + skyCol(reflect(-V, N), .02) * (.10 + .5 * f); float a = clamp(.10 + .80 * f, 0., 1.) * uAlpha; vec3 H = normalize(V + uSun); float s = pow(max(dot(N, H), 0.), 120.); c += s * 2.; a = max(a, min(1., s)); gl_FragColor = vec4(fog(c, -vMv.z, V), a);
   #else
   vec3 alb = vC * uTint; float g = vK.x, metal = step(.75, g); vec3 c = lit(Look(alb, g * (1. - metal), mix(.45, .12, g), .35, .55, 0.), N, V, vP, vK.y);
-  if (metal > .5) { vec3 R = reflect(-V, N); float e = dot(skyCol(R, .12), vec3(.30, .45, .25)); c = alb * (vec3(1.12, .98, .78) * (e * .72 + .20 + .55 * max(dot(N, uSun), 0.)) * (.55 + .45 * vK.y)) + vec3(1., .86, .5) * pow(max(dot(N, normalize(V + uSun)), 0.), 40.) * .9; }
-  c += alb * (uAmbUp * 1.15 + uSunCol * .16) * smoothstep(.1, -.4, uSun.z) * max(dot(N, V), 0.);   // 노을·밤처럼 해가 앞에 있을 때 보는 쪽에서 받쳐 주는 빛
-  c = mix(c, alb * .95, uFlat) + uGlow; gl_FragColor = vec4(fog(c, -vMv.z, V), uAlpha);   // uFlat: 심판의 카드처럼 노을이나 밤에도 제 색이어야 하는 것
+  if (metal > .5) { vec3 R = reflect(-V, N); float e = dot(skyCol(R, .12), vec3(.30, .45, .25)); c = alb * (vec3(1.12, .98, .78) * (e * .72 + .20 + .55 * max(dot(N, uSun), 0.)) * (.55 + .45 * vK.y)) + vec3(1., .86, .5) * pow(max(dot(N, normalize(V + uSun)), 0.), 40.) * .9; c *= 1. - .05 * min(uAir.w * 9., 1.); float q = max(dot(N, V), 0.); c = mix(c, alb * (.62 + .5 * q), .45) * mix(vec3(.46, .30, .20), vec3(1.), smoothstep(.05, .50, q)); c *= min(1., 1.02 / max(max(c.r, c.g), .01)); }   // 조개: 가장자리를 짙게 둘러 노을빛 물 위에서도 모양이 또렷하고, 번질 만큼 밝아지지 않는다
+  c += alb * (uAmbUp * 1.15 + uSunCol * .16) * smoothstep(.1, -.4, uSun.z) * (1. - .65 * min(uAir.w * 9., 1.)) * max(dot(N, V), 0.);   // 노을·밤처럼 해가 앞에 있을 때 보는 쪽에서 받쳐 주는 빛
+  c = mix(c, alb * .95, uFlat) + uGlow; gl_FragColor = vec4(fog(c, -vMv.z * mix(.85, .45, metal), V), uAlpha);   // uFlat: 심판의 카드처럼 노을이나 밤에도 제 색이어야 하는 것
   #endif
 }`;
 export const G = {};

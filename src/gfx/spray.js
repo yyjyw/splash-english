@@ -1,0 +1,74 @@
+// 물보라: 얇은 물막이 솟아 손가락처럼 갈라지고 구멍이 나며 찢어지고, 그 끝에서 방울이 떨어져 나와 포물선을 그리다가 수면에 작은 고리를 남긴다
+// 태어날 때의 자리·빠르기만 적어 두면 그 뒤의 움직임은 셰이더가 시간으로 셈한다(매 프레임 옮겨 적는 값이 없다)
+import * as T from 'three';
+import { share, LIT } from './engine.js';
+import { BEND, LIGHT } from './glsl.js';
+import { SWELL } from './water.js';
+const ND = 2000, NS = 40, NR = 220, R = Math.random, LOD = [.4, .6, .85, 1], TWO = Math.PI * 2, G = 9;
+// 물막의 손가락 모양: 어느 쪽(a)으로 얼마나 높이 솟는지. 방울도 같은 식을 써서 물막의 손가락 끝에서 떨어져 나온다
+const finger = (a, s) => { const q = .5 + .30 * Math.sin(a * 11 + s * 17) + .24 * Math.sin(a * 23 + s * 31); return Math.max(0, q) ** 1.4; };
+const HEAD = /* glsl */`${BEND} ${SWELL} uniform float uNow, uTime; const float GR = ${G}.; float surf(vec2 p){ return swell(p, uTime).x; }
+// 카메라에서 이 점을 지나는 눈길이 주인공의 몸(머리~엉덩이)에 닿으면 0 에 가깝다
+uniform vec4 uMe; uniform float uCk; float clr(vec3 p){ if (uMe.w < .01) return 1.; vec3 c = cameraPosition; float y = uMe.y + .10 * uMe.w, k = p.y > y ? (c.y - y) / max(c.y - p.y, .05) : 1.; vec2 h = c.xz + (p.xz - c.xz) * min(k, 9.) - uMe.xz; h.y -= clamp(h.y, -.80 * uMe.w, .55 * uMe.w); return 1. - uCk * smoothstep(.50, .30, length(h) / uMe.w) * step(uMe.z - 1.1 * uMe.w, p.z); }`;
+const DEEP = /* glsl */`uniform sampler2D uDepth; uniform vec2 uRes, uNF; uniform vec3 uScat, uGlow; float gap(float vz){ float d = texture2D(uDepth, gl_FragCoord.xy / uRes).r * 2. - 1.; return 2. * uNF.x * uNF.y / (uNF.y + uNF.x - d * (uNF.y - uNF.x)) - vz; }
+vec3 white(float k){ vec3 l = uSunCol * k + uAmbUp * .72; float y = dot(l, vec3(.3, .6, .1)), b = max(1., .70 / max(y, .05)); l = l * b + uGlow * .3; y *= b; return mix(l, vec3(y * .98, y, y * 1.05), .62); }`;   // 물보라의 흰빛: 해와 하늘빛을 받되 노을에서도 분홍 물감처럼 보이지 않게 빛깔을 조금 빼고, 밤에도 잿빛으로 죽지 않게 밝기를 받친다
+const SHV = /* glsl */`${HEAD} attribute vec4 aO, aD, aE, aW; varying vec3 vP, vMv; varying vec2 vM; varying float vA, vT, vF, vS, vH, vE;
+float fing(float a, float s){ return pow(max(0., .5 + .30 * sin(a * 11. + s * 17.) + .24 * sin(a * 23. + s * 31.)), 1.4); }
+void main(){ float age = uNow - aO.w, T = aE.y, v = position.y, s = v * min(age, T), t = age - s, a = aD.x + position.x * aD.y, end = aD.y > 3. ? 1. : pow(max(0., 1. - position.x * position.x), .45), f = fing(a, aE.z); vec2 d = vec2(sin(a), -cos(a));
+  float k = s / T, sp = mix(.46, 1.12, f) * end * (1. - .62 * k) * (1. - aE.w * d.y), up = aE.x * sp, ou = aD.w * mix(.75, 1.15, f) * (1. - .35 * k); float life = 2. * aE.x * 1.1 / GR + T;
+  vec3 p = vec3(aO.x, 0., aO.z); p.xz += d * (aD.z + ou * t) + aW.xy * age; float y = up * t - .5 * GR * t * t, w = surf(p.xz); p.y = w + aO.y + y; vP = p; vH = aO.y + y; vF = f; vS = aE.z; vE = v * min(1., age / T); vA = age < 0. || age > life ? 0. : aW.w; vT = t / (2. * aE.x / GR); vM = vec2(a * (aD.z + .22) * 1.1, s * aE.x * 1.0); vec4 mv = viewMatrix * vec4(p, 1.); vMv = mv.xyz; vA *= smoothstep(2.2, 3.6, -mv.z) * mix(.12, 1., clr(p)); gl_Position = vA > 0. ? projectionMatrix * bend(mv) : vec4(2., 2., 2., 1.); }`;
+const SHF = /* glsl */`${LIGHT} ${DEEP} varying vec3 vP, vMv; varying vec2 vM; varying float vA, vT, vF, vS, vH, vE;
+void main(){ float z = gap(-vMv.z); if (z < 0. || vH < -.02) discard; vec2 m = vM + vec2(vS * 7.3, vS * 3.1); vec3 n1 = texture2D(uFoam, m * vec2(1.15, .62)).rgb; float b2 = texture2D(uFoam, m.yx * vec2(1.7, 2.9) + .37).b;
+  float net = n1.b * .62 + b2 * .38, thr = mix(-.12, .92, smoothstep(.10, .86, vT + (n1.g - .5) * .34)) + .34 * (.62 - vF) * smoothstep(.05, .6, vT) + .55 * smoothstep(.20, .0, vE) * (1. - .5 * n1.g), h = net - thr; if (h < 0.) discard;                       // 나이가 들수록 구멍이 커져 그물 → 물줄기 → 점으로 끊어진다
+  vec3 X = dFdx(vP), Y = dFdy(vP), N = cross(X, Y); N *= 1. / max(length(N), 1e-7); vec3 V = normalize(cameraPosition - vP); if (dot(N, V) < 0.) N = -N; vec2 g = vec2(dFdx(net), dFdy(net)); N = normalize(N - (normalize(X + 1e-6) * g.x + normalize(Y + 1e-6) * g.y) * 2.2);
+  float rim = smoothstep(.16, .02, h) * smoothstep(-.10, .12, thr), nl = dot(N, uSun), nv = max(dot(N, V), 0.), fr = pow(1. - nv, 3.), back = pow(max(dot(-V, uSun), 0.), 3.), air = clamp(smoothstep(.20, .0, vH) * .55 + rim * .85 + smoothstep(.35, .9, vT) * .5 + (n1.r - .16) * .55, 0., 1.);
+  vec3 lt = uSunCol * .72 + uAmbUp * .62, body = (uScat * 1.25 + vec3(.05, .13, .14)) * lt * (.80 + .35 * nl) + uGlow * .6 + uSunCol * (uScat * .6 + .2) * back, c = mix(body, white(.34 + .42 * clamp(nl * .6 + .4, 0., 1.)) + uSunCol * back * .4, air);
+  vec3 Q = reflect(-V, N); c += mix(uHorizon, uZenith, clamp(Q.y, 0., 1.)) * fr * .45; float sp = pow(max(dot(N, normalize(V + uSun)), 0.), 70.); c += uSunCol * sp * 1.6;
+  float a = clamp(mix(.26, .90, air) + fr * .35 + sp, 0., 1.) * vA * smoothstep(-.02, .05, vH) * smoothstep(0., .10, z) * smoothstep(1.0, .80, vT) * smoothstep(0., fwidth(h) * 1.6 + .004, h); if (a < .004) discard; gl_FragColor = vec4(c * a, a); }`;
+const DRV = /* glsl */`${HEAD} attribute vec4 aP, aV, aS; uniform vec2 uRes; varying vec2 q; varying vec3 vL; varying float vA, vZ, vK, vR, vS; 
+void main(){ float age = uNow - aP.w, k = aS.z; q = position.xy; vK = aS.y; vS = aS.x; vR = fract(aP.x * 13.7 + aP.w * 7.1); if (age < 0. || age > aV.w) { gl_Position = vec4(2., 2., 2., 1.); return; } float e = exp(-k * age), r = (1. - e) / k, u = age / aV.w, s = aS.x; vec3 gv = vec3(0., -aS.w / k, 0.), p = aP.xyz + (aV.xyz - gv) * r + gv * age, v = (aV.xyz - gv) * e + gv; p.y += surf(p.xz); vL = mat3(viewMatrix) * uSunV; vec4 mv = viewMatrix * vec4(p, 1.); vA = 1.;
+  if (vK < .5) { float px = -mv.z / (projectionMatrix[1][1] * uRes.y * .5), m = max(s, px * .75); vA = min(1., s * s / (m * m) * 1.4) * smoothstep(1., .9, u) * smoothstep(2.2, 3.4, -mv.z) * mix(.05, 1., clr(p)); if (vA < .01) { gl_Position = vec4(2., 2., 2., 1.); return; } s = m; vec3 w = mat3(viewMatrix) * vec3(v.x, v.y, 0.) * .011; float L = length(w.xy); vec2 a = L > 1e-4 ? w.xy / L : vec2(0., 1.); float wob = 1. + .16 * sin(age * 38. + vR * 40.) * exp(-age * 5.); mv.xy += a * q.y * (s * wob + min(L, s * 3.)) + vec2(a.y, -a.x) * q.x * s / wob / sqrt(1. + min(L / s, 3.) * .75); vL = vec3(dot(vL.xy, vec2(a.y, -a.x)), dot(vL.xy, a), vL.z); vR = a.y; }
+  else { s *= .55 + .75 * sqrt(u); vA = smoothstep(0., .18, u) * (1. - u) * (1. - u) * smoothstep(2.4, 4.2, -mv.z) * clr(p); mv.xy += q * s; }
+  vZ = -mv.z; gl_Position = projectionMatrix * bend(mv); }`.replace('attribute vec4 aP', 'uniform vec3 uSunV; attribute vec4 aP');
+const DRF = /* glsl */`${LIGHT} ${DEEP} varying vec2 q; varying vec3 vL; varying float vA, vZ, vK, vR, vS;
+void main(){ float z = gap(vZ), r = length(q); if (z < -.02 || r > 1.) discard; vec3 c; float a;
+  if (vK < .5) { vec3 N = vec3(q, sqrt(max(0., 1. - r * r))), L = normalize(vL); float up = N.y * vR, rim = smoothstep(.62, 1., r), sp = smoothstep(.86, .98, dot(N, normalize(L + vec3(0., 0., 1.)))), gl = smoothstep(.55, 1., -dot(N.xy, normalize(L.xy + 1e-4))) * smoothstep(.35, .8, r);     // 해 쪽의 반짝점과, 방울을 지나 반대쪽 안벽에 모인 빛
+    vec3 lt = uSunCol * .72 + uAmbUp * .62; c = mix((uScat * .95 + .10) * lt, mix(uHorizon, uZenith, .25) * .80 + .06, smoothstep(.35, -.80, up)); c = mix(c, white(.5), rim * .55) + uSunCol * (sp * 1.9 + gl * .60) + uGlow * .4; a = smoothstep(1., .84, r) * clamp(.24 + .40 * rim + sp + gl * .55 + .22 * smoothstep(.1, -.8, up) + .4 * smoothstep(.0095, .006, vS), 0., 1.); }      // 방울 속에는 세상이 거꾸로 비친다: 위는 물빛, 아래는 하늘빛
+  else { float n = texture2D(uFoam, q * .17 + vR).g; a = smoothstep(1., .1, r + (n - .5) * 1.2) * .20 * smoothstep(0., .35, z); c = white(.52) * 1.02; }
+  a *= vA; if (a < .004) discard; gl_FragColor = vec4(c * a, a); }`;
+const RIV = /* glsl */`${HEAD} attribute vec4 aP, aS; varying vec2 q; varying float vU, vZ; void main(){ float age = uNow - aP.w, u = age / aS.x; q = position.xy; vU = u; if (u < 0. || u > 1.) { gl_Position = vec4(2., 2., 2., 1.); return; } vec2 p = aP.xz + q * aS.y * (.25 + .75 * sqrt(u)); vec4 mv = viewMatrix * vec4(p.x, surf(p) + .004, p.y + aS.w * age, 1.); vZ = -mv.z; gl_Position = projectionMatrix * bend(mv); }`;
+const RIF = /* glsl */`${LIGHT} ${DEEP} varying vec2 q; varying float vU, vZ; void main(){ float r = length(q); if (r > 1. || gap(vZ) < -.02) discard; float e = (r - .80) / .13, w = exp(-e * e), sl = -e * w * 1.6, e2 = (r - .45) / .12; sl += -e2 * exp(-e2 * e2) * .8 * (1. - vU); float d = dot(q / max(r, 1e-3), normalize(uSun.xz)) * sl, k = (1. - vU) * (1. - vU);
+  vec3 c = d > 0. ? uHorizon * .7 + white(.35) * .5 : uDeep * .8; float a = min(abs(d) + w * .06, 1.) * k * .42; if (a < .004) discard; gl_FragColor = vec4(c * a, a); }`;
+class Ring {   // 돌려 쓰는 자리표: 새로 태어난 줄만 그림 칩에 보낸다
+  constructor(n, names, base, idx) { this.n = n; this.w = names.length * 4; this.A = new Float32Array(n * this.w).fill(0); this.i = 0; this.c = 0; const b = this.b = new T.InstancedInterleavedBuffer(this.A, this.w, 1); b.setUsage(T.DynamicDrawUsage); const g = this.g = new T.InstancedBufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(base, 3)); g.setIndex(idx); names.forEach((k, i) => g.setAttribute(k, new T.InterleavedBufferAttribute(b, 4, i * 4))); g.instanceCount = n; }
+  next() { const o = this.i * this.w; this.i = (this.i + 1) % this.n; this.c++; return o; }
+  flush() { if (!this.c) return; const b = this.b, c = Math.min(this.c, this.n), s = (this.i - c + this.n) % this.n; if (b.updateRanges.length > 5) b.clearUpdateRanges(), b.addUpdateRange(0, this.A.length); else if (s + c <= this.n) b.addUpdateRange(s * this.w, c * this.w); else { b.addUpdateRange(s * this.w, (this.n - s) * this.w); b.addUpdateRange(0, (s + c - this.n) * this.w); } b.needsUpdate = true; this.c = 0; }
+}
+const QUAD = [-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], QI = [0, 1, 2, 0, 2, 3];
+export class Spray {
+  constructor(eng, water) {
+    this.eng = eng; this.now = 1; this.end = 0; this.uNow = { value: 0 }; this.me = { value: new T.Vector4(0, 0, 0, 0) }; this.ck = { value: 1 }; const sunV = this.sunV = share('uSun').uSun, U = { ...share(...LIT), uNow: this.uNow, uMe: this.me, uCk: this.ck, uSunV: sunV, uSwell: water?.uSwell || { value: 0 }, uDepth: { value: eng.a.depthTexture }, uRes: eng.res, uNF: eng.near, uScat: water?.uni.uScat || { value: new T.Vector3(.02, .5, .6) } };
+    const NU = 40, NV = 9, P = [], I = []; for (let j = 0; j <= NV; j++) for (let i = 0; i <= NU; i++) P.push(i / NU * 2 - 1, j / NV, 0); for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const a = j * (NU + 1) + i, b = a + NU + 1; I.push(a, a + 1, b, a + 1, b + 1, b); }
+    this.S = new Ring(NS, ['aO', 'aD', 'aE', 'aW'], P, I); this.D = new Ring(ND, ['aP', 'aV', 'aS'], QUAD, QI); this.K = new Ring(NR, ['aP', 'aS'], QUAD, QI); for (const r of [this.S, this.D, this.K]) for (let i = 0; i < r.n; i++) r.A[i * r.w + 3] = -99;
+    this.L = [[this.K, RIV, RIF, 2], [this.S, SHV, SHF, 4.6], [this.D, DRV, DRF, 5.5]].map(([r, v, f, o]) => { const m = new T.Mesh(r.g, new T.ShaderMaterial({ uniforms: U, vertexShader: v, fragmentShader: f, transparent: true, depthTest: false, depthWrite: false, side: T.DoubleSide, forceSinglePass: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, blendEquation: T.AddEquation })); m.frustumCulled = false; m.renderOrder = o; eng.over.add(m); return m; });
+  }
+  dens(x, z) { const c = this.eng.cam.position; return LOD[this.eng.tier] * Math.max(.25, Math.min(1, 6.5 / (1 + Math.hypot(x - c.x, z - c.z)))); }   // 낮은 화질과 먼 곳에서는 방울 수를 줄인다
+  live(t) { if (t > this.end) this.end = t; }
+  // 물막 한 장: a 향하는 쪽(0 = 앞, 시계 방향), h 벌어진 폭의 절반, r 처음 반지름, o 밖으로 가는 빠르기, u 솟는 빠르기, T 솟아 나오는 시간, tilt 보는 쪽(+z)을 낮추는 정도
+  sheet(x, y, z, a, h, r, o, u, T, vx, vz, alpha = 1, tilt = 0, wait = 0) { const A = this.S.A, i = this.S.next(), s = R(), t = this.now + wait; A[i] = x; A[i + 1] = y; A[i + 2] = z; A[i + 3] = t; A[i + 4] = a; A[i + 5] = h; A[i + 6] = r; A[i + 7] = o; A[i + 8] = u; A[i + 9] = T; A[i + 10] = s; A[i + 11] = tilt; A[i + 12] = vx; A[i + 13] = vz; A[i + 14] = 0; A[i + 15] = alpha; this.live(t + 2.2 * u / G + T); return s; }
+  // 방울 하나. 떨어질 자리와 때를 미리 셈해서, 굵은 방울이면 그 자리에 고리를 예약한다
+  drop(x, y, z, vx, vy, vz, s, wait = 0, max = 2, g = G, k = 0) {
+    const A = this.D.A, i = this.D.next(), t0 = this.now + wait; k = k || Math.min(2.2, .25 + .006 / s); let t = (vy + Math.sqrt(Math.max(0, vy * vy + 2 * g * Math.max(0, y)))) / g; for (let n = 0; n < 3; n++) { const e = Math.exp(-k * t), py = y + (vy + g / k) * (1 - e) / k - g / k * t, v = (vy + g / k) * e - g / k; if (v < -.05) t = Math.max(.02, t - py / v); }
+    const l = Math.min(max, t); A[i] = x; A[i + 1] = y; A[i + 2] = z; A[i + 3] = t0; A[i + 4] = vx; A[i + 5] = vy; A[i + 6] = vz; A[i + 7] = l; A[i + 8] = s; A[i + 9] = 0; A[i + 10] = k; A[i + 11] = g; this.live(t0 + l); if (s > .012 && l === t && R() < (s - .010) * 45) { const r = (1 - Math.exp(-k * l)) / k; this.ring(x + vx * r, z + vz * r, .05 + s * 4, .40 + .25 * R(), l + wait); }
+  }
+  ring(x, z, s, life, wait = 0, vz = 0) { const A = this.K.A, i = this.K.next(), t = this.now + wait; A[i] = x; A[i + 1] = 0; A[i + 2] = z; A[i + 3] = t; A[i + 4] = life; A[i + 5] = s; A[i + 7] = vz; this.live(t + life); }
+  mist(x, y, z, vx, vy, vz, s, life) { const A = this.D.A, i = this.D.next(); A[i] = x; A[i + 1] = y; A[i + 2] = z; A[i + 3] = this.now; A[i + 4] = vx; A[i + 5] = vy; A[i + 6] = vz; A[i + 7] = life; A[i + 8] = s; A[i + 9] = 1; A[i + 10] = 1.4; A[i + 11] = .8; this.live(this.now + life); }
+  // 물막의 손가락 끝에서 떨어져 나오는 방울 줄: 물막과 같은 식으로 날아가므로 물막이 방울로 부서지는 것처럼 이어진다
+  strings(sd, n, x, y, z, a, h, r, o, u, T, vx, vz, big = 1, tilt = 0) {
+    n = Math.round(n * this.dens(x, z)); for (let i = 0; i < n; i++) { let b = 0, f = 0; for (let j = 0; j < 3; j++) { const c = a + (R() * 2 - 1) * h, e = finger(c, sd) * (h > 3 ? 1 : Math.max(0, 1 - ((c - a) / h) ** 2) ** .45); if (e >= f) { f = e; b = c; } } const c = Math.sin(b), d = -Math.cos(b), m = R(), late = m * m * T * 1.3, sp = (.50 + .72 * f) * (1 - .5 * m * m) * (.92 + .28 * R()) * (1 - tilt * d), out = o * (.75 + .5 * f) * (.8 + .55 * R()), s = (.0060 + .019 * R() ** 4) * big;
+      this.drop(x + c * r + vx * late, y + .01, z + d * r + vz * late, c * out + vx + (R() - .5) * .25, u * sp, d * out + vz + (R() - .5) * .25, s, late); }
+  }
+  // 떠도는 잔방울 안개처럼 흩어지는 아주 작은 방울
+  fine(n, x, y, z, w, o, u, vx, vz) { n = Math.round(n * this.dens(x, z)); for (let i = 0; i < n; i++) { const a = R() * TWO, k = Math.sqrt(R()); this.drop(x + Math.sin(a) * w * k, y, z + Math.cos(a) * w * k, Math.sin(a) * o * k + vx, u * (.35 + .75 * R()), Math.cos(a) * o * k + vz, (.0050 + .005 * R()), R() * .05); } }
+  step(dt) { this.now += Math.min(dt, .1); this.uNow.value = this.now; const on = this.now < this.end; for (const m of this.L) m.visible = on; if (!on && this.now > 600) { this.now = 1; this.end = 0; for (const r of [this.S, this.D, this.K]) { for (let i = 0; i < r.n; i++) r.A[i * r.w + 3] = -99; r.c = r.n; } } for (const r of [this.S, this.D, this.K]) r.flush(); }
+}

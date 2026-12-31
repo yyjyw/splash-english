@@ -17,7 +17,7 @@ export class Track {
   get(n) { const f = this.free[n] || (this.free[n] = []); return f.pop() || Object.assign(piece(this.geo[n]), { key: n }); }
   update(z, v, dt) {
     const i = Math.floor((-z - 8) / L); for (let j = i; j <= i + this.ahead; j++) if (!this.live.has(j)) { const p = this.plan[((j % this.plan.length) + this.plan.length) % this.plan.length], l = this.get(p[0] + '_l'), r = this.get(p[1] + '_r'); l.position.z = -j * L + 14; r.position.z = -j * L; this.g.add(l, r); this.live.set(j, [l, r]); }
-    const near = this.e.tier < 2 ? 15 : this.near; for (const [j, m] of this.live) { const d = j * L + z; for (const q of m) q.lod(d + (q === m[0] ? -14 : 0) > near); }
+    const near = this.e.tier < 2 ? 15 : this.e.tier < 3 ? Math.min(22, this.near) : this.near; for (const [j, m] of this.live) { const d = j * L + z; for (const q of m) q.lod(d + (q === m[0] ? -14 : 0) > near); }
     for (const [j, m] of this.live) if (j < i || j > i + this.ahead) { for (const q of m) { this.g.remove(q); this.free[q.key].push(q); } this.live.delete(j); }
     for (const c of this.cross) { const on = -z > c.d - 105 && -z < c.d + 14; if (on && !c.m) { c.m = this.get('x_' + c.n); c.m.position.z = -c.d; this.g.add(c.m); } else if (!on && c.m) { this.g.remove(c.m); this.free[c.m.key].push(c.m); c.m = null; } c.m?.lod(c.d + z > 60); }
     this.pool.position.z = Math.round(z); const w = Math.sin(-z * .013 + this.seed) * .00062 * this.want; U.uBend.value.x += (w - U.uBend.value.x) * Math.min(1, dt * .8); this.turn += U.uBend.value.x * v * dt * .36; this.sky.material.uniforms.uTurn.value = this.turn; this.moods?.aim();

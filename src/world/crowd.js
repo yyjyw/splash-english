@@ -1,0 +1,59 @@
+// 관중: 구워 둔 풍경 토막 속 동물들을 하나하나 알아본다. 두 눈의 자리에서 몸의 자리·크기·보는 쪽을 되짚어, 저마다 다른 박자로 몸을 흔들고 우리를 바라보게 한다
+// 짝은 tools/art/crowd.py (머리 가운데 높이 .82, 발바닥 0, 앞이 +Z)
+import * as T from 'three';
+// 털빛 → 어떤 동물인지. eye: 눈의 [옆, 머리 가운데에서 위, 앞], li: 배와 주둥이, hw: 머리의 반 너비(귀까지)
+// hw 가 .5 를 넘는 귀 큰 동물은 귀와 팔이 겹쳐 가려내기 어려우니 팔은 흔들지 않는다
+const K = [['bear', 'b9783f e0a765 8a5a3a', 'ffe2bb'], ['rabbit', 'fff2e2 f2c39a c7bdd8', 'fffaf0'], ['cat', 'f7a648 8e97ab fff0da 5b5566', 'fff5e6'], ['panda', 'fbf8f2', 'fffaf0'], ['frog', '7fcf4e 4fbf7a', 'd9f2a0', [.155, .215, .135]], ['chick', 'ffd43a ffe58a', 'fff3b8', [.115, .02, .232]], ['elephant', '9db4d8 b7a8dc', 'dfe3f4', [.125, .03, .225], .6], ['pig', 'ffb0b8 ffc4b4', 'ffdcdc'], ['fox', 'f4803a', 'fff3e2'], ['koala', 'a5adbd 8f9db8', 'dfe3ea', [.125, .03, .222], .56], ['penguin', '33477f 2f6f9a', 'fff8ee', [.105, .015, .262]], ['mouse', 'b9a79a d9cbbd a4b0c8', 'fff0e4', 0, .52], ['lion', 'f6bd55', 'ffeec4', 0, .52], ['sheep', 'fff6e6 ffe3ea', 'e9c3a4']];
+const hx = s => [0, 2, 4].map(i => parseInt(s.substr(i, 2), 16)), FURS = K.flatMap(([n, c, li, eye, hw], k) => c.split(' ').map(s => ({ k, n, c: hx(s), li: hx(li), eye: eye || [.118, .025, .232], hw: hw || .36 }))), ss = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+export const MAXW = 254;
+// h 머리글, P·N·B·U 점, X 삼각형, pal 색표(재료 하나에 8칸). 관중이 없으면 null
+export function meet(h, P, N, B, U, X, pal) {
+  const n = h.n, lay = m => pal[m * 8 + 7], sc = h.sc, lo = h.lo, near = (m, c, d) => Math.abs(pal[m * 8] - c[0]) < d && Math.abs(pal[m * 8 + 1] - c[1]) < d && Math.abs(pal[m * 8 + 2] - c[2]) < d, ids = []; for (let i = 0; i < n; i++) if (lay(P[i * 4 + 3]) === 10) ids.push(i); if (!ids.length) return null;
+  // 이어진 조각 나누기: 삼각형과 같은 자리의 점을 잇는다
+  const up = new Int32Array(n).map((_, i) => i), root = i => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; }, At = new Map(); for (const i of ids) { const sw = B[i * 4 + 2]; let at = At.get(sw); at || At.set(sw, at = new Map()); const k = (((N[i * 4 + 3] === 29 ? 0 : 1 + P[i * 4 + 3] % 30) * 65536 + P[i * 4] + 32768) * 65536 + P[i * 4 + 1] + 32768) * 65536 + P[i * 4 + 2] + 32768, j = at.get(k); if (j === undefined) at.set(k, i); else up[root(i)] = root(j); }
+  const cr = new Uint8Array(n); for (const i of ids) cr[i] = 1; for (let t = 0; t < X.length; t += 3) if (cr[X[t]]) { up[root(X[t + 1])] = root(X[t]); up[root(X[t + 2])] = root(X[t]); }
+  const comp = new Map(); for (const i of ids) { const r = root(i); let c = comp.get(r); if (!c) comp.set(r, c = { v: [], s: [0, 0, 0], w: B[i * 4 + 2], m: P[i * 4 + 3], fur: N[i * 4 + 3] === 29 }); c.v.push(i); for (let j = 0; j < 3; j++) c.s[j] += (P[i * 4 + j] + 32767) * sc + lo[j]; } const C = [...comp.values()]; for (const c of C) c.c = c.s.map(x => x / c.v.length);
+  // 눈: 짙고 반들거리는 작은 공. 가까이용과 멀리용이 같은 자리에 겹쳐 있으면 하나로 본다
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), E = []; for (const c of C) if (near(c.m, [47, 32, 30], 4) && pal[c.m * 8 + 3] > 200) { const e = E.find(e => e.w === c.w && dist(e.c, c.c) < .03); e ? e.p.push(c) : E.push({ c: c.c, w: c.w, p: [c] }); }
+  const who = [], used = new Set(), body = C.filter(c => c.fur && c.v.length > 40); for (const a of E) { if (used.has(a) || who.length >= MAXW) continue; let b = null, d = .40; for (const e of E) { const q = dist(a.c, e.c); if (e !== a && !used.has(e) && e.w === a.w && Math.abs(e.c[1] - a.c[1]) < .05 && q > .05 && q < d) { d = q; b = e; } } if (!b) continue; const m = [0, 1, 2].map(j => (a.c[j] + b.c[j]) / 2); let g = null; d = 1.1; for (const c of body) if (c.w === a.w && dist(c.c, m) < d) { d = dist(c.c, m); g = c; } if (!g) continue;
+    const vote = new Map(); let f = null, top = 0; for (const i of g.v) { const k = P[i * 4 + 3]; vote.set(k, (vote.get(k) || 0) + 1); } for (const [k, q] of vote) { const u = FURS.find(u => near(k, u.c.map(x => x * 1), 6)); if (u && q > top) { top = q; f = u; g.k = k; } } if (!f) continue; used.add(a); used.add(b);
+    let rx = a.c[0] - b.c[0], rz = a.c[2] - b.c[2]; const l = Math.hypot(rx, rz), s = l / 2 / f.eye[0]; rx /= l; rz /= l; let fx = -rz, fz = rx, hx = 0, hz = 0, hn = 0; for (const i of g.v) { const y = (P[i * 4 + 1] + 32767) * sc + lo[1]; if (y > m[1] - .12 * s) { hx += (P[i * 4] + 32767) * sc + lo[0]; hz += (P[i * 4 + 2] + 32767) * sc + lo[2]; hn++; } } if ((m[0] - hx / hn) * fx + (m[2] - hz / hn) * fz < 0) { fx = -fx; fz = -fz; }
+    const o = [m[0] - fx * s * f.eye[2], m[1] - s * (.82 + f.eye[1]), m[2] - fz * s * f.eye[2]], w = { o, s, fx, fz, f, w: a.w, m, eyes: [a, b], furs: g.k, h: (a.w * .6180339 + o[2] * .37 + o[0] * .73) % 1 }; w.h = (w.h + 1) % 1; w.q = p => { const x = p[0] - o[0], z = p[2] - o[2]; return [(x * fz - z * fx) / s, (p[1] - o[1]) / s, (x * fx + z * fz) / s]; }; let y = 9; for (const i of g.v) y = Math.min(y, w.q(pos(i))[1]); w.sit = y < -.08 ? 1 : 0; who.push(w); }
+  function pos(i) { return [0, 1, 2].map(j => (P[i * 4 + j] + 32767) * sc + lo[j]); }
+  if (!who.length) return null; let np = h.pal; const eyeMat = new Map(), D = new Float32Array(256 * 2 * 4); who.forEach((w, k) => { D.set([...w.o, w.s], (k + 1) * 4); D.set([w.fx, w.fz, w.h, w.sit], (256 + k + 1) * 4); w.i = k + 1; pal.set(w.f.li, w.furs * 8 + 4); const key = w.furs; if (!eyeMat.has(key) && np < 512) { pal.set([47, 32, 30, 220, ...pal.subarray(key * 8, key * 8 + 3), 10], np * 8); eyeMat.set(key, np++); } w.em = eyeMat.get(key); });
+  for (const i of ids) B[i * 4 + 3] = 0;
+  for (const c of C) {
+    let w = null, d = 9; for (const u of who) if (u.w === c.w) { const q = dist(c.c, [u.o[0], u.o[1] + .8 * u.s, u.o[2]]) / u.s; if (q < 1.7 && q < d) { d = q; w = u; } } if (!w) continue; const cq = w.q(c.c), far = Math.abs(cq[0]), arm = !c.fur && w.f.hw < .5 && far > .315 && cq[1] > .55 && !(cq[1] > .94 && far < w.f.hw && cq[2] < .08), head = !c.fur && !arm && cq[1] > .60 && far < Math.max(.4, w.f.hw), eye = w.em !== undefined && w.eyes.find(e => e.p.includes(c)), hi = w.em !== undefined && !eye && c.v.length < 40 && pal[c.m * 8 + 3] > 200 && near(c.m, [255, 255, 255], 5) && w.eyes.some(e => dist(e.c, c.c) < .06 * w.s);
+    for (const i of c.v) { let wh = head ? 1 : 0, wa = arm ? 1 : 0; const p = pos(i); if (c.fur) { const [x, y, z] = w.q(p), ax = Math.abs(x), e = (x / .315) ** 2 + ((y - .82) / .28) ** 2 + (z / .29) ** 2, big = w.f.hw > .5; wa = !big && y > .46 && ax > .19 && e > 1.12 && !(y > .94 && ax < w.f.hw && z < .08) ? ss(.05, .20, Math.hypot(ax - .18, y - .51)) : 0; wh = ss(.57, .68, y) * (1 - wa); }
+      B[i * 4 + 3] = w.i; B[i * 4 + 2] = Math.round(wh * 15) + (Math.round(wa * 15) << 4); if (eye || hi) { P[i * 4 + 3] = w.em; N[i * 4 + 3] = eye ? 35 : 36; if (eye) { const q = w.q(p), r = w.q(eye.c); U[i * 2] = Math.round((q[0] - r[0]) / .036 * 128); U[i * 2 + 1] = Math.round((q[1] - r[1]) / .050 * 128); } } }
+  }
+  const t = new T.DataTexture(D, 256, 2, T.RGBAFormat, T.FloatType); t.minFilter = t.magFilter = T.NearestFilter; t.needsUpdate = true; return { t, who, np };
+}
+// 발밑과 엉덩이 밑의 그늘을 바닥 빛 그림에 눌러 담는다
+export function ground(who, D, w, h, lr) { for (const { o, s, fx, fz, sit } of who) { if (o[1] > .40) continue; const cx = Math.abs(o[0] - fx * .04 * s), cz = o[2] - fz * .04 * s, R = (sit ? .36 : .30) * s, kx = w / (lr[1] - lr[0]), kz = h / 40, x0 = (cx - lr[0]) * kx, y0 = (1 + cz / 40) * h; for (let j = Math.max(0, Math.floor(y0 - R * 2 * kz)); j <= Math.min(h - 1, y0 + R * 2 * kz); j++) for (let i = Math.max(0, Math.floor(x0 - R * 2 * kx)); i <= Math.min(w - 1, x0 + R * 2 * kx); i++) { const a = (i + .5 - x0) / kx / R, b = (j + .5 - y0) / kz / R, k = 1 - .48 * Math.exp(-(a * a + b * b) * 1.4), q = (j * w + i) * 4; D[q] *= k; D[q + 1] *= k; } } }
+// 점 셰이더에서 쓰는 몸놀림. q 는 저마다의 몸 자리(발바닥 0, 머리 .82, 앞 +z)
+export const DANCE = /* glsl */`
+uniform sampler2D uWho;
+vec2 rot2(vec2 p, float a){ float c = cos(a), s = sin(a); return vec2(c * p.x - s * p.y, s * p.x + c * p.y); }
+void dance(int k, float bits, inout vec3 p, inout vec3 n, out vec3 q0, out vec2 face){
+  vec4 O = texelFetch(uWho, ivec2(k, 0), 0), F = texelFetch(uWho, ivec2(k, 1), 0); vec3 fw = vec3(F.x, 0., F.y), rt = vec3(F.y, 0., -F.x), q = (p - O.xyz) / O.w, m; q = vec3(dot(q, rt), q.y, dot(q, fw)); m = vec3(dot(n, rt), n.y, dot(n, fw)); q0 = q; float h = F.z, sit = F.w, wa = floor(bits / 16.) / 15., wh = mod(bits, 16.) / 15., c = min(uCheer, 1.6), sg = q.x < 0. ? -1. : 1.;
+  float t = uTime * (3.6 + 3.2 * fract(h * 7.7)) + h * 40., hop = abs(sin(t)), slow = uTime * (.5 + .5 * fract(h * 3.1)) + h * 60., style = fract(h * 5.3), mw = pow(max(0., sin(O.z * .22 + uTime * 3.2)), 8.) * uWave;
+  if (wa > 0.) { vec2 e = vec2(.18 * sg, .51); float a = sg * (.10 + .34 * min(c, 1.)) * sin(t * (style > .5 ? 1. : 2.) + (style > .7 ? sg * 1.57 : 0.)) * wa; q.xy = e + rot2(q.xy - e, a); m.xy = rot2(m.xy, a); }
+  if (wh > 0.) { vec3 H = (modelMatrix * vec4(O.xyz + vec3(0., .8 * O.w, 0.), 1.)).xyz, L = cameraPosition + vec3(0., -1.3, -4.6) - H; float y = atan(dot(L, rt), dot(L, fw)); y = clamp(y, -.85, .85) * smoothstep(2.9, 2., abs(y)) * smoothstep(26., 14., length(L)) + .16 * sin(slow) * (1. - .5 * min(c, 1.)); float r = .10 * sin(t * .5 + 1.3) * (.5 + c), nd = .05 * sin(slow * 1.7) + .07 * c * sin(t); y *= wh; r *= wh; nd *= wh; vec3 e = vec3(0., .60, 0.); q -= e; q.yz = rot2(q.yz, -nd); q.xy = rot2(q.xy, r); q.xz = rot2(q.xz, -y); q += e; m.yz = rot2(m.yz, -nd); m.xy = rot2(m.xy, r); m.xz = rot2(m.xz, -y); }
+  float le = .055 * sin(t * .5) * (.4 + c); q.x += le * max(q.y, 0.); q.y *= 1. + (.012 * sin(slow * 3.) - .05 * c * (1. - hop) * (1. - sit) + .025 * c * sit * sin(t * 2.)); q.y += (hop * mix(.15, .02, sit) * c + mw * .42) * step(.0, q0.y + sit); if (sit > .5) q.z += .07 * sin(slow * 2.6 + (sg > 0. ? 0. : 2.4)) * smoothstep(.02, -.2, q0.y);
+  float b = pow(max(0., sin(uTime * (.8 + .5 * h) + h * 50.)), 70.); face = vec2(smoothstep(.3, .8, b), smoothstep(.75, 1.05, uCheer * (.75 + .5 * fract(h * 9.1)) + .15 * sin(slow))); p = O.xyz + O.w * (rt * q.x + vec3(0., q.y, 0.) + fw * q.z); n = rt * m.x + vec3(0., m.y, 0.) + fw * m.z;
+}`;
+// 털빛: 배와 주둥이는 밝게, 등은 짙게, 눈썹과 눈자위 그늘, 털의 결. q 는 몸 자리, a 털빛, b 밝은 털
+export const PELT = /* glsl */`
+vec3 pelt(vec3 q, vec3 a, vec3 b, inout float sh, float px){
+  float g1 = texture(uDetail, vec3((q.x + q.z * .7) * 2.1, q.y * 1.3, 4.)).r, g2 = texture(uDetail, vec3((q.x - q.z * .8) * 5.3 + .3, q.y * 3.1, 4.)).r, fz = (g1 - .62) * .10; vec2 e = vec2(abs(q.x), q.y);
+  float be = smoothstep(1.10, .82, length(vec2(q.x / .150, (q.y - .34) / .215)) + fz * 2.) * smoothstep(.02, .10, q.z), mu = smoothstep(1.25, .70, length((q - vec3(0., .725, .22)) / vec3(.165, .110, .14)) + fz * 2.);
+  vec3 c = mix(a, b, max(be, mu * .80) * .92); c *= 1. - .26 * smoothstep(.04, -.18, q.z) * smoothstep(.20, .04, e.x + fz) ; c = mix(c, a * a * 1.05, .40 * smoothstep(.93, 1.10, q.y) * step(q.z, .22));
+  float br = abs(e.y - .945 - fz * .3 + (e.x - .115) * (e.x - .115) * 5.) ; c = mix(c, a * a * .55, .62 * smoothstep(.016 + px, .006, br) * smoothstep(.062, .045, abs(e.x - .118)) * step(.10, q.z));
+  sh *= (1. - .30 * exp(-pow((q.y - .585) / .05, 2.)) * smoothstep(.0, .12, q.z + .1)) * (1. - .20 * exp(-dot(e - vec2(.118, .845), e - vec2(.118, .845)) * 190.) * step(.1, q.z)) * mix(.62, 1., smoothstep(-.01, .16, q.y) + step(q.y, -.05));
+  return c * (.60 + .36 * g1 + .28 * g2);
+}
+vec3 eyeOf(vec2 e, vec2 f, vec3 fur, inout float gl){
+  float r = length(e); vec3 c = mix(vec3(.018, .009, .007), vec3(.34, .15, .055), smoothstep(-.05, -.75, e.y) * smoothstep(1.02, .70, r)); c = mix(c, vec3(.010, .006, .006), smoothstep(.55, .42, r) * .8); c += vec3(.5, .42, .36) * smoothstep(.20, .10, length(e - vec2(-.34, -.44)));
+  float lid = smoothstep(.0, .12, e.y - (1.1 - 2.2 * f.x)), sm = f.y * smoothstep(.20, .30, abs(e.y - .30 + .75 * e.x * e.x)); float k = max(lid * step(.02, f.x), sm); gl *= 1. - k; return mix(c, fur * .92, k);
+}`;
