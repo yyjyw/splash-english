@@ -1,6 +1,7 @@
 // 이야기 무대: 물 위의 나무 무대에 등장인물을 세우고, 말하고 걷고 넘어지고 빠지는 짧은 장면을 돌린다
 import * as T from 'three';
 import { thing } from '../world/things.js';
+import { faceLight } from '../gfx/engine.js';
 import { picMesh } from './friends.js';
 import { PIC } from '../english/pics.js';
 const cl = (v, a, b) => Math.max(a, Math.min(b, v)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), TOP = .385, words = s => s.split(/\s+/).length, ez = t => t * t * (3 - 2 * t);
@@ -10,8 +11,8 @@ export class Theater {
   constructor(w) { Object.assign(this, w); this.on = false; this.A = {}; this.P = {}; this.t = 0; this.p = new T.Vector3(); this.l = new T.Vector3(); this.p0 = new T.Vector3(); this.l0 = new T.Vector3(); this.p1 = new T.Vector3(); this.l1 = new T.Vector3(); this.f0 = this.f1 = this.fov = 45; this.ck = 1; this.cT = 1; this.v = new T.Vector3(); }
   get port() { return cl((1.25 - this.eng.w / this.eng.h) / .7, 0, 1); }
   get kx() { return 1 - .34 * this.port; }
-  open(z = 0, dock = true) { this.on = true; this.z = z; if (!this.dock) { this.dock = thing('dock'); this.eng.scene.add(this.dock); } this.dock.visible = dock; this.dock.position.set(0, 0, z); this.shSize = this.eng.shSize; this.eng.shSize = 6; }
-  close() { for (const n of Object.keys(this.A)) this.drop(n); for (const k of Object.keys(this.P)) this.unprop(k); if (this.dock) this.dock.visible = false; this.g = null; this.on = false; if (this.shSize) this.eng.shSize = this.shSize; this.ui.sub(null); }
+  open(z = 0, dock = true) { this.on = true; this.z = z; if (!this.dock) { this.dock = thing('dock'); this.eng.scene.add(this.dock); } this.dock.visible = dock; this.dock.position.set(0, 0, z); this.shSize = this.eng.shSize; this.eng.shSize = 6; faceLight(1); }
+  close() { for (const n of Object.keys(this.A)) this.drop(n); for (const k of Object.keys(this.P)) this.unprop(k); if (this.dock) this.dock.visible = false; this.g = null; if (this.on) faceLight(0); this.on = false; if (this.shSize) this.eng.shSize = this.shSize; this.ui.sub(null); }
   // 장면 시작. s 는 줄 목록 [[말하는 이, 말, {…}], …] 이거나 직접 쓴 함수
   run(s, end) { this.end = end; this.skipNow = false; this.g = typeof s === 'function' ? s(this) : this.lines(s); }
   skip() { if (!this.g) return; this.g = null; this.audio.hush(); this.ui.sub(null); const e = this.end; this.end = null; e?.(); }
@@ -63,6 +64,6 @@ export class Theater {
     this.snapX = 0; for (const m of Object.values(this.P)) { if (m.isPic) m.quaternion.copy(this.eng.cam.quaternion); m.flap?.(this.t); }
     const k = this.ck < 1 ? ez(this.ck = Math.min(1, this.ck + dt / this.cT)) : 1; if (k < 1) { this.p.lerpVectors(this.p0, this.p1, k); this.l.lerpVectors(this.l0, this.l1, k); this.fov = this.f0 + (this.f1 - this.f0) * k; } else { this.drift = Math.min(1.6, (this.drift || 0) + dt); this.p.lerpVectors(this.p1, this.l1, this.drift * .022); this.l.copy(this.l1); this.fov = this.f1; }
     const c = this.eng.cam; c.position.copy(this.p); if (this.shake > 0) { this.shake = Math.max(0, this.shake - dt * 1.8); c.position.x += Math.sin(this.t * 61) * this.shake * .06; c.position.y += Math.sin(this.t * 73) * this.shake * .05; } c.up.set(0, 1, 0); c.lookAt(this.l); if (Math.abs(c.fov - this.fov) > .01) { c.fov = this.fov; c.updateProjectionMatrix(); }
-    this.eng.focus.set(0, .3, this.z + .4); this.eng.boost = 0; this.track.update(this.z + 7, 0, dt); this.onCheer?.(.3);
+    const fd = this.p.distanceTo(this.l), nr = this.focusOn; this.eng.lens = [fd, nr ? 1.1 : 2.6, nr ? 7 : 12, nr ? 1 : .8, nr ? .9 : 3]; this.eng.focus.set(0, .3, this.z + .4); this.eng.boost = 0; this.track.update(this.z + 7, 0, dt); this.onCheer?.(.3);
   }
 }

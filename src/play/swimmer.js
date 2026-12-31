@@ -12,8 +12,8 @@ export class Swimmer {
   dive() { if (this.mode === 'jump') { this.vy = -7.5; this.next = 'dive'; return; } if (this.mode !== 'swim') return; this.mode = 'dive'; this.t = 0; this.b.splash(this.x, this.z - .3, 10, .8, 0, -this.v * .7); this.w.poke(this.x, this.z - .3, .5, .13, .9); this.a.play('dive', 6.5, .2); this.on.dive?.(); }
   gulp(sec = 1.3) { this.mode = 'gulp'; this.t = -sec; this.next = null; this.a.play('gulp', 5.5, .16).mood('squeeze'); this.b.crown(this.x, this.z - .2, 1, -this.v * .5); if (this.me) this.b.lens(5); this.foamy(.36, .6); this.w.poke(this.x, this.z, .7, -.2, .3); }
   sink() { this.mode = 'sink'; this.t = 0; this.a.play('sink', 2.4, .3).mood('sad'); }
-  hello() { this.mode = 'hello'; this.t = 0; this.turn = Math.PI; this.a.swim = this.a.swimTo = 0; this.a.play('wave', 5, .01).mood('happy'); }   // 출발 전: 돌아서서 손을 흔든다
-  rest() { if (this.mode === 'hello') this.a.swimTo = .02; this.a.play(this.style, 0, .3).mood('normal'); this.mode = 'swim'; }
+  hello() { this.mode = 'hello'; this.t = 0; this.turn = Math.PI; this.a.swim = this.a.swimTo = 0; this.a.play('wave', 5, .01).mood('happy'); this.a.wantGog('up'); }   // 출발 전: 돌아서서 손을 흔든다
+  rest() { if (this.mode === 'hello') this.a.swimTo = .02; this.a.wantGog('on'); this.a.play(this.style, 0, .3).mood('normal'); this.mode = 'swim'; }
   update(dt, v) {
     this.v = v; this.t += dt; const a = this.a, tx = (this.lane - 1) * LANE + (this.off || 0), k = 9.5, ax = (tx - this.x) * k * k - this.vx * 2 * k * .92; this.vx += ax * dt; this.x += this.vx * dt; this.z -= v * dt; const h = this.w.on ? this.w.height(this.x, this.z) : 0, sz = a.size; let base = h + .035 * sz;
     if (this.mode === 'swim') this.y = damp(this.y, base, 12, dt);

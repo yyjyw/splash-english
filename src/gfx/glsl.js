@@ -25,6 +25,11 @@ float caustic(vec3 P){   // 물결이 모은 햇빛 그물이 물속에 어른�
   vec2 p = P.xz - uSun.xz / uSun.y * P.y; float a = texture(uFoam, p * .145 + uTime * vec2(.021, .014)).r, b = texture(uFoam, p.yx * .118 - uTime * vec2(.017, -.019) + .37).r; float c = min(a, b); return c * c * 5.2;
 }
 vec3 fog(vec3 c, float d, vec3 V){ return mix(c, mix(uFogCol, uDeep, uUnder), 1. - exp(-max(0., d - 14.) * uFogK)); }
+#ifdef TOY
+vec3 warm(vec3 a){ return mix(a, dot(a, vec3(.3, .6, .1)) * vec3(1.22, 1.02, .86), .5) * 1.20; }   // 인물에는 둘레에서 되비친 따뜻한 빛이 든다(그늘이 잿빛으로 죽지 않는다)
+#else
+vec3 warm(vec3 a){ return a; }
+#endif
 struct Look { vec3 alb; float gloss, rough, sss, rim, emit; };
 vec3 lit(Look m, vec3 N, vec3 V, vec3 P, float occ){
 #ifdef TOY
@@ -33,7 +38,7 @@ vec3 lit(Look m, vec3 N, vec3 V, vec3 P, float occ){
   float nl = dot(N, uSun), sh = shadow(P + N * .02);
 #endif
  vec3 w = vec3(.46, .26, .20) * m.sss + .06, dif = clamp((nl + w) / (1. + w), 0., 1.); dif = dif * dif * (3. - 2. * dif) * .35 + dif * .65; dif *= mix(vec3(sh), vec3(1.), vec3(.34, .22, .17) * m.sss);
-  float up = N.y * .5 + .5; vec3 amb = mix(uAmbDn, uAmbUp, up * up * (3. - 2. * up)); float wet = smoothstep(.03, -.10, P.y); if (P.y < .15) dif *= 1. + wet * uCausAmt * (caustic(P) - .42);
+  float up = N.y * .5 + .5; vec3 amb = warm(mix(uAmbDn, uAmbUp, up * up * (3. - 2. * up))); float wet = smoothstep(.03, -.10, P.y); if (P.y < .15) dif *= 1. + wet * uCausAmt * (caustic(P) - .42);
   vec3 c = m.alb * (uSunCol * dif + amb * occ); float nv = max(dot(N, V), 0.), fr = pow(1. - nv, 3.2);
   c += (uAmbUp * 1.15 + uSunCol * .20 * clamp(nl + .55, 0., 1.)) * fr * m.rim * (.25 + .75 * up) * (m.alb * .55 + .30) * occ;
   if (m.gloss > .001) { vec3 R = reflect(-V, N); float F = mix(.045, 1., pow(1. - nv, 5.)); c += skyCol(R, m.rough) * F * m.gloss * occ; vec3 H = normalize(V + uSun); c += uSunCol * pow(max(dot(N, H), 0.), mix(900., 14., sqrt(m.rough))) * m.gloss * mix(2.6, .22, sqrt(m.rough)) * sh * step(0., nl); }

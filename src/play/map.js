@@ -87,7 +87,7 @@ export class StageMap {
     this.D?.forEach((d, i) => { const k = Math.max(0, Math.sin(this.t * 3 - d[3] * .9)) ** 6, near = this.h ? Math.hypot(d[0] - this.h.x, d[1] - this.h.z) < .7 : 0, s = near ? .01 : 1 + k * .45 * d[2]; this.dots.setMatrixAt(i, M.makeScale(s, s, s).setPosition(d[0], .03 + k * .10 * d[2], d[1])); }); this.dots.instanceMatrix.needsUpdate = true;
     this.marks(dt, lz, V); this.sky(dt, lz, V);
     if (this.tr && this.h) { const q = this.tr, f = this.h; q.t += dt / 2.6; const e = Math.min(1, q.t), s = q.a + (q.b - q.a) * sm(e), d = s - NS[q.k], p = this.at_(s, this.side(q.k) * (.12 + 1.02 * Math.exp(-d * d / 1.1))), dx = p[0] - f.x, dz = p[1] - f.z, w = sm(cl(Math.min(e, 1 - e) * 6, 0, 1)); f.x = p[0]; f.z = p[1]; f.ry = w * (Math.abs(dx) + Math.abs(dz) > 1e-4 ? Math.atan2(dx, dz) : 0); if (Math.random() < dt * 34) { this.water.poke(f.x, f.z + .3, .3, .08, .7); this.bits.splash(f.x, f.z + .3, 4, .6); } this.zt = cl(f.z - 2, ...this.lim2); if (e >= 1) { this.tr = null; f.ry = f.x < nodeX(this.cur) ? .4 : -.4; q.done?.(); } }
-    this.friends.update(dt, c); this.track.sky.material.uniforms.uTurn.value = this.track.turn; E.focus.set(lx, 0, lz + 4); E.boost = 0; this.onCheer?.(.3);
+    this.friends.update(dt, c); this.track.sky.material.uniforms.uTurn.value = this.track.turn; E.lens = [c.position.distanceTo(E.focus), 16, 40, .7, 99]; E.focus.set(lx, 0, lz + 4); E.boost = 0; this.onCheer?.(.3);
   }
   // 메달 표지: 튜브 위에 비스듬히 선 메달. 별은 위쪽 가장자리에 얹힌다
   marks(dt, lz, V) {
