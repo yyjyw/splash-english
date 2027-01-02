@@ -19,7 +19,10 @@ export class Race {
   dist(p) { return this.r.sw.z - p.sw.z; }
   input(k) { if (k !== 'item') return false; this.use(); return true; }
   // 답을 맞히면 상대가 처지고 아이템을 하나 받는다
-  answer(ok) { for (const p of this.P) p.goal = cl(p.goal + (ok ? -p.K.down : p.K.up), p.K.lo, p.K.hi); if (ok && !this.item) this.give(); }
+  answer(ok) { this.move(ok ? -1 : 1); if (ok && !this.item) this.give(); }
+  // 상대가 노리는 자리를 밀고 당긴다(+ 는 상대가 앞으로). 부딪히거나 가라앉으면 상대가 앞서고, 장애물을 바짝 넘기면 내가 벌린다
+  move(k) { for (const p of this.P) p.goal = cl(p.goal + (k < 0 ? k * p.K.down : k * p.K.up), p.K.lo, p.K.hi); }
+  bump() { this.move(.35); } neat() { this.move(-.2); } sank() { this.move(.8); }
   give(k) { const L = this.rank === 1 ? ['ring', 'banana', 'turbo'] : this.rank >= 3 ? ['turbo', 'wave', 'bubble', 'turbo'] : ['bubble', 'banana', 'turbo', 'wave']; this.item = k || pick(L); this.gt = 0; this.r.hud.item(ITEMS[this.item]); this.r.audio.sfx('item'); }
   use() {
     const k = this.item, r = this.r, s = r.sw; if (!k || r.phase !== 'go') return; this.item = null; r.hud.item(null); r.hud.used('item'); r.audio.say(ITEMS[k].name + '!', { who: 'coach', opt: 1 });
@@ -46,7 +49,8 @@ export class Race {
     let ahead = 0; const live = r.phase !== 'ready';
     for (const p of this.P) {
       const q = p.sw, d = this.dist(p); if (p.tm > 0 && (p.tm -= dt) <= 0) this.free(p); if (d > 0) ahead++; const want = p.goal + Math.sin(this.t * .45 + p.ph) * 1.1;
-      let tv = !live ? 0 : r.phase === 'end' ? Math.max(1.5, r.v) * .9 : r.cruise * (1 + cl((want - d) * .035, -.17, .24)); if (p.st !== 'ok') tv *= p.st === 'bubble' ? .12 : p.st === 'card' ? .25 : .35; p.v += (tv - p.v) * Math.min(1, dt * 2.6); q.boost = Math.max(0, Math.min(.25, (tv / r.cruise - 1.08) * 3));
+      // 내 빠르기를 따라오며 정한 자리에 머문다. 앞서도 뒤처져도 보이지 않을 만큼 멀어지지 않는다
+      let tv = !live ? 0 : r.phase === 'end' ? Math.max(1.5, r.v) * .9 : Math.max(r.cruise * .9, r.v * .93) * (1 + cl((want - d) * .05, d > 9 ? -.42 : -.2, d < -8 ? .5 : .26)); if (p.st !== 'ok') tv *= p.st === 'bubble' ? .12 : p.st === 'card' ? .25 : .35; p.v += (tv - p.v) * Math.min(1, dt * 2.6); q.boost = Math.max(0, Math.min(.25, (tv / r.cruise - 1.08) * 3));
       // 내 바로 뒤에 있으면 카메라를 가리므로 가장자리로 비켜난다
       const back = d < -.9 && d > -8; if (back && q.lane === 1 && q.mode === 'swim') q.side(q.x < s.x ? -1 : 1); q.off = back ? (q.lane - 1) * .62 : 0;
       // 길 고르기: 장애물은 넘거나 피하고, 나와 부딪히지 않게 비킨다

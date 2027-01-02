@@ -3,7 +3,7 @@ import { CFG } from '../config.js';
 // 한 기기에서 아이 셋까지 따로 저장한다(첫 화면에서 고른다)
 const BASE = 'splashEnglish.v2', read = k => { try { return localStorage.getItem(k); } catch { return null; } }, keyOf = i => BASE + (i ? '.p' + i : '');
 export const ME = Math.min(2, Math.max(0, +read(BASE + '.who') || 0));
-const KEY = keyOf(ME), DEF = () => ({ v: 2, lv: 2, n: 0, shells: 0, xp: 0, stars: {}, hero: 'pip', caps: {}, own: ['pip'], ocap: [], mem: null, ret: [], seen: { $: 0 }, book: {}, story: {}, runs: 0, right: 0, asked: 0, sec: 0, set: { music: .7, voice: 1, sfx: .85, slow: 0, tier: -1, lvl: 0 }, tips: {} });
+const KEY = keyOf(ME), DEF = () => ({ v: 2, lv: 2, n: 0, shells: 0, xp: 0, stars: {}, hero: 'pip', caps: {}, own: ['pip'], ocap: [], trails: [], trail: '', ducks: {}, best: {}, mem: null, ret: [], seen: { $: 0 }, book: {}, story: {}, runs: 0, right: 0, asked: 0, sec: 0, set: { music: .7, voice: 1, sfx: .85, slow: 0, tier: -1, lvl: 0 }, tips: {} });
 let mem = null;
 export const S = (() => { let d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch {} const b = DEF(); return d && d.v === 2 ? { ...b, ...d, set: { ...b.set, ...d.set } } : b; })();
 export function save() { try { localStorage.setItem(KEY, mem = JSON.stringify(S)); } catch {} }
@@ -17,6 +17,7 @@ export const need = l => 60 + l * 45;
 export function rank(xp = S.xp) { let l = 1, r = xp; while (r >= need(l) && l < 50) { r -= need(l); l++; } return { l, r, n: need(l) }; }
 export const PERKS = { 2: ['Super dash', 'Your boosts last longer.', 'dash'], 3: ['Shell magnet', 'Shells swim to you.', 'magnet'], 4: ['Big breath', 'You have 4 air bubbles.', 'air'], 5: ['Lucky shells', 'You get 2 more shells for every right answer.', 'lucky'], 6: ['Safe start', 'You start every swim with a magic ring.', 'ring'], 8: ['Super lungs', 'You have 5 air bubbles.', 'air2'] };
 export const perks = () => { const l = rank().l, o = {}; for (const [k, p] of Object.entries(PERKS)) if (l >= +k) o[p[2]] = 1; return o; };
+export const ducks = () => Object.values(S.ducks).reduce((a, d) => a + d.filter(Boolean).length, 0);
 export const starsOf = (id, t) => S.stars[id]?.[t] || 0, total = () => Object.values(S.stars).reduce((a, s) => a + s.reduce((x, y) => x + (y || 0), 0), 0);
 // ── 기억표: 한 번이라도 답한 문제마다 [칸, 다시 볼 날, 마지막으로 본 날, 처음에 맞혔나, 가장 최근 다른 날에 맞혔나, 묻는 법] ──
 // 날짜를 띄워 다시 묻는다: 1일 → 3일 → 7일 → 16일 → 35일 → 80일. 같은 날 여러 번 맞혀도 한 칸만 오른다
@@ -37,7 +38,7 @@ export function learn(id, ok, hard = false, d = 9) {
 // 오늘 다시 볼 것 n개: 기억할 때가 된 것과 틀렸던 것을 번갈아 섞는다. 정한 날을 (간격에 견주어) 많이 넘긴 것, 가장 최근에 틀린 것부터
 const late = (m, t) => (t - m[1]) / GAP[m[0] - 1], rows = () => Object.entries(S.mem).filter(([, m]) => m[1] <= today());
 export function due(n = 1e9, ok = () => true) {
-  const t = today(), L = rows().filter(([id]) => ok(id)), A = L.filter(([, m]) => m[0]).sort((a, b) => late(b[1], t) - late(a[1], t)), B = L.filter(([, m]) => !m[0]).sort((a, b) => b[1][2] - a[1][2]), o = [];
+  const t = today(), L = rows().filter(([id]) => ok(id)), A = L.filter(([, m]) => m[0]).sort((a, b) => late(b[1], t) - late(a[1], t)), B = L.filter(([, m]) => !m[0] && m[2] < t).sort((a, b) => b[1][2] - a[1][2]), o = [];
   while (o.length < n && (A.length || B.length)) o.push(((o.length % 2 && B.length) || !A.length ? B : A).shift()[0]); return o;
 }
 export const wrongs = () => Object.keys(S.mem).filter(id => !S.mem[id][0]), held = days => Object.values(S.mem).filter(m => m[4] === 1 && m[0] && GAP[m[0] - 1] > days).length;
