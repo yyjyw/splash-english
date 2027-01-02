@@ -83,7 +83,7 @@ svg .ln{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-linejoi
 .ban.yes{background:linear-gradient(#f6ffea,#c4f39c);box-shadow:0 5px 0 #6fbf3d,0 14px 26px rgba(4,40,80,.32)}.ban.yes .port{--rc:#58c93f;box-shadow:0 0 0 4px #fff,0 5px 0 4px #6fbf3d,inset 0 5px 9px rgba(0,80,20,.35)}
 .ban.no{background:linear-gradient(#fff6f0,#ffd9c2);box-shadow:0 5px 0 #e78f5b,0 14px 26px rgba(4,40,80,.32)}.ban.no .port{--rc:#ff9a6b;box-shadow:0 0 0 4px #fff,0 5px 0 4px #e78f5b,inset 0 5px 9px rgba(110,40,0,.35)}
 .ban .fix{display:none;position:absolute;left:92px;top:-17px;font:400 15px/1 Lilita;color:#fff;background:linear-gradient(#ff7d6e,#ee3a30);padding:5px 12px 4px;border-radius:12px;box-shadow:0 0 0 2.5px #fff,0 4px 0 2px #b8392f}
-.ban.retry .fix{display:block}
+.ban.retry .fix:not(.mem),.ban.back .mem{display:block}.ban .mem{background:linear-gradient(#b48bff,#7a4fe0);box-shadow:0 0 0 2.5px #fff,0 4px 0 2px #5a35b0}
 .yell{position:absolute;left:0;right:0;top:47%;text-align:center}
 .pop{display:inline-block;font-family:Lilita;font-size:clamp(36px,11.5vmin,78px);color:#fff;-webkit-text-stroke:.15em #0a5d9c;paint-order:stroke fill;text-shadow:0 .10em 0 #063f73,0 .16em .12em rgba(0,30,70,.4);animation:pop 1.35s var(--pop) forwards}
 .pop em{color:#ffe04a;margin-left:.22em;font-size:1.15em}

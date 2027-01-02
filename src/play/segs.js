@@ -3,7 +3,7 @@ import { LANE } from '../world/pool.js';
 import { CFG } from '../config.js';
 const R = Math.random, cl = (v, a, b) => Math.max(a, Math.min(b, v)); export const pick = a => a[Math.floor(R() * a.length)];
 export const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-import { full, words, graphs, NEAR, spellable } from './words.js'; import { bare } from '../audio/key.js'; export { full, words, graphs, spellable };
+import { full, words, graphs, NEAR, spellable, tail } from './words.js'; import { bare } from '../audio/key.js'; export { full, words, graphs, spellable };
 // 읽고 생각할 시간: 문제를 읽어 주는 길이 + 보기마다 읽을 시간
 export const thinkTime = (r, q, texts) => cl((r.audio.dur(q.say || q.q, q.by) + 2.2 + texts.reduce((s, t) => s + 1.0 + words(t) * .45, 0)) * CFG.think * r.pace, 9, 26);
 const trail = (r, z0, z1) => { const n = Math.floor((z0 - z1) / 2.1); for (let i = 0; i < n; i++) r.field.add('shell', 1, z0 - i * 2.1, { x: Math.sin(i * .42 + z1) * LANE * .95 }); };
@@ -106,6 +106,23 @@ export class Spell extends Build {
   fin() { return Object.assign(Object.create(this.q), { f: this.say, src: this.q, spell: 1 }); }
   ban(retry) { this.r.hud.banner({ q: this.q.q, by: this.q.by }, retry); }
   again() { this.r.audio.say(this.say, { who: this.q.fby || 'coach' }); this.r.audio.say(this.q.a, { who: 'coach', after: .3 }); }
+}
+
+// ── ④-3 떠올려 만들기: 며칠 전에 만난 문장을 듣기만 하고, 뒷부분을 낱말로 다시 만든다(보기에서 고르는 것보다 오래 남는다) ──
+const plain = s => s.toLowerCase().replace(/[^a-z']/g, '');
+export class Recall extends Build {
+  constructor(q, o = {}) { const t = tail(q, o.max || 6); super({ s: t[0].slice(t[1]).join(' ') }, o); this.q = q; this.A = t[0]; this.off = t[1]; }
+  start(r) { this.r = r; const q = this.q, who = q.fby || 'coach'; this.i = 0; this.miss = 0; this.t = 0; this.say = full(q); this.ban(this.o.retry); this.show(0); r.audio.say(this.say, { who, now: 1 }); if (q.fby && q.fby !== 'coach' && q.fby !== r.o.hero && r.friends?.data?.[q.fby]) this.f = r.beside(q.fby, q.mood); this.each = 3.3 * r.pace * CFG.think; this.left = r.audio.dur(this.say, who) + 1.9; this.R = []; this.row(30); this.row(37); }
+  // 헷갈리는 낱말: 답이 들어갈 자리에는 그 문제의 틀린 보기, 나머지 자리에는 문장의 다른 낱말. 마침표와 첫 글자로는 알아맞힐 수 없게 모양을 맞춘다
+  row(d) {
+    const n = this.i + this.R.length, w = this.W[n]; if (!w) return; const q = this.q, me = plain(w), first = this.off + n === 0, end = w.match(/[^A-Za-z0-9']+$/)?.[0] || '', fit = t => { t = t.replace(/[^A-Za-z0-9']+$/, '') + end; return first ? t[0].toUpperCase() + t.slice(1) : t; };
+    const near = !q.pic && plain(q.a) === me ? q.w.filter(t => !/\s/.test(t)) : [], rest = shuffle(this.W.filter((_, i) => i !== n && (i || this.off))), L = []; for (const t of [...near, ...rest, ...shuffle(['the', 'is', 'to', 'and'])].map(fit)) if (L.length < 2 && plain(t) && plain(t) !== me && !L.some(u => plain(u) === plain(t))) L.push(t); this.R.push({ d, w, u: shuffle([w, ...L]).map((t, l) => this.r.boards.word(t, l, this.r.sw.z - d, { big: 1.16 })) });
+  }
+  show(i, miss) { this.r.hud.build(i == null ? null : this.A, i == null ? i : i + this.off, miss); }
+  tok() {}
+  fin() { return Object.assign(Object.create(this.q), { f: this.say, src: this.q, recall: 1 }); }
+  ban(retry) { this.r.hud.banner({ q: 'Listen! Can you build it again?', by: this.q.fby }, retry); }
+  again() { this.r.audio.say(this.say, { who: this.q.fby || 'coach' }); }
 }
 
 // ── ⑤ 코치의 외침: 알아들어야 피한다 ──
