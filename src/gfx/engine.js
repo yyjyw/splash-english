@@ -33,7 +33,7 @@ export function packed(o, h) { o.onBeforeRender = (r, s, c, g, m) => { if (m.uSh
 export class Engine {
   constructor(canvas) {
     const r = this.r = new T.WebGLRenderer({ canvas, antialias: false, alpha: false, stencil: false, depth: false, powerPreference: 'high-performance' }); r.autoClear = false; r.toneMapping = T.NoToneMapping; r.outputColorSpace = T.LinearSRGBColorSpace; r.setClearColor(0, 1); r.info.autoReset = false;
-    this.scene = new T.Scene(); this.over = new T.Scene(); this.cam = new T.PerspectiveCamera(60, 1, .1, 400); this.scene.matrixWorldAutoUpdate = this.over.matrixWorldAutoUpdate = true; this.pre = []; this.focus = new T.Vector3(); this.tier = 2; this.boost = 0; this.fade = 0; this.w = this.h = 1; this.adapt = true; this.slow = 0; this.good = 0;
+    this.scene = new T.Scene(); this.over = new T.Scene(); this.cam = new T.PerspectiveCamera(60, 1, .1, 400); this.scene.matrixWorldAutoUpdate = this.over.matrixWorldAutoUpdate = true; this.pre = []; this.focus = new T.Vector3(); this.tier = 2; this.boost = 0; this.fade = 0; this.w = this.h = 1; this.adapt = true; this.slow = 0; this.good = 0; this.rs = 1; this.avg = 1 / 60; this.calmT = 0; this.cap = 0; this.from = null;
     const o = { type: T.HalfFloatType, minFilter: T.LinearFilter, magFilter: T.LinearFilter, generateMipmaps: false }; this.a = new T.WebGLRenderTarget(4, 4, { ...o, samples: 4 }); this.a.depthTexture = new T.DepthTexture(4, 4, T.UnsignedIntType); this.a.depthTexture.minFilter = this.a.depthTexture.magFilter = T.NearestFilter; this.b = new T.WebGLRenderTarget(4, 4, { ...o, depthBuffer: false }); this.mips = Array.from({ length: 5 }, () => new T.WebGLRenderTarget(4, 4, { ...o, depthBuffer: false }));
     // 그림자: 해 쪽에서 본 깊이
     const s = this.sh = new T.WebGLRenderTarget(1024, 1024, { depthBuffer: true }); s.depthTexture = new T.DepthTexture(1024, 1024, T.UnsignedIntType); s.depthTexture.compareFunction = T.LessEqualCompare; s.depthTexture.minFilter = s.depthTexture.magFilter = T.LinearFilter; U.uShadow.value = s.depthTexture; this.shCam = new T.OrthographicCamera(-8, 8, 8, -8, 1, 40); this.shCam.layers.set(1); this.shMat = shadeMat(); this.shSize = 8;
@@ -65,9 +65,11 @@ export class Engine {
       c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 255.; gl_FragColor = vec4(c, 1.); }`, { ...Z, ...this.coc, df: num(this.dof2.texture), dpx: this.boke.u.px, uFilm: num(0), t: num(this.b.texture), bl: num(this.mips[0].texture), uBloom: num(.75), uBoost: num(0), uCalm: { value: this.calm = new T.Vector2(2, 2) }, uTime: U.uTime, uUnder: U.uUnder, uFade: num(0), uAsp: num(1), uSat: num(1.1), uTint: v3(1, 1, 1), uKey: v3(0, 0, 0), uGrade: num(0), uRay: num(0), uPl: num(0), uSunP: { value: new T.Vector2() }, uKeyDir: { value: new T.Vector2(0, 1) } }); this.sdir = new T.Vector3(); this.look = { bloom: .42, sat: 1.10, tint: [1, 1, 1] };
     this.setTier(this.tier);
   }
+  // 화질을 새로 고른 때: 지금까지 낮춰 온 것을 잊는다
+  fresh(i, rs = 1) { this.rs = rs; this.from = null; this.cap = this.fell = 0; this.slow = this.good = 0; this.setTier(i); }
   setTier(i) { HQ.tier = this.tier = Math.max(0, Math.min(TIERS.length - 1, i)); const q = TIERS[this.tier]; this.a.samples = q.ms; this.a.dispose(); U.uShadowOn.value = q.shadow; this.onTier?.(this.tier); this.size(this.w, this.h, true); }
   size(w, h, force) {
-    if (!force && w === this.w && h === this.h) return; this.w = w; this.h = h; const px = Math.min(TIERS[this.tier].px, window.devicePixelRatio || 1), W = Math.max(2, Math.round(w * px)), H = Math.max(2, Math.round(h * px)); this.r.setPixelRatio(1); this.r.setSize(W, H, false); this.a.setSize(W, H); this.b.setSize(W, H); this.W = W; this.H = H;
+    if (!force && w === this.w && h === this.h) return; this.w = w; this.h = h; const px = Math.min(TIERS[this.tier].px, window.devicePixelRatio || 1) * this.rs, W = Math.max(2, Math.round(w * px)), H = Math.max(2, Math.round(h * px)); this.r.setPixelRatio(1); this.r.setSize(W, H, false); this.a.setSize(W, H); this.b.setSize(W, H); this.W = W; this.H = H;
     const hw = Math.max(2, W >> 1), hh = Math.max(2, H >> 1), f = TIERS[this.tier].film; for (const m of [this.ao, this.ao2, this.dof, this.dof2]) m.setSize(f ? hw : 2, f ? hh : 2); this.occ.u.px.value.set(1 / W, 1 / H).multiplyScalar(1.5); this.occB.u.px.value.set(1 / hw, 1 / hh); this.pre2.u.px.value.set(1 / W, 1 / H); this.boke.u.px.value.set(1 / hw, 1 / hh); this.boke.u.rad.value = Math.min(W, H * 1.2) * .0105; let a = W, b = H; for (const m of this.mips) { a = Math.max(2, a >> 1); b = Math.max(2, b >> 1); m.setSize(a, b); } this.res.value.set(W, H); U.uFront.value = w > h ? .900 : .920; this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.end.u.uAsp.value = w / h;
   }
   render(dt) {
@@ -80,9 +82,18 @@ export class Engine {
     { const s = this.sdir.copy(U.uSun.value).transformDirection(this.cam.matrixWorldInverse), g = film ? 1 : 0, e = this.end.u; e.uGrade.value = g; e.uKey.value.copy(U.uSunCol.value).multiplyScalar(g); e.uKeyDir.value.set(s.x, s.y); const h = Math.tan(this.cam.fov * Math.PI / 360); e.uPl.value = pk; e.uRay.value = g && U.uUnder.value < .5 ? PLAY.ray * pk : 0; const q = .5 / Math.max(-s.z, .25) / h; e.uSunP.value.set(.5 + s.x * q / this.cam.aspect, .5 + s.y * q); }
     this.end.u.uBloom.value = q.bloom ? this.look.bloom : 0; this.end.u.uSat.value = this.look.sat; this.end.u.uTint.value.set(...this.look.tint); this.end.u.uBoost.value = this.boost; this.end.u.uFade.value = this.fade; this.end.run(r, null); lightOut();
   }
-  // 느린 기기면 화질을 스스로 한 단계씩 낮춘다. 빠른 화면(120Hz)에서 내내 여유가 있으면 한 번 높인다(놀이 중에는 화면이 멈칫하므로 판이 끝난 뒤에)
+  // 느린 기기면 스스로 가벼워진다. 먼저 그림의 잘기(rs)만 낮추고, 그래도 느리거나 처음부터 많이 느리면 화질을 한 단계 낮춘다. 맨 아래 단계에서도 잘기는 더 낮출 수 있다
+  // 빠른 화면(120Hz)에서 내내 여유가 있으면 한 단계 높인다(놀이 중에는 화면이 멈칫하므로 판이 끝난 뒤에)
   watch(dt, gap = dt, run = true) {
-    if (!this.adapt || dt > .4) return; this.slow = run ? this.slow * .97 + (dt > 1 / 43 ? .03 : 0) : 0; this.good = gap < .0105 ? this.good + gap : Math.max(0, this.good - gap * 6);
-    if (this.slow > .55 && this.tier > 0) { this.slow = this.good = 0; this.fell = 1; this.setTier(this.tier - 1); } else if (this.good > 5 && !run && !this.fell && this.tier < TIERS.length - 1) { this.good = 0; this.setTier(this.tier + 1); }
+    if (!this.adapt || dt > .4) return; this.avg += (dt - this.avg) * .08; if (this.calmT > 0) { this.calmT -= dt; return; }   // 화질을 막 바꾼 뒤의 멈칫은 세지 않는다
+    this.slow = run ? this.slow * .97 + (dt > (this.cap ? 1 / 26 : 1 / 43) ? .03 : 0) : 0; this.good = gap < .0105 ? this.good + gap : Math.max(0, this.good - gap * 6);
+    if (this.slow > .55) this.ease(); else if (this.good > 5 && !run && !this.fell && this.tier < TIERS.length - 1) { this.good = 0; this.rs = 1; this.setTier(this.tier + 1); this.onEase?.(this.tier, this.rs); }
+  }
+  ease() {
+    const t = this.tier, k = this.rs, low = t ? .84 : .66; this.slow = this.good = 0;
+    // 절전 모드처럼 기기가 화면을 1초에 30번으로 묶어 둔 때: 두 번을 낮춰도 똑같이 30이면 화질 탓이 아니므로 되돌리고 그대로 둔다
+    if (!this.from) this.from = { t, k, n: 1 }; else if (!this.cap && ++this.from.n > 2 && Math.abs(this.avg - 1 / 30) < .0015 && Math.abs(this.last - 1 / 30) < .0015) { this.cap = 1; this.rs = this.from.k; this.calmT = 1; this.setTier(this.from.t); this.onEase?.(this.tier, this.rs); return; }
+    this.last = this.avg; if (k > low + .01 && (this.avg < .030 || !t)) this.rs = t ? .84 : k > .84 ? .82 : .66; else if (t) { this.rs = 1; this.fell = 1; this.tier = t - 1; } else return;
+    this.calmT = .7; this.fell = 1; if (this.tier !== t) this.setTier(this.tier); else this.size(this.w, this.h, true); this.onEase?.(this.tier, this.rs);
   }
 }
