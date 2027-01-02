@@ -19,7 +19,7 @@ export class Race {
   dist(p) { return this.r.sw.z - p.sw.z; }
   input(k) { if (k !== 'item') return false; this.use(); return true; }
   // 답을 맞히면 상대가 처지고 아이템을 하나 받는다
-  answer(ok) { this.move(ok ? -1 : 1); if (ok && !this.item) this.give(); }
+  answer(ok) { this.move(ok ? -1 : 1); if (this.r.q.filter(s => s.q).length === 1 && this.rank === 1) { const p = this.P.slice().sort((a, b) => b.goal - a.goal)[0]; if (p.goal < .8) { p.goal = .8; this.r.hud.cheer(p.n === 'max' ? 'Max is catching up!' : 'They are catching up!', 0, 0); } } if (ok && !this.item) this.give(); }
   // 상대가 노리는 자리를 밀고 당긴다(+ 는 상대가 앞으로). 부딪히거나 가라앉으면 상대가 앞서고, 장애물을 바짝 넘기면 내가 벌린다
   move(k) { for (const p of this.P) p.goal = cl(p.goal + (k < 0 ? k * p.K.down : k * p.K.up), p.K.lo, p.K.hi); }
   bump() { this.move(.35); } neat() { this.move(-.2); } sank() { this.move(.8); }

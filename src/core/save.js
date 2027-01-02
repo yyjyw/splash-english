@@ -37,8 +37,9 @@ export function learn(id, ok, hard = false, d = 9) {
 }
 // 오늘 다시 볼 것 n개: 기억할 때가 된 것과 틀렸던 것을 번갈아 섞는다. 정한 날을 (간격에 견주어) 많이 넘긴 것, 가장 최근에 틀린 것부터
 const late = (m, t) => (t - m[1]) / GAP[m[0] - 1], rows = () => Object.entries(S.mem).filter(([, m]) => m[1] <= today());
+// 다른 날에 또 틀린 문장은 사흘 쉬었다 묻는다: 날마다 같은 문장이 나오면 질린다
 export function due(n = 1e9, ok = () => true) {
-  const t = today(), L = rows().filter(([id]) => ok(id)), A = L.filter(([, m]) => m[0]).sort((a, b) => late(b[1], t) - late(a[1], t)), B = L.filter(([, m]) => !m[0] && m[2] < t).sort((a, b) => b[1][2] - a[1][2]), o = [];
+  const t = today(), L = rows().filter(([id]) => ok(id)), A = L.filter(([, m]) => m[0]).sort((a, b) => late(b[1], t) - late(a[1], t)), B = L.filter(([, m]) => !m[0] && t - m[2] >= (m[4] === 0 ? 3 : 1)).sort((a, b) => b[1][2] - a[1][2]), o = [];
   while (o.length < n && (A.length || B.length)) o.push(((o.length % 2 && B.length) || !A.length ? B : A).shift()[0]); return o;
 }
 export const wrongs = () => Object.keys(S.mem).filter(id => !S.mem[id][0]), held = days => Object.values(S.mem).filter(m => m[4] === 1 && m[0] && GAP[m[0] - 1] > days).length;
