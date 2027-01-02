@@ -31,18 +31,18 @@ ${BEND} attribute vec4 aP, aN, aB; attribute vec2 aU;
 attribute vec4 aD;
 #endif
 uniform sampler2D uPal; uniform vec3 uLo; uniform vec4 uSpP[${SP}], uSpA[${SP}]; uniform vec2 uLr; uniform vec4 uMr; uniform float uSc, uTime, uCheer, uWave; varying vec3 vP, vN, vMv, vC, vC2, vL, vLp, vW; varying vec2 vU, vG; flat varying vec3 vF;
-varying vec3 vO;
+varying vec3 vO; varying vec4 vH;
 #ifdef FUR
 varying float vK; uniform float uShells;
 #endif
 ${DANCE}
 vec3 turn(vec3 p, vec3 k, float a){ float c = cos(a), s = sin(a); return p * c + cross(k, p) * s + k * dot(k, p) * (1. - c); }
-void main(){ vec3 p = (aP.xyz + 32767.) * uSc + uLo, n = aN.xyz; int m = int(aP.w); vec4 A = texelFetch(uPal, ivec2((m & 255) * 2, m >> 8), 0), C = texelFetch(uPal, ivec2((m & 255) * 2 + 1, m >> 8), 0); float lay = floor(C.a * 255. + .5), sw = aB.z / 255.; bool man = lay > 9.5 && lay < 10.5; int sp = man ? 0 : int(aB.w) & 127; vec2 face = vec2(0.); vO = vec3(0.);
+void main(){ vec3 p = (aP.xyz + 32767.) * uSc + uLo, n = aN.xyz; int m = int(aP.w); vec4 A = texelFetch(uPal, ivec2((m & 255) * 2, m >> 8), 0), C = texelFetch(uPal, ivec2((m & 255) * 2 + 1, m >> 8), 0); float lay = floor(C.a * 255. + .5), sw = aB.z / 255.; bool man = lay > 9.5 && lay < 10.5; int sp = man ? 0 : int(aB.w) & 127; vec2 face = vec2(0.); vO = vec3(0.); vH = vec4(9.);
   if (sp > 0) { vec4 q = uSpP[sp - 1], k = uSpA[sp - 1]; float a = uTime * q.w; p = q.xyz + turn(p - q.xyz, k.xyz, a); n = turn(n, k.xyz, a); }
 #ifdef FUR
   { vec3 f = (modelMatrix * vec4(p, 1.)).xyz - cameraPosition; if (aB.w < .5 || f.z > 1.5 || dot(f, f) > 240.) { gl_Position = vec4(2., 2., 2., 1.); return; } }   // 멀거나 등 뒤에 있는 털은 여기서 접는다
 #endif
-  bool known = man && aB.w > .5; if (known) dance(int(aB.w), aB.z, p, n, vO, face); vec3 w = (modelMatrix * vec4(p, 1.)).xyz;
+  bool known = man && aB.w > .5; if (known) dance(int(aB.w), aN.w > 28.5 && aN.w < 29.5, aB.z, p, n, vO, face, vH); vec3 w = (modelMatrix * vec4(p, 1.)).xyz;
   if (known) {} else if (man) { float t = uTime * (5.2 + 2.2 * fract(sw * 7.7)) + sw * 40.; float mw = pow(max(0., sin(w.z * .22 + uTime * 3.2)), 8.) * uWave; w.y += (abs(sin(t)) * .20 * uCheer + mw * .42) * TOYK; w.x += (sin(t * .5) * .04 * uCheer + sin(uTime * 2.1 + sw * 31.) * .05 * (w.y - .2)) * TOYK; }
   else if (lay > 11.5 && lay < 12.5) { float t = uTime * 1.3 + sw * 40.; w.y += sin(t) * .06 * TOYK; w.x += sin(t * .7) * .04 * TOYK; }
   else if (sw > .004) { float t = uTime * 1.5 + w.z * .35 + w.x * .22; w += sw * TOYK * vec3(.09 * sin(t) + .03 * sin(t * 2.7), .05 * sin(t * 1.3 + 1.), .08 * cos(t * .9)); }
@@ -61,7 +61,7 @@ void main(){ vec3 p = (aP.xyz + 32767.) * uSc + uLo, n = aN.xyz; int m = int(aP.
 #endif
   if (known) vG = face; vF = vec3(aN.w, lay, !man && aB.w > 127.5 ? 1. : 0.); vec4 mv = viewMatrix * vec4(w, 1.); vMv = mv.xyz; gl_Position = projectionMatrix * bend(mv); }`;
 const FRAG = /* glsl */`
-precision highp sampler2DArray; uniform sampler2D uSigns; ${LIGHT} ${PATTERNS} uniform sampler2DArray uDetail; uniform sampler2D uLm, uLq; uniform float uNight, uLamp, uShade; varying vec3 vP, vN, vMv, vC, vC2, vL, vLp, vW; varying vec2 vU, vG; flat varying vec3 vF; varying vec3 vO;
+precision highp sampler2DArray; uniform sampler2D uSigns; ${LIGHT} ${PATTERNS} uniform sampler2DArray uDetail; uniform sampler2D uLm, uLq; uniform float uNight, uLamp, uShade; varying vec3 vP, vN, vMv, vC, vC2, vL, vLp, vW; varying vec2 vU, vG; flat varying vec3 vF; varying vec3 vO; varying vec4 vH;
 #ifdef FUR
 varying float vK;
 #endif
@@ -80,7 +80,7 @@ void main(){ float lay = vF.y, cov = 1.; vec3 N = normalize(vN), V = normalize(c
 #ifdef FUR
   vec3 fo = vO * 118., fi = floor(fo); float fh = h2(fi.xy + fi.z * 17.3), fr = length(fract(fo) - .5), fp = fwidth(fo.x) + fwidth(fo.y) + fwidth(fo.z); if (-vMv.z > 15. || vO.y == 0.) discard; cov = clamp((mix(.80, .30, vK) - fr) / max(fp, .05) + .5, 0., 1.) * step(vK * .72, fh); cov = mix(cov, (1. - vK) * .75 + .10, smoothstep(.7, 1.6, fp)); if (cov < .06) discard;   // 털끝은 가늘고 성기게, 멀면 고르게 옅은 테두리로
 #endif
-  bool pel = vF.x > 28.5 && vF.x < 29.5 && vO.y != 0.; vec3 alb = pel ? pelt(vO, vC, vC2, sh, max(wq.x, wq.y)) : vF.x > 34.5 ? (vF.x < 35.5 ? eyeOf(vU, vG, vC2, gl) : max(vG.x, vG.y) > .5 ? vC2 * .92 : vec3(1.)) : vF.x > .5 ? paint(vF.x, uu, ground ? wq : w, wq * kw, vW * kw, N, vC, vC2, sh, gl, em) : vC, L = vL, Lp = vLp;
+  bool pel = vF.x > 28.5 && vF.x < 29.5 && vO.y != 0.; vec3 alb = pel ? paws(pelt(vO, vC, vC2, sh, max(wq.x, wq.y)), vO, vH, vC, sh, max(wq.x, wq.y)) : vF.x > 34.5 ? (vF.x < 35.5 ? eyeOf(vU, vG, vC2, gl) : max(vG.x, vG.y) > .5 ? vC2 * .92 : vec3(1.)) : vF.x > .5 ? paint(vF.x, uu, ground ? wq : w, wq * kw, vW * kw, N, vC, vC2, sh, gl, em) : vC, L = vL, Lp = vLp;
   if (lay > .5 && lay < 9.5) { vec2 q = an.y > .62 ? vW.xz : an.x > an.z ? vW.zy : vW.xy; float s = lay < 1.5 ? 1. : lay < 2.5 ? .62 : lay < 3.5 ? .42 : lay < 4.5 ? .62 : lay < 5.5 ? 1.6 : lay < 6.5 ? 1.1 : lay < 7.5 ? 1.2 : lay < 8.5 ? .55 : .075; if (lay > 8.5) { float a = texture(uDetail, vec3(q * s + uTime * vec2(.006, .010), lay)).r, b = texture(uDetail, vec3(q.yx * s * 1.7 - uTime * vec2(.011, .004), lay)).r; alb *= .55 + a * b * .75; } else alb *= texture(uDetail, vec3(q * s, lay)).r * 1.25; }
 #ifdef MAP
   if (vF.z > .5) { L.xy = lm.rg * lm.rg * 1.6; float k = texture2D(uLq, vG).r; Lp = vec3(1., .72, .40) * k * k * 3.; }

@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preload" href="assets/fonts/lilita.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/ui/logo.webp" as="image">
-<link rel="stylesheet" href="play/game.css?v=0993bcbf6f">
+<link rel="stylesheet" href="play/game.css?v=42d86f4ba6">
 <style>#boot{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vh;background:radial-gradient(ellipse at 50% 34%,rgba(190,245,255,.95),rgba(95,212,255,0) 46%),repeating-conic-gradient(from 0deg at 50% 38%,rgba(255,255,255,.13) 0 7deg,transparent 7deg 18deg),linear-gradient(#3cb8f2,#1692dc 55%,#0a5fa8);transition:opacity .5s;color:#fff;font:700 20px system-ui,sans-serif;text-align:center}#boot.bye{opacity:0;pointer-events:none}#boot img{width:min(92vw,66vh);height:auto;filter:drop-shadow(0 12px 14px rgba(4,50,100,.35))}#boot b{font:400 min(17vw,110px)/.9 Lilita,system-ui,sans-serif;-webkit-text-stroke:.1em #0a4f98;paint-order:stroke fill}#boot b span{display:block;color:#ffe14a;font-size:.7em;-webkit-text-stroke-color:#d5441b}#boot i{position:relative;display:block;width:min(62vw,340px);height:24px;background:url(assets/ui/rope0.webp) 0 0/72px 24px repeat-x;filter:drop-shadow(0 5px 5px rgba(4,50,100,.35))}#boot i:before{content:"";position:absolute;left:0;top:0;height:24px;width:calc(var(--p,0)*100%);min-width:6%;background:url(assets/ui/rope1.webp) 0 0/72px 24px repeat-x;transition:width .4s}#boot i:after{content:"";position:absolute;top:-17px;left:calc(var(--p,0)*100%);width:58px;height:58px;margin-left:-29px;background:url(assets/ui/knob.webp) center/contain no-repeat;transform:rotate(calc(var(--p,0)*720deg));transition:left .4s,transform .4s}#boot p{margin:0 24px;font-size:22px;line-height:1.35}#boot button{border:0;border-radius:99px;padding:15px 38px;font:800 25px Baloo,system-ui,sans-serif;color:#6b3300;background:linear-gradient(#ffd84a,#ffb400);box-shadow:0 6px 0 #d08300}</style>
 <script>function oops(t){var b=document.getElementById('boot');if(b)b.innerHTML='<b>SPLASH<span>English</span></b><p>'+(t||'I cannot find the internet. Please turn it on, and try again.')+'</p><button onclick="location.reload()">Try again</button>'}</script>
 </head>
@@ -19,6 +19,6 @@
 <div id="ui"></div>
 <div id="boot"><img src="assets/ui/logo.webp" width="1180" height="800" alt="Splash English"><i></i></div>
 <noscript>Please turn on JavaScript to play.</noscript>
-<script src="play/game.js?v=0993bcbf6f" onerror="oops()"></script>
+<script src="play/game.js?v=42d86f4ba6" onerror="oops()"></script>
 </body>
 </html>

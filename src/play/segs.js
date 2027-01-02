@@ -82,7 +82,8 @@ export class Build {
   update(dt) {
     const r = this.r, s = r.sw; this.t += dt; if (!waits(r, this, dt, this.left, .75, 5)) this.left -= dt * (r.dash ? 2.6 : 1); const c = this.R[0]; if (!c) return;
     // 지금 고를 줄은 앞에 떠 있다가 마지막 .5초에 다가온다. 다음 줄은 그 뒤에 흐리게 따라온다
-    this.R.forEach((q, k) => { const T = k ? 9.2 : this.left > .5 ? 3.0 : Math.max(-.2, 3.0 * this.left / .5); q.d = k || this.left > .5 ? q.d + (T - q.d) * Math.min(1, dt * 3.4) : Math.min(q.d, T); for (const b of q.u) { b.z = s.z - q.d; b.glow = !k && b.lane === s.lane; } });
+    const HOLD = r.eng.w < r.eng.h ? 3.0 : 2.1;   // 가로 화면에서는 글씨가 작아 보이니 더 가까이 띄운다
+    this.R.forEach((q, k) => { const T = k ? 9.2 : this.left > .5 ? HOLD : Math.max(-.2, HOLD * this.left / .5); q.d = k || this.left > .5 ? q.d + (T - q.d) * Math.min(1, dt * 3.4) : Math.min(q.d, T); for (const b of q.u) { b.z = s.z - q.d; b.glow = !k && b.lane === s.lane; } });
     if (this.left <= 0) { const h = c.u[s.lane], ok = h.text === c.w; r.boards.mark(h, ok); c.u.forEach(b => { if (b !== h) { if (!ok && b.text === c.w) r.boards.mark(b, true); else b.kill = 1; } }); this.R.shift(); this.i++; this.from = undefined; this.left = this.each; r.dash = false; this.show(this.i, !ok); this.tok(c.w); if (ok) { r.audio.sfx('collect', this.i); r.add(1); s.boost = Math.max(s.boost, .35); } else { this.miss++; r.wrongItem('Oops!'); this.left += .8; } if (this.i >= this.W.length) { r.answer(this.fin(), this.miss === 0, .8, this); this.show(null); this.bye(this.miss ? 'no' : 'yay'); this.done = true; return; } this.row(16); } if (this.f) this.f.goal = { x: this.f.side * 2.05, d: Math.max(5.4, (this.R[0]?.d || 0) + 2.4) };
   }
   again() { this.r.audio.say(this.q.cue, { who: 'coach' }); }

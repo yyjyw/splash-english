@@ -173,7 +173,8 @@
 - `src/gfx/spray.js`: 물보라. 솟아서 찢어지는 얇은 물막, 포물선을 그리는 방울, 떨어진 자리의 고리(셰이더가 시간으로 셈한다).
 - `src/gfx/water.js`: 수면. 선수가 만드는 잔물결과 V 자취, 풀어지는 거품, 물 밑으로 비치는 몸.
 - `src/cast/moves.js`·`actor.js`·`src/gfx/toy.js`: 영법 자세, 헤엄칠 때만 바뀌는 몸 비율, 젖고 마르는 털.
-- `src/world/crowd.js`: 관중을 한 마리씩 알아보고 저마다 다른 박자로 움직인다.
+- `src/world/crowd.js`: 관중을 한 마리씩 알아보고 저마다 다른 박자로 움직인다. 손가락·발가락과 발바닥 살, 새의 노란 발은 셰이더가 몸 자리에서 그린다(`paws`). 팔 자세 표 `ARM` 은 `tools/art/crowd.py` 의 `ARMS` 와 같아야 한다.
+- 가로 화면: 답 카드가 뜨면 카메라가 물러나고(`src/play/run.js` 의 `wq`) 카드 아래끝이 주인공 앞손 위에 오게 자리를 잡는다(`src/play/cards.js` 의 `update`). 낱말 표지판은 세로 화면보다 가까이 띄운다(`src/play/segs.js` 의 `HOLD`).
 
 ## 고치기
 
